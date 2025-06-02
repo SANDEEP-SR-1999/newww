@@ -1,4 +1,6 @@
 using IQSMART.Shared.Data;
+using IQSMART.Shared.Repository;
+using IQSMART.Shared.Repository.IRepository;
 using IQSMART.Shared.Services;
 using IQSMART.Web.Components;
 using IQSMART.Web.Services;
@@ -13,6 +15,7 @@ builder.Services.AddRazorComponents()
 
 // Add device-specific services used by the IQSMART.Shared project
 builder.Services.AddSingleton<IFormFactor, FormFactor>();
+builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));

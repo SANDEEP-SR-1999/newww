@@ -1,5 +1,9 @@
 ﻿using IQSMART.Services;
+using IQSMART.Shared.Data;
+using IQSMART.Shared.Repository;
+using IQSMART.Shared.Repository.IRepository;
 using IQSMART.Shared.Services;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace IQSMART
@@ -16,8 +20,14 @@ namespace IQSMART
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                 });
 
+            // ✅ Register EF Core DbContext with SQL Server connection
+            builder.Services.AddDbContext<ApplicationDbContext>(options =>
+                options.UseSqlServer("Server=DESKTOP-47PUCC7;Database=IQSmartDb_2025-26;User Id=sa;Password=aDMIN@123;TrustServerCertificate=True;MultipleActiveResultSets=true;"));
+
+
             // Add device-specific services used by the IQSMART.Shared project
             builder.Services.AddSingleton<IFormFactor, FormFactor>();
+            builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 
             builder.Services.AddMauiBlazorWebView();
 
