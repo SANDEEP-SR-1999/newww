@@ -73,7 +73,7 @@ else
     {
         isProcessing = true;
         // Simulate a delay for processing
-        await Task.Delay(2000);
+        await Task.Yield();
         loadCategories();
         isProcessing = false;
 
@@ -81,6 +81,7 @@ else
 
     private void loadCategories()
     {
+        Thread.Sleep(2000); // It will Delay the Inisilization of the page for 2 seconds
         categories =_categoryRepository.GetAll();
     }
 
