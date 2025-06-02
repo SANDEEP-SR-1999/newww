@@ -9,10 +9,10 @@ namespace IQSMART.Shared.Repository.IRepository
 {
     public interface ICategoryRepository
     {
-        public Category Create(Category obj);
-        public Category Update(Category obj);
-        public  bool Delete(int CategoryCode);
-        public Category Get(int CategoryCode);
-        public IEnumerable<Category> GetAll();
+        public Task<Category> CreateAsync(Category obj);
+        public Task<Category> UpdateAsync(Category obj);
+        public Task<bool> DeleteAsync(int CategoryCode);
+        public Task<Category> GetAsync(int CategoryCode);
+        public Task<IEnumerable<Category>> GetAllAsync();
     }
 }

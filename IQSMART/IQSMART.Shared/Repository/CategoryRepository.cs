@@ -1,5 +1,6 @@
 ﻿using IQSMART.Shared.Data;
 using IQSMART.Shared.Repository.IRepository;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -17,27 +18,27 @@ namespace IQSMART.Shared.Repository
             _db = db;
         }
 
-        public Category Create(Category obj)
+        public async Task<Category> CreateAsync(Category obj)
         {
-            _db.Category.Add(obj);
-            _db.SaveChanges();
+            await _db.Category.AddAsync(obj);
+            await _db.SaveChangesAsync();
             return obj;
         }
 
-        public bool Delete(int CategoryCode)
+        public async Task<bool> DeleteAsync(int CategoryCode)
         {
-            var obj = _db.Category.FirstOrDefault(u => u.CategoryCode == CategoryCode);
+            var obj = await _db.Category.FirstOrDefaultAsync(u => u.CategoryCode == CategoryCode);
             if (obj != null)
             {
                 _db.Category.Remove(obj);
-                return _db.SaveChanges() > 0;
+                return (await _db.SaveChangesAsync()) > 0;
             }
             return false;
         }
 
-        public Category Get(int CategoryCode)
+        public async Task<Category> GetAsync(int CategoryCode)
         {
-            var obj = _db.Category.FirstOrDefault(u => u.CategoryCode == CategoryCode);
+            var obj = await _db.Category.FirstOrDefaultAsync(u => u.CategoryCode == CategoryCode);
             if (obj == null)
             {
                 return new Category();
@@ -45,19 +46,19 @@ namespace IQSMART.Shared.Repository
             return obj;
 
         }
-        public IEnumerable<Category> GetAll()
+        public async Task<IEnumerable<Category>> GetAllAsync()
         {
-            return _db.Category.ToList();
+            return await _db.Category.ToListAsync();
         }
 
-        public Category Update(Category obj)
+        public async Task<Category> UpdateAsync(Category obj)
         {
-            var existingObj = _db.Category.FirstOrDefault(u => u.CategoryCode == obj.CategoryCode);
+            var existingObj = await _db.Category.FirstOrDefaultAsync(u => u.CategoryCode == obj.CategoryCode);
             if (existingObj != null)
             {
                 existingObj.CategoryName = obj.CategoryName;
                 existingObj.CategoryDesc = obj.CategoryDesc;
-                _db.SaveChanges();
+                await _db.SaveChangesAsync();
                 return existingObj;
             }
             return new Category();

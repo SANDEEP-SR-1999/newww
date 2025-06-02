@@ -74,15 +74,15 @@ else
         isProcessing = true;
         // Simulate a delay for processing
         await Task.Yield();
-        loadCategories();
+        await loadCategories();
         isProcessing = false;
 
     }
 
-    private void loadCategories()
+    private async Task loadCategories()
     {
-        Thread.Sleep(2000); // It will Delay the Inisilization of the page for 2 seconds
-        categories =_categoryRepository.GetAll();
+        //Thread.Sleep(2000); // It will Delay the Inisilization of the page for 2 seconds
+        categories = await (_categoryRepository.GetAllAsync());
     }
 
 }
