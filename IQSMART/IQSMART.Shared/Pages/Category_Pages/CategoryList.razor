@@ -64,19 +64,31 @@ else
 
 
 @code {
-    private bool isProcessing { get; set; } = false;
+    private bool isProcessing { get; set; } = true;
 
     private IEnumerable<Category> categories { get; set; } = new List<Category>();
 
 
     protected override async Task OnInitializedAsync()
     {
-        isProcessing = true;
-        // Simulate a delay for processing
-        await Task.Yield();
-        await loadCategories();
-        isProcessing = false;
+        // isProcessing = true;
+        // // Simulate a delay for processing
+        // // await Task.Yield();
+        // await loadCategories();
+        // isProcessing = false;
+    }
 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            // Simulate a delay for processing
+            // await Task.Yield();
+            await loadCategories();
+            isProcessing = false;
+            StateHasChanged(); // Ensure the UI updates before loading categories
+        }
+        //return base.OnAfterRenderAsync(firstRender);
     }
 
     private async Task loadCategories()
