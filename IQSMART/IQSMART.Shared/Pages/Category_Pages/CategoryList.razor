@@ -21,7 +21,7 @@ else
         <div class="card-body p-4">
             <div class="row pb-3">
                 <div class="col-12 text-end">
-                    <button class="btn btn-lg btn-secondary" style="width:250px;">Add New Category</button>
+                    <a href="category/create" class="btn btn-lg btn-secondary" style="width:250px;">Add New Category</a>
                 </div>
             </div>
             @if (categories.Any())
@@ -44,7 +44,7 @@ else
                                     <td>@obj.CategoryName</td>
                                     <td>@obj.CategoryDesc</td>
                                     <td>
-                                        <button class="btn btn-primary">Edit</button>
+                                        <a href="@($"category/update/{obj.CategoryCode}")" class="btn btn-primary">Edit</a>
                                         <button class="btn btn-danger">Delete</button>
                                     </td>
                                 </tr>
