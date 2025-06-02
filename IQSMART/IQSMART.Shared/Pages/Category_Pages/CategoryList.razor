@@ -3,7 +3,7 @@
 @if (isProcessing)
 {
     <div class="position-absolute w-75 h-75 d-flex flex-column align-items-center bg-white justify-content-center">
-        <img src="~/images/loading.gif" alt="Loading..." class="img-fluid" style="width: 100px; height: 100px;" />
+        <img src="/_content/IQSMART.Shared/images/loading.gif" alt="loading.." />
     </div>
 }
 else
@@ -30,5 +30,21 @@ else
 
 @code {
     public bool isProcessing { get; set; } = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        isProcessing = true;
+        // Simulate a delay for processing
+        await Task.Delay(2000);
+        loadCategories();
+        isProcessing = false;
+
+    }
+
+    private void loadCategories()
+    {
+        // Logic to load categories goes here
+        // This is just a placeholder for the actual implementation
+    }
 
 }
