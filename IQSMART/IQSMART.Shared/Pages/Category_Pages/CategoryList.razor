@@ -4,9 +4,11 @@
 @inject IJSRuntime _JS
 
 
-<IQSMART.Shared.Shared.BsModal OnModalConfirmation="confirmDelete_Click">
-
-</IQSMART.Shared.Shared.BsModal>
+<BsModal OnModalConfirmation="confirmDelete_Click"
+    ButtonBootstrapStyle="btn-danger"
+    ButtonText="Delete"
+    Title="Are you sure you want to delete this Category?">
+</BsModal>
 
 @if (isProcessing)
 {
