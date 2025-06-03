@@ -1,11 +1,111 @@
 ﻿@page "/category/create"
-@page "/category/update/{id:int}"
+@page "/category/update/{CategoryCode:int}"
+@inject ICategoryRepository _categoryRepository
+@inject NavigationManager _navigationManager
 
+@if (isProcessing)
+{
+    <div class="position-absolute w-75 h-75 d-flex flex-column align-items-center bg-white justify-content-center">
+        <img src="/_content/IQSMART.Shared/images/loading.gif" alt="loading.." />
+    </div>
+}
+else
+{
+    <div class="card shadow border-0 mt-4">
+        <div class="card-header bg-black bg-gradient ml-0 py-3">
+            <div class="row">
+                <div class="col-12 text-center">
+                    <h2 class="text-white">
+                        @(CategoryCode == 0 || CategoryCode == null ? "Create" : "Update") Category
+                    </h2>
+                </div>
+            </div>
+        </div>
 
-<h3>CategoryUpsert</h3>
+        <div class="card-body p-4">
+            <EditForm Model="Category" FormName="CategoryUpsertForm" OnValidSubmit="UpsertCategory">
+                <DataAnnotationsValidator />
+
+                <div class="border p-3 mt-4">
+                    <div class="form-floating py-3 col-12">
+                        <InputText @bind-Value="Category.CategoryName" class="form-control" id="Name" placeholder="Name" />
+                        <label for="Name">
+                            Category Name
+                        </label>
+                        <ValidationMessage for="@(() => Category.CategoryName)" />
+                    </div>
+
+                    <div class="form-floating py-3 col-12">
+                        <InputText @bind-Value="Category.CategoryDesc" class="form-control" id="CategoryDesc" placeholder="CategoryDesc" />
+                        <label for="CategoryDesc">
+                            Category Description
+                        </label>
+                        <ValidationMessage for="@(() => Category.CategoryDesc)" />
+                    </div>
+
+                    <div class="row mt-3">
+                        <div class="col-6 col-md-3">
+                            <button type="submit" class="btn btn-primary form-control" disabled="@isProcessing">
+                                <i class="bi bi-floppy2-fill"></i> Update
+                            </button>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <a href="category" class="btn btn-secondary form-control" disabled="@isProcessing">
+                                <i class="bi bi-arrow-bar-left"></i> Back To List
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+
+            </EditForm>
+        </div>
+    </div>
+}
 
 @code {
     [Parameter]
-    public int? Id { get; set; }
+    public int? CategoryCode { get; set; }
+
+    private bool isProcessing = true;
+
+    [SupplyParameterFromForm]
+    private Category Category { get; set; } = new Category();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+
+            await loadCategory();
+            isProcessing = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task loadCategory()
+    {
+        if (CategoryCode > 0)
+        {
+            Category = await _categoryRepository.GetAsync(CategoryCode.Value);
+        }
+    }
+
+    private async Task UpsertCategory()
+    {
+        isProcessing = true;
+        if (Category.CategoryCode == 0)
+        {
+            //Create
+            await _categoryRepository.CreateAsync(Category);
+        }
+        else
+        {
+            //Update
+            await _categoryRepository.UpdateAsync(Category);
+        }
+        isProcessing = false;
+        _navigationManager.NavigateTo("category");
+    }
 
 }
