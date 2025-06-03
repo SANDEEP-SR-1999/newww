@@ -7,63 +7,56 @@
 
 @if (isProcessing)
 {
-    <div class="position-absolute w-75 h-75 d-flex flex-column align-items-center bg-white justify-content-center">
-        <img src="/_content/IQSMART.Shared/images/loading.gif" alt="loading.." />
+    <div class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-white z-3">
+        <img src="/_content/IQSMART.Shared/images/loading.gif" alt="loading.." style="max-width: 100px;" />
     </div>
 }
 else
 {
-    <div class="card shadow border-0 mt-4">
-        <div class="card-header bg-black bg-gradient ml-0 py-3">
-            <div class="row">
-                <div class="col-12 text-center">
-                    <h2 class="text-white">
-                        @(CategoryCode == 0 || CategoryCode == null ? "Create" : "Update") Category
-                    </h2>
-                </div>
+    <div class="container my-4">
+        <div class="card shadow border-0">
+            <div class="card-header bg-dark text-white text-center py-3">
+                <h2>@(CategoryCode == 0 || CategoryCode == null ? "Create" : "Update") Category</h2>
             </div>
-        </div>
 
-        <div class="card-body p-4">
-            <EditForm Model="Category" FormName="CategoryUpsertForm" OnValidSubmit="UpsertCategory">
-                <DataAnnotationsValidator />
+            <div class="card-body">
+                <EditForm Model="Category" OnValidSubmit="UpsertCategory">
+                    <DataAnnotationsValidator />
 
-                <div class="border p-3 mt-4">
-                    <div class="form-floating py-3 col-12">
-                        <InputText @bind-Value="Category.CategoryName" class="form-control" id="Name" placeholder="Name" />
-                        <label for="Name">
-                            Category Name
-                        </label>
-                        <ValidationMessage for="@(() => Category.CategoryName)" />
-                    </div>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <div class="form-floating">
+                                <InputText @bind-Value="Category.CategoryName" class="form-control" id="CategoryName" placeholder="Category Name" />
+                                <label for="CategoryName">Category Name</label>
+                                <ValidationMessage for="@(() => Category.CategoryName)" />
+                            </div>
+                        </div>
 
-                    <div class="form-floating py-3 col-12">
-                        <InputText @bind-Value="Category.CategoryDesc" class="form-control" id="CategoryDesc" placeholder="CategoryDesc" />
-                        <label for="CategoryDesc">
-                            Category Description
-                        </label>
-                        <ValidationMessage for="@(() => Category.CategoryDesc)" />
-                    </div>
+                        <div class="col-12">
+                            <div class="form-floating">
+                                <InputText @bind-Value="Category.CategoryDesc" class="form-control" id="CategoryDesc" placeholder="Category Description" />
+                                <label for="CategoryDesc">Category Description</label>
+                                <ValidationMessage for="@(() => Category.CategoryDesc)" />
+                            </div>
+                        </div>
 
-                    <div class="row mt-3">
-                        <div class="col-6 col-md-3">
-                            <button type="submit" class="btn btn-primary form-control" disabled="@isProcessing">
-                                <i class="bi bi-floppy2-fill"></i> @(CategoryCode == 0 || CategoryCode == null ? "Create" : "Update")
+                        <div class="col-6 col-md-3 mt-3">
+                            <button type="submit" class="btn btn-primary w-100" disabled="@isProcessing">
+                                <i class="bi bi-floppy2-fill me-1"></i> @(CategoryCode == 0 || CategoryCode == null ? "Create" : "Update")
                             </button>
                         </div>
-                        <div class="col-6 col-md-3">
-                            <a href="category" class="btn btn-secondary form-control" disabled="@isProcessing">
-                                <i class="bi bi-arrow-bar-left"></i> Back To List
+                        <div class="col-6 col-md-3 mt-3">
+                            <a href="/category" class="btn btn-secondary w-100" disabled="@isProcessing">
+                                <i class="bi bi-arrow-bar-left me-1"></i> Back To List
                             </a>
                         </div>
                     </div>
-
-                </div>
-
-            </EditForm>
+                </EditForm>
+            </div>
         </div>
     </div>
 }
+
 
 @code {
     [Parameter]
