@@ -1,7 +1,9 @@
 ﻿@page "/category/create"
 @page "/category/update/{CategoryCode:int}"
+
 @inject ICategoryRepository _categoryRepository
 @inject NavigationManager _navigationManager
+@inject IJSRuntime _JS
 
 @if (isProcessing)
 {
@@ -98,11 +100,13 @@ else
         {
             //Create
             await _categoryRepository.CreateAsync(Category);
+            await _JS.ToastrSuccess("Category Created Successfully");
         }
         else
         {
             //Update
             await _categoryRepository.UpdateAsync(Category);
+            await _JS.ToastrSuccess("Category Updated Successfully");
         }
         isProcessing = false;
         _navigationManager.NavigateTo("category");
