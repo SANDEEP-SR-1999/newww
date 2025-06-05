@@ -19,5 +19,8 @@ namespace IQSMART.Shared.Repository.IRepository
         // 🔐 Register and Update via ViewModel
         Task<User> RegisterUserAsync(RegisterModel model);
         Task<User> UpdateFromRegisterModelAsync(RegisterModel model);
+
+        //Login 
+        Task<User?> LoginAsync(string username, string password);
     }
 }
