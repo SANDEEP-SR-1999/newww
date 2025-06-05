@@ -12,6 +12,8 @@ namespace IQSMART.Shared.Data
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
             : base(options) { }
 
+        public DbSet<User> Users { get; set; }
+
         public DbSet<Category> Category { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)

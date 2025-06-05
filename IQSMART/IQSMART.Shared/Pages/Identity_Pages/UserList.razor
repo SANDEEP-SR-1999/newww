@@ -1,0 +1,125 @@
+﻿@page "/user"
+@inject IUserRepository _userRepository
+@inject IJSRuntime _JS
+
+<BsModal OnModalConfirmation="confirmDelete_Click"
+         ButtonBootstrapStyle="btn-danger"
+         ButtonText="Delete"
+         Title="Are you sure you want to delete this user?">
+</BsModal>
+
+@if (isProcessing)
+{
+    <div class="position-absolute w-75 h-75 d-flex flex-column align-items-center bg-white justify-content-center">
+        <img src="/_content/IQSMART.Shared/images/loading.gif" alt="loading.." />
+    </div>
+}
+else
+{
+    <div class="card shadow border-0 mt-4">
+        <div class="card-header bg-black text-white py-3">
+            <div class="row">
+                <div class="col-12 text-center">
+                    <h2>User List</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-body p-4">
+            <div class="row pb-3">
+                <div class="col-12 text-end">
+                    <a href="/register" class="btn btn-lg btn-secondary" style="width:250px;">
+                        <i class="bi bi-plus-square"></i> Add New User
+                    </a>
+                </div>
+            </div>
+
+            @if (users.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered">
+                        <thead>
+                            <tr>
+                                <th>User Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Role</th>
+                                <th>Active</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var user in users)
+                            {
+                                <tr>
+                                    <td>@user.UserName</td>
+                                    <td>@user.email_id</td>
+                                    <td>@user.PhoneNumber</td>
+                                    <td>@user.Role</td>
+                                    <td>@(user.IsActive ? "Yes" : "No")</td>
+                                    <td>
+                                        <a href="@($"/user/update/{user.UserId}")" class="btn btn-primary btn-sm me-2">
+                                            <i class="bi bi-pencil-square"></i> Edit
+                                        </a>
+                                        <button class="btn btn-danger btn-sm" @onclick="() => HandleDelete(user.UserId)">
+                                            <i class="bi bi-trash3"></i> Delete
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <p class="text-center">No users available.</p>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    private bool isProcessing { get; set; } = true;
+    private int DeleteUserId { get; set; }
+    private IEnumerable<User> users = new List<User>();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await LoadUsers();
+            isProcessing = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task LoadUsers()
+    {
+        users = await _userRepository.GetAllAsync();
+    }
+
+    private void HandleDelete(int userId)
+    {
+        DeleteUserId = userId;
+        _JS.InvokeVoidAsync("ShowConfirmationModal");
+    }
+
+    private async Task confirmDelete_Click(bool isConfirmed)
+    {
+        await _JS.InvokeVoidAsync("HideConfirmationModal");
+        if (isConfirmed && DeleteUserId != 0)
+        {
+            isProcessing = true;
+            var result = await _userRepository.DeleteAsync(DeleteUserId);
+            if (result)
+                await _JS.ToastrSuccess("User deleted successfully.");
+            else
+                await _JS.ToastrError("Error encountered while deleting the user.");
+
+            await LoadUsers();
+            isProcessing = false;
+        }
+        DeleteUserId = 0;
+    }
+}
