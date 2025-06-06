@@ -1,4 +1,4 @@
-﻿using IQSMART.Services;
+﻿
 using IQSMART.Shared.Data;
 using IQSMART.Shared.Repository;
 using IQSMART.Shared.Repository.IRepository;
@@ -27,7 +27,6 @@ namespace IQSMART
 
 
             // Add device-specific services used by the IQSMART.Shared project
-            builder.Services.AddSingleton<IFormFactor, FormFactor>();
             builder.Services.AddScoped<IUserRepository, UserRepository>();
             builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
             builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
