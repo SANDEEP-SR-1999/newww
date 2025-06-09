@@ -1,4 +1,6 @@
 ﻿@page "/login"
+
+@inject AuthenticationStateProvider AuthStateProvider
 @inject IUserRepository _userRepository
 @inject NavigationManager _nav
 @inject IJSRuntime _js
@@ -39,13 +41,13 @@
         var user = await _userRepository.LoginAsync(LoginModel.UserName, LoginModel.Password);
         if (user != null)
         {
-            // Store user info in local state (or session, or use ProtectedStorage)
-            await _js.ToastrSuccess("Login successful!");
-            _nav.NavigateTo("/category");
+            ((CustomAuthStateProvider)AuthStateProvider).MarkUserAsAuthenticated(user.UserName, user.Role.ToString());
+            await _js.InvokeVoidAsync("toastr.success", "Login successful!");
+            _nav.NavigateTo("/");
         }
         else
         {
-            await _js.ToastrError("Invalid credentials");
+            await _js.InvokeVoidAsync("toastr.error", "Invalid credentials");
         }
     }
 }

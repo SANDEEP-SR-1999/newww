@@ -1,0 +1,40 @@
+﻿using Microsoft.AspNetCore.Components.Authorization;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Security.Claims;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace IQSMART.Shared.Authentication
+{
+    public class CustomAuthStateProvider : AuthenticationStateProvider
+    {
+        private ClaimsPrincipal _anonymous = new ClaimsPrincipal(new ClaimsIdentity());
+
+        private ClaimsPrincipal _currentUser;
+
+        public override Task<AuthenticationState> GetAuthenticationStateAsync()
+        {
+            return Task.FromResult(new AuthenticationState(_currentUser ?? _anonymous));
+        }
+
+        public void MarkUserAsAuthenticated(string userName, string role)
+        {
+            var identity = new ClaimsIdentity(new[]
+            {
+            new Claim(ClaimTypes.Name, userName),
+            new Claim(ClaimTypes.Role, role)
+        }, "apiauth_type");
+
+            _currentUser = new ClaimsPrincipal(identity);
+            NotifyAuthenticationStateChanged(GetAuthenticationStateAsync());
+        }
+
+        public void MarkUserAsLoggedOut()
+        {
+            _currentUser = _anonymous;
+            NotifyAuthenticationStateChanged(GetAuthenticationStateAsync());
+        }
+    }
+}

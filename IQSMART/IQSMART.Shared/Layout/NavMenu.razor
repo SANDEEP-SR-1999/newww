@@ -1,101 +1,56 @@
-﻿<div class="top-row ps-3 navbar navbar-dark">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="">IQSMART</a>
-    </div>
-</div>
-
-<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
-
-@* <div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()"> *@
-<div class="nav-scrollable">
+﻿<div class="nav-scrollable">
     <nav class="flex-column">
+
         <div class="nav-item px-3">
             <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
                 <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
             </NavLink>
         </div>
 
-        <!-- Master Menu -->
-        <div class="nav-item px-3">
-            <a class="nav-link collapsed" data-bs-toggle="collapse" href="#masterSubMenu" role="button" aria-expanded="false" aria-controls="masterSubMenu">
-                Master
-            </a>
-
-            <div class="collapse" id="masterSubMenu">
-                <!-- Admin Submenu -->
-                <div class="ps-3">
-                    <a class="nav-link collapsed" data-bs-toggle="collapse" href="#adminSubMenu" role="button" aria-expanded="false" aria-controls="adminSubMenu">
-                        Admin
+        <AuthorizeView Roles="Administrator,ERPAdmin,User">
+            <Authorized>
+                <div class="nav-item px-3">
+                    <a class="nav-link collapsed" data-bs-toggle="collapse" href="#masterSubMenu">
+                        Master
                     </a>
-                    <div class="collapse" id="adminSubMenu">
+                    <div class="collapse" id="masterSubMenu">
+                        <!-- Admin -->
                         <div class="ps-3">
-                            <NavLink class="nav-link" href="user">
-                                Users
-                            </NavLink>
-                            <NavLink class="nav-link" href="/">
-                                User Rights
-                            </NavLink>
+                            <a class="nav-link collapsed" data-bs-toggle="collapse" href="#adminSubMenu">
+                                Admin
+                            </a>
+                            <div class="collapse" id="adminSubMenu">
+                                <div class="ps-3">
+                                    <NavLink class="nav-link" href="user">Users</NavLink>
+                                    <NavLink class="nav-link" href="/">User Rights</NavLink>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Inventory -->
+                        <div class="ps-3">
+                            <a class="nav-link collapsed" data-bs-toggle="collapse" href="#inventorySubMenu">
+                                Inventory
+                            </a>
+                            <div class="collapse" id="inventorySubMenu">
+                                <NavLink class="nav-link" href="category">Category</NavLink>
+                                <NavLink class="nav-link" href="uom">Unit Of Measurement</NavLink>
+                                <NavLink class="nav-link" href="items">Item-Master</NavLink>
+                            </div>
+                        </div>
+
+                        <!-- General -->
+                        <div class="ps-3">
+                            <a class="nav-link collapsed" data-bs-toggle="collapse" href="#generalSubMenu">
+                                General
+                            </a>
+                            <div class="collapse" id="generalSubMenu">
+                                <NavLink class="nav-link" href="locations">Locations</NavLink>
+                            </div>
                         </div>
                     </div>
                 </div>
-
-                <!-- Inventory Submenu -->
-                <div class="ps-3">
-                    <a class="nav-link collapsed" data-bs-toggle="collapse" href="#inventorySubMenu" role="button" aria-expanded="false" aria-controls="inventorySubMenu">
-                        Inventory
-                    </a>
-                    <div class="collapse" id="inventorySubMenu">
-
-                        <div class="nav-item px-3">
-                            <NavLink class="nav-link" href="category" Match="NavLinkMatch.All">
-                                Category
-                            </NavLink>
-                        </div>
-
-                        <div class="nav-item px-3">
-                            <NavLink class="nav-link" href="uom" Match="NavLinkMatch.All">
-                                Unit Of Measurement
-                            </NavLink>
-                        </div>
-
-                        <div class="ps-3">
-                            <NavLink class="nav-link" href="items">
-                                Item-Master
-                            </NavLink>
-                            @* <NavLink class="nav-link" href="item-groups">
-                                Item Groups
-                            </NavLink> *@
-                        </div>
-                    </div>
-                </div>
-
-                <!-- General Submenu -->
-                <div class="ps-3">
-                    <a class="nav-link collapsed" data-bs-toggle="collapse" href="#generalSubMenu" role="button" aria-expanded="false" aria-controls="generalSubMenu">
-                        General
-                    </a>
-                    <div class="collapse" id="generalSubMenu">
-                        <div class="ps-3">
-
-                            <NavLink class="nav-link" href="locations">
-                                Locations
-                            </NavLink>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="login" Match="NavLinkMatch.All">
-                 Login
-            </NavLink>
-        </div>
-
-
-
-
+            </Authorized>
+        </AuthorizeView>
     </nav>
 </div>
-

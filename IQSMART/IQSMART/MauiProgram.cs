@@ -1,8 +1,10 @@
 ﻿
+using IQSMART.Shared.Authentication;
 using IQSMART.Shared.Data;
 using IQSMART.Shared.Repository;
 using IQSMART.Shared.Repository.IRepository;
 using IQSMART.Shared.Services;
+using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -27,6 +29,9 @@ namespace IQSMART
 
 
             // Add device-specific services used by the IQSMART.Shared project
+            builder.Services.AddAuthorizationCore();
+            builder.Services.AddScoped<AuthenticationStateProvider, CustomAuthStateProvider>();
+
             builder.Services.AddScoped<IUserRepository, UserRepository>();
             builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
             builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();

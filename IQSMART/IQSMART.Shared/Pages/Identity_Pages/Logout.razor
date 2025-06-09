@@ -1,0 +1,30 @@
+﻿@page "/logout"
+@inject AuthenticationStateProvider AuthStateProvider
+@inject NavigationManager _nav
+
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body flex-column">
+                <div class="text-center">
+                    <img src="/_content/IQSMART.Shared/images/logout.jpg" style="max-height: 5rem;" />
+                </div>
+                <div class="text-center mt-2">
+                    <span class="text-danger fw-bolder">
+                        You have successfully logged out.
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        ((CustomAuthStateProvider)AuthStateProvider).MarkUserAsLoggedOut();
+        _nav.NavigateTo("/login", true);
+    }
+}
+
