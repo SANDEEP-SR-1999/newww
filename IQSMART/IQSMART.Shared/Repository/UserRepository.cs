@@ -51,6 +51,13 @@ namespace IQSMART.Shared.Repository
             return await _db.Users.ToListAsync();
         }
 
+        public async Task<User?> GetUserByEmailAndUsernameAsync(string email, string username)
+        {
+            return await _db.Users
+                .FirstOrDefaultAsync(u => u.email_id  == email && u.UserName == username);
+        }
+
+
         public async Task<User> UpdateAsync(User obj)
         {
             var existingUser = await _db.Users.FirstOrDefaultAsync(u => u.UserId == obj.UserId);

@@ -17,6 +17,9 @@ namespace IQSMART.Shared.Repository.IRepository
         Task<IEnumerable<User>> GetAllAsync();
 
         // 🔐 Register and Update via ViewModel
+        Task<User?> GetUserByEmailAndUsernameAsync(string email, string username);
+
+
         Task<User> RegisterUserAsync(RegisterModel model);
         Task<User> UpdateFromRegisterModelAsync(RegisterModel model);
 

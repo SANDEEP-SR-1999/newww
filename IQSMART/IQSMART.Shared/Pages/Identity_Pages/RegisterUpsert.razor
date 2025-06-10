@@ -125,8 +125,20 @@ else
     {
         isProcessing = true;
 
+        // Only check for duplicate on new registration
         if (RegisterModel.UserId == 0)
         {
+            // Check if a user already exists with same username and email
+            var existingUser = await _userRepository.GetUserByEmailAndUsernameAsync(
+                RegisterModel.Email_Id, RegisterModel.UserName);
+
+            if (existingUser != null)
+            {
+                await _JS.ToastrWarning("User with the same username and email already exists.");
+                isProcessing = false;
+                return;
+            }
+
             await _userRepository.RegisterUserAsync(RegisterModel);
             await _JS.ToastrSuccess("User registered successfully.");
         }
@@ -139,4 +151,6 @@ else
         isProcessing = false;
         _navigationManager.NavigateTo("/user");
     }
+
+
 }
