@@ -1,13 +1,12 @@
 ﻿@page "/category"
-@inject ICategoryRepository _categoryRepository
 
+@inject IUnitOfWork _unitOfWork
 @inject IJSRuntime _JS
 
-
 <BsModal OnModalConfirmation="confirmDelete_Click"
-    ButtonBootstrapStyle="btn-danger"
-    ButtonText="Delete"
-    Title="Are you sure you want to delete this Category?">
+         ButtonBootstrapStyle="btn-danger"
+         ButtonText="Delete"
+         Title="Are you sure you want to delete this Category?">
 </BsModal>
 
 @if (isProcessing)
@@ -57,7 +56,7 @@ else
                                         <a href="@($"category/update/{obj.CategoryCode}")" class="btn btn-primary">
                                             <i class="bi bi-pencil-square"></i> Edit
                                         </a>
-                                        <button class="btn btn-danger" @onclick="()=>HandleDelete(obj.CategoryCode)">
+                                        <button class="btn btn-danger" @onclick="() => HandleDelete(obj.CategoryCode)">
                                             <i class="bi bi-trash3"></i> Delete
                                         </button>
                                     </td>
@@ -77,40 +76,25 @@ else
 
 
 
+
 @code {
     private bool isProcessing { get; set; } = true;
-
     private int DeleteCategoryID { get; set; } = 0;
-
     private IEnumerable<Category> categories { get; set; } = new List<Category>();
-
-
-    protected override async Task OnInitializedAsync()
-    {
-        // isProcessing = true;
-        // // Simulate a delay for processing
-        // // await Task.Yield();
-        // await loadCategories();
-        // isProcessing = false;
-    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
         {
-            // Simulate a delay for processing
-            // await Task.Yield();
             await loadCategories();
             isProcessing = false;
-            StateHasChanged(); // Ensure the UI updates before loading categories
+            StateHasChanged();
         }
-        //return base.OnAfterRenderAsync(firstRender);
     }
 
     private async Task loadCategories()
     {
-        //Thread.Sleep(2000); // It will Delay the Inisilization of the page for 2 seconds
-        categories = await (_categoryRepository.GetAllAsync());
+        categories = await _unitOfWork.Categories.GetAllAsync();
     }
 
     private void HandleDelete(int id)
@@ -121,21 +105,28 @@ else
 
     private async Task confirmDelete_Click(bool isConfirmed)
     {
-        isProcessing = true;
         await _JS.InvokeVoidAsync("HideConfirmationModal");
+
         if (isConfirmed && DeleteCategoryID != 0)
         {
-            var result = await _categoryRepository.DeleteAsync(DeleteCategoryID);
-            if (result)
-                _JS?.ToastrSuccess("Category Delete successfully.");
+            isProcessing = true;
+
+            var deleted = await _unitOfWork.Categories.DeleteAsync(DeleteCategoryID);
+            if (deleted)
+            {
+                await _unitOfWork.SaveAsync();
+                await _JS.ToastrSuccess("Category deleted successfully.");
+            }
             else
-                _JS?.ToastrError("Error Encountered While Deleting");
+            {
+                await _JS.ToastrError("Error encountered while deleting category.");
+            }
 
             await loadCategories();
-
+            isProcessing = false;
         }
-        DeleteCategoryID = 0;
-        isProcessing = false;
 
+        DeleteCategoryID = 0;
     }
 }
+

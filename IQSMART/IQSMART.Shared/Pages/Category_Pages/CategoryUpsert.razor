@@ -1,7 +1,7 @@
 ﻿@page "/category/create"
 @page "/category/update/{CategoryCode:int}"
 
-@inject ICategoryRepository _categoryRepository
+@inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
 @inject IJSRuntime _JS
 
@@ -64,45 +64,48 @@ else
 
     private bool isProcessing = true;
 
-    [SupplyParameterFromForm]
     private Category Category { get; set; } = new Category();
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
         {
-
-            await loadCategory();
+            await LoadCategory();
             isProcessing = false;
             StateHasChanged();
         }
     }
 
-    private async Task loadCategory()
+    private async Task LoadCategory()
     {
         if (CategoryCode > 0)
         {
-            Category = await _categoryRepository.GetAsync(CategoryCode.Value);
+            var existing = await _unitOfWork.Categories.GetAsync(CategoryCode.Value);
+            if (existing != null)
+            {
+                Category = existing;
+            }
         }
     }
 
     private async Task UpsertCategory()
     {
         isProcessing = true;
+
         if (Category.CategoryCode == 0)
         {
-            //Create
-            await _categoryRepository.CreateAsync(Category);
+            await _unitOfWork.Categories.CreateAsync(Category);
+            await _unitOfWork.SaveAsync();
             await _JS.ToastrSuccess("Category Created Successfully");
         }
         else
         {
-            //Update
-            await _categoryRepository.UpdateAsync(Category);
+            await _unitOfWork.Categories.UpdateAsync(Category);
+            await _unitOfWork.SaveAsync();
             await _JS.ToastrSuccess("Category Updated Successfully");
         }
-        isProcessing = false;
-        _navigationManager.NavigateTo("category");
-    }
 
+        isProcessing = false;
+        _navigationManager.NavigateTo("/category");
+    }
 }

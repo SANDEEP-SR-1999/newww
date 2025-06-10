@@ -1,5 +1,5 @@
 ﻿@page "/user"
-@inject IUserRepository _userRepository
+@inject IUnitOfWork _unitOfWork
 @inject IJSRuntime _JS
 
 <BsModal OnModalConfirmation="confirmDelete_Click"
@@ -96,7 +96,7 @@ else
 
     private async Task LoadUsers()
     {
-        users = await _userRepository.GetAllAsync();
+        users = await _unitOfWork.Users.GetAllAsync();
     }
 
     private void HandleDelete(int userId)
@@ -108,18 +108,26 @@ else
     private async Task confirmDelete_Click(bool isConfirmed)
     {
         await _JS.InvokeVoidAsync("HideConfirmationModal");
+
         if (isConfirmed && DeleteUserId != 0)
         {
             isProcessing = true;
-            var result = await _userRepository.DeleteAsync(DeleteUserId);
+
+            var result = await _unitOfWork.Users.DeleteAsync(DeleteUserId);
             if (result)
+            {
+                await _unitOfWork.SaveAsync();
                 await _JS.ToastrSuccess("User deleted successfully.");
+            }
             else
+            {
                 await _JS.ToastrError("Error encountered while deleting the user.");
+            }
 
             await LoadUsers();
             isProcessing = false;
         }
+
         DeleteUserId = 0;
     }
 }

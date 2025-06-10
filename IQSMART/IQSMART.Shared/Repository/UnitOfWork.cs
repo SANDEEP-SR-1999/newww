@@ -1,0 +1,38 @@
+﻿using IQSMART.Shared.Data;
+using IQSMART.Shared.Repository.IRepository;
+using Microsoft.AspNetCore.Identity;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace IQSMART.Shared.Repository
+{
+    public class UnitOfWork : IUnitOfWork
+    {
+        private readonly ApplicationDbContext _db;
+
+        public IUserRepository Users { get; private set; }
+        public ICategoryRepository Categories { get; private set; }
+
+        public UnitOfWork(ApplicationDbContext db, IPasswordHasher<User> passwordHasher)
+        {
+            _db = db;
+            Users = new UserRepository(db, passwordHasher);
+            Categories = new CategoryRepository(db);
+        }
+
+        public async Task<int> SaveAsync()
+        {
+            return await _db.SaveChangesAsync();
+        }
+
+        public void Dispose()
+        {
+            _db.Dispose();
+        }
+    }
+
+
+}

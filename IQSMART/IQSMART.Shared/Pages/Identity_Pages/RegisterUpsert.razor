@@ -4,6 +4,7 @@
 
 
 @inject IUserRepository _userRepository
+@inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
 @inject IJSRuntime _JS
 
@@ -124,22 +125,18 @@ else
     private async Task UpsertUser()
     {
         isProcessing = true;
-
-        // Only check for duplicate on new registration
         if (RegisterModel.UserId == 0)
         {
-            // Check if a user already exists with same username and email
-            var existingUser = await _userRepository.GetUserByEmailAndUsernameAsync(
-                RegisterModel.Email_Id, RegisterModel.UserName);
-
-            if (existingUser != null)
+            var existing = await _unitOfWork.Users.GetUserByEmailAndUsernameAsync(RegisterModel.UserName);
+            if (existing != null)
             {
-                await _JS.ToastrWarning("User with the same username and email already exists.");
+                await _JS.ToastrError("User already exists.");
                 isProcessing = false;
                 return;
+
             }
 
-            await _userRepository.RegisterUserAsync(RegisterModel);
+            await _unitOfWork.Users.RegisterUserAsync(RegisterModel);
             await _JS.ToastrSuccess("User registered successfully.");
         }
         else
@@ -148,9 +145,11 @@ else
             await _JS.ToastrSuccess("User updated successfully.");
         }
 
+        await _unitOfWork.SaveAsync();
         isProcessing = false;
         _navigationManager.NavigateTo("/user");
     }
+
 
 
 }

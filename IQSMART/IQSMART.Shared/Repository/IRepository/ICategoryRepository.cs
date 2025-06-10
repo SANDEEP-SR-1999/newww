@@ -7,12 +7,9 @@ using System.Threading.Tasks;
 
 namespace IQSMART.Shared.Repository.IRepository
 {
-    public interface ICategoryRepository
+    public interface ICategoryRepository : IRepository<Category>
     {
-        public Task<Category> CreateAsync(Category obj);
-        public Task<Category> UpdateAsync(Category obj);
-        public Task<bool> DeleteAsync(int CategoryCode);
-        public Task<Category> GetAsync(int CategoryCode);
-        public Task<IEnumerable<Category>> GetAllAsync();
+        Task<bool> ExistsByNameAsync(string categoryName, int? excludeId = null);
     }
+
 }
