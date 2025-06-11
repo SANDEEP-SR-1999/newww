@@ -15,5 +15,11 @@ namespace IQSMART.Shared.Data
         [Required(ErrorMessage = "Category Name is required")]
         public string CategoryName { get; set; }
         public string? CategoryDesc { get; set; }
+
+        public string? CreatedBy { get; set; }
+        public DateTime? CreatedDate { get; set; }
+
+        public string? ModifiedBy { get; set; }
+        public DateTime? ModifiedDate { get; set; }
     }
 }

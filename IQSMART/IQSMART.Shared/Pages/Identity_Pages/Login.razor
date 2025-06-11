@@ -28,7 +28,6 @@ else
                              style="max-width: 80%; max-height: 80%; object-fit: contain;" />
                     </div>
 
-
                     <!-- Right side - form -->
                     <div class="col-md-6 p-5">
                         <h3 class="text-center mb-4 text-primary">Welcome Back</h3>
@@ -46,6 +45,12 @@ else
                         </div>
 
                         <button class="btn btn-primary w-100" type="submit">Login</button>
+
+                        <!-- Register link -->
+                        <div class="text-center mt-3">
+                            <span>Don't have an account?</span>
+                            <a href="/register" class="text-decoration-none text-primary fw-semibold"> Register here</a>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -60,7 +65,6 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        //await Task.Delay(500); // Optional: simulate server latency
         isProcessing = false;
     }
 
