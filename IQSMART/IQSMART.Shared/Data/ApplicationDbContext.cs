@@ -23,17 +23,16 @@ namespace IQSMART.Shared.Data
             builder.Entity<Category>().ToTable("Category");
 
             builder.Entity<Category>().HasData(
-                new Category { CategoryCode = 1, CategoryName = "RAW MATERIAL", CategoryDesc = "Basic materials used to produce goods, finished products, energy, or intermediate materials." },
-                new Category { CategoryCode = 2, CategoryName = "COMPONENT", CategoryDesc = "Individual parts or elements that are combined to form a complete product." },
-                new Category { CategoryCode = 3, CategoryName = "ASSEMBLY", CategoryDesc = "The process of combining various components to create a finished product." },
-                new Category { CategoryCode = 4, CategoryName = "CUTTING TOOLS", CategoryDesc = "Tools used to remove material from a workpiece to achieve the desired shape, size, and surface finish." },
-                new Category { CategoryCode = 5, CategoryName = "GAUGES & INSTRUMENTS", CategoryDesc = "Devices used to make measurements or display dimensional information." },
-                new Category { CategoryCode = 6, CategoryName = "FIXTURES", CategoryDesc = "Devices used to securely hold a workpiece in place during manufacturing processes." },
-                new Category { CategoryCode = 7, CategoryName = "SUB-ASSEMBLY", CategoryDesc = "A group of components assembled together to form a part of a larger assembly." },
-                new Category { CategoryCode = 8, CategoryName = "SEMI-FINISHED GOODS", CategoryDesc = "Goods that have undergone some processing and are used as inputs in the production of finished goods." },
-                new Category { CategoryCode = 9, CategoryName = "FINISHED GOODS", CategoryDesc = "Goods that have completed the manufacturing process but have not yet been sold or distributed to the end user." },
-                new Category { CategoryCode = 10, CategoryName = "BOUGHTOUT ITEMS", CategoryDesc = "Items purchased from external suppliers rather than manufactured in-house." }
-            );
+            new Category { CategoryCode = 1, CategoryName = "RAW MATERIAL", CategoryDesc = "Basic unprocessed materials used in the manufacturing of products.", IsSystemDefined = true },
+            new Category { CategoryCode = 2, CategoryName = "COMPONENT", CategoryDesc = "Individual parts or elements that make up a final product or assembly.", IsSystemDefined = true },
+            new Category { CategoryCode = 3, CategoryName = "ASSEMBLY", CategoryDesc = "A group of components put together to form a complete unit or system." , IsSystemDefined = true },
+            new Category { CategoryCode = 4, CategoryName = "CUTTING TOOLS", CategoryDesc = "Tools used to remove material from a workpiece through cutting operations." , IsSystemDefined = true },
+            new Category { CategoryCode = 5, CategoryName = "GAUGES & INSTRUMENTS", CategoryDesc = "Devices used for measuring, inspecting, or testing during production." , IsSystemDefined = true },
+            new Category { CategoryCode = 6, CategoryName = "FIXTURES", CategoryDesc = "Custom supports or holders used to securely position workpieces during manufacturing." , IsSystemDefined = true },
+            new Category { CategoryCode = 7, CategoryName = "SUB-ASSEMBLY", CategoryDesc = "An assembled unit that is part of a larger final assembly." , IsSystemDefined = true },
+            new Category { CategoryCode = 8, CategoryName = "SEMI-FINISHED GOODS", CategoryDesc = "Partially completed products that require further processing before becoming final goods." , IsSystemDefined = true },
+            new Category { CategoryCode = 9, CategoryName = "BOUGHTOUT ITEMS", CategoryDesc = "Standard items purchased from vendors and used directly in production or assembly." , IsSystemDefined = true }
+        );
         }
 
     }

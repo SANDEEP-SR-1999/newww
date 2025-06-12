@@ -13,8 +13,13 @@ namespace IQSMART.Shared.Data
         public int CategoryCode { get; set; }
 
         [Required(ErrorMessage = "Category Name is required")]
+        [StringLength(100)]
         public string CategoryName { get; set; }
+
+        [StringLength(250)]
         public string? CategoryDesc { get; set; }
+
+        public bool IsSystemDefined { get; set; } = false;
 
         public string? CreatedBy { get; set; }
         public DateTime? CreatedDate { get; set; }

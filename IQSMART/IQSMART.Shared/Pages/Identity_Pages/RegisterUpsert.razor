@@ -29,25 +29,36 @@ else
 
                     <div class="row g-3">
                         <!-- User Name -->
+                        <!-- User Name -->
                         <div class="col-12 col-md-6">
                             <label class="form-label">User Name</label>
-                            <InputText @bind-Value="RegisterModel.UserName" class="form-control" placeholder="Enter User Name" />
+                            <TrimmedInputText @bind-Value="RegisterModel.UserName"
+                                              CssClass="form-control"
+                                              Placeholder="Enter User Name"
+                                              Id="UserName" />
                             <ValidationMessage For="@(() => RegisterModel.UserName)" />
                         </div>
 
                         <!-- Email -->
                         <div class="col-12 col-md-6">
                             <label class="form-label">Email</label>
-                            <InputText @bind-Value="RegisterModel.Email_Id" class="form-control" placeholder="Enter Email" />
+                            <TrimmedInputText @bind-Value="RegisterModel.Email_Id"
+                                              CssClass="form-control"
+                                              Placeholder="Enter Email"
+                                              Id="Email" />
                             <ValidationMessage For="@(() => RegisterModel.Email_Id)" />
                         </div>
 
                         <!-- Phone Number -->
                         <div class="col-12 col-md-6">
                             <label class="form-label">Phone Number</label>
-                            <InputText @bind-Value="RegisterModel.PhoneNumber" class="form-control" placeholder="Enter Phone Number" />
+                            <TrimmedInputText @bind-Value="RegisterModel.PhoneNumber"
+                                              CssClass="form-control"
+                                              Placeholder="Enter Phone Number"
+                                              Id="PhoneNumber" />
                             <ValidationMessage For="@(() => RegisterModel.PhoneNumber)" />
                         </div>
+
 
                         <!-- Role -->
                         <div class="col-12 col-md-6">
@@ -65,16 +76,25 @@ else
                         <!-- Password -->
                         <div class="col-12 col-md-6">
                             <label class="form-label">Password</label>
-                            <InputText @bind-Value="RegisterModel.UserPassword" type="password" class="form-control" placeholder="Enter Password" />
+                            <TrimmedInputText @bind-Value="RegisterModel.UserPassword"
+                                              type="password"
+                                              CssClass="form-control"
+                                              Placeholder="Enter Password"
+                                              Id="UserPassword" />
                             <ValidationMessage For="@(() => RegisterModel.UserPassword)" />
                         </div>
 
                         <!-- Confirm Password -->
                         <div class="col-12 col-md-6">
                             <label class="form-label">Confirm Password</label>
-                            <InputText @bind-Value="RegisterModel.ConfirmPassword" type="password" class="form-control" placeholder="Confirm Password" />
+                            <TrimmedInputText @bind-Value="RegisterModel.ConfirmPassword"
+                                              type="password"
+                                              CssClass="form-control"
+                                              Placeholder="Confirm Password"
+                                              Id="ConfirmPassword" />
                             <ValidationMessage For="@(() => RegisterModel.ConfirmPassword)" />
                         </div>
+
 
                         <!-- Buttons -->
                         <div class="col-6 col-md-3 mt-3">
