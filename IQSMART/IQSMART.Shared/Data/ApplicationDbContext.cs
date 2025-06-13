@@ -13,9 +13,9 @@ namespace IQSMART.Shared.Data
             : base(options) { }
 
         public DbSet<User> Users { get; set; }
-
         public DbSet<Category> Category { get; set; }
         public DbSet<UOM> UOM { get; set; }
+        public DbSet<State> State { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -26,13 +26,13 @@ namespace IQSMART.Shared.Data
             builder.Entity<Category>().HasData(
             new Category { CategoryCode = 1, CategoryName = "RAW MATERIAL", CategoryDesc = "Basic unprocessed materials used in the manufacturing of products.", IsSystemDefined = true },
             new Category { CategoryCode = 2, CategoryName = "COMPONENT", CategoryDesc = "Individual parts or elements that make up a final product or assembly.", IsSystemDefined = true },
-            new Category { CategoryCode = 3, CategoryName = "ASSEMBLY", CategoryDesc = "A group of components put together to form a complete unit or system." , IsSystemDefined = true },
-            new Category { CategoryCode = 4, CategoryName = "CUTTING TOOLS", CategoryDesc = "Tools used to remove material from a workpiece through cutting operations." , IsSystemDefined = true },
-            new Category { CategoryCode = 5, CategoryName = "GAUGES & INSTRUMENTS", CategoryDesc = "Devices used for measuring, inspecting, or testing during production." , IsSystemDefined = true },
-            new Category { CategoryCode = 6, CategoryName = "FIXTURES", CategoryDesc = "Custom supports or holders used to securely position workpieces during manufacturing." , IsSystemDefined = true },
-            new Category { CategoryCode = 7, CategoryName = "SUB-ASSEMBLY", CategoryDesc = "An assembled unit that is part of a larger final assembly." , IsSystemDefined = true },
-            new Category { CategoryCode = 8, CategoryName = "SEMI-FINISHED GOODS", CategoryDesc = "Partially completed products that require further processing before becoming final goods." , IsSystemDefined = true },
-            new Category { CategoryCode = 9, CategoryName = "BOUGHTOUT ITEMS", CategoryDesc = "Standard items purchased from vendors and used directly in production or assembly." , IsSystemDefined = true }
+            new Category { CategoryCode = 3, CategoryName = "ASSEMBLY", CategoryDesc = "A group of components put together to form a complete unit or system.", IsSystemDefined = true },
+            new Category { CategoryCode = 4, CategoryName = "CUTTING TOOLS", CategoryDesc = "Tools used to remove material from a workpiece through cutting operations.", IsSystemDefined = true },
+            new Category { CategoryCode = 5, CategoryName = "GAUGES & INSTRUMENTS", CategoryDesc = "Devices used for measuring, inspecting, or testing during production.", IsSystemDefined = true },
+            new Category { CategoryCode = 6, CategoryName = "FIXTURES", CategoryDesc = "Custom supports or holders used to securely position workpieces during manufacturing.", IsSystemDefined = true },
+            new Category { CategoryCode = 7, CategoryName = "SUB-ASSEMBLY", CategoryDesc = "An assembled unit that is part of a larger final assembly.", IsSystemDefined = true },
+            new Category { CategoryCode = 8, CategoryName = "SEMI-FINISHED GOODS", CategoryDesc = "Partially completed products that require further processing before becoming final goods.", IsSystemDefined = true },
+            new Category { CategoryCode = 9, CategoryName = "BOUGHTOUT ITEMS", CategoryDesc = "Standard items purchased from vendors and used directly in production or assembly.", IsSystemDefined = true }
         );
 
             builder.Entity<UOM>().ToTable("UOM");
@@ -88,6 +88,51 @@ namespace IQSMART.Shared.Data
                 new UOM { UnitCode = "HRS", UnitDescription = "HOURS", IsSystemDefined = true },
                 new UOM { UnitCode = "SCM", UnitDescription = "Square Centimeter", IsSystemDefined = true }
             );
+            builder.Entity<State>().ToTable("State");
+
+            builder.Entity<State>().HasData(
+                new State { StateId = 1, StateCode = 1, StateName = "JAMMU AND KASHMIR", IsSystemDefined = true },
+                new State { StateId = 2, StateCode = 2, StateName = "HIMACHAL PRADESH", IsSystemDefined = true },
+                new State { StateId = 3, StateCode = 3, StateName = "PUNJAB" , IsSystemDefined = true },
+                new State { StateId = 4, StateCode = 4, StateName = "CHANDIGARH" , IsSystemDefined = true },
+                new State { StateId = 5, StateCode = 5, StateName = "UTTARAKHAND" , IsSystemDefined = true },
+                new State { StateId = 6, StateCode = 6, StateName = "HARYANA" , IsSystemDefined = true },
+                new State { StateId = 7, StateCode = 7, StateName = "DELHI" , IsSystemDefined = true },
+                new State { StateId = 8, StateCode = 8, StateName = "RAJASTHAN" , IsSystemDefined = true },
+                new State { StateId = 9, StateCode = 9, StateName = "UTTAR PRADESH" , IsSystemDefined = true },
+                new State { StateId = 10, StateCode = 10, StateName = "BIHAR" , IsSystemDefined = true },
+                new State { StateId = 11, StateCode = 11, StateName = "SIKKIM" , IsSystemDefined = true },
+                new State { StateId = 12, StateCode = 12, StateName = "ARUNACHAL PRADESH" , IsSystemDefined = true },
+                new State { StateId = 13, StateCode = 13, StateName = "NAGALAND" , IsSystemDefined = true },
+                new State { StateId = 14, StateCode = 14, StateName = "MANIPUR" , IsSystemDefined = true },
+                new State { StateId = 15, StateCode = 15, StateName = "MIZORAM" , IsSystemDefined = true },
+                new State { StateId = 16, StateCode = 16, StateName = "TRIPURA" , IsSystemDefined = true },
+                new State { StateId = 17, StateCode = 17, StateName = "MEGHALAYA" , IsSystemDefined = true },
+                new State { StateId = 18, StateCode = 18, StateName = "ASSAM" , IsSystemDefined = true },
+                new State { StateId = 19, StateCode = 19, StateName = "WEST BENGAL" , IsSystemDefined = true },
+                new State { StateId = 20, StateCode = 20, StateName = "JHARKHAND" , IsSystemDefined = true },
+                new State { StateId = 21, StateCode = 21, StateName = "ODISHA" , IsSystemDefined = true },
+                new State { StateId = 22, StateCode = 22, StateName = "CHHATTISGARH" , IsSystemDefined = true },
+                new State { StateId = 23, StateCode = 23, StateName = "MADHYA PRADESH" , IsSystemDefined = true },
+                new State { StateId = 24, StateCode = 24, StateName = "GUJARAT" , IsSystemDefined = true },
+                new State { StateId = 25, StateCode = 25, StateName = "DAMAN AND DIU" , IsSystemDefined = true },
+                new State { StateId = 26, StateCode = 26, StateName = "DADRA AND NAGAR HAVELI" , IsSystemDefined = true },
+                new State { StateId = 27, StateCode = 27, StateName = "MAHARASHTRA" , IsSystemDefined = true },
+                new State { StateId = 28, StateCode = 29, StateName = "KARNATAKA" , IsSystemDefined = true },
+                new State { StateId = 29, StateCode = 30, StateName = "GOA" , IsSystemDefined = true },
+                new State { StateId = 30, StateCode = 31, StateName = "LAKSHADWEEP" , IsSystemDefined = true },
+                new State { StateId = 31, StateCode = 32, StateName = "KERALA" , IsSystemDefined = true },
+                new State { StateId = 32, StateCode = 33, StateName = "TAMIL NADU" , IsSystemDefined = true },
+                new State { StateId = 33, StateCode = 34, StateName = "PUDUCHERRY" , IsSystemDefined = true },
+                new State { StateId = 34, StateCode = 35, StateName = "ANDAMAN AND NICOBAR" , IsSystemDefined = true },
+                new State { StateId = 35, StateCode = 36, StateName = "TELANGANA" , IsSystemDefined = true },
+                new State { StateId = 36, StateCode = 37, StateName = "ANDHRA PRADESH" , IsSystemDefined = true },
+                new State { StateId = 37, StateCode = 38, StateName = "LADAKH" , IsSystemDefined = true },
+                new State { StateId = 38, StateCode = 96, StateName = "OTHER COUNTRIES" , IsSystemDefined = true },
+                new State { StateId = 39, StateCode = 97, StateName = "Other Territory" , IsSystemDefined = true },
+                new State { StateId = 40, StateCode = 99, StateName = "OTHER COUNTRIES" }
+            );
+
         }
 
     }

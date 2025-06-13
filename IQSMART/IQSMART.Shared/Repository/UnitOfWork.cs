@@ -17,12 +17,15 @@ namespace IQSMART.Shared.Repository
 
         public IUOMRepository UOMs { get; private set; }
 
+        public IStateRepository States { get; private set; }
+
         public UnitOfWork(ApplicationDbContext db, IPasswordHasher<User> passwordHasher)
         {
             _db = db;
             Users = new UserRepository(db, passwordHasher);
             Categories = new CategoryRepository(db);
             UOMs = new UOMRepository(db);
+            States = new StateRepository(db);
         }
 
         public async Task<int> SaveAsync()

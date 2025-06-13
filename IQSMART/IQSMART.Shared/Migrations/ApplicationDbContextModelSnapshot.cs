@@ -124,6 +124,311 @@ namespace IQSMART.Shared.Migrations
                         });
                 });
 
+            modelBuilder.Entity("IQSMART.Shared.Data.State", b =>
+                {
+                    b.Property<int>("StateId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("StateId"));
+
+                    b.Property<bool>("IsSystemDefined")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("StateCode")
+                        .HasColumnType("int");
+
+                    b.Property<string>("StateName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("StateId");
+
+                    b.ToTable("State", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            StateId = 1,
+                            IsSystemDefined = true,
+                            StateCode = 1,
+                            StateName = "JAMMU AND KASHMIR"
+                        },
+                        new
+                        {
+                            StateId = 2,
+                            IsSystemDefined = true,
+                            StateCode = 2,
+                            StateName = "HIMACHAL PRADESH"
+                        },
+                        new
+                        {
+                            StateId = 3,
+                            IsSystemDefined = true,
+                            StateCode = 3,
+                            StateName = "PUNJAB"
+                        },
+                        new
+                        {
+                            StateId = 4,
+                            IsSystemDefined = true,
+                            StateCode = 4,
+                            StateName = "CHANDIGARH"
+                        },
+                        new
+                        {
+                            StateId = 5,
+                            IsSystemDefined = true,
+                            StateCode = 5,
+                            StateName = "UTTARAKHAND"
+                        },
+                        new
+                        {
+                            StateId = 6,
+                            IsSystemDefined = true,
+                            StateCode = 6,
+                            StateName = "HARYANA"
+                        },
+                        new
+                        {
+                            StateId = 7,
+                            IsSystemDefined = true,
+                            StateCode = 7,
+                            StateName = "DELHI"
+                        },
+                        new
+                        {
+                            StateId = 8,
+                            IsSystemDefined = true,
+                            StateCode = 8,
+                            StateName = "RAJASTHAN"
+                        },
+                        new
+                        {
+                            StateId = 9,
+                            IsSystemDefined = true,
+                            StateCode = 9,
+                            StateName = "UTTAR PRADESH"
+                        },
+                        new
+                        {
+                            StateId = 10,
+                            IsSystemDefined = true,
+                            StateCode = 10,
+                            StateName = "BIHAR"
+                        },
+                        new
+                        {
+                            StateId = 11,
+                            IsSystemDefined = true,
+                            StateCode = 11,
+                            StateName = "SIKKIM"
+                        },
+                        new
+                        {
+                            StateId = 12,
+                            IsSystemDefined = true,
+                            StateCode = 12,
+                            StateName = "ARUNACHAL PRADESH"
+                        },
+                        new
+                        {
+                            StateId = 13,
+                            IsSystemDefined = true,
+                            StateCode = 13,
+                            StateName = "NAGALAND"
+                        },
+                        new
+                        {
+                            StateId = 14,
+                            IsSystemDefined = true,
+                            StateCode = 14,
+                            StateName = "MANIPUR"
+                        },
+                        new
+                        {
+                            StateId = 15,
+                            IsSystemDefined = true,
+                            StateCode = 15,
+                            StateName = "MIZORAM"
+                        },
+                        new
+                        {
+                            StateId = 16,
+                            IsSystemDefined = true,
+                            StateCode = 16,
+                            StateName = "TRIPURA"
+                        },
+                        new
+                        {
+                            StateId = 17,
+                            IsSystemDefined = true,
+                            StateCode = 17,
+                            StateName = "MEGHALAYA"
+                        },
+                        new
+                        {
+                            StateId = 18,
+                            IsSystemDefined = true,
+                            StateCode = 18,
+                            StateName = "ASSAM"
+                        },
+                        new
+                        {
+                            StateId = 19,
+                            IsSystemDefined = true,
+                            StateCode = 19,
+                            StateName = "WEST BENGAL"
+                        },
+                        new
+                        {
+                            StateId = 20,
+                            IsSystemDefined = true,
+                            StateCode = 20,
+                            StateName = "JHARKHAND"
+                        },
+                        new
+                        {
+                            StateId = 21,
+                            IsSystemDefined = true,
+                            StateCode = 21,
+                            StateName = "ODISHA"
+                        },
+                        new
+                        {
+                            StateId = 22,
+                            IsSystemDefined = true,
+                            StateCode = 22,
+                            StateName = "CHHATTISGARH"
+                        },
+                        new
+                        {
+                            StateId = 23,
+                            IsSystemDefined = true,
+                            StateCode = 23,
+                            StateName = "MADHYA PRADESH"
+                        },
+                        new
+                        {
+                            StateId = 24,
+                            IsSystemDefined = true,
+                            StateCode = 24,
+                            StateName = "GUJARAT"
+                        },
+                        new
+                        {
+                            StateId = 25,
+                            IsSystemDefined = true,
+                            StateCode = 25,
+                            StateName = "DAMAN AND DIU"
+                        },
+                        new
+                        {
+                            StateId = 26,
+                            IsSystemDefined = true,
+                            StateCode = 26,
+                            StateName = "DADRA AND NAGAR HAVELI"
+                        },
+                        new
+                        {
+                            StateId = 27,
+                            IsSystemDefined = true,
+                            StateCode = 27,
+                            StateName = "MAHARASHTRA"
+                        },
+                        new
+                        {
+                            StateId = 28,
+                            IsSystemDefined = true,
+                            StateCode = 29,
+                            StateName = "KARNATAKA"
+                        },
+                        new
+                        {
+                            StateId = 29,
+                            IsSystemDefined = true,
+                            StateCode = 30,
+                            StateName = "GOA"
+                        },
+                        new
+                        {
+                            StateId = 30,
+                            IsSystemDefined = true,
+                            StateCode = 31,
+                            StateName = "LAKSHADWEEP"
+                        },
+                        new
+                        {
+                            StateId = 31,
+                            IsSystemDefined = true,
+                            StateCode = 32,
+                            StateName = "KERALA"
+                        },
+                        new
+                        {
+                            StateId = 32,
+                            IsSystemDefined = true,
+                            StateCode = 33,
+                            StateName = "TAMIL NADU"
+                        },
+                        new
+                        {
+                            StateId = 33,
+                            IsSystemDefined = true,
+                            StateCode = 34,
+                            StateName = "PUDUCHERRY"
+                        },
+                        new
+                        {
+                            StateId = 34,
+                            IsSystemDefined = true,
+                            StateCode = 35,
+                            StateName = "ANDAMAN AND NICOBAR"
+                        },
+                        new
+                        {
+                            StateId = 35,
+                            IsSystemDefined = true,
+                            StateCode = 36,
+                            StateName = "TELANGANA"
+                        },
+                        new
+                        {
+                            StateId = 36,
+                            IsSystemDefined = true,
+                            StateCode = 37,
+                            StateName = "ANDHRA PRADESH"
+                        },
+                        new
+                        {
+                            StateId = 37,
+                            IsSystemDefined = true,
+                            StateCode = 38,
+                            StateName = "LADAKH"
+                        },
+                        new
+                        {
+                            StateId = 38,
+                            IsSystemDefined = true,
+                            StateCode = 96,
+                            StateName = "OTHER COUNTRIES"
+                        },
+                        new
+                        {
+                            StateId = 39,
+                            IsSystemDefined = true,
+                            StateCode = 97,
+                            StateName = "Other Territory"
+                        },
+                        new
+                        {
+                            StateId = 40,
+                            IsSystemDefined = false,
+                            StateCode = 99,
+                            StateName = "OTHER COUNTRIES"
+                        });
+                });
+
             modelBuilder.Entity("IQSMART.Shared.Data.UOM", b =>
                 {
                     b.Property<string>("UnitCode")

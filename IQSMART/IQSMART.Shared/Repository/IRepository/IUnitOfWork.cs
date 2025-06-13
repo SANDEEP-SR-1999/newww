@@ -11,6 +11,7 @@ namespace IQSMART.Shared.Repository.IRepository
         IUserRepository Users { get; }
         ICategoryRepository Categories { get; }
         IUOMRepository UOMs { get; }
+        IStateRepository States { get; }
         Task<int> SaveAsync();
     }
 
