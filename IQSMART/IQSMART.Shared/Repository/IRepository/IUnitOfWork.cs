@@ -10,6 +10,7 @@ namespace IQSMART.Shared.Repository.IRepository
     {
         IUserRepository Users { get; }
         ICategoryRepository Categories { get; }
+        IUOMRepository UOMs { get; }
         Task<int> SaveAsync();
     }
 

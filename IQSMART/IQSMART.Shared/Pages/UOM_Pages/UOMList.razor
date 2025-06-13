@@ -1,0 +1,75 @@
+﻿@page "/uom"
+
+@inject IUnitOfWork _unitofworkRepository
+@inject IJSRuntime _JS
+
+@if (IsProcessing)
+{
+    <div class="position-absolute w-75 h-75 d-flex flex-column align-items-center bg-white justify-content-center">
+        <img src="/images/loading.gif" alt="loading" />
+    </div>
+}
+else
+{
+    <div class="card shadow border-0 m-4">
+        <div class="card-header bg-black bg-gradient ml-0 py-3">
+            <div class="row">
+                <div class="col-12 text-center">
+                    <h2 class="text-white py-2">UOM List</h2>
+                </div>
+            </div>
+        </div>
+        <div class="card-body p-4">
+
+            <input type="text" @bind="SearchTerm" @bind:event="oninput" class="form-control mb-3" placeholder="Search Unit Code or Description..." />
+
+            @if (FilteredUOMs.Any())
+            {
+                <table class="table table-bordered table-striped">
+                    <thead>
+                        <tr>
+                            <th>Unit Code</th>
+                            <th>Unit Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var obj in FilteredUOMs)
+                        {
+                            <tr>
+                                <td>@obj.UnitCode</td>
+                                <td>@obj.UnitDescription</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <p>No UOMs found.</p>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    private bool IsProcessing { get; set; } = true;
+    private IEnumerable<UOM> AllUOMs { get; set; } = new List<UOM>();
+
+    private IEnumerable<UOM> FilteredUOMs => AllUOMs
+        .Where(u => string.IsNullOrWhiteSpace(SearchTerm)
+            || u.UnitCode.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase)
+            || u.UnitDescription.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase));
+
+    private string SearchTerm { get; set; } = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadUOMs();
+        IsProcessing = false;
+    }
+
+    private async Task LoadUOMs()
+    {
+        AllUOMs = await _unitofworkRepository.UOMs.GetAllAsync();
+    }
+}

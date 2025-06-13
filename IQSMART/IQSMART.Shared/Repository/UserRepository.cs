@@ -15,6 +15,7 @@ namespace IQSMART.Shared.Repository
     public class UserRepository : Repository<User>, IUserRepository
     {
         private readonly ApplicationDbContext _db;
+
         private readonly IPasswordHasher<User> _passwordHasher;
 
         public UserRepository(ApplicationDbContext db, IPasswordHasher<User> passwordHasher) : base(db)

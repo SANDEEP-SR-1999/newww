@@ -124,6 +124,318 @@ namespace IQSMART.Shared.Migrations
                         });
                 });
 
+            modelBuilder.Entity("IQSMART.Shared.Data.UOM", b =>
+                {
+                    b.Property<string>("UnitCode")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<bool>("IsSystemDefined")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("UnitDescription")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("UnitCode");
+
+                    b.ToTable("UOM", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            UnitCode = "BAG",
+                            IsSystemDefined = true,
+                            UnitDescription = "BAGS"
+                        },
+                        new
+                        {
+                            UnitCode = "BAL",
+                            IsSystemDefined = true,
+                            UnitDescription = "BALE"
+                        },
+                        new
+                        {
+                            UnitCode = "BDL",
+                            IsSystemDefined = true,
+                            UnitDescription = "BUNDLES"
+                        },
+                        new
+                        {
+                            UnitCode = "BKL",
+                            IsSystemDefined = true,
+                            UnitDescription = "BUCKLES"
+                        },
+                        new
+                        {
+                            UnitCode = "BOU",
+                            IsSystemDefined = true,
+                            UnitDescription = "BILLION OF UNITS"
+                        },
+                        new
+                        {
+                            UnitCode = "BOX",
+                            IsSystemDefined = true,
+                            UnitDescription = "BOX"
+                        },
+                        new
+                        {
+                            UnitCode = "BTL",
+                            IsSystemDefined = true,
+                            UnitDescription = "BOTTLES"
+                        },
+                        new
+                        {
+                            UnitCode = "BUN",
+                            IsSystemDefined = true,
+                            UnitDescription = "BUNCHES"
+                        },
+                        new
+                        {
+                            UnitCode = "CAN",
+                            IsSystemDefined = true,
+                            UnitDescription = "CANS"
+                        },
+                        new
+                        {
+                            UnitCode = "CCM",
+                            IsSystemDefined = true,
+                            UnitDescription = "CUBIC CENTIMETERS"
+                        },
+                        new
+                        {
+                            UnitCode = "CMS",
+                            IsSystemDefined = true,
+                            UnitDescription = "CENTIMETERS"
+                        },
+                        new
+                        {
+                            UnitCode = "CBM",
+                            IsSystemDefined = true,
+                            UnitDescription = "CUBIC METERS"
+                        },
+                        new
+                        {
+                            UnitCode = "CTN",
+                            IsSystemDefined = true,
+                            UnitDescription = "CARTONS"
+                        },
+                        new
+                        {
+                            UnitCode = "DOZ",
+                            IsSystemDefined = true,
+                            UnitDescription = "DOZENS"
+                        },
+                        new
+                        {
+                            UnitCode = "DRM",
+                            IsSystemDefined = true,
+                            UnitDescription = "DRUMS"
+                        },
+                        new
+                        {
+                            UnitCode = "GGK",
+                            IsSystemDefined = true,
+                            UnitDescription = "GREAT GROSS"
+                        },
+                        new
+                        {
+                            UnitCode = "GMS",
+                            IsSystemDefined = true,
+                            UnitDescription = "GRAMMES"
+                        },
+                        new
+                        {
+                            UnitCode = "GRS",
+                            IsSystemDefined = true,
+                            UnitDescription = "GROSS"
+                        },
+                        new
+                        {
+                            UnitCode = "GYD",
+                            IsSystemDefined = true,
+                            UnitDescription = "GROSS YARDS"
+                        },
+                        new
+                        {
+                            UnitCode = "KGS",
+                            IsSystemDefined = true,
+                            UnitDescription = "KILOGRAMS"
+                        },
+                        new
+                        {
+                            UnitCode = "KLR",
+                            IsSystemDefined = true,
+                            UnitDescription = "KILOLITRE"
+                        },
+                        new
+                        {
+                            UnitCode = "KME",
+                            IsSystemDefined = true,
+                            UnitDescription = "KILOMETRE"
+                        },
+                        new
+                        {
+                            UnitCode = "LTR",
+                            IsSystemDefined = true,
+                            UnitDescription = "LITRES"
+                        },
+                        new
+                        {
+                            UnitCode = "MLS",
+                            IsSystemDefined = true,
+                            UnitDescription = "MILLI LITRES"
+                        },
+                        new
+                        {
+                            UnitCode = "MLT",
+                            IsSystemDefined = true,
+                            UnitDescription = "MILILITRE"
+                        },
+                        new
+                        {
+                            UnitCode = "MTR",
+                            IsSystemDefined = true,
+                            UnitDescription = "METERS"
+                        },
+                        new
+                        {
+                            UnitCode = "MTS",
+                            IsSystemDefined = true,
+                            UnitDescription = "METRIC TON"
+                        },
+                        new
+                        {
+                            UnitCode = "NOS",
+                            IsSystemDefined = true,
+                            UnitDescription = "NUMBERS"
+                        },
+                        new
+                        {
+                            UnitCode = "OTH",
+                            IsSystemDefined = true,
+                            UnitDescription = "OTHERS"
+                        },
+                        new
+                        {
+                            UnitCode = "PAC",
+                            IsSystemDefined = true,
+                            UnitDescription = "PACKS"
+                        },
+                        new
+                        {
+                            UnitCode = "PCS",
+                            IsSystemDefined = true,
+                            UnitDescription = "PIECES"
+                        },
+                        new
+                        {
+                            UnitCode = "PRS",
+                            IsSystemDefined = true,
+                            UnitDescription = "PAIRS"
+                        },
+                        new
+                        {
+                            UnitCode = "QTL",
+                            IsSystemDefined = true,
+                            UnitDescription = "QUINTAL"
+                        },
+                        new
+                        {
+                            UnitCode = "ROL",
+                            IsSystemDefined = true,
+                            UnitDescription = "ROLLS"
+                        },
+                        new
+                        {
+                            UnitCode = "SET",
+                            IsSystemDefined = true,
+                            UnitDescription = "SETS"
+                        },
+                        new
+                        {
+                            UnitCode = "SQF",
+                            IsSystemDefined = true,
+                            UnitDescription = "SQUARE FEET"
+                        },
+                        new
+                        {
+                            UnitCode = "SQM",
+                            IsSystemDefined = true,
+                            UnitDescription = "SQUARE METERS"
+                        },
+                        new
+                        {
+                            UnitCode = "SQY",
+                            IsSystemDefined = true,
+                            UnitDescription = "SQUARE YARDS"
+                        },
+                        new
+                        {
+                            UnitCode = "TBS",
+                            IsSystemDefined = true,
+                            UnitDescription = "TABLETS"
+                        },
+                        new
+                        {
+                            UnitCode = "TGM",
+                            IsSystemDefined = true,
+                            UnitDescription = "TEN GROSS"
+                        },
+                        new
+                        {
+                            UnitCode = "THD",
+                            IsSystemDefined = true,
+                            UnitDescription = "THOUSANDS"
+                        },
+                        new
+                        {
+                            UnitCode = "TON",
+                            IsSystemDefined = true,
+                            UnitDescription = "TONNES"
+                        },
+                        new
+                        {
+                            UnitCode = "TUB",
+                            IsSystemDefined = true,
+                            UnitDescription = "TUBES"
+                        },
+                        new
+                        {
+                            UnitCode = "UGS",
+                            IsSystemDefined = true,
+                            UnitDescription = "US GALLONS"
+                        },
+                        new
+                        {
+                            UnitCode = "UNT",
+                            IsSystemDefined = true,
+                            UnitDescription = "UNITS"
+                        },
+                        new
+                        {
+                            UnitCode = "YDS",
+                            IsSystemDefined = true,
+                            UnitDescription = "YARDS"
+                        },
+                        new
+                        {
+                            UnitCode = "MM",
+                            IsSystemDefined = true,
+                            UnitDescription = "Mili Meter"
+                        },
+                        new
+                        {
+                            UnitCode = "HRS",
+                            IsSystemDefined = true,
+                            UnitDescription = "HOURS"
+                        },
+                        new
+                        {
+                            UnitCode = "SCM",
+                            IsSystemDefined = true,
+                            UnitDescription = "Square Centimeter"
+                        });
+                });
+
             modelBuilder.Entity("IQSMART.Shared.Data.User", b =>
                 {
                     b.Property<int>("UserId")
