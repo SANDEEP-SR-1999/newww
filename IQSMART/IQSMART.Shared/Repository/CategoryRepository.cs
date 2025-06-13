@@ -24,6 +24,12 @@ namespace IQSMART.Shared.Repository
                 c.CategoryName == categoryName &&
                 (!excludeId.HasValue || c.CategoryCode != excludeId.Value));
         }
+        public async Task<List<Category>> GetByNameFilterAsync(string name)
+        {
+            return await _db.Category
+                .Where(c => c.CategoryName.Contains(name))
+                .ToListAsync();
+        }
 
         public override async Task<Category> UpdateAsync(Category obj)
         {

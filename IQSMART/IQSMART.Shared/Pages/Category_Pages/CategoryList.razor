@@ -11,78 +11,90 @@
 
 @if (isProcessing)
 {
-    <div class="position-absolute w-75 h-75 d-flex flex-column align-items-center bg-white justify-content-center">
+    <div class="position-fixed top-0 start-0 w-100 h-100 d-flex flex-column align-items-center bg-white justify-content-center" style="z-index:9999;">
         <img src="/_content/IQSMART.Shared/images/loading.gif" alt="loading.." />
     </div>
 }
 else
 {
-    <div class="card shadow border-0 mt-4">
-        <div class="card-header bg-black bg-gradient ml-0 py-3">
-            <div class="row">
-                <div class="col-12 text-center">
-                    <h2 class="text-white">Category List</h2>
-                </div>
+    <div class="container-fluid px-2 px-md-5 mt-3">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-black bg-gradient py-3">
+                <h2 class="text-white text-center mb-0">Category List</h2>
             </div>
-        </div>
-        <div class="card-body p-4">
-            <div class="row pb-3">
-                <div class="col-12 text-end">
-                    <a href="category/create" class="btn btn-lg btn-secondary" style="width:250px;">
-                        <i class="bi bi-plus-square"></i> Add New Category
-                    </a>
+
+            <div class="card-body">
+                <div class="row g-3 align-items-center mb-3">
+                    <div class="col-12 col-md-4">
+                        <input value="@categoryNameFilter"
+                               @oninput="OnSearchChanged"
+                               class="form-control"
+                               placeholder="Search by Category Name or Description..." />
+                    </div>
+                    <div class="col-6 col-md-2">
+                        <select class="form-select form-select-sm" @onchange="OnPageSizeChanged">
+                            <option value="5" selected>5</option>
+                            <option value="10">10</option>
+                            <option value="20">20</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-6 text-end">
+                        <a href="category/create" class="btn btn-sm btn-success w-100 w-md-auto">
+                            <i class="bi bi-plus-square"></i> Add New Category
+                        </a>
+                    </div>
                 </div>
+
+                @if (categories.Any())
+                {
+                    <div class="table-responsive">
+                        <QuickGrid class="table table-striped table-bordered align-middle text-nowrap"
+                                   Items="categories.AsQueryable()"
+                                   ItemKey="@(c => c.CategoryCode)"
+                                   Pagination="paginationState">
+                                    <PropertyColumn Title="Category Name" Property="@(c => c.CategoryName)" Sortable="true" />
+                                    <PropertyColumn Title="Category Description" Property="@(c => c.CategoryDesc)" Sortable="true" />
+                                    <PropertyColumn Title="Created By" Property="@(c => c.CreatedBy)" Sortable="true" />
+                                    <PropertyColumn Title="Created Date" Property="@(c => c.CreatedDate)" Format="dd/MM/yyyy hh:mm tt" Sortable="true" />
+                                    <PropertyColumn Title="Modified By" Property="@(c => c.ModifiedBy)" Sortable="true" />
+                                    <PropertyColumn Title="Modified Date" Property="@(c => c.ModifiedDate)" Format="dd/MM/yyyy hh:mm tt" Sortable="true" />
+                            <TemplateColumn Title="Actions" Context="c">
+                                <div class="d-flex gap-2">
+                                    <a href="@($"category/update/{c.CategoryCode}")" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                    <button class="btn btn-sm btn-outline-danger" @onclick="() => HandleDelete(c.CategoryCode)">
+                                        <i class="bi bi-trash3"></i>
+                                    </button>
+                                </div>
+                            </TemplateColumn>
+                        </QuickGrid>
+                    </div>
+
+                    <div class="card-footer bg-white border-0 mt-3">
+                        <Paginator State="paginationState" />
+                    </div>
+                }
+                else
+                {
+                    <p class="text-center mt-4 text-muted">No categories available.</p>
+                }
             </div>
-            @if (categories.Any())
-            {
-                <div class="table-responsive">
-                    <table class="table table-striped table-bordered">
-                        <thead>
-                            <tr>
-                                <th>Category Code</th>
-                                <th>Category Name</th>
-                                <th>Category Description</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var obj in categories)
-                            {
-                                <tr>
-                                    <td>@obj.CategoryCode</td>
-                                    <td>@obj.CategoryName</td>
-                                    <td>@obj.CategoryDesc</td>
-                                    <td>
-                                        <a href="@($"category/update/{obj.CategoryCode}")" class="btn btn-primary">
-                                            <i class="bi bi-pencil-square"></i> Edit
-                                        </a>
-                                        <button class="btn btn-danger" @onclick="() => HandleDelete(obj.CategoryCode)">
-                                            <i class="bi bi-trash3"></i> Delete
-                                        </button>
-
-
-                                    </td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
-            }
-            else
-            {
-                <p class="text-center">No categories available.</p>
-            }
         </div>
     </div>
 }
 
 
-
-
 @code {
-    private bool isProcessing { get; set; } = true;
-    private int DeleteCategoryID { get; set; } = 0;
-    private IEnumerable<Category> categories { get; set; } = new List<Category>();
+    private bool isProcessing = true;
+    private int DeleteCategoryID = 0;
+    private IEnumerable<Category> categories = new List<Category>();
+    private string? categoryNameFilter;
+    private PaginationState paginationState = new PaginationState { ItemsPerPage = 5 };
+
+    private Timer? debounceTimer;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -96,14 +108,49 @@ else
 
     private async Task loadCategories()
     {
-        categories = await _unitOfWork.Categories.GetAllAsync();
+        var allCategories = await _unitOfWork.Categories.GetAllAsync();
+
+        if (string.IsNullOrWhiteSpace(categoryNameFilter))
+        {
+            categories = allCategories;
+        }
+        else
+        {
+            string keyword = categoryNameFilter.Trim().ToLower();
+            categories = allCategories.Where(c =>
+                (!string.IsNullOrEmpty(c.CategoryName) && c.CategoryName.ToLower().Contains(keyword)) ||
+                (!string.IsNullOrEmpty(c.CategoryDesc) && c.CategoryDesc.ToLower().Contains(keyword))
+            );
+        }
+    }
+
+    private void OnSearchChanged(ChangeEventArgs e)
+    {
+        categoryNameFilter = e.Value?.ToString();
+
+        debounceTimer?.Dispose();
+        debounceTimer = new Timer(async _ =>
+        {
+            await InvokeAsync(async () =>
+            {
+                await loadCategories();
+                StateHasChanged();
+            });
+        }, null, 300, Timeout.Infinite); // debounce for 300ms
+    }
+
+    private async Task OnPageSizeChanged(ChangeEventArgs e)
+    {
+        if (e.Value is not null)
+        {
+            paginationState.ItemsPerPage = int.Parse((string)e.Value);
+        }
     }
 
     private async Task HandleDelete(int id)
     {
         DeleteCategoryID = id;
 
-        // Check if the selected category is system-defined
         var category = await _unitOfWork.Categories.GetAsync(DeleteCategoryID);
         if (category != null && category.IsSystemDefined)
         {
@@ -114,7 +161,6 @@ else
 
         await _JS.InvokeVoidAsync("ShowConfirmationModal");
     }
-
 
     private async Task confirmDelete_Click(bool isConfirmed)
     {
@@ -141,5 +187,9 @@ else
 
         DeleteCategoryID = 0;
     }
-}
 
+    public void Dispose()
+    {
+        debounceTimer?.Dispose();
+    }
+}
