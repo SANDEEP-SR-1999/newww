@@ -16,6 +16,7 @@ namespace IQSMART.Shared.Data
         public DbSet<Category> Category { get; set; }
         public DbSet<UOM> UOM { get; set; }
         public DbSet<State> State { get; set; }
+        public DbSet<Currency> Currency { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -133,6 +134,13 @@ namespace IQSMART.Shared.Data
                 new State { StateId = 40, StateCode = 99, StateName = "OTHER COUNTRIES" }
             );
 
+            builder.Entity<Currency>().ToTable("Currency");
+
+            builder.Entity<Currency>().HasData(
+                new Currency {CurrId = 1,CurrName = "Rupees",CurrSub = "Paise",Symbol = "₹", IsSystemDefined = true },
+                new Currency {CurrId = 2,CurrName = "US Dollar",CurrSub = "Cent",Symbol = "$", IsSystemDefined = true },
+                new Currency {CurrId = 3,CurrName = "Euro",CurrSub = "Cent",Symbol = "€", IsSystemDefined = true }
+            );
         }
 
     }

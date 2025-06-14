@@ -1,0 +1,154 @@
+﻿@page "/currency"
+@using Microsoft.AspNetCore.Components.QuickGrid
+@inject IUnitOfWork _unitOfWork
+@inject IJSRuntime _JS
+
+<BsModal OnModalConfirmation="confirmDelete_Click"
+         ButtonBootstrapStyle="btn-danger"
+         ButtonText="Delete"
+         Title="Are you sure you want to delete this Currency?">
+</BsModal>
+@if (isProcessing)
+{
+    <div class="position-absolute w-75 h-75 d-flex flex-column align-items-center bg-white justify-content-center">
+        <img src="/_content/IQSMART.Shared/images/loading.gif" alt="loading.." />
+    </div>
+}
+else
+{
+<div class="container-fluid mt-2">
+    <div class="card shadow border-0">
+        <div class="card-header bg-black bg-gradient py-2 text-center">
+            <h3 class="text-white m-0">Currency List</h3>
+        </div>
+
+        <div class="card-body">
+            <div class="row g-3 align-items-center justify-content-between mb-3">
+                <div class="col-12 col-md-4">
+                    <InputText class="form-control form-control-sm"
+                               placeholder="Search Data Here"
+                               @bind-Value="searchText"
+                               @oninput="e => searchText = e.Value?.ToString()" />
+                </div>
+
+                <div class="col-12 col-md-2 text-md-end">
+                    <a href="currency/create"
+                       class="btn btn-sm text-white w-100 w-md-auto bg-success">
+                        <i class="bi bi-plus-square"></i> Add New Currency
+                    </a>
+                </div>
+            </div>
+
+            @if (currency.Any())
+            {
+                <div class="table-responsive">
+
+                <QuickGrid Items="FilteredCurrency.AsQueryable()" Class="quickgrid table table-secondary text-lg-center table-bordered">
+                    <PropertyColumn Title="Currency Code" Property="@(c => c.CurrId)"  Sortable="true"/>
+                    <PropertyColumn Title="Currency Name" Property="@(c => c.CurrName)" Sortable="true"/>
+                    <PropertyColumn Title="PatCurrency Name" Property="@(c => c.CurrSub)" Sortable="true"/>
+                    <PropertyColumn Title="Currency Symbol" Property="@(c => c.Symbol)" Sortable="true"/>
+                    <PropertyColumn Title="Created By" Property="@(c => c.CreatedBy)" Sortable="true"/>
+                    <PropertyColumn Title="Created Date" Property="@(c => c.CreatedDate)" Format="dd/MM/yyyy" Sortable="true"/>
+                    <PropertyColumn Title="Modified By" Property="@(c => c.ModifiedBy)" Sortable="true"/>
+                    <PropertyColumn Title="Modified Date"  Property="@(c => c.ModifiedDate)" Format="dd/MM/yyyy" Sortable="true"/>
+
+                    <TemplateColumn Title="Actions"
+                        Context="c">
+                          <div class="d-flex gap-2">
+                            <a href="@($"currency/update/{c.CurrId}")" class="btn btn-sm btn-outline-primary" title="Edit this currency">
+                                <i class="bi bi-pencil-square"></i>
+                            </a>
+
+                            <button class="btn btn-sm btn-outline-danger" @onclick="() => HandleDelete(c.CurrId)" title="Delete this currency">
+                                <i class="bi bi-trash3"></i>
+                            </button>
+                           </div>
+                    </TemplateColumn>
+                </QuickGrid>
+                </div>
+                
+            }
+            else
+            {
+                <p class="text-center">No Cuurency available.</p>
+            }
+        </div>
+    </div>
+</div>
+}
+
+@code {
+    private bool isProcessing { get; set; } = true;
+    private int DeleteCurrID { get; set; } = 0;
+    private IEnumerable<Currency> currency { get; set; } = new List<Currency>();
+    private string searchText = string.Empty;
+
+    private IEnumerable<Currency> FilteredCurrency =>
+    string.IsNullOrWhiteSpace(searchText)
+        ? currency
+        : currency.Where(c =>
+            (c.CurrName ?? "").Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
+            (c.Symbol ?? "").Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
+            (c.CurrSub ?? "").Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
+            (c.CreatedBy ?? "").Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
+            (c.ModifiedBy ?? "").Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
+            c.CurrId.ToString().Contains(searchText)
+        );
+    
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await loadCurrency();
+            isProcessing = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task loadCurrency()
+    {
+        currency = await _unitOfWork.Currencyis.GetAllAsync();
+    }
+    private async Task HandleDelete(int id)
+    {
+        DeleteCurrID = id;
+
+        var ExistCurrency = await _unitOfWork.Currencyis.GetAsync(DeleteCurrID);
+        if (ExistCurrency != null && ExistCurrency.IsSystemDefined)
+        {
+            await _JS.ToastrWarning("You cannot delete a system-defined Currency.");
+            DeleteCurrID = 0;
+            return;
+        }
+
+        _JS.InvokeVoidAsync("ShowConfirmationModal");
+    }
+    private async Task confirmDelete_Click(bool isConfirmed)
+    {
+
+        await _JS.InvokeVoidAsync("HideConfirmationModal");
+
+        if (isConfirmed && DeleteCurrID != 0)
+        {
+            isProcessing = true;
+
+            var deleted = await _unitOfWork.Currencyis.DeleteAsync(DeleteCurrID);
+            if (deleted)
+            {
+                await _unitOfWork.SaveAsync();
+                await _JS.ToastrSuccess("Currency deleted successfully.");
+            }
+            else
+            {
+                await _JS.ToastrError("Error encountered while deleting Currency.");
+            }
+
+            await loadCurrency();
+            isProcessing = false;
+        }
+
+        DeleteCurrID = 0;
+    }
+
+}

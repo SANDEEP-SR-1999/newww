@@ -1,0 +1,142 @@
+﻿@page "/currency/create"
+@page "/currency/update/{CurrId:int}"
+
+@inject CurrentUserService _userService
+@inject IUnitOfWork _unitOfWork
+@inject NavigationManager _navigationManager
+@inject IJSRuntime _JS
+
+@if (isProcessing)
+{
+    <div class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-white z-3">
+        <img src="/_content/IQSMART.Shared/images/loading.gif" alt="loading.." style="max-width: 100px;" />
+    </div>
+}
+else
+{
+    <div class="container my-4">
+        <div class="card shadow border-0 mt-2">
+
+            <div class="card-header bg-dark text-white text-center bg-gradient ml-0 py-2">
+                <h3>@(CurrId == 0 || CurrId == null ? "Create" : "Update") Currency</h3>
+            </div>
+
+            <div class="card-body">
+                <EditForm Model="Currency" OnValidSubmit="UpsertCurrency">
+
+                    <DataAnnotationsValidator />
+
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <div class="form-floating">
+                                <TrimmedInputText @bind-Value="Currency.CurrName" class="form-control" id="CurrencyName" placeholder="Currency Name" CssClass="form-control" />
+                                <label for="CurrencyName">Currency Name</label>
+                                <ValidationMessage for="@(() => Currency.CurrName)" />
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="form-floating">
+                                <TrimmedInputText @bind-Value="Currency.CurrSub" class="form-control" id="PatCurrency" placeholder="PatCurrency Name" CssClass="form-control" />
+                                <label for="PatCurrency">PatCurrency Name</label>
+                                <ValidationMessage for="@(() => Currency.CurrSub)" />
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-floating">
+                                <TrimmedInputText @bind-Value="Currency.Symbol" class="form-control" id="Symbol" placeholder="Currency Symbol" CssClass="form-control" />
+                                <label for="Symbol">Symbol</label>
+                                <ValidationMessage for="@(() => Currency.Symbol)" />
+                            </div>
+                        </div>
+
+                        <div class="col-6 col-md-3 mt-3">
+                            <button type="submit" class="btn btn-primary w-100" disabled="@isProcessing">
+                                <i class="bi bi-floppy2-fill me-1"></i> @(CurrId == 0 || CurrId == null ? "Create" : "Update")
+                            </button>
+                        </div>
+                        <div class="col-6 col-md-3 mt-3">
+                            <a href="/currency" class="btn btn-secondary w-100" disabled="@isProcessing">
+                                <i class="bi bi-arrow-bar-left me-1"></i> Back To List
+                            </a>
+                        </div>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+
+    [Parameter]
+    public int? CurrId { get; set; }
+
+    private bool isProcessing = true;
+
+    private Currency Currency { get; set; } = new Currency();
+
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await LoadCurrency();
+            isProcessing = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task LoadCurrency()
+    {
+        if (CurrId > 0)
+        {
+            var existing = await _unitOfWork.Currencyis.GetAsync(CurrId.Value);
+            if (existing != null)
+            {
+                Currency = existing;
+            }
+        }
+    }
+    private async Task UpsertCurrency()
+    {
+        isProcessing = true;
+
+        if (Currency.IsSystemDefined)
+        {
+            await _JS.ToastrWarning("You cannot modify a system-defined Currency.");
+            isProcessing = false;
+            return;
+        }
+
+        // Check if a category with the same name already exists
+        bool isDuplicate = await _unitOfWork.Currencyis.ExistsByNameAsync(Currency.CurrName, Currency.CurrId == 0 ? null : Currency.CurrId);
+        if (isDuplicate)
+        {
+            await _JS.ToastrError("Currency name already exists.");
+            isProcessing = false;
+            return;
+        }
+
+        if (Currency.CurrId == 0)
+        {
+            Currency.CreatedBy = await _userService.GetUsernameAsync();
+            Currency.CreatedDate = DateTime.Now;
+            await _unitOfWork.Currencyis.CreateAsync(Currency);
+            await _unitOfWork.SaveAsync();
+            await _JS.ToastrSuccess("Currency Created Successfully");
+        }
+        else
+        {
+            Currency.ModifiedBy = await _userService.GetUsernameAsync();
+            Currency.ModifiedDate = DateTime.Now;
+
+            await _unitOfWork.Currencyis.UpdateAsync(Currency);
+            await _unitOfWork.SaveAsync();
+            await _JS.ToastrSuccess("Currency Updated Successfully");
+        }
+
+        isProcessing = false;
+        _navigationManager.NavigateTo("/currency");
+    }
+}

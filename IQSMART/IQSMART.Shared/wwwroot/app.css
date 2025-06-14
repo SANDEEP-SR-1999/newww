@@ -49,3 +49,21 @@ h1:focus {
 .darker-border-checkbox.form-check-input {
     border-color: #929292;
 }
+
+/* Header Styling */
+.quickgrid th,
+.quickgrid th * {
+    background-color: #1f7fb9 !important;
+    color: white !important;
+    text-align: center;
+    vertical-align: middle !important; /* Vertical centering for header */
+    font-size: 14px !important;
+}
+
+/* Body Cell Styling */
+.quickgrid td,
+.quickgrid td * {
+    text-align: center;
+    vertical-align: middle !important; /* Vertical centering for body cells */
+    font-size: 12px !important;
+}

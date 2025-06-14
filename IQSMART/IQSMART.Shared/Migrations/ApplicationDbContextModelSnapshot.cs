@@ -124,6 +124,71 @@ namespace IQSMART.Shared.Migrations
                         });
                 });
 
+            modelBuilder.Entity("IQSMART.Shared.Data.Currency", b =>
+                {
+                    b.Property<int>("CurrId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CurrId"));
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CurrName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrSub")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsSystemDefined")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Symbol")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("CurrId");
+
+                    b.ToTable("Currency", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            CurrId = 1,
+                            CurrName = "Rupees",
+                            CurrSub = "Paise",
+                            IsSystemDefined = true,
+                            Symbol = "₹"
+                        },
+                        new
+                        {
+                            CurrId = 2,
+                            CurrName = "US Dollar",
+                            CurrSub = "Cent",
+                            IsSystemDefined = true,
+                            Symbol = "$"
+                        },
+                        new
+                        {
+                            CurrId = 3,
+                            CurrName = "Euro",
+                            CurrSub = "Cent",
+                            IsSystemDefined = true,
+                            Symbol = "€"
+                        });
+                });
+
             modelBuilder.Entity("IQSMART.Shared.Data.State", b =>
                 {
                     b.Property<int>("StateId")

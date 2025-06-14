@@ -11,7 +11,7 @@
 
 @if (isProcessing)
 {
-    <div class="position-fixed top-0 start-0 w-100 h-100 d-flex flex-column align-items-center bg-white justify-content-center" style="z-index:9999;">
+    <div class="position-absolute w-75 h-75 d-flex flex-column align-items-center bg-white justify-content-center">
         <img src="/_content/IQSMART.Shared/images/loading.gif" alt="loading.." />
     </div>
 }
@@ -28,21 +28,22 @@ else
                     <div class="col-12 col-md-4">
                         <input value="@categoryNameFilter"
                                @oninput="OnSearchChanged"
-                               class="form-control"
+                               class="form-control form-control-sm"
                                placeholder="Search by Category Name or Description..." />
                     </div>
+
                     <div class="col-6 col-md-2">
-                        <select class="form-select form-select-sm" @onchange="OnPageSizeChanged">
+                        <select class="form-select form-select-sm align-content-end" @onchange="OnPageSizeChanged">
                             <option value="5" selected>5</option>
                             <option value="10">10</option>
                             <option value="20">20</option>
                             <option value="50">50</option>
-                            <option value="100">100</option>
                         </select>
                     </div>
-                    <div class="col-12 col-md-6 text-end">
-                        <a href="category/create" class="btn btn-sm btn-success w-100 w-md-auto">
-                            <i class="bi bi-plus-square"></i> Add New Category
+
+                    <div class="col-12 col-md-6 text-md-end">
+                        <a href="/register" class="btn btn-success btn-sm d-block d-md-inline-block w-50 w-md-auto">
+                            <i class="bi bi-plus-square me-1"></i> Add New Category
                         </a>
                     </div>
                 </div>
@@ -50,7 +51,7 @@ else
                 @if (categories.Any())
                 {
                     <div class="table-responsive">
-                        <QuickGrid class="table table-striped table-bordered align-middle text-nowrap"
+                        <QuickGrid class="table table-striped table-bordered align-middle text-wrap"
                                    Items="categories.AsQueryable()"
                                    ItemKey="@(c => c.CategoryCode)"
                                    Pagination="paginationState">
