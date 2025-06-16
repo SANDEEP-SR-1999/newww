@@ -43,7 +43,7 @@ else
             {
                 <div class="table-responsive">
 
-                <QuickGrid Items="FilteredCurrency.AsQueryable()" Class="quickgrid table table-secondary text-lg-center table-bordered">
+                <QuickGrid Items="FilteredCurrency.AsQueryable()" Class="quickgrid table table-secondary text-lg-start table-bordered">
                     <PropertyColumn Title="Currency Code" Property="@(c => c.CurrId)"  Sortable="true"/>
                     <PropertyColumn Title="Currency Name" Property="@(c => c.CurrName)" Sortable="true"/>
                     <PropertyColumn Title="PatCurrency Name" Property="@(c => c.CurrSub)" Sortable="true"/>

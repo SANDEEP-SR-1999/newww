@@ -12,10 +12,10 @@
 else
 {
     <div class="card shadow border-0 m-4">
-        <div class="card-header bg-black bg-gradient ml-0 py-3">
+        <div class="card-header bg-black bg-gradient ml-0 py-2">
             <div class="row">
                 <div class="col-12 text-center">
-                    <h2 class="text-white py-2">State List</h2>
+                    <h3 class="text-white py-2">State List</h3>
                 </div>
             </div>
         </div>
@@ -25,23 +25,15 @@ else
 
             @if (FilteredStates.Any())
             {
-                <table class="table table-bordered table-striped">
-                    <thead>
-                        <tr>
-                            <th>State Code</th>
-                            <th>State Name</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var obj in FilteredStates)
-                        {
-                            <tr>
-                                <td>@obj.StateCode</td>
-                                <td>@obj.StateName</td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
+
+                <div class="table-responsive justify-content-start">
+                     
+                <QuickGrid Items="FilteredStates.AsQueryable()" Class="table table-secondary table-bordered">
+                    <PropertyColumn Title="State Code" Property="@(s => s.StateCode)"  Sortable="true"/>
+                    <PropertyColumn Title="State Name" Property="@(s => s.StateName)" Sortable="true"/>
+
+                </QuickGrid>
+                </div>
             }
             else
             {

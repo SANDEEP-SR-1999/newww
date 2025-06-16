@@ -12,36 +12,28 @@
 else
 {
     <div class="card shadow border-0 m-4">
-        <div class="card-header bg-black bg-gradient ml-0 py-3">
+        <div class="card-header bg-black bg-gradient ml-0 py-2">
             <div class="row">
                 <div class="col-12 text-center">
-                    <h2 class="text-white py-2">UOM List</h2>
+                    <h3 class="text-white py-2">UOM List</h3>
                 </div>
             </div>
         </div>
         <div class="card-body p-4">
 
-            <input type="text" @bind="SearchTerm" @bind:event="oninput" class="form-control mb-3" placeholder="Search Unit Code or Description..." />
+            <input type="text" @bind="SearchTerm" @bind:event="oninput" class="form-control mb-3 text-black text-sm-start" placeholder="Search Unit Code or Description..." />
 
             @if (FilteredUOMs.Any())
             {
-                <table class="table table-bordered table-striped">
-                    <thead>
-                        <tr>
-                            <th>Unit Code</th>
-                            <th>Unit Description</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var obj in FilteredUOMs)
-                        {
-                            <tr>
-                                <td>@obj.UnitCode</td>
-                                <td>@obj.UnitDescription</td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
+
+                 <div class="table-responsive">
+
+                <QuickGrid Items="FilteredUOMs.AsQueryable()" Class="quickgrid table table-secondary text-lg-start table-bordered">
+                    <PropertyColumn Title="Unit Code" Property="@(c => c.UnitCode)"  Sortable="true"/>
+                    <PropertyColumn Title="Unit Description" Property="@(c => c.UnitDescription)" Sortable="true"/>
+                </QuickGrid>
+                </div>
+
             }
             else
             {
