@@ -189,6 +189,58 @@ namespace IQSMART.Shared.Migrations
                         });
                 });
 
+            modelBuilder.Entity("IQSMART.Shared.Data.Screens", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ScreenCode")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ScreenName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Screens", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            ScreenCode = 1,
+                            ScreenName = "user"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            ScreenCode = 2,
+                            ScreenName = "Category"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            ScreenCode = 3,
+                            ScreenName = "UOM"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            ScreenCode = 4,
+                            ScreenName = "State"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            ScreenCode = 5,
+                            ScreenName = "Currency"
+                        });
+                });
+
             modelBuilder.Entity("IQSMART.Shared.Data.State", b =>
                 {
                     b.Property<int>("StateId")

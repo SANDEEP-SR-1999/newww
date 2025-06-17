@@ -13,6 +13,9 @@ namespace IQSMART.Shared.Repository.IRepository
         IUOMRepository UOMs { get; }
         IStateRepository States { get; }
         ICurrencyRepository Currencyis { get; }
+
+        IScreenRepository Screens { get; }
+
         Task<int> SaveAsync();
     }
 
