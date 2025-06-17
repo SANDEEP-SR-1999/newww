@@ -13,6 +13,8 @@ namespace IQSMART.Shared.Repository
     {
         private readonly ApplicationDbContext _db;
         public IUserRepository Users { get; private set; }
+
+        public IUserRightsRepository UserRights { get; private set; }
         public ICategoryRepository Categories { get; private set; }
 
         public IUOMRepository UOMs { get; private set; }
@@ -27,6 +29,7 @@ namespace IQSMART.Shared.Repository
         {
             _db = db;
             Users = new UserRepository(db, passwordHasher);
+            UserRights = new UserRightsRepository(db);
             Categories = new CategoryRepository(db);
             UOMs = new UOMRepository(db);
             States = new StateRepository(db);

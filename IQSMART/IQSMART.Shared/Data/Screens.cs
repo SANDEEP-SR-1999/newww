@@ -11,5 +11,8 @@ namespace IQSMART.Shared.Data
         public int Id { get; set; }
         public int ScreenCode { get; set; }
         public string ScreenName { get; set; }
+
+        public ICollection<UserRights> UserRights { get; set; }
+
     }
 }

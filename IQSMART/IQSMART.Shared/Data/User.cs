@@ -31,5 +31,8 @@ namespace IQSMART.Shared.Data
         public bool IsActive { get; set; } = true;
 
         public UserRole? Role { get; set; }
+
+        public ICollection<UserRights> UserRights { get; set; }
+
     }
 }

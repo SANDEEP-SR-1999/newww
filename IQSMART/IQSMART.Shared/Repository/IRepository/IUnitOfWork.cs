@@ -9,12 +9,15 @@ namespace IQSMART.Shared.Repository.IRepository
     public interface IUnitOfWork : IDisposable
     {
         IUserRepository Users { get; }
+
+        IUserRightsRepository UserRights { get; }
         ICategoryRepository Categories { get; }
         IUOMRepository UOMs { get; }
         IStateRepository States { get; }
         ICurrencyRepository Currencyis { get; }
 
         IScreenRepository Screens { get; }
+
 
         Task<int> SaveAsync();
     }

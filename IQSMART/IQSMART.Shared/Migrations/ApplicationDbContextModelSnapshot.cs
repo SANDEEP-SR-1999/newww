@@ -213,7 +213,7 @@ namespace IQSMART.Shared.Migrations
                         {
                             Id = 1,
                             ScreenCode = 1,
-                            ScreenName = "user"
+                            ScreenName = "User"
                         },
                         new
                         {
@@ -238,6 +238,12 @@ namespace IQSMART.Shared.Migrations
                             Id = 5,
                             ScreenCode = 5,
                             ScreenName = "Currency"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            ScreenCode = 6,
+                            ScreenName = "User Rights"
                         });
                 });
 
@@ -891,6 +897,91 @@ namespace IQSMART.Shared.Migrations
                     b.HasKey("UserId");
 
                     b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.UserRights", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("CanCreate")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("CanDelete")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("CanEdit")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("CanView")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsVisible")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Remarks")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<int>("ScreenCode")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ScreenCode");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("UserRights");
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.UserRights", b =>
+                {
+                    b.HasOne("IQSMART.Shared.Data.Screens", "Screens")
+                        .WithMany("UserRights")
+                        .HasForeignKey("ScreenCode")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("IQSMART.Shared.Data.User", "User")
+                        .WithMany("UserRights")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Screens");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.Screens", b =>
+                {
+                    b.Navigation("UserRights");
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.User", b =>
+                {
+                    b.Navigation("UserRights");
                 });
 #pragma warning restore 612, 618
         }
