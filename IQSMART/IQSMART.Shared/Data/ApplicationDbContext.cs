@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,6 +14,8 @@ namespace IQSMART.Shared.Data
             : base(options) { }
 
         public DbSet<User> Users { get; set; }
+
+        public DbSet<Screens> Screens { get; set; }
         public DbSet<Category> Category { get; set; }
         public DbSet<UOM> UOM { get; set; }
         public DbSet<State> State { get; set; }
@@ -21,6 +24,16 @@ namespace IQSMART.Shared.Data
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
+
+            builder.Entity<Screens>().ToTable("Screens");
+            builder.Entity<Screens>().HasData(
+                new Screens { Id = 1, ScreenCode = 1, ScreenName = "User" },
+                new Screens { Id = 2, ScreenCode = 2, ScreenName = "Category" },
+                new Screens { Id = 3, ScreenCode = 3, ScreenName = "UOM" },
+                new Screens { Id = 4, ScreenCode = 4, ScreenName = "State" },
+                new Screens { Id = 5, ScreenCode = 5, ScreenName = "Currency" },
+                new Screens { Id = 6, ScreenCode = 6, ScreenName = "User Rights" }
+            );
 
             builder.Entity<Category>().ToTable("Category");
 

@@ -12,7 +12,7 @@ namespace IQSMART.Shared.Data
         public int ScreenCode { get; set; }
         public string ScreenName { get; set; }
 
-        public ICollection<UserRights> UserRights { get; set; }
+        public ICollection<UserRight> UserRights { get; set; }
 
     }
 }

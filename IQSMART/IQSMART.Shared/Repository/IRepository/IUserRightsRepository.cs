@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace IQSMART.Shared.Repository.IRepository
 {
-    public interface IUserRightsRepository : IRepository<UserRights>
+    public interface IUserRightsRepository : IRepository<UserRight>
     {
     }
 }

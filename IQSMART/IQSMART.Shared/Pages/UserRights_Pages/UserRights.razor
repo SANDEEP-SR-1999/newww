@@ -1,3 +1,253 @@
 ﻿@page "/userRights"
 
-<h3>UserRights</h3>
+@inject CurrentUserService _userService
+@inject IUnitOfWork _unitOfWork
+@inject IJSRuntime _JS
+
+@if (isProcessing)
+{
+    <div class="position-absolute w-75 h-75 d-flex flex-column align-items-center bg-white justify-content-center">
+        <img src="/_content/IQSMART.Shared/images/loading.gif" alt="loading.." />
+    </div>
+}
+else
+{
+    <div class="container-fluid px-2 px-md-5 mt-3">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-dark text-white text-center py-3">
+                <h2 class="mb-0">User Rights</h2>
+            </div>
+
+            <div class="card-body">
+                <!-- User Selector -->
+                <div class="mb-4">
+                    <label for="userSelect" class="form-label fw-semibold">Select User:</label>
+                    <select id="userSelect" class="form-select" @onchange="OnUserChanged">
+                        <option value="0" disabled selected>Select a user</option>
+                        @foreach (var user in users)
+                        {
+                            <option value="@user.UserId">@user.UserName</option>
+                        }
+                    </select>
+                </div>
+
+                <!-- User Rights Table -->
+                @if (selectedUserId > 0)
+                {
+                    <div class="table-responsive">
+                        <table class="table table-bordered align-middle text-center">
+                            <thead>
+                                <tr>
+                                    <th style="background-color: #1f7fb9; color: white;">Screen Name</th>
+                                    <th style="background-color: #1f7fb9; color: white;">Can View</th>
+                                    <th style="background-color: #1f7fb9; color: white;">Can Create</th>
+                                    <th style="background-color: #1f7fb9; color: white;">Can Edit</th>
+                                    <th style="background-color: #1f7fb9; color: white;">Can Delete</th>
+                                    <th style="background-color: #1f7fb9; color: white;">Is Hidden</th>
+                                    <th style="background-color: #1f7fb9; color: white;">All</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var screen in screens)
+                                {
+                                    var right = userRights.FirstOrDefault(r => r.ScreenCode == screen.Id);
+                                    if (right == null) continue;
+
+                                    <tr>
+                                        <td class="text-start">@screen.ScreenName</td>
+                                        <td>
+                                            <div class="form-check form-switch d-flex justify-content-center">
+                                                <input type="checkbox" class="form-check-input" @bind="right.CanView" />
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="form-check form-switch d-flex justify-content-center">
+                                                <input type="checkbox" class="form-check-input" @bind="right.CanCreate" />
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="form-check form-switch d-flex justify-content-center">
+                                                <input type="checkbox" class="form-check-input" @bind="right.CanEdit" />
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="form-check form-switch d-flex justify-content-center">
+                                                <input type="checkbox" class="form-check-input" @bind="right.CanDelete" />
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="form-check form-switch d-flex justify-content-center">
+                                                <input type="checkbox" class="form-check-input" @bind="right.IsHide" />
+                                            </div>
+                                        </td>
+                                         <td>
+                                            <div class="form-check form-switch d-flex justify-content-center">
+                                                <input type="checkbox" class="form-check-input" @onchange="e => ToggleRowAll(right, (bool)e.Value!)" checked="@(right.CanView && right.CanCreate && right.CanEdit && right.CanDelete)" />
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+
+                                <tr class="table-light">
+                                    <td class="fw-bold text-start">Select All</td>
+                                    <td colspan="6">
+                                        <div class="d-flex align-items-center justify-content-start">
+                                            <div class="form-check form-switch mb-0 me-2">
+                                                <input type="checkbox" class="form-check-input" @bind="SelectAll" />
+                                            </div>
+                                            <label class="form-check-label fw-semibold">Toggle All Permissions</label>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Save Button -->
+                    <div class="text-center mt-4">
+                        <button class="btn btn-success px-4 py-2" @onclick="SaveRights">
+                            <i class="bi bi-save me-2"></i> Save
+                        </button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private bool isProcessing = true;
+    private int selectedUserId;
+    private bool selectAll;
+
+    private List<User> users = new();
+    private List<Screens> screens = new();
+    private List<UserRight> userRights = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await loadUsers();
+        await loadScreens();
+        isProcessing = false;
+    }
+
+    private async Task loadUsers()
+    {
+        users = (await _unitOfWork.Users.GetAllAsync()).ToList();
+    }
+
+    private async Task loadScreens()
+    {
+        screens = (await _unitOfWork.Screens.GetAllAsync()).ToList();
+    }
+
+    private async Task loadUserRights()
+    {
+        var rightsFromDb = (await _unitOfWork.UserRights.FindAsync(r => r.UserId == selectedUserId)).ToList();
+
+        userRights = screens.Select(screen =>
+        {
+            var existing = rightsFromDb.FirstOrDefault(r => r.ScreenCode == screen.Id);
+            return existing != null
+                ? new UserRight
+                {
+                    Id = existing.Id,
+                    UserId = existing.UserId,
+                    ScreenCode = existing.ScreenCode,
+                    CanView = existing.CanView,
+                    CanCreate = existing.CanCreate,
+                    CanEdit = existing.CanEdit,
+                    CanDelete = existing.CanDelete,
+                    IsHide = existing.IsHide,
+                    
+                }
+                : new UserRight
+                {
+                    UserId = selectedUserId,
+                    ScreenCode = screen.Id,
+                    CanView = false,
+                    CanCreate = false,
+                    CanEdit = false,
+                    CanDelete = false,
+                    IsHide = false
+
+                };
+        }).ToList();
+    }
+
+    private async Task OnUserChanged(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out int newUserId))
+        {
+            selectedUserId = newUserId;
+            selectAll = false;
+            await loadUserRights();
+            StateHasChanged();
+        }
+    }
+
+    private void ToggleRowAll(UserRight right, bool isChecked)
+    {
+        right.CanView = isChecked;
+        right.CanCreate = isChecked;
+        right.CanEdit = isChecked;
+        right.CanDelete = isChecked;
+    }
+
+    private bool SelectAll
+    {
+        get => selectAll;
+        set
+        {
+            selectAll = value;
+            foreach (var right in userRights)
+            {
+                right.CanView = value;
+                right.CanCreate = value;
+                right.CanEdit = value;
+                right.CanDelete = value;
+            }
+        }
+    }
+
+    private async Task SaveRights()
+    {
+        if (selectedUserId == 0)
+        {
+            await _JS.ToastrWarning("Please select a user.");
+            return;
+        }
+
+        var allRightsFromDb = (await _unitOfWork.UserRights.FindAsync(r => r.UserId == selectedUserId)).ToList();
+
+        foreach (var right in userRights)
+        {
+            var existing = allRightsFromDb.FirstOrDefault(r => r.ScreenCode == right.ScreenCode);
+
+            if (existing != null)
+            {
+                existing.CanView = right.CanView;
+                existing.CanCreate = right.CanCreate;
+                existing.CanEdit = right.CanEdit;
+                existing.CanDelete = right.CanDelete;
+                existing.IsHide = right.IsHide;
+                existing.CreatedBy = existing.CreatedBy;
+                existing.CreatedDate = existing.CreatedDate;
+
+                existing.UpdatedBy= await _userService.GetUsernameAsync();
+                existing.UpdatedDate = DateTime.Now;
+
+                await _unitOfWork.UserRights.UpdateAsync(existing);
+            }
+            else
+            {
+                right.CreatedBy = await _userService.GetUsernameAsync();
+                right.CreatedDate = DateTime.Now;
+                await _unitOfWork.UserRights.CreateAsync(right);
+            }
+        }
+
+        await _unitOfWork.SaveAsync();
+        await _JS.ToastrSuccess("UserRights saved successfully!");
+    }
+}

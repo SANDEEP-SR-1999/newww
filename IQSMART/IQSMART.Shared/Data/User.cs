@@ -32,7 +32,7 @@ namespace IQSMART.Shared.Data
 
         public UserRole? Role { get; set; }
 
-        public ICollection<UserRights> UserRights { get; set; }
+        public ICollection<UserRight> UserRights { get; set; }
 
     }
 }

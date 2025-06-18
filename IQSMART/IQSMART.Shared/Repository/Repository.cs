@@ -1,12 +1,12 @@
 ﻿using IQSMART.Shared.Data;
-
+using IQSMART.Shared.Repository.IRepository;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
-using IQSMART.Shared.Repository.IRepository;
 
 namespace IQSMART.Shared.Repository
 {
@@ -43,6 +43,11 @@ namespace IQSMART.Shared.Repository
             if (entity == null) return false;
             _dbSet.Remove(entity);
             return true;
+        }
+
+        public virtual async Task<IEnumerable<T>> FindAsync(Expression<Func<T, bool>> predicate)
+        {
+            return await _dbSet.Where(predicate).ToListAsync();
         }
     }
 

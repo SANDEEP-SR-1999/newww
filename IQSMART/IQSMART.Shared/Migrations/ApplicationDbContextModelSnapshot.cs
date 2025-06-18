@@ -899,7 +899,7 @@ namespace IQSMART.Shared.Migrations
                     b.ToTable("Users");
                 });
 
-            modelBuilder.Entity("IQSMART.Shared.Data.UserRights", b =>
+            modelBuilder.Entity("IQSMART.Shared.Data.UserRight", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -926,7 +926,7 @@ namespace IQSMART.Shared.Migrations
                     b.Property<DateTime?>("CreatedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<bool>("IsVisible")
+                    b.Property<bool>("IsHide")
                         .HasColumnType("bit");
 
                     b.Property<string>("Remarks")
@@ -952,10 +952,10 @@ namespace IQSMART.Shared.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("UserRights");
+                    b.ToTable("UserRight");
                 });
 
-            modelBuilder.Entity("IQSMART.Shared.Data.UserRights", b =>
+            modelBuilder.Entity("IQSMART.Shared.Data.UserRight", b =>
                 {
                     b.HasOne("IQSMART.Shared.Data.Screens", "Screens")
                         .WithMany("UserRights")

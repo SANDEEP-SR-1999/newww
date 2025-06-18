@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace IQSMART.Shared.Data
 {
-    public class UserRights
+    public class UserRight
     {
         [Key]
         public int Id { get; set; }
@@ -32,7 +32,7 @@ namespace IQSMART.Shared.Data
 
         public bool CanDelete { get; set; }
 
-        public bool IsVisible { get; set; }
+        public bool IsHide { get; set; }
 
         public DateTime? CreatedDate { get; set; } = DateTime.Now;
 
