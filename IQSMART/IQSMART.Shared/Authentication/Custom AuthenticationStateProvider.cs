@@ -19,13 +19,14 @@ namespace IQSMART.Shared.Authentication
             return Task.FromResult(new AuthenticationState(_currentUser ?? _anonymous));
         }
 
-        public void MarkUserAsAuthenticated(string userName, string role)
+        public void MarkUserAsAuthenticated(string userName, int userId, string role)
         {
             var identity = new ClaimsIdentity(new[]
             {
-            new Claim(ClaimTypes.Name, userName),
-            new Claim(ClaimTypes.Role, role)
-        }, "apiauth_type");
+        new Claim(ClaimTypes.Name, userName),
+        new Claim("UserId", userId.ToString()),
+        new Claim(ClaimTypes.Role, role)
+    }, "apiauth_type");
 
             _currentUser = new ClaimsPrincipal(identity);
             NotifyAuthenticationStateChanged(GetAuthenticationStateAsync());

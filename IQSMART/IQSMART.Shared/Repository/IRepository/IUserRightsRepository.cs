@@ -9,5 +9,6 @@ namespace IQSMART.Shared.Repository.IRepository
 {
     public interface IUserRightsRepository : IRepository<UserRight>
     {
+        Task<List<UserRight>> GetUserRightsWithScreensAsync(int userId);
     }
 }

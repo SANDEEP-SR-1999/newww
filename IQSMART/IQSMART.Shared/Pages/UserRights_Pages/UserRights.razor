@@ -1,5 +1,7 @@
 ﻿@page "/userRights"
 
+@attribute [Authorize]
+
 @inject CurrentUserService _userService
 @inject IUnitOfWork _unitOfWork
 @inject IJSRuntime _JS

@@ -1,7 +1,10 @@
 ﻿@page "/category"
 
+@inherits BaseUserRightsComponent
+
 @inject IUnitOfWork _unitOfWork
 @inject IJSRuntime _JS
+@inject NavigationManager _navigation
 
 <BsModal OnModalConfirmation="confirmDelete_Click"
          ButtonBootstrapStyle="btn-danger"
@@ -14,6 +17,11 @@
     <div class="position-absolute w-75 h-75 d-flex flex-column align-items-center bg-white justify-content-center">
         <img src="/_content/IQSMART.Shared/images/loading.gif" alt="loading.." />
     </div>
+}
+else if (!CanView)
+{
+    <RedirectToLogin />
+    return;
 }
 else
 {
@@ -33,7 +41,7 @@ else
                     </div>
 
                     <div class="col-6 col-md-2">
-                        <select class="form-select form-select-sm align-content-end" @onchange="OnPageSizeChanged">
+                        <select class="form-select form-select-sm" @onchange="OnPageSizeChanged">
                             <option value="5" selected>5</option>
                             <option value="10">10</option>
                             <option value="20">20</option>
@@ -41,11 +49,14 @@ else
                         </select>
                     </div>
 
-                    <div class="col-12 col-md-6 text-md-end">
-                        <a href="/register" class="btn btn-success btn-sm d-block d-md-inline-block w-50 w-md-auto">
-                            <i class="bi bi-plus-square me-1"></i> Add New Category
-                        </a>
-                    </div>
+                    @if (CanCreate)
+                    {
+                        <div class="col-12 col-md-6 text-md-end">
+                            <a href="/category/create" class="btn btn-success btn-sm d-block d-md-inline-block w-50 w-md-auto">
+                                <i class="bi bi-plus-square me-1"></i> Add New Category
+                            </a>
+                        </div>
+                    }
                 </div>
 
                 @if (categories.Any())
@@ -55,20 +66,27 @@ else
                                    Items="categories.AsQueryable()"
                                    ItemKey="@(c => c.CategoryCode)"
                                    Pagination="paginationState">
-                                    <PropertyColumn Title="Category Name" Property="@(c => c.CategoryName)" Sortable="true" />
-                                    <PropertyColumn Title="Category Description" Property="@(c => c.CategoryDesc)" Sortable="true" />
-                                    <PropertyColumn Title="Created By" Property="@(c => c.CreatedBy)" Sortable="true" />
-                                    <PropertyColumn Title="Created Date" Property="@(c => c.CreatedDate)" Format="dd/MM/yyyy hh:mm tt" Sortable="true" />
-                                    <PropertyColumn Title="Modified By" Property="@(c => c.ModifiedBy)" Sortable="true" />
-                                    <PropertyColumn Title="Modified Date" Property="@(c => c.ModifiedDate)" Format="dd/MM/yyyy hh:mm tt" Sortable="true" />
+                            <PropertyColumn Title="Category Name" Property="@(c => c.CategoryName)" Sortable="true" />
+                            <PropertyColumn Title="Category Description" Property="@(c => c.CategoryDesc)" Sortable="true" />
+                            <PropertyColumn Title="Created By" Property="@(c => c.CreatedBy)" Sortable="true" />
+                            <PropertyColumn Title="Created Date" Property="@(c => c.CreatedDate)" Format="dd/MM/yyyy hh:mm tt" Sortable="true" />
+                            <PropertyColumn Title="Modified By" Property="@(c => c.ModifiedBy)" Sortable="true" />
+                            <PropertyColumn Title="Modified Date" Property="@(c => c.ModifiedDate)" Format="dd/MM/yyyy hh:mm tt" Sortable="true" />
+
                             <TemplateColumn Title="Actions" Context="c">
                                 <div class="d-flex gap-2">
-                                    <a href="@($"category/update/{c.CategoryCode}")" class="btn btn-sm btn-outline-primary">
-                                        <i class="bi bi-pencil-square"></i>
-                                    </a>
-                                    <button class="btn btn-sm btn-outline-danger" @onclick="() => HandleDelete(c.CategoryCode)">
-                                        <i class="bi bi-trash3"></i>
-                                    </button>
+                                    @if (CanEdit)
+                                    {
+                                        <a href="@($"category/update/{c.CategoryCode}")" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </a>
+                                    }
+                                    @if (CanDelete)
+                                    {
+                                        <button class="btn btn-sm btn-outline-danger" @onclick="() => HandleDelete(c.CategoryCode)">
+                                            <i class="bi bi-trash3"></i>
+                                        </button>
+                                    }
                                 </div>
                             </TemplateColumn>
                         </QuickGrid>
@@ -88,23 +106,33 @@ else
 }
 
 
+
+
 @code {
+    // User Rights
+    protected override string ScreenName => "Category";
+    private bool isInitialized = false;
+
     private bool isProcessing = true;
     private int DeleteCategoryID = 0;
     private IEnumerable<Category> categories = new List<Category>();
     private string? categoryNameFilter;
-    private PaginationState paginationState = new PaginationState { ItemsPerPage = 5 };
+    private PaginationState paginationState = new() { ItemsPerPage = 5 };
 
     private Timer? debounceTimer;
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
+    protected override async Task OnInitializedAsync()
     {
-        if (firstRender)
+        await LoadRightsAsync();
+
+        if (!CanView)
         {
-            await loadCategories();
-            isProcessing = false;
-            StateHasChanged();
+            _navigation.NavigateTo("/access-denied");
+            return;
         }
+
+        await loadCategories();
+        isProcessing = false;
     }
 
     private async Task loadCategories()
@@ -137,7 +165,7 @@ else
                 await loadCategories();
                 StateHasChanged();
             });
-        }, null, 300, Timeout.Infinite); // debounce for 300ms
+        }, null, 300, Timeout.Infinite); // 300ms debounce
     }
 
     private async Task OnPageSizeChanged(ChangeEventArgs e)
@@ -145,6 +173,7 @@ else
         if (e.Value is not null)
         {
             paginationState.ItemsPerPage = int.Parse((string)e.Value);
+            await loadCategories();
         }
     }
 

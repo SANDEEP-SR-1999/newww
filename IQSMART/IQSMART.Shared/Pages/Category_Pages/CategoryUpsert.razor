@@ -1,6 +1,9 @@
 ﻿@page "/category/create"
 @page "/category/update/{CategoryCode:int}"
 
+@inherits BaseUserRightsComponent
+
+@inject NavigationManager _navigation
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
 @inject IJSRuntime _JS
@@ -14,86 +17,97 @@
 }
 else
 {
-    <div class="container my-4">
-        <div class="card shadow border-0">
-            <div class="card-header bg-dark text-white text-center py-3">
-                <h2>@(CategoryCode == 0 || CategoryCode == null ? "Create" : "Update") Category</h2>
-            </div>
+    @if (!CanView)
+    {
+        <RedirectToLogin />
+    }
+    else
+    {
+        <div class="container my-4">
+            <div class="card shadow border-0">
+                <div class="card-header bg-dark text-white text-center py-3">
+                    <h2>@(CategoryCode == 0 || CategoryCode == null ? "Create" : "Update") Category</h2>
+                </div>
 
-            <div class="card-body">
-                <EditForm Model="Category" OnValidSubmit="UpsertCategory">
-                    <DataAnnotationsValidator />
-                    <ValidationSummary />
+                <div class="card-body">
+                    <EditForm Model="Category" OnValidSubmit="UpsertCategory">
+                        <DataAnnotationsValidator />
+                        <ValidationSummary />
 
-                    <div class="row g-3">
+                        <div class="row g-3">
 
-                        <div class="col-12">
-                            <div class="form-floating">
-                                <TrimmedInputText @bind-Value="Category.CategoryName"
-                                                  Id="CategoryName"
-                                                  Placeholder="Category Name"
-                                                  CssClass="form-control" />
-                                <label for="CategoryName">Category Name</label>
-                                <ValidationMessage For="@(() => Category.CategoryName)" />
+                            <div class="col-12">
+                                <div class="form-floating">
+                                    <TrimmedInputText @bind-Value="Category.CategoryName"
+                                                      Id="CategoryName"
+                                                      Placeholder="Category Name"
+                                                      CssClass="form-control" />
+                                    <label for="CategoryName">Category Name</label>
+                                    <ValidationMessage For="@(() => Category.CategoryName)" />
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="form-floating">
+                                    <TrimmedInputText @bind-Value="Category.CategoryDesc"
+                                                      Id="CategoryDesc"
+                                                      Placeholder="Category Description"
+                                                      CssClass="form-control" />
+                                    <label for="CategoryDesc">Category Description</label>
+                                    <ValidationMessage For="@(() => Category.CategoryDesc)" />
+                                </div>
+                            </div>
+
+                            @if (CanCreate || CanEdit)
+                            {
+                                <div class="col-6 col-md-3 mt-3">
+                                    <button type="submit" class="btn btn-primary w-100" disabled="@isProcessing">
+                                        <i class="bi bi-floppy2-fill me-1"></i> @(CategoryCode == 0 || CategoryCode == null ? "Create" : "Update")
+                                    </button>
+                                </div>
+                            }
+                            <div class="col-6 col-md-3 mt-3">
+                                <a href="/category" class="btn btn-secondary w-100" disabled="@isProcessing">
+                                    <i class="bi bi-arrow-bar-left me-1"></i> Back To List
+                                </a>
                             </div>
                         </div>
 
-                        <div class="col-12">
-                            <div class="form-floating">
-                                <TrimmedInputText @bind-Value="Category.CategoryDesc"
-                                                  Id="CategoryDesc"
-                                                  Placeholder="Category Description"
-                                                  CssClass="form-control" />
-                                <label for="CategoryDesc">Category Description</label>
-                                <ValidationMessage For="@(() => Category.CategoryDesc)" />
+                        @if (CategoryCode > 0)
+                        {
+                            <div class="mt-4 small text-muted">
+                                <p><strong>Created By:</strong> @Category.CreatedBy</p>
+                                <p><strong>Created Date:</strong> @Category.CreatedDate?.ToString("g")</p>
+                                <p><strong>Modified By:</strong> @Category.ModifiedBy</p>
+                                <p><strong>Modified Date:</strong> @Category.ModifiedDate?.ToString("g")</p>
                             </div>
-                        </div>
-
-
-                        <div class="col-6 col-md-3 mt-3">
-                            <button type="submit" class="btn btn-primary w-100" disabled="@isProcessing">
-                                <i class="bi bi-floppy2-fill me-1"></i> @(CategoryCode == 0 || CategoryCode == null ? "Create" : "Update")
-                            </button>
-                        </div>
-                        <div class="col-6 col-md-3 mt-3">
-                            <a href="/category" class="btn btn-secondary w-100" disabled="@isProcessing">
-                                <i class="bi bi-arrow-bar-left me-1"></i> Back To List
-                            </a>
-                        </div>
-                    </div>
-
-                    @if (CategoryCode > 0)
-                    {
-                        <div class="mt-4 small text-muted">
-                            <p><strong>Created By:</strong> @Category.CreatedBy</p>
-                            <p><strong>Created Date:</strong> @Category.CreatedDate?.ToString("g")</p>
-                            <p><strong>Modified By:</strong> @Category.ModifiedBy</p>
-                            <p><strong>Modified Date:</strong> @Category.ModifiedDate?.ToString("g")</p>
-                        </div>
-                    }
-                </EditForm>
+                        }
+                    </EditForm>
+                </div>
             </div>
         </div>
-    </div>
+    }
 }
 
+
 @code {
+    protected override string ScreenName => "Category";
+
     [Parameter]
     public int? CategoryCode { get; set; }
 
     private bool isProcessing = true;
-    private Category Category { get; set; } = new Category();
+    private Category Category { get; set; } = new();
     private string currentUser = "";
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
+    protected override async Task OnInitializedAsync()
     {
-        if (firstRender)
-        {
-            await GetCurrentUser();
-            await LoadCategory();
-            isProcessing = false;
-            StateHasChanged();
-        }
+        await LoadRightsAsync(); // sets CanView, CanCreate, etc.
+
+        await GetCurrentUser();
+        await LoadCategory();
+
+        isProcessing = false;
     }
 
     private async Task GetCurrentUser()
@@ -129,9 +143,6 @@ else
     {
         isProcessing = true;
 
-        var now = DateTime.Now;
-
-        // Prevent update if system-defined
         if (Category.IsSystemDefined)
         {
             await _JS.ToastrWarning("You cannot modify a system-defined category.");
@@ -139,8 +150,7 @@ else
             return;
         }
 
-        // Check if a category with the same name already exists
-        bool isDuplicate = await _unitOfWork.Categories.ExistsByNameAsync(Category.CategoryName, Category.CategoryCode == 0 ? null : Category.CategoryCode);
+        bool isDuplicate = await _unitOfWork.Categories.ExistsByNameAsync(Category.CategoryName?.Trim(), Category.CategoryCode == 0 ? null : Category.CategoryCode);
         if (isDuplicate)
         {
             await _JS.ToastrError("Category name already exists.");
@@ -148,12 +158,13 @@ else
             return;
         }
 
+        var now = DateTime.Now;
+
         Category.CategoryName = Category.CategoryName?.Trim();
         Category.CategoryDesc = Category.CategoryDesc?.Trim();
 
         if (Category.CategoryCode == 0)
         {
-
             Category.CreatedBy = currentUser;
             Category.CreatedDate = now;
 

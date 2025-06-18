@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.IdentityModel.Tokens;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,6 +12,7 @@ namespace IQSMART.Shared.Services
     {
         private readonly AuthenticationStateProvider _authProvider;
         private string? _username;
+        private int?  _userId;
 
         public CurrentUserService(AuthenticationStateProvider authProvider)
         {
@@ -29,5 +31,20 @@ namespace IQSMART.Shared.Services
 
             return _username;
         }
+
+        public async Task<int> GetUserIdAsync()
+        {
+            if (_userId.HasValue)
+                return _userId.Value;
+
+            var authState = await _authProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+
+            var userIdClaim = user.Claims.FirstOrDefault(c => c.Type == "UserId");
+            _userId = userIdClaim != null ? int.Parse(userIdClaim.Value) : 0;
+
+            return _userId.Value;
+        }
+
     }
 }

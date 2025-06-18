@@ -1,5 +1,6 @@
 ﻿using IQSMART.Shared.Data;
 using IQSMART.Shared.Repository.IRepository;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,6 +15,15 @@ namespace IQSMART.Shared.Repository
         public UserRightsRepository(ApplicationDbContext db) : base(db)
         {
             _db = db;
+        }
+
+
+        public async Task<List<UserRight>> GetUserRightsWithScreensAsync(int userId)
+        {
+            return await _db.Set<UserRight>()
+                .Include(r => r.Screens)
+                .Where(r => r.UserId == userId)
+                .ToListAsync();
         }
     }
 }

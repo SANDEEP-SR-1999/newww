@@ -38,6 +38,9 @@ namespace IQSMART
             builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
             builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
             builder.Services.AddScoped<ICurrencyRepository, CurrencyRepository>();
+            builder.Services.AddScoped<IUOMRepository, UOMRepository>();
+            builder.Services.AddScoped<IStateRepository, StateRepository>();
+            builder.Services.AddScoped<IUserRightsRepository, UserRightsRepository>();
 
             builder.Services.AddMauiBlazorWebView();
 
