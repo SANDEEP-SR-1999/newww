@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using IQSMART.Shared.Data.Enum;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using System;
 using System.Collections.Generic;
@@ -15,6 +16,8 @@ namespace IQSMART.Shared.Data
 
         public DbSet<User> Users { get; set; }
 
+        public DbSet<UserRight> UserRights { get; set; }
+
         public DbSet<Screens> Screens { get; set; }
         public DbSet<Category> Category { get; set; }
         public DbSet<UOM> UOM { get; set; }
@@ -25,6 +28,19 @@ namespace IQSMART.Shared.Data
         {
             base.OnModelCreating(builder);
 
+            builder.Entity<User>().HasData(
+                new User
+                {
+                    UserId = 1,
+                    UserName = "Administrator",
+                    UserPassword = "AQAAAAIAAYagAAAAEBDHR4whgjIYMVkEU8I4FUjARxtH1DI/eoKgzld07jJ5NSwY+iIDLIiFRt7Q1YxcYQ==",
+                    email_id = "admin@example.com",
+                    PhoneNumber = "9999999999",
+                    IsActive = true,
+                    Role = UserRole.Administrator
+                }
+            );
+
             builder.Entity<Screens>().ToTable("Screens");
             builder.Entity<Screens>().HasData(
                 new Screens { Id = 1, ScreenCode = 1, ScreenName = "User" },
@@ -33,6 +49,15 @@ namespace IQSMART.Shared.Data
                 new Screens { Id = 4, ScreenCode = 4, ScreenName = "State" },
                 new Screens { Id = 5, ScreenCode = 5, ScreenName = "Currency" },
                 new Screens { Id = 6, ScreenCode = 6, ScreenName = "User Rights" }
+            );
+
+            builder.Entity<UserRight>().HasData(
+                new UserRight { Id = 1, UserId = 1, ScreenCode = 1, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
+                new UserRight { Id = 2, UserId = 1, ScreenCode = 2, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
+                new UserRight { Id = 3, UserId = 1, ScreenCode = 3, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
+                new UserRight { Id = 4, UserId = 1, ScreenCode = 4, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
+                new UserRight { Id = 5, UserId = 1, ScreenCode = 5, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
+                new UserRight { Id = 6, UserId = 1, ScreenCode = 6, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true }
             );
 
             builder.Entity<Category>().ToTable("Category");

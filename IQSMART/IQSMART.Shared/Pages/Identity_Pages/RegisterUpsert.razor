@@ -2,11 +2,13 @@
 @page "/user/create"
 @page "/user/update/{UserId:int}"
 
+@inherits BaseUserRightsComponent
 
 @inject IUserRepository _userRepository
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
 @inject IJSRuntime _JS
+@inject AuthenticationStateProvider AuthenticationStateProvider
 
 @if (isProcessing)
 {
@@ -14,146 +16,199 @@
         <img src="/_content/IQSMART.Shared/images/loading.gif" alt="loading.." style="max-width: 100px;" />
     </div>
 }
+else if (currentUserRole != UserRole.Administrator)
+{
+    <div class="alert alert-danger mt-5 text-center">
+        You do not have permission to access this page.
+    </div>
+}
 else
 {
-    <div class="container my-4">
-        <div class="card shadow border-0">
-            <div class="card-header bg-dark text-white text-center py-3">
-                <h2>@(RegisterModel.UserId == 0 ? "Create" : "Update") User</h2>
-            </div>
+    if (!CanView)
+    {
+        <RedirectToLogin />
+        return;
+    }
+    else
+    {
+        <div class="container my-4">
+            <div class="card shadow border-0">
+                <div class="card-header bg-dark text-white text-center py-3">
+                    <h2>@(RegisterModel.UserId == 0 ? "Create" : "Update") User</h2>
+                </div>
 
-            <div class="card-body">
-                <EditForm Model="RegisterModel" OnValidSubmit="UpsertUser">
-                    <DataAnnotationsValidator />
-                    <ValidationSummary />
+                <div class="card-body">
+                    <EditForm Model="RegisterModel" OnValidSubmit="UpsertUser">
+                        <DataAnnotationsValidator />
+                        <ValidationSummary />
 
-                    <div class="row g-3">
-                        <!-- User Name -->
-                        <!-- User Name -->
-                        <div class="col-12 col-md-6">
-                            <label class="form-label">User Name</label>
-                            <TrimmedInputText @bind-Value="RegisterModel.UserName"
-                                              CssClass="form-control"
-                                              Placeholder="Enter User Name"
-                                              Id="UserName" />
-                            <ValidationMessage For="@(() => RegisterModel.UserName)" />
+                        <div class="row g-3">
+                            <!-- User Name -->
+                            <div class="col-12 col-md-6">
+                                <label class="form-label">User Name</label>
+                                <TrimmedInputText @bind-Value="RegisterModel.UserName"
+                                                  CssClass="form-control"
+                                                  Placeholder="Enter User Name"
+                                                  Id="UserName" />
+                                <ValidationMessage For="@(() => RegisterModel.UserName)" />
+                            </div>
+
+                            <!-- Email -->
+                            <div class="col-12 col-md-6">
+                                <label class="form-label">Email</label>
+                                <TrimmedInputText @bind-Value="RegisterModel.Email_Id"
+                                                  CssClass="form-control"
+                                                  Placeholder="Enter Email"
+                                                  Id="Email" />
+                                <ValidationMessage For="@(() => RegisterModel.Email_Id)" />
+                            </div>
+
+                            <!-- Phone Number -->
+                            <div class="col-12 col-md-6">
+                                <label class="form-label">Phone Number</label>
+                                <TrimmedInputText @bind-Value="RegisterModel.PhoneNumber"
+                                                  CssClass="form-control"
+                                                  Placeholder="Enter Phone Number"
+                                                  Id="PhoneNumber" />
+                                <ValidationMessage For="@(() => RegisterModel.PhoneNumber)" />
+                            </div>
+
+                            <!-- Role -->
+                            <div class="col-12 col-md-6">
+                                <label class="form-label">User Role</label>
+                                <InputSelect @bind-Value="RegisterModel.Role" class="form-control">
+                                    <option value="">Select Role</option>
+                                    @foreach (var role in Enum.GetValues(typeof(UserRole)).Cast<UserRole>())
+                                    {
+                                        <option value="@role">@role</option>
+                                    }
+                                </InputSelect>
+                                <ValidationMessage For="@(() => RegisterModel.Role)" />
+                            </div>
+
+                            <!-- Password -->
+                            <div class="col-12 col-md-6">
+                                <label class="form-label">Password</label>
+                                <TrimmedInputText @bind-Value="RegisterModel.UserPassword"
+                                                  type="password"
+                                                  CssClass="form-control"
+                                                  Placeholder="Enter Password"
+                                                  Id="UserPassword" />
+                                <ValidationMessage For="@(() => RegisterModel.UserPassword)" />
+                            </div>
+
+                            <!-- Confirm Password -->
+                            <div class="col-12 col-md-6">
+                                <label class="form-label">Confirm Password</label>
+                                <TrimmedInputText @bind-Value="RegisterModel.ConfirmPassword"
+                                                  type="password"
+                                                  CssClass="form-control"
+                                                  Placeholder="Confirm Password"
+                                                  Id="ConfirmPassword" />
+                                <ValidationMessage For="@(() => RegisterModel.ConfirmPassword)" />
+                            </div>
+
+                            <!-- Buttons -->
+                            <div class="col-6 col-md-3 mt-3">
+                                <button type="submit" class="btn btn-primary w-100" disabled="@isProcessing">
+                                    <i class="bi bi-floppy2-fill me-1"></i> @(RegisterModel.UserId == 0 ? "Create" : "Update")
+                                </button>
+                            </div>
+
+                            <div class="col-6 col-md-3 mt-3">
+                                <a href="/user" class="btn btn-secondary w-100">
+                                    <i class="bi bi-arrow-bar-left me-1"></i> Back To List
+                                </a>
+                            </div>
                         </div>
-
-                        <!-- Email -->
-                        <div class="col-12 col-md-6">
-                            <label class="form-label">Email</label>
-                            <TrimmedInputText @bind-Value="RegisterModel.Email_Id"
-                                              CssClass="form-control"
-                                              Placeholder="Enter Email"
-                                              Id="Email" />
-                            <ValidationMessage For="@(() => RegisterModel.Email_Id)" />
-                        </div>
-
-                        <!-- Phone Number -->
-                        <div class="col-12 col-md-6">
-                            <label class="form-label">Phone Number</label>
-                            <TrimmedInputText @bind-Value="RegisterModel.PhoneNumber"
-                                              CssClass="form-control"
-                                              Placeholder="Enter Phone Number"
-                                              Id="PhoneNumber" />
-                            <ValidationMessage For="@(() => RegisterModel.PhoneNumber)" />
-                        </div>
-
-
-                        <!-- Role -->
-                        <div class="col-12 col-md-6">
-                            <label class="form-label">User Role</label>
-                            <InputSelect @bind-Value="RegisterModel.Role" class="form-control">
-                                <option value="">Select Role</option>
-                                @foreach (var role in Enum.GetValues(typeof(UserRole)).Cast<UserRole>())
-                                {
-                                    <option value="@role">@role</option>
-                                }
-                            </InputSelect>
-                            <ValidationMessage For="@(() => RegisterModel.Role)" />
-                        </div>
-
-                        <!-- Password -->
-                        <div class="col-12 col-md-6">
-                            <label class="form-label">Password</label>
-                            <TrimmedInputText @bind-Value="RegisterModel.UserPassword"
-                                              type="password"
-                                              CssClass="form-control"
-                                              Placeholder="Enter Password"
-                                              Id="UserPassword" />
-                            <ValidationMessage For="@(() => RegisterModel.UserPassword)" />
-                        </div>
-
-                        <!-- Confirm Password -->
-                        <div class="col-12 col-md-6">
-                            <label class="form-label">Confirm Password</label>
-                            <TrimmedInputText @bind-Value="RegisterModel.ConfirmPassword"
-                                              type="password"
-                                              CssClass="form-control"
-                                              Placeholder="Confirm Password"
-                                              Id="ConfirmPassword" />
-                            <ValidationMessage For="@(() => RegisterModel.ConfirmPassword)" />
-                        </div>
-
-
-                        <!-- Buttons -->
-                        <div class="col-6 col-md-3 mt-3">
-                            <button type="submit" class="btn btn-primary w-100" disabled="@isProcessing">
-                                <i class="bi bi-floppy2-fill me-1"></i> @(RegisterModel.UserId == 0 ? "Create" : "Update")
-                            </button>
-                        </div>
-
-                        <div class="col-6 col-md-3 mt-3">
-                            <a href="/user" class="btn btn-secondary w-100">
-                                <i class="bi bi-arrow-bar-left me-1"></i> Back To List
-                            </a>
-                        </div>
-                    </div>
-                </EditForm>
+                    </EditForm>
+                </div>
             </div>
         </div>
-    </div>
+    }
 }
 
 
+
 @code {
+    // User Rights
+    protected override string ScreenName => "User";
+    private bool isInitialized = false;
+
     [Parameter]
     public int? UserId { get; set; }
 
     private bool isProcessing = true;
     private RegisterModel RegisterModel { get; set; } = new();
+    private UserRole currentUserRole;
 
     protected override async Task OnInitializedAsync()
     {
+        await LoadRightsAsync();
+
+        if (!CanView)
+        {
+            _navigationManager.NavigateTo("/access-denied");
+            return;
+        }
+
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        if (user.Identity?.IsAuthenticated == true)
+        {
+            var currentUserName = user.Identity.Name;
+            var currentUser = await _unitOfWork.Users.GetUserByUserNameAsync(currentUserName);
+            currentUserRole = currentUser?.Role ?? UserRole.User;
+        }
+
+        // Block user editing if not admin
+        if (currentUserRole != UserRole.Administrator)
+        {
+            isProcessing = false;
+            return;
+        }
+
+        // Load data for update
         if (UserId.HasValue && UserId.Value > 0)
         {
-            var user = await _userRepository.GetAsync(UserId.Value);
+            var userData = await _userRepository.GetAsync(UserId.Value);
             RegisterModel = new RegisterModel
             {
-                UserId = user.UserId,
-                UserName = user.UserName,
-                Email_Id = user.email_id,
-                PhoneNumber = user.PhoneNumber,
-                Role = user.Role,
-                UserPassword = "", // Empty for security
+                UserId = userData.UserId,
+                UserName = userData.UserName,
+                Email_Id = userData.email_id,
+                PhoneNumber = userData.PhoneNumber,
+                Role = userData.Role,
+                UserPassword = "",
                 ConfirmPassword = ""
             };
         }
+
         isProcessing = false;
+
     }
+
+
 
     private async Task UpsertUser()
     {
+        if (currentUserRole != UserRole.Administrator)
+        {
+            await _JS.ToastrError("Access denied. Only Administrators can perform this action.");
+            return;
+        }
+
         isProcessing = true;
+
         if (RegisterModel.UserId == 0)
         {
-            var existing = await _unitOfWork.Users.GetUserByEmailAndUsernameAsync(RegisterModel.UserName);
+            var existing = await _unitOfWork.Users.GetUserByUserNameAsync(RegisterModel.UserName);
             if (existing != null)
             {
                 await _JS.ToastrError("User already exists.");
                 isProcessing = false;
                 return;
-
             }
 
             await _unitOfWork.Users.RegisterUserAsync(RegisterModel);
@@ -169,7 +224,4 @@ else
         isProcessing = false;
         _navigationManager.NavigateTo("/user");
     }
-
-
-
 }

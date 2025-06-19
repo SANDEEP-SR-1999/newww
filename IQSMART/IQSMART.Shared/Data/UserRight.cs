@@ -34,7 +34,7 @@ namespace IQSMART.Shared.Data
 
         public bool IsHide { get; set; }
 
-        public DateTime? CreatedDate { get; set; } = DateTime.Now;
+        public DateTime? CreatedDate { get; set; }
 
         [StringLength(100, ErrorMessage = "CreatedBy cannot exceed 100 characters.")]
         public string? CreatedBy { get; set; }

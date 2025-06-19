@@ -1,6 +1,11 @@
 ﻿@page "/user"
+
+@inherits BaseUserRightsComponent
+
 @inject IUnitOfWork _unitOfWork
 @inject IJSRuntime _JS
+@inject NavigationManager _navigation
+@inject AuthenticationStateProvider AuthenticationStateProvider
 
 <BsModal OnModalConfirmation="confirmDelete_Click"
          ButtonBootstrapStyle="btn-danger"
@@ -13,6 +18,11 @@
     <div class="position-absolute w-75 h-75 d-flex flex-column align-items-center bg-white justify-content-center">
         <img src="/_content/IQSMART.Shared/images/loading.gif" alt="loading.." />
     </div>
+}
+else if(!CanView)
+{
+    <RedirectToLogin />
+    return;
 }
 else
 {
@@ -32,7 +42,7 @@ else
                     </div>
 
                     <div class="col-6 col-md-2">
-                        <select class="form-select form-select-sm align-content-end" @onchange="OnPageSizeChanged">
+                        <select class="form-select form-select-sm" @onchange="OnPageSizeChanged">
                             <option value="5" selected>5</option>
                             <option value="10">10</option>
                             <option value="20">20</option>
@@ -41,12 +51,14 @@ else
                     </div>
 
                     <div class="col-12 col-md-6 text-md-end">
-                        <a href="/register" class="btn btn-success btn-sm d-block d-md-inline-block w-50 w-md-auto">
-                            <i class="bi bi-plus-square me-1"></i> Add New User
-                        </a>
+                        @if (currentUserRole == UserRole.Administrator)
+                        {
+                            <a href="/register" class="btn btn-success btn-sm d-block d-md-inline-block w-50 w-md-auto">
+                                <i class="bi bi-plus-square me-1"></i> Add New User
+                            </a>
+                        }
                     </div>
                 </div>
-
 
                 @if (filteredUsers.Any())
                 {
@@ -61,14 +73,17 @@ else
                             <PropertyColumn Title="Role" Property="@(u => u.Role)" Sortable="true" />
                             <PropertyColumn Title="Active" Property="@(u => u.IsActive)" Sortable="true" />
                             <TemplateColumn Title="Actions" Context="u">
-                                <div class="d-flex gap-2 justify-content-center">
-                                    <a href="@($"/user/update/{u.UserId}")" class="btn btn-sm btn-outline-primary">
-                                        <i class="bi bi-pencil-square"></i>
-                                    </a>
-                                    <button class="btn btn-sm btn-outline-danger" @onclick="() => HandleDelete(u.UserId)">
-                                        <i class="bi bi-trash3"></i>
-                                    </button>
-                                </div>
+                                @if (currentUserRole == UserRole.Administrator) 
+                                {
+                                    <div class="d-flex gap-2 justify-content-center">
+                                        <a href="@($"/user/update/{u.UserId}")" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </a>
+                                        <button class="btn btn-sm btn-outline-danger" @onclick="() => HandleDelete(u.UserId)">
+                                            <i class="bi bi-trash3"></i>
+                                        </button>
+                                    </div>
+                                }
                             </TemplateColumn>
                         </QuickGrid>
                     </div>
@@ -86,25 +101,40 @@ else
     </div>
 }
 
-
 @code {
+    // User Rights
+    protected override string ScreenName => "User";
+
     private bool isProcessing = true;
     private int DeleteUserId;
     private IEnumerable<User> users = new List<User>();
+    private IEnumerable<User> filteredUsers = new List<User>();
     private string searchTerm = string.Empty;
     private Timer? debounceTimer;
     private PaginationState paginationState = new() { ItemsPerPage = 5 };
+    private UserRole currentUserRole;
 
-    private IEnumerable<User> filteredUsers = new List<User>();
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
+    protected override async Task OnInitializedAsync()
     {
-        if (firstRender)
+        await LoadRightsAsync();
+
+        if (!CanView)
         {
-            await LoadUsers();
-            isProcessing = false;
-            StateHasChanged();
+            _navigation.NavigateTo("/access-denied");
+            return;
         }
+
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        if (user.Identity?.IsAuthenticated == true)
+        {
+            var currentUser = await _unitOfWork.Users.GetUserByUserNameAsync(user.Identity.Name);
+            currentUserRole = currentUser?.Role ?? UserRole.User;
+        }
+
+        await LoadUsers();
+        isProcessing = false;
     }
 
     private async Task LoadUsers()
@@ -153,11 +183,18 @@ else
         }
     }
 
-    private void HandleDelete(int userId)
+   private async void HandleDelete(int userId)
     {
+        if (userId == 1)
+        {
+            await _JS.ToastrError("Administrator or ERPAdmin cannot be deleted.");
+            return;
+        }
+
         DeleteUserId = userId;
-        _JS.InvokeVoidAsync("ShowConfirmationModal");
+        await _JS.InvokeVoidAsync("ShowConfirmationModal");
     }
+
 
     private async Task confirmDelete_Click(bool isConfirmed)
     {
@@ -165,6 +202,12 @@ else
 
         if (isConfirmed && DeleteUserId != 0)
         {
+            if (currentUserRole != UserRole.Administrator)
+            {
+                await _JS.ToastrError("Access denied. Only Administrators can delete users.");
+                return;
+            }
+
             isProcessing = true;
 
             var result = await _unitOfWork.Users.DeleteAsync(DeleteUserId);

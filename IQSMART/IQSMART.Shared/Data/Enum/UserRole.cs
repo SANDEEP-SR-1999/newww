@@ -9,7 +9,6 @@ namespace IQSMART.Shared.Data.Enum
     public enum UserRole
     {
         Administrator,
-        ERPAdmin,
         User
     }
 }

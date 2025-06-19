@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace IQSMART.Shared.Migrations
 {
     /// <inheritdoc />
-    public partial class AddExistingatabaseAndSeedDate : Migration
+    public partial class CreateDatabase : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -30,6 +30,40 @@ namespace IQSMART.Shared.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Category", x => x.CategoryCode);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Currency",
+                columns: table => new
+                {
+                    CurrId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    CurrName = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    CurrSub = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Symbol = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    IsSystemDefined = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ModifiedDate = table.Column<DateTime>(type: "datetime2", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Currency", x => x.CurrId);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Screens",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    ScreenCode = table.Column<int>(type: "int", nullable: false),
+                    ScreenName = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Screens", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -78,6 +112,42 @@ namespace IQSMART.Shared.Migrations
                     table.PrimaryKey("PK_Users", x => x.UserId);
                 });
 
+            migrationBuilder.CreateTable(
+                name: "UserRights",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    UserId = table.Column<int>(type: "int", nullable: false),
+                    ScreenCode = table.Column<int>(type: "int", nullable: false),
+                    CanView = table.Column<bool>(type: "bit", nullable: false),
+                    CanCreate = table.Column<bool>(type: "bit", nullable: false),
+                    CanEdit = table.Column<bool>(type: "bit", nullable: false),
+                    CanDelete = table.Column<bool>(type: "bit", nullable: false),
+                    IsHide = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    CreatedBy = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    UpdatedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    Remarks = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_UserRights", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_UserRights_Screens_ScreenCode",
+                        column: x => x.ScreenCode,
+                        principalTable: "Screens",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_UserRights_Users_UserId",
+                        column: x => x.UserId,
+                        principalTable: "Users",
+                        principalColumn: "UserId",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
             migrationBuilder.InsertData(
                 table: "Category",
                 columns: new[] { "CategoryCode", "CategoryDesc", "CategoryName", "CreatedBy", "CreatedDate", "IsSystemDefined", "ModifiedBy", "ModifiedDate" },
@@ -92,6 +162,29 @@ namespace IQSMART.Shared.Migrations
                     { 7, "An assembled unit that is part of a larger final assembly.", "SUB-ASSEMBLY", null, null, true, null, null },
                     { 8, "Partially completed products that require further processing before becoming final goods.", "SEMI-FINISHED GOODS", null, null, true, null, null },
                     { 9, "Standard items purchased from vendors and used directly in production or assembly.", "BOUGHTOUT ITEMS", null, null, true, null, null }
+                });
+
+            migrationBuilder.InsertData(
+                table: "Currency",
+                columns: new[] { "CurrId", "CreatedBy", "CreatedDate", "CurrName", "CurrSub", "IsSystemDefined", "ModifiedBy", "ModifiedDate", "Symbol" },
+                values: new object[,]
+                {
+                    { 1, null, null, "Rupees", "Paise", true, null, null, "₹" },
+                    { 2, null, null, "US Dollar", "Cent", true, null, null, "$" },
+                    { 3, null, null, "Euro", "Cent", true, null, null, "€" }
+                });
+
+            migrationBuilder.InsertData(
+                table: "Screens",
+                columns: new[] { "Id", "ScreenCode", "ScreenName" },
+                values: new object[,]
+                {
+                    { 1, 1, "User" },
+                    { 2, 2, "Category" },
+                    { 3, 3, "UOM" },
+                    { 4, 4, "State" },
+                    { 5, 5, "Currency" },
+                    { 6, 6, "User Rights" }
                 });
 
             migrationBuilder.InsertData(
@@ -196,6 +289,34 @@ namespace IQSMART.Shared.Migrations
                     { "UNT", true, "UNITS" },
                     { "YDS", true, "YARDS" }
                 });
+
+            migrationBuilder.InsertData(
+                table: "Users",
+                columns: new[] { "UserId", "IsActive", "PhoneNumber", "Role", "UserName", "UserPassword", "email_id" },
+                values: new object[] { 1, true, "9999999999", 0, "Administrator", "AQAAAAIAAYagAAAAEBDHR4whgjIYMVkEU8I4FUjARxtH1DI/eoKgzld07jJ5NSwY+iIDLIiFRt7Q1YxcYQ==", "admin@example.com" });
+
+            migrationBuilder.InsertData(
+                table: "UserRights",
+                columns: new[] { "Id", "CanCreate", "CanDelete", "CanEdit", "CanView", "CreatedBy", "CreatedDate", "IsHide", "Remarks", "ScreenCode", "UpdatedBy", "UpdatedDate", "UserId" },
+                values: new object[,]
+                {
+                    { 1, true, true, true, true, null, null, false, null, 1, null, null, 1 },
+                    { 2, true, true, true, true, null, null, false, null, 2, null, null, 1 },
+                    { 3, true, true, true, true, null, null, false, null, 3, null, null, 1 },
+                    { 4, true, true, true, true, null, null, false, null, 4, null, null, 1 },
+                    { 5, true, true, true, true, null, null, false, null, 5, null, null, 1 },
+                    { 6, true, true, true, true, null, null, false, null, 6, null, null, 1 }
+                });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserRights_ScreenCode",
+                table: "UserRights",
+                column: "ScreenCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserRights_UserId",
+                table: "UserRights",
+                column: "UserId");
         }
 
         /// <inheritdoc />
@@ -205,10 +326,19 @@ namespace IQSMART.Shared.Migrations
                 name: "Category");
 
             migrationBuilder.DropTable(
+                name: "Currency");
+
+            migrationBuilder.DropTable(
                 name: "State");
 
             migrationBuilder.DropTable(
                 name: "UOM");
+
+            migrationBuilder.DropTable(
+                name: "UserRights");
+
+            migrationBuilder.DropTable(
+                name: "Screens");
 
             migrationBuilder.DropTable(
                 name: "Users");

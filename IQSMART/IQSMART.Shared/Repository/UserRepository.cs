@@ -24,7 +24,7 @@ namespace IQSMART.Shared.Repository
             _passwordHasher = passwordHasher;
         }
 
-        public async Task<User?> GetUserByEmailAndUsernameAsync(string username)
+        public async Task<User?> GetUserByUserNameAsync(string username)
         {
             return await _db.Users.FirstOrDefaultAsync(u => u.UserName == username);
         }

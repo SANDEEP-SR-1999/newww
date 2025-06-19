@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace IQSMART.Shared.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20250617122926_seedDateToScreens")]
-    partial class seedDateToScreens
+    [Migration("20250619054648_CreateDatabase")]
+    partial class CreateDatabase
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -900,6 +900,18 @@ namespace IQSMART.Shared.Migrations
                     b.HasKey("UserId");
 
                     b.ToTable("Users");
+
+                    b.HasData(
+                        new
+                        {
+                            UserId = 1,
+                            IsActive = true,
+                            PhoneNumber = "9999999999",
+                            Role = 0,
+                            UserName = "Administrator",
+                            UserPassword = "AQAAAAIAAYagAAAAEBDHR4whgjIYMVkEU8I4FUjARxtH1DI/eoKgzld07jJ5NSwY+iIDLIiFRt7Q1YxcYQ==",
+                            email_id = "admin@example.com"
+                        });
                 });
 
             modelBuilder.Entity("IQSMART.Shared.Data.UserRight", b =>
@@ -955,7 +967,75 @@ namespace IQSMART.Shared.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("UserRight");
+                    b.ToTable("UserRights");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CanCreate = true,
+                            CanDelete = true,
+                            CanEdit = true,
+                            CanView = true,
+                            IsHide = false,
+                            ScreenCode = 1,
+                            UserId = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CanCreate = true,
+                            CanDelete = true,
+                            CanEdit = true,
+                            CanView = true,
+                            IsHide = false,
+                            ScreenCode = 2,
+                            UserId = 1
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CanCreate = true,
+                            CanDelete = true,
+                            CanEdit = true,
+                            CanView = true,
+                            IsHide = false,
+                            ScreenCode = 3,
+                            UserId = 1
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CanCreate = true,
+                            CanDelete = true,
+                            CanEdit = true,
+                            CanView = true,
+                            IsHide = false,
+                            ScreenCode = 4,
+                            UserId = 1
+                        },
+                        new
+                        {
+                            Id = 5,
+                            CanCreate = true,
+                            CanDelete = true,
+                            CanEdit = true,
+                            CanView = true,
+                            IsHide = false,
+                            ScreenCode = 5,
+                            UserId = 1
+                        },
+                        new
+                        {
+                            Id = 6,
+                            CanCreate = true,
+                            CanDelete = true,
+                            CanEdit = true,
+                            CanView = true,
+                            IsHide = false,
+                            ScreenCode = 6,
+                            UserId = 1
+                        });
                 });
 
             modelBuilder.Entity("IQSMART.Shared.Data.UserRight", b =>

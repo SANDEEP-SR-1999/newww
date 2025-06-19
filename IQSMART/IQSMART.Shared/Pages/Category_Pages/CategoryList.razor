@@ -66,6 +66,7 @@ else
                                    Items="categories.AsQueryable()"
                                    ItemKey="@(c => c.CategoryCode)"
                                    Pagination="paginationState">
+
                             <PropertyColumn Title="Category Name" Property="@(c => c.CategoryName)" Sortable="true" />
                             <PropertyColumn Title="Category Description" Property="@(c => c.CategoryDesc)" Sortable="true" />
                             <PropertyColumn Title="Created By" Property="@(c => c.CreatedBy)" Sortable="true" />
@@ -111,7 +112,6 @@ else
 @code {
     // User Rights
     protected override string ScreenName => "Category";
-    private bool isInitialized = false;
 
     private bool isProcessing = true;
     private int DeleteCategoryID = 0;
