@@ -1,7 +1,11 @@
 ﻿@page "/currency"
+
+@inherits BaseUserRightsComponent
+
 @using Microsoft.AspNetCore.Components.QuickGrid
 @inject IUnitOfWork _unitOfWork
 @inject IJSRuntime _JS
+@inject NavigationManager _navigation
 
 <BsModal OnModalConfirmation="confirmDelete_Click"
          ButtonBootstrapStyle="btn-danger"
@@ -16,69 +20,87 @@
 }
 else
 {
-<div class="container-fluid mt-2">
-    <div class="card shadow border-0">
-        <div class="card-header bg-black bg-gradient py-2 text-center">
-            <h3 class="text-white m-0">Currency List</h3>
-        </div>
-
-        <div class="card-body">
-            <div class="row g-3 align-items-center justify-content-between mb-3">
-                <div class="col-12 col-md-4">
-                    <InputText class="form-control form-control-sm"
-                               placeholder="Search Data Here"
-                               @bind-Value="searchText"
-                               @oninput="e => searchText = e.Value?.ToString()" />
+    if (!CanView)
+    {
+        <RedirectToLogin />
+        return;
+    }
+    else
+    {
+        <div class="container-fluid mt-2">
+            <div class="card shadow border-0">
+                <div class="card-header bg-black bg-gradient py-2 text-center">
+                    <h3 class="text-white m-0">Currency List</h3>
                 </div>
 
-                <div class="col-12 col-md-2 text-md-end">
-                    <a href="currency/create"
-                       class="btn btn-sm text-white w-100 w-md-auto bg-success">
-                        <i class="bi bi-plus-square"></i> Add New Currency
-                    </a>
+                <div class="card-body">
+                    <div class="row g-3 align-items-center justify-content-between mb-3">
+                        <div class="col-12 col-md-4">
+                            <InputText class="form-control form-control-sm"
+                                       placeholder="Search Data Here"
+                                       @bind-Value="searchText"
+                                       @oninput="e => searchText = e.Value?.ToString()" />
+                        </div>
+
+                        @if (CanCreate)
+                        {
+                            <div class="col-12 col-md-2 text-md-end">
+                                <a href="currency/create"
+                                   class="btn btn-sm text-white w-100 w-md-auto bg-success">
+                                    <i class="bi bi-plus-square"></i> Add New Currency
+                                </a>
+                            </div>
+                        }
+                    </div>
+
+                    @if (currency.Any())
+                    {
+                        <div class="table-responsive">
+
+                        <QuickGrid Items="FilteredCurrency.AsQueryable()" Class="quickgrid table table-secondary text-lg-start table-bordered">
+                            <PropertyColumn Title="Currency Code" Property="@(c => c.CurrId)"  Sortable="true"/>
+                            <PropertyColumn Title="Currency Name" Property="@(c => c.CurrName)" Sortable="true"/>
+                            <PropertyColumn Title="PatCurrency Name" Property="@(c => c.CurrSub)" Sortable="true"/>
+                            <PropertyColumn Title="Currency Symbol" Property="@(c => c.Symbol)" Sortable="true"/>
+                            <PropertyColumn Title="Created By" Property="@(c => c.CreatedBy)" Sortable="true"/>
+                            <PropertyColumn Title="Created Date" Property="@(c => c.CreatedDate)" Format="dd/MM/yyyy" Sortable="true"/>
+                            <PropertyColumn Title="Modified By" Property="@(c => c.ModifiedBy)" Sortable="true"/>
+                            <PropertyColumn Title="Modified Date"  Property="@(c => c.ModifiedDate)" Format="dd/MM/yyyy" Sortable="true"/>
+
+                            <TemplateColumn Title="Actions" Context="c">
+                                  <div class="d-flex gap-2">
+                                      @if (CanEdit)
+                                      {
+                                            <a href="@($"currency/update/{c.CurrId}")" class="btn btn-sm btn-outline-primary" title="Edit this currency">
+                                                <i class="bi bi-pencil-square"></i>
+                                            </a>
+                                      }
+                                      @if (CanDelete)
+                                      {
+                                            <button class="btn btn-sm btn-outline-danger" @onclick="() => HandleDelete(c.CurrId)" title="Delete this currency">
+                                                <i class="bi bi-trash3"></i>
+                                            </button>
+                                      }
+                                    </div>
+                            </TemplateColumn>
+                        </QuickGrid>
+                        </div>
+                
+                    }
+                    else
+                    {
+                        <p class="text-center">No Cuurency available.</p>
+                    }
                 </div>
             </div>
-
-            @if (currency.Any())
-            {
-                <div class="table-responsive">
-
-                <QuickGrid Items="FilteredCurrency.AsQueryable()" Class="quickgrid table table-secondary text-lg-start table-bordered">
-                    <PropertyColumn Title="Currency Code" Property="@(c => c.CurrId)"  Sortable="true"/>
-                    <PropertyColumn Title="Currency Name" Property="@(c => c.CurrName)" Sortable="true"/>
-                    <PropertyColumn Title="PatCurrency Name" Property="@(c => c.CurrSub)" Sortable="true"/>
-                    <PropertyColumn Title="Currency Symbol" Property="@(c => c.Symbol)" Sortable="true"/>
-                    <PropertyColumn Title="Created By" Property="@(c => c.CreatedBy)" Sortable="true"/>
-                    <PropertyColumn Title="Created Date" Property="@(c => c.CreatedDate)" Format="dd/MM/yyyy" Sortable="true"/>
-                    <PropertyColumn Title="Modified By" Property="@(c => c.ModifiedBy)" Sortable="true"/>
-                    <PropertyColumn Title="Modified Date"  Property="@(c => c.ModifiedDate)" Format="dd/MM/yyyy" Sortable="true"/>
-
-                    <TemplateColumn Title="Actions"
-                        Context="c">
-                          <div class="d-flex gap-2">
-                            <a href="@($"currency/update/{c.CurrId}")" class="btn btn-sm btn-outline-primary" title="Edit this currency">
-                                <i class="bi bi-pencil-square"></i>
-                            </a>
-
-                            <button class="btn btn-sm btn-outline-danger" @onclick="() => HandleDelete(c.CurrId)" title="Delete this currency">
-                                <i class="bi bi-trash3"></i>
-                            </button>
-                           </div>
-                    </TemplateColumn>
-                </QuickGrid>
-                </div>
-                
-            }
-            else
-            {
-                <p class="text-center">No Cuurency available.</p>
-            }
         </div>
-    </div>
-</div>
+    }
 }
 
 @code {
+    // User Rights
+    protected override string ScreenName => "Currency";
+
     private bool isProcessing { get; set; } = true;
     private int DeleteCurrID { get; set; } = 0;
     private IEnumerable<Currency> currency { get; set; } = new List<Currency>();
@@ -95,15 +117,19 @@ else
             (c.ModifiedBy ?? "").Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
             c.CurrId.ToString().Contains(searchText)
         );
-    
-    protected override async Task OnAfterRenderAsync(bool firstRender)
+
+    protected override async Task OnInitializedAsync()
     {
-        if (firstRender)
+        await LoadRightsAsync();
+
+        if (!CanView)
         {
-            await loadCurrency();
-            isProcessing = false;
-            StateHasChanged();
+            _navigation.NavigateTo("/access-denied");
+            return;
         }
+
+        await loadCurrency();
+        isProcessing = false;
     }
 
     private async Task loadCurrency()
@@ -122,7 +148,7 @@ else
             return;
         }
 
-        _JS.InvokeVoidAsync("ShowConfirmationModal");
+        await _JS.InvokeVoidAsync("ShowConfirmationModal");
     }
     private async Task confirmDelete_Click(bool isConfirmed)
     {

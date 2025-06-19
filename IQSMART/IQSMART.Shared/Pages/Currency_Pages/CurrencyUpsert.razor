@@ -1,6 +1,8 @@
 ﻿@page "/currency/create"
 @page "/currency/update/{CurrId:int}"
 
+@inherits BaseUserRightsComponent
+
 @inject CurrentUserService _userService
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
@@ -14,60 +16,72 @@
 }
 else
 {
-    <div class="container my-4">
-        <div class="card shadow border-0 mt-2">
+    @if (!CanView)
+    {
+        <RedirectToLogin />
+    }
+    else
+    {
+        <div class="container my-4">
+            <div class="card shadow border-0 mt-2">
 
-            <div class="card-header bg-dark text-white text-center bg-gradient ml-0 py-2">
-                <h3>@(CurrId == 0 || CurrId == null ? "Create" : "Update") Currency</h3>
-            </div>
+                <div class="card-header bg-dark text-white text-center bg-gradient ml-0 py-2">
+                    <h3>@(CurrId == 0 || CurrId == null ? "Create" : "Update") Currency</h3>
+                </div>
 
-            <div class="card-body">
-                <EditForm Model="Currency" OnValidSubmit="UpsertCurrency">
+                <div class="card-body">
+                    <EditForm Model="Currency" OnValidSubmit="UpsertCurrency">
 
-                    <DataAnnotationsValidator />
+                        <DataAnnotationsValidator />
 
-                    <div class="row g-3">
-                        <div class="col-12">
-                            <div class="form-floating">
-                                <TrimmedInputText @bind-Value="Currency.CurrName" class="form-control" id="CurrencyName" placeholder="Currency Name" CssClass="form-control" />
-                                <label for="CurrencyName">Currency Name</label>
-                                <ValidationMessage for="@(() => Currency.CurrName)" />
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <div class="form-floating">
+                                    <TrimmedInputText @bind-Value="Currency.CurrName" class="form-control" id="CurrencyName" placeholder="Currency Name" CssClass="form-control" />
+                                    <label for="CurrencyName">Currency Name</label>
+                                    <ValidationMessage for="@(() => Currency.CurrName)" />
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="form-floating">
+                                    <TrimmedInputText @bind-Value="Currency.CurrSub" class="form-control" id="PatCurrency" placeholder="PatCurrency Name" CssClass="form-control" />
+                                    <label for="PatCurrency">PatCurrency Name</label>
+                                    <ValidationMessage for="@(() => Currency.CurrSub)" />
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-floating">
+                                    <TrimmedInputText @bind-Value="Currency.Symbol" class="form-control" id="Symbol" placeholder="Currency Symbol" CssClass="form-control" />
+                                    <label for="Symbol">Symbol</label>
+                                    <ValidationMessage for="@(() => Currency.Symbol)" />
+                                </div>
+                            </div>
+
+                            @if (CanCreate || CanEdit)
+                            {
+                                <div class="col-6 col-md-3 mt-3">
+                                    <button type="submit" class="btn btn-primary w-100" disabled="@isProcessing">
+                                        <i class="bi bi-floppy2-fill me-1"></i> @(CurrId == 0 || CurrId == null ? "Create" : "Update")
+                                    </button>
+                                </div>
+                            }
+                            <div class="col-6 col-md-3 mt-3">
+                                <a href="/currency" class="btn btn-secondary w-100" disabled="@isProcessing">
+                                    <i class="bi bi-arrow-bar-left me-1"></i> Back To List
+                                </a>
                             </div>
                         </div>
-
-                        <div class="col-12">
-                            <div class="form-floating">
-                                <TrimmedInputText @bind-Value="Currency.CurrSub" class="form-control" id="PatCurrency" placeholder="PatCurrency Name" CssClass="form-control" />
-                                <label for="PatCurrency">PatCurrency Name</label>
-                                <ValidationMessage for="@(() => Currency.CurrSub)" />
-                            </div>
-                        </div>
-                        <div class="col-12">
-                            <div class="form-floating">
-                                <TrimmedInputText @bind-Value="Currency.Symbol" class="form-control" id="Symbol" placeholder="Currency Symbol" CssClass="form-control" />
-                                <label for="Symbol">Symbol</label>
-                                <ValidationMessage for="@(() => Currency.Symbol)" />
-                            </div>
-                        </div>
-
-                        <div class="col-6 col-md-3 mt-3">
-                            <button type="submit" class="btn btn-primary w-100" disabled="@isProcessing">
-                                <i class="bi bi-floppy2-fill me-1"></i> @(CurrId == 0 || CurrId == null ? "Create" : "Update")
-                            </button>
-                        </div>
-                        <div class="col-6 col-md-3 mt-3">
-                            <a href="/currency" class="btn btn-secondary w-100" disabled="@isProcessing">
-                                <i class="bi bi-arrow-bar-left me-1"></i> Back To List
-                            </a>
-                        </div>
-                    </div>
-                </EditForm>
+                    </EditForm>
+                </div>
             </div>
         </div>
-    </div>
+    }
 }
 
 @code {
+    //User Rights
+    protected override string ScreenName => "Currency";
 
     [Parameter]
     public int? CurrId { get; set; }
@@ -76,15 +90,18 @@ else
 
     private Currency Currency { get; set; } = new Currency();
 
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
+    protected override async Task OnInitializedAsync()
     {
-        if (firstRender)
+        await LoadRightsAsync(); // sets CanView, CanCreate, etc.
+
+        if (!CanView)
         {
-            await LoadCurrency();
-            isProcessing = false;
-            StateHasChanged();
+            _navigationManager.NavigateTo("/access-denied");
+            return;
         }
+
+        await LoadCurrency();
+        isProcessing = false;
     }
 
     private async Task LoadCurrency()
