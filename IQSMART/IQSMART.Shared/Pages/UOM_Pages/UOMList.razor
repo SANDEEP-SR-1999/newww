@@ -1,7 +1,10 @@
 ﻿@page "/uom"
 
+@inherits BaseUserRightsComponent
+
 @inject IUnitOfWork _unitofworkRepository
 @inject IJSRuntime _JS
+@inject NavigationManager _nav
 
 @if (IsProcessing)
 {
@@ -11,7 +14,14 @@
 }
 else
 {
-    <div class="card shadow border-0 m-4">
+    if (!CanView)
+    {
+        <RedirectToLogin />
+        return;
+    }
+    else
+    {
+        <div class="card shadow border-0 m-4">
         <div class="card-header bg-black bg-gradient ml-0 py-2">
             <div class="row">
                 <div class="col-12 text-center">
@@ -41,9 +51,14 @@ else
             }
         </div>
     </div>
+        
+    }
 }
 
 @code {
+     // User Rights
+    protected override string ScreenName => "UOM";
+
     private bool IsProcessing { get; set; } = true;
     private IEnumerable<UOM> AllUOMs { get; set; } = new List<UOM>();
 
@@ -56,6 +71,13 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        await LoadRightsAsync();
+        if (!CanView)
+        {
+            _nav.NavigateTo("/access-denied");
+            return;
+        }
+
         await LoadUOMs();
         IsProcessing = false;
     }
