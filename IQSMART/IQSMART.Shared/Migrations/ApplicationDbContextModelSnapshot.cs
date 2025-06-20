@@ -189,6 +189,48 @@ namespace IQSMART.Shared.Migrations
                         });
                 });
 
+            modelBuilder.Entity("IQSMART.Shared.Data.RawMaterial", b =>
+                {
+                    b.Property<int>("RMId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RMId"));
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("Density")
+                        .HasColumnType("decimal(10, 3)");
+
+                    b.Property<string>("Grade")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Materials")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Specification")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.HasKey("RMId");
+
+                    b.ToTable("RawMaterial");
+                });
+
             modelBuilder.Entity("IQSMART.Shared.Data.Screens", b =>
                 {
                     b.Property<int>("Id")
@@ -250,6 +292,12 @@ namespace IQSMART.Shared.Migrations
                             Id = 7,
                             ScreenCode = 7,
                             ScreenName = "Store"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            ScreenCode = 8,
+                            ScreenName = "Raw Material"
                         });
                 });
 
@@ -1176,6 +1224,17 @@ namespace IQSMART.Shared.Migrations
                             CanView = true,
                             IsHide = false,
                             ScreenCode = 7,
+                            UserId = 1
+                        },
+                        new
+                        {
+                            Id = 8,
+                            CanCreate = true,
+                            CanDelete = true,
+                            CanEdit = true,
+                            CanView = true,
+                            IsHide = false,
+                            ScreenCode = 8,
                             UserId = 1
                         });
                 });

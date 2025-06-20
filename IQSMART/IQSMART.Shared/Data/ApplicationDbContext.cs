@@ -24,8 +24,8 @@ namespace IQSMART.Shared.Data
         public DbSet<UOM> UOM { get; set; }
         public DbSet<State> State { get; set; }
         public DbSet<Currency> Currency { get; set; }
-
         public DbSet<Store> Stores { get; set; }
+        public DbSet<RawMaterial> RawMaterial { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -52,7 +52,8 @@ namespace IQSMART.Shared.Data
                 new Screens { Id = 4, ScreenCode = 4, ScreenName = "State" },
                 new Screens { Id = 5, ScreenCode = 5, ScreenName = "Currency" },
                 new Screens { Id = 6, ScreenCode = 6, ScreenName = "User Rights" },
-                new Screens { Id = 7, ScreenCode = 7, ScreenName = "Store" }
+                new Screens { Id = 7, ScreenCode = 7, ScreenName = "Store" },
+                new Screens { Id = 8, ScreenCode = 8, ScreenName = "Raw Material" }
             );
 
             builder.Entity<UserRight>().HasData(
@@ -62,7 +63,8 @@ namespace IQSMART.Shared.Data
                 new UserRight { Id = 4, UserId = 1, ScreenCode = 4, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
                 new UserRight { Id = 5, UserId = 1, ScreenCode = 5, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
                 new UserRight { Id = 6, UserId = 1, ScreenCode = 6, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
-                new UserRight { Id = 7, UserId = 1, ScreenCode = 7, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true }
+                new UserRight { Id = 7, UserId = 1, ScreenCode = 7, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
+                new UserRight { Id = 8, UserId = 1, ScreenCode = 8, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true }
             );
 
             builder.Entity<Category>().ToTable("Category");

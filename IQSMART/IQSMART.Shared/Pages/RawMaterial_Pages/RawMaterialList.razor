@@ -1,0 +1,172 @@
+﻿@page "/rawMaterialList"
+
+@inherits BaseUserRightsComponent
+
+@inject IUnitOfWork _unitOfWork
+@inject IJSRuntime _JS
+@inject NavigationManager _navigation
+
+<BsModal OnModalConfirmation="confirmDelete_Click"
+         ButtonBootstrapStyle="btn-danger"
+         ButtonText="Delete"
+         Title="Are you sure you want to delete this RawMaterial?">
+</BsModal>
+@if (isProcessing)
+{
+    <div class="position-absolute w-75 h-75 d-flex flex-column align-items-center bg-white justify-content-center">
+        <img src="/_content/IQSMART.Shared/images/loading.gif" alt="loading.." />
+    </div>
+}
+else
+{
+    if (!CanView)
+    {
+        <RedirectToLogin />
+        return;
+    }
+    else
+    {
+        <div class="container-fluid mt-2">
+            <div class="card shadow border-0">
+                <div class="card-header bg-black bg-gradient py-2 text-center">
+                    <h3 class="text-white m-0">Raw-Material List</h3>
+                </div>
+
+                <div class="card-body">
+                    <div class="row g-3 align-items-center justify-content-between mb-3">
+                        <div class="col-12 col-md-4">
+                            <InputText class="form-control form-control-sm"
+                                       placeholder="Search Data Here"
+                                       @bind-Value="searchText"
+                                       @oninput="e => searchText = e.Value?.ToString()" />
+                        </div>
+
+                        @if (CanCreate)
+                        {
+                            <div class="col-12 col-md-2 text-md-end">
+                                <a href="rawMaterial/create"
+                                   class="btn btn-sm text-white w-100 w-md-auto bg-success">
+                                    <i class="bi bi-plus-square"></i> Add New RawMaterial
+                                </a>
+                            </div>
+                        }
+                    </div>
+
+                    @if (rawMaterials.Any())
+                    {
+                        <div class="table-responsive">
+
+                        <QuickGrid Items="FilteredRm.AsQueryable()" Class="quickgrid table table-secondary text-lg-start table-bordered">
+                            <PropertyColumn Title="RawMaterial Name" Property="@(r => r.Materials)" Sortable="true"/>
+                            <PropertyColumn Title="Grade" Property="@(r => r.Grade)" Sortable="true"/>
+                            <PropertyColumn Title="RM Specification" Property="@(r => r.Specification)" Sortable="true"/>
+                            <PropertyColumn Title="Density" Property="@(r => r.Density)" Sortable="true"/>
+                            <PropertyColumn Title="Created By" Property="@(r => r.CreatedBy)" Sortable="true"/>
+                            <PropertyColumn Title="Created Date" Property="@(r => r.CreatedDate)" Format="dd/MM/yyyy" Sortable="true"/>
+                            <PropertyColumn Title="Modified By" Property="@(r => r.ModifiedBy)" Sortable="true"/>
+                            <PropertyColumn Title="Modified Date"  Property="@(r => r.ModifiedDate)" Format="dd/MM/yyyy" Sortable="true"/>
+
+                            <TemplateColumn Title="Actions" Context="r">
+                                  <div class="d-flex gap-2">
+                                      @if (CanEdit)
+                                      {
+                                            <a href="@($"rawMaterial/update/{r.RMId}")" class="btn btn-sm btn-outline-primary" title="Edit this RawMaterial">
+                                                <i class="bi bi-pencil-square"></i>
+                                            </a>
+                                      }
+                                      @if (CanDelete)
+                                      {
+                                            <button class="btn btn-sm btn-outline-danger" @onclick="() => HandleDelete(r.RMId)" title="Delete this RawMaterial">
+                                                <i class="bi bi-trash3"></i>
+                                            </button>
+                                      }
+                                    </div>
+                            </TemplateColumn>
+                        </QuickGrid>
+                        </div>
+                
+                    }
+                    else
+                    {
+                        <p class="text-center">No Raw-Materials available.</p>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+}
+
+@code {
+    // User Rights
+    protected override string ScreenName => "Raw Material";
+
+    private bool isProcessing { get; set; } = true;
+    private int DeleteRMID { get; set; } = 0;
+    private IEnumerable<RawMaterial> rawMaterials { get; set; } = new List<RawMaterial>();
+    private string searchText = string.Empty;
+
+    private IEnumerable<RawMaterial> FilteredRm =>
+    string.IsNullOrWhiteSpace(searchText)
+        ? rawMaterials
+        : rawMaterials.Where(r =>
+            (r.Materials ?? "").Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
+            (r.Grade ?? "").Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
+            (r.Specification ?? "").Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
+            (r.CreatedBy ?? "").Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
+            (r.ModifiedBy ?? "").Contains(searchText, StringComparison.OrdinalIgnoreCase)
+        );
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadRightsAsync();
+
+        if (!CanView)
+        {
+            _navigation.NavigateTo("/access-denied");
+            return;
+        }
+
+        await loadRM();
+        isProcessing = false;
+    }
+
+    private async Task loadRM()
+    {
+        rawMaterials = await _unitOfWork.RawMaterial.GetAllAsync();
+    }
+    private async Task HandleDelete(int id)
+    {
+        DeleteRMID = id;
+
+        var ExistRm = await _unitOfWork.RawMaterial.GetAsync(DeleteRMID);
+        await _JS.InvokeVoidAsync("ShowConfirmationModal");
+    }
+    private async Task confirmDelete_Click(bool isConfirmed)
+    {
+
+        await _JS.InvokeVoidAsync("HideConfirmationModal");
+
+        if (isConfirmed && DeleteRMID != 0)
+        {
+            isProcessing = true;
+
+            var deleted = await _unitOfWork.RawMaterial.DeleteAsync(DeleteRMID);
+            if (deleted)
+            {
+                await _unitOfWork.SaveAsync();
+                await _JS.ToastrSuccess("Raw-Material deleted successfully.");
+            }
+            else
+            {
+                await _JS.ToastrError("Error encountered while deleting Raw-Material.");
+            }
+
+            await loadRM();
+            isProcessing = false;
+        }
+
+        DeleteRMID = 0;
+    }
+
+}
+

@@ -17,7 +17,7 @@ namespace IQSMART.Shared.Repository.IRepository
         ICurrencyRepository Currencyis { get; }
         IScreenRepository Screens { get; }
         IStoreRepository Stores { get; }
-
+        IRawMaterialRepository RawMaterial { get; }
 
         Task<int> SaveAsync();
     }
