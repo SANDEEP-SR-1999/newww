@@ -25,6 +25,8 @@ namespace IQSMART.Shared.Repository
 
         public IScreenRepository Screens { get; private set; }
 
+        public IStoreRepository Stores { get; private set; }
+
         public UnitOfWork(ApplicationDbContext db, IPasswordHasher<User> passwordHasher)
         {
             _db = db;
@@ -35,6 +37,7 @@ namespace IQSMART.Shared.Repository
             States = new StateRepository(db);
             Currencyis = new CurrencyRepository(db);
             Screens = new ScreenRepository(db);
+            Stores = new StoreRepository(db);
         }
 
         public async Task<int> SaveAsync()

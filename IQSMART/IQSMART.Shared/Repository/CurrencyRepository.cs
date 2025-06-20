@@ -17,10 +17,7 @@ namespace IQSMART.Shared.Repository
         {
             _db = db;
         }
-        public async Task<bool> ExistsByNameAsync(string CurrencyName, int? excludeId = null)
-        {
-            return await _db.Currency.AnyAsync(c => c.CurrName == CurrencyName && (!excludeId.HasValue || c.CurrId != excludeId.Value));
-        }
+
         public override async Task<Currency> UpdateAsync(Currency obj)
         {
             var existing = await _db.Currency.FirstOrDefaultAsync(c => c.CurrId == obj.CurrId);

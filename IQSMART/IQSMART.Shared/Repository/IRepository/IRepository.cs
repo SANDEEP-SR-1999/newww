@@ -15,5 +15,6 @@ namespace IQSMART.Shared.Repository.IRepository
         Task<T> UpdateAsync(T entity);
         Task<bool> DeleteAsync(int id);
         Task<IEnumerable<T>> FindAsync(Expression<Func<T, bool>> predicate);
+        Task<bool> ExistsByNameAsync(string propertyName, string value, string keyPropertyName = "Id", int? excludeId = null);
     }
 }

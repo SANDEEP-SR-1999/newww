@@ -4,6 +4,7 @@ using Microsoft.Extensions.Options;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection.Emit;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -23,6 +24,8 @@ namespace IQSMART.Shared.Data
         public DbSet<UOM> UOM { get; set; }
         public DbSet<State> State { get; set; }
         public DbSet<Currency> Currency { get; set; }
+
+        public DbSet<Store> Stores { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -48,7 +51,8 @@ namespace IQSMART.Shared.Data
                 new Screens { Id = 3, ScreenCode = 3, ScreenName = "UOM" },
                 new Screens { Id = 4, ScreenCode = 4, ScreenName = "State" },
                 new Screens { Id = 5, ScreenCode = 5, ScreenName = "Currency" },
-                new Screens { Id = 6, ScreenCode = 6, ScreenName = "User Rights" }
+                new Screens { Id = 6, ScreenCode = 6, ScreenName = "User Rights" },
+                new Screens { Id = 7, ScreenCode = 7, ScreenName = "Store" }
             );
 
             builder.Entity<UserRight>().HasData(
@@ -57,11 +61,11 @@ namespace IQSMART.Shared.Data
                 new UserRight { Id = 3, UserId = 1, ScreenCode = 3, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
                 new UserRight { Id = 4, UserId = 1, ScreenCode = 4, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
                 new UserRight { Id = 5, UserId = 1, ScreenCode = 5, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
-                new UserRight { Id = 6, UserId = 1, ScreenCode = 6, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true }
+                new UserRight { Id = 6, UserId = 1, ScreenCode = 6, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
+                new UserRight { Id = 7, UserId = 1, ScreenCode = 7, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true }
             );
 
             builder.Entity<Category>().ToTable("Category");
-
             builder.Entity<Category>().HasData(
             new Category { CategoryCode = 1, CategoryName = "RAW MATERIAL", CategoryDesc = "Basic unprocessed materials used in the manufacturing of products.", IsSystemDefined = true },
             new Category { CategoryCode = 2, CategoryName = "COMPONENT", CategoryDesc = "Individual parts or elements that make up a final product or assembly.", IsSystemDefined = true },
@@ -72,10 +76,22 @@ namespace IQSMART.Shared.Data
             new Category { CategoryCode = 7, CategoryName = "SUB-ASSEMBLY", CategoryDesc = "An assembled unit that is part of a larger final assembly.", IsSystemDefined = true },
             new Category { CategoryCode = 8, CategoryName = "SEMI-FINISHED GOODS", CategoryDesc = "Partially completed products that require further processing before becoming final goods.", IsSystemDefined = true },
             new Category { CategoryCode = 9, CategoryName = "BOUGHTOUT ITEMS", CategoryDesc = "Standard items purchased from vendors and used directly in production or assembly.", IsSystemDefined = true }
-        );
+            );
+
+            builder.Entity<Store>().ToTable("Stores");
+            builder.Entity<Store>().HasData(
+            new Store{StoreId = 1,StoreName = "MAIN STORE",StoreDesc = "Central store for all incoming and outgoing materials.",CanIssue = true,CanAdd = true, IsSystemDefined = true },
+            new Store{StoreId = 2,StoreName = "PURCHASE STORE",StoreDesc = "Stores all materials received directly from vendors.",CanIssue = false,CanAdd = true, IsSystemDefined = true },
+            new Store{StoreId = 3,StoreName = "SUB-CONTRACT STORE",StoreDesc = "Used for storing items related to subcontract operations.",CanIssue = false,CanAdd = true, IsSystemDefined = true },
+            new Store{StoreId = 4,StoreName = "LABOUR STORE",StoreDesc = "Used for managing labour-related tools and materials.",CanIssue = false,CanAdd = true, IsSystemDefined = true },
+            new Store{StoreId = 5,StoreName = "PRODUCTION STORE",StoreDesc = "Holds raw materials and components for internal production use.",CanIssue = false,CanAdd = true, IsSystemDefined = true },
+            new Store{StoreId = 6,StoreName = "REJECTION STORE",StoreDesc = "Stores all rejected or defective materials after quality checks.",CanIssue = true,CanAdd = true, IsSystemDefined = true },
+            new Store{StoreId = 7,StoreName = "REWORK STORE",StoreDesc = "Stores items that need rework or correction before reuse.",CanIssue = true,CanAdd = true, IsSystemDefined = true },
+            new Store{StoreId = 8,StoreName = "FINISH GOODS (FG) STORE",StoreDesc = "Stores finished products ready for dispatch or delivery.",CanIssue = true,CanAdd = true, IsSystemDefined = true },
+            new Store{StoreId = 9,StoreName = "ROUTECARD STORE",StoreDesc = "Handles items tracked and moved via route cards in production.",CanIssue = true,CanAdd = true, IsSystemDefined = true }
+            );
 
             builder.Entity<UOM>().ToTable("UOM");
-
             builder.Entity<UOM>().HasData(
                 new UOM { UnitCode = "BAG", UnitDescription = "BAGS", IsSystemDefined = true },
                 new UOM { UnitCode = "BAL", UnitDescription = "BALE", IsSystemDefined = true },
@@ -128,7 +144,6 @@ namespace IQSMART.Shared.Data
                 new UOM { UnitCode = "SCM", UnitDescription = "Square Centimeter", IsSystemDefined = true }
             );
             builder.Entity<State>().ToTable("State");
-
             builder.Entity<State>().HasData(
                 new State { StateId = 1, StateCode = 1, StateName = "JAMMU AND KASHMIR", IsSystemDefined = true },
                 new State { StateId = 2, StateCode = 2, StateName = "HIMACHAL PRADESH", IsSystemDefined = true },
@@ -173,7 +188,6 @@ namespace IQSMART.Shared.Data
             );
 
             builder.Entity<Currency>().ToTable("Currency");
-
             builder.Entity<Currency>().HasData(
                 new Currency {CurrId = 1,CurrName = "Rupees",CurrSub = "Paise",Symbol = "₹", IsSystemDefined = true },
                 new Currency {CurrId = 2,CurrName = "US Dollar",CurrSub = "Cent",Symbol = "$", IsSystemDefined = true },

@@ -127,7 +127,9 @@ else
         }
 
         // Check if a category with the same name already exists
-        bool isDuplicate = await _unitOfWork.Currencyis.ExistsByNameAsync(Currency.CurrName, Currency.CurrId == 0 ? null : Currency.CurrId);
+        bool isDuplicate = await _unitOfWork.Currencyis
+            .ExistsByNameAsync("CurrName", Currency.CurrName, "CurrId", Currency.CurrId == 0 ? null : Currency.CurrId);
+
         if (isDuplicate)
         {
             await _JS.ToastrError("Currency name already exists.");

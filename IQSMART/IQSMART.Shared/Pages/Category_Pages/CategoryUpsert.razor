@@ -3,7 +3,6 @@
 
 @inherits BaseUserRightsComponent
 
-@inject NavigationManager _navigation
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
 @inject IJSRuntime _JS
@@ -104,6 +103,12 @@ else
     {
         await LoadRightsAsync(); // sets CanView, CanCreate, etc.
 
+        if (!CanView)
+        {
+            _navigationManager.NavigateTo("/access-denied");
+            return;
+        }
+
         await GetCurrentUser();
         await LoadCategory();
 
@@ -150,7 +155,7 @@ else
             return;
         }
 
-        bool isDuplicate = await _unitOfWork.Categories.ExistsByNameAsync(Category.CategoryName?.Trim(), Category.CategoryCode == 0 ? null : Category.CategoryCode);
+        bool isDuplicate = await _unitOfWork.Categories.ExistsByNameAsync("CategoryName", Category.CategoryName?.Trim(), "CategoryCode",Category.CategoryCode == 0 ? null : Category.CategoryCode);
         if (isDuplicate)
         {
             await _JS.ToastrError("Category name already exists.");

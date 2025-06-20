@@ -1,0 +1,169 @@
+﻿@page "/store/create"
+@page "/store/update/{StoreId:int}"
+
+@inherits BaseUserRightsComponent
+
+@inject CurrentUserService _userService
+@inject IUnitOfWork _unitOfWork
+@inject NavigationManager _navigationManager
+@inject IJSRuntime _JS
+
+@if (isProcessing)
+{
+    <div class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-white z-3">
+        <img src="/_content/IQSMART.Shared/images/loading.gif" alt="loading.." style="max-width: 100px;" />
+    </div>
+}
+else
+{
+    @if (!CanView)
+    {
+        <RedirectToLogin />
+    }
+    else
+    {
+        <div class="container my-4">
+            <div class="card shadow border-0 mt-2">
+                <div class="card-header bg-dark text-white text-center bg-gradient py-2">
+                    <h3 class="m-0">@(StoreId == 0 || StoreId == null ? "Create" : "Update") Store</h3>
+                </div>
+
+                <div class="card-body">
+                    <EditForm Model="stores" OnValidSubmit="UpsertStore">
+                        <DataAnnotationsValidator />
+                        <div class="row g-3">
+
+                            <div class="row mt-3">
+                                <div class="col col-md-3">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="CanAdd" @bind="stores.CanAdd">
+                                        <label class="form-check-label fw-medium px-2 text-white bg-success rounded" for="CanAdd">Can Add</label>
+                                    </div>
+                                </div>
+
+                                <div class="col col-md-3">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="CanIssue" @bind="stores.CanIssue">
+                                        <label class="form-check-label fw-medium px-2 text-white bg-danger rounded" for="CanIssue">Can Issue</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="form-floating">
+                                    <TrimmedInputText @bind-Value="stores.StoreName" class="form-control" id="StoreName" placeholder="Store Name" CssClass="form-control" />
+                                    <label for="StoreName">Store Name</label>
+                                    <ValidationMessage for="@(() => stores.StoreName)" />
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="form-floating">
+                                    <TrimmedInputText @bind-Value="stores.StoreDesc" class="form-control" id="StoreDesc" placeholder="Store Description" CssClass="form-control" />
+                                    <label for="StoreDesc">Store Description</label>
+                                    <ValidationMessage for="@(() => stores.StoreDesc)" />
+                                </div>
+                            </div>
+
+                            <div class="col-6 col-md-3 mt-3">
+                                @if (CanCreate || CanEdit)
+                                {
+                                    <button type="submit" class="btn btn-primary w-100" disabled="@isProcessing">
+                                        <i class="bi bi-floppy2-fill me-1"></i> @(StoreId == 0 || StoreId == null ? "Create" : "Update")
+                                    </button>
+                                }
+                            </div>
+                            <div class="col-6 col-md-3 mt-3">
+                                <a href="stores" class="btn btn-secondary w-100" disabled="@isProcessing">
+                                    <i class="bi bi-arrow-bar-left me-1"></i> Back To List
+                                </a>
+                            </div>
+
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+
+@code {
+    //User Rights
+    protected override string ScreenName => "Store";
+
+    [Parameter]
+    public int? StoreId { get; set; }
+
+    private bool isProcessing = true;
+
+    private Store stores { get; set; } = new Store();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadRightsAsync(); // sets CanView, CanCreate, etc.
+
+        if (!CanView)
+        {
+            _navigationManager.NavigateTo("/access-denied");
+            return;
+        }
+
+        await LoadStores();
+        isProcessing = false;
+    }
+
+    private async Task LoadStores()
+    {
+        if (StoreId > 0)
+        {
+            var existing = await _unitOfWork.Stores.GetAsync(StoreId.Value);
+            if (existing != null)
+            {
+                stores = existing;
+            }
+        }
+    }
+    private async Task UpsertStore()
+    {
+        isProcessing = true;
+
+        if (stores.IsSystemDefined)
+        {
+            await _JS.ToastrWarning("You cannot modify a system-defined Store.");
+            isProcessing = false;
+            return;
+        }
+
+        bool isDuplicate = await _unitOfWork.Stores
+            .ExistsByNameAsync("StoreName", stores.StoreName, "StoreId", stores.StoreId == 0 ? null : stores.StoreId);
+
+        if (isDuplicate)
+        {
+            await _JS.ToastrError("Store name already exists.");
+            isProcessing = false;
+            return;
+        }
+
+        if (stores.StoreId == 0)
+        {
+            stores.CreatedBy = await _userService.GetUsernameAsync();
+            stores.CreatedDate = DateTime.Now;
+            await _unitOfWork.Stores.CreateAsync(stores);
+            await _unitOfWork.SaveAsync();
+            await _JS.ToastrSuccess("Store Created Successfully");
+        }
+        else
+        {
+            stores.ModifiedBy = await _userService.GetUsernameAsync();
+            stores.ModifiedDate = DateTime.Now;
+
+            await _unitOfWork.Stores.UpdateAsync(stores);
+            await _unitOfWork.SaveAsync();
+            await _JS.ToastrSuccess("Store Updated Successfully");
+        }
+
+        isProcessing = false;
+        _navigationManager.NavigateTo("/stores");
+    }
+}

@@ -9,7 +9,6 @@ namespace IQSMART.Shared.Repository.IRepository
 {
     public interface ICurrencyRepository : IRepository<Currency>
     {
-        Task<bool> ExistsByNameAsync(string CurrName, int? excludeId = null);
 
     }
 }

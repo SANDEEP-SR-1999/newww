@@ -12,11 +12,12 @@ namespace IQSMART.Shared.Data
         [Key]
         public int CategoryCode { get; set; }
 
-        [Required(ErrorMessage = "Category Name is required")]
-        [StringLength(100)]
+        [Required(ErrorMessage = "Category Name is required.")]
+        [MaxLength(100, ErrorMessage = "Category Name must be at most 100 characters.")]
         public string CategoryName { get; set; }
 
-        [StringLength(250)]
+
+        [MaxLength(250, ErrorMessage = "Category Name must be at most 250 characters.")]
         public string? CategoryDesc { get; set; }
 
         public bool IsSystemDefined { get; set; } = false;

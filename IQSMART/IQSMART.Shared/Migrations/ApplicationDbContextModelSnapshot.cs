@@ -244,6 +244,12 @@ namespace IQSMART.Shared.Migrations
                             Id = 6,
                             ScreenCode = 6,
                             ScreenName = "User Rights"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            ScreenCode = 7,
+                            ScreenName = "Store"
                         });
                 });
 
@@ -549,6 +555,134 @@ namespace IQSMART.Shared.Migrations
                             IsSystemDefined = false,
                             StateCode = 99,
                             StateName = "OTHER COUNTRIES"
+                        });
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.Store", b =>
+                {
+                    b.Property<int>("StoreId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("StoreId"));
+
+                    b.Property<bool>("CanAdd")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("CanIssue")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsSystemDefined")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("StoreDesc")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("StoreName")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.HasKey("StoreId");
+
+                    b.ToTable("Stores", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            StoreId = 1,
+                            CanAdd = true,
+                            CanIssue = true,
+                            IsSystemDefined = true,
+                            StoreDesc = "Central store for all incoming and outgoing materials.",
+                            StoreName = "MAIN STORE"
+                        },
+                        new
+                        {
+                            StoreId = 2,
+                            CanAdd = true,
+                            CanIssue = false,
+                            IsSystemDefined = true,
+                            StoreDesc = "Stores all materials received directly from vendors.",
+                            StoreName = "PURCHASE STORE"
+                        },
+                        new
+                        {
+                            StoreId = 3,
+                            CanAdd = true,
+                            CanIssue = false,
+                            IsSystemDefined = true,
+                            StoreDesc = "Used for storing items related to subcontract operations.",
+                            StoreName = "SUB-CONTRACT STORE"
+                        },
+                        new
+                        {
+                            StoreId = 4,
+                            CanAdd = true,
+                            CanIssue = false,
+                            IsSystemDefined = true,
+                            StoreDesc = "Used for managing labour-related tools and materials.",
+                            StoreName = "LABOUR STORE"
+                        },
+                        new
+                        {
+                            StoreId = 5,
+                            CanAdd = true,
+                            CanIssue = false,
+                            IsSystemDefined = true,
+                            StoreDesc = "Holds raw materials and components for internal production use.",
+                            StoreName = "PRODUCTION STORE"
+                        },
+                        new
+                        {
+                            StoreId = 6,
+                            CanAdd = true,
+                            CanIssue = true,
+                            IsSystemDefined = true,
+                            StoreDesc = "Stores all rejected or defective materials after quality checks.",
+                            StoreName = "REJECTION STORE"
+                        },
+                        new
+                        {
+                            StoreId = 7,
+                            CanAdd = true,
+                            CanIssue = true,
+                            IsSystemDefined = true,
+                            StoreDesc = "Stores items that need rework or correction before reuse.",
+                            StoreName = "REWORK STORE"
+                        },
+                        new
+                        {
+                            StoreId = 8,
+                            CanAdd = true,
+                            CanIssue = true,
+                            IsSystemDefined = true,
+                            StoreDesc = "Stores finished products ready for dispatch or delivery.",
+                            StoreName = "FINISH GOODS (FG) STORE"
+                        },
+                        new
+                        {
+                            StoreId = 9,
+                            CanAdd = true,
+                            CanIssue = true,
+                            IsSystemDefined = true,
+                            StoreDesc = "Handles items tracked and moved via route cards in production.",
+                            StoreName = "ROUTECARD STORE"
                         });
                 });
 
@@ -1031,6 +1165,17 @@ namespace IQSMART.Shared.Migrations
                             CanView = true,
                             IsHide = false,
                             ScreenCode = 6,
+                            UserId = 1
+                        },
+                        new
+                        {
+                            Id = 7,
+                            CanCreate = true,
+                            CanDelete = true,
+                            CanEdit = true,
+                            CanView = true,
+                            IsHide = false,
+                            ScreenCode = 7,
                             UserId = 1
                         });
                 });

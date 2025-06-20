@@ -18,12 +18,6 @@ namespace IQSMART.Shared.Repository
             _db = db;
         }
 
-        public async Task<bool> ExistsByNameAsync(string categoryName, int? excludeId = null)
-        {
-            return await _db.Category.AnyAsync(c =>
-                c.CategoryName == categoryName &&
-                (!excludeId.HasValue || c.CategoryCode != excludeId.Value));
-        }
         public async Task<List<Category>> GetByNameFilterAsync(string name)
         {
             return await _db.Category

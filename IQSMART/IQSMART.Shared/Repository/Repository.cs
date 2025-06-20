@@ -49,6 +49,28 @@ namespace IQSMART.Shared.Repository
         {
             return await _dbSet.Where(predicate).ToListAsync();
         }
+
+        public async Task<bool> ExistsByNameAsync(string propertyName, string value, string keyPropertyName = "Id", int? excludeId = null)
+        {
+            var parameter = Expression.Parameter(typeof(T), "x");
+
+            var property = Expression.Property(parameter, propertyName);
+            var constant = Expression.Constant(value);
+            var equals = Expression.Equal(property, constant);
+
+            Expression finalExpression = equals;
+
+            if (excludeId.HasValue)
+            {
+                var keyProperty = Expression.Property(parameter, keyPropertyName);
+                var excludeConstant = Expression.Constant(excludeId.Value);
+                var notEqual = Expression.NotEqual(keyProperty, excludeConstant);
+                finalExpression = Expression.AndAlso(equals, notEqual);
+            }
+
+            var lambda = Expression.Lambda<Func<T, bool>>(finalExpression, parameter);
+            return await _dbSet.AnyAsync(lambda);
+        }
     }
 
 }
