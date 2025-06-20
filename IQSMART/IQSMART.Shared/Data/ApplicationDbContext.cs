@@ -27,6 +27,8 @@ namespace IQSMART.Shared.Data
         public DbSet<Store> Stores { get; set; }
         public DbSet<RawMaterial> RawMaterial { get; set; }
         public DbSet<Factor> Factors { get; set; }
+        public DbSet<Process> Process { get; set; }
+
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
@@ -54,7 +56,8 @@ namespace IQSMART.Shared.Data
                 new Screens { Id = 6, ScreenCode = 6, ScreenName = "User Rights" },
                 new Screens { Id = 7, ScreenCode = 7, ScreenName = "Store" },
                 new Screens { Id = 8, ScreenCode = 8, ScreenName = "Raw Material" },
-                new Screens { Id = 9, ScreenCode = 9, ScreenName = "Factors" }
+                new Screens { Id = 9, ScreenCode = 9, ScreenName = "Factors" },
+                new Screens { Id = 10, ScreenCode = 10, ScreenName = "Process" }
 
             );
 
@@ -67,7 +70,8 @@ namespace IQSMART.Shared.Data
                 new UserRight { Id = 6, UserId = 1, ScreenCode = 6, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
                 new UserRight { Id = 7, UserId = 1, ScreenCode = 7, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
                 new UserRight { Id = 8, UserId = 1, ScreenCode = 8, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
-                new UserRight { Id = 9, UserId = 1, ScreenCode = 9, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true }
+                new UserRight { Id = 9, UserId = 1, ScreenCode = 9, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
+                new UserRight { Id = 10, UserId = 1, ScreenCode = 10, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true }
 
             );
 

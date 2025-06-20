@@ -31,6 +31,7 @@ namespace IQSMART.Shared.Repository
         
         public IFactorRepository Factors { get; private set; }
 
+        public IProcessRepository Processes { get; private set; }
         public UnitOfWork(ApplicationDbContext db, IPasswordHasher<User> passwordHasher)
         {
             _db = db;
@@ -44,6 +45,7 @@ namespace IQSMART.Shared.Repository
             Stores = new StoreRepository(db);
             RawMaterial = new RawMaterialRepository(db);
             Factors = new FactorRepository(db);
+            Processes= new ProcessRepository(db);
         }
 
         public async Task<int> SaveAsync()

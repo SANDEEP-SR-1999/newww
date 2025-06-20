@@ -19,6 +19,7 @@ namespace IQSMART.Shared.Repository.IRepository
         IStoreRepository Stores { get; }
         IRawMaterialRepository RawMaterial { get; }
         IFactorRepository Factors { get; }
+        IProcessRepository Processes { get; }
 
         Task<int> SaveAsync();
     }

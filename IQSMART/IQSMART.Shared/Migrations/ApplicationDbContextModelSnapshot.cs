@@ -219,6 +219,39 @@ namespace IQSMART.Shared.Migrations
                     b.ToTable("Factors");
                 });
 
+            modelBuilder.Entity("IQSMART.Shared.Data.Process", b =>
+                {
+                    b.Property<int>("ProcessId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ProcessId"));
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<float>("HrlyRate")
+                        .HasColumnType("real");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ProcessName")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.HasKey("ProcessId");
+
+                    b.ToTable("Process");
+                });
+
             modelBuilder.Entity("IQSMART.Shared.Data.RawMaterial", b =>
                 {
                     b.Property<int>("RMId")
@@ -334,6 +367,12 @@ namespace IQSMART.Shared.Migrations
                             Id = 9,
                             ScreenCode = 9,
                             ScreenName = "Factors"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            ScreenCode = 10,
+                            ScreenName = "Process"
                         });
                 });
 
@@ -1282,6 +1321,17 @@ namespace IQSMART.Shared.Migrations
                             CanView = true,
                             IsHide = false,
                             ScreenCode = 9,
+                            UserId = 1
+                        },
+                        new
+                        {
+                            Id = 10,
+                            CanCreate = true,
+                            CanDelete = true,
+                            CanEdit = true,
+                            CanView = true,
+                            IsHide = false,
+                            ScreenCode = 10,
                             UserId = 1
                         });
                 });
