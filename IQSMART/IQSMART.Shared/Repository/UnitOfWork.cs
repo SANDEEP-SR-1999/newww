@@ -28,6 +28,8 @@ namespace IQSMART.Shared.Repository
         public IStoreRepository Stores { get; private set; }
 
         public IRawMaterialRepository RawMaterial { get; private set; }
+        
+        public IFactorRepository Factors { get; private set; }
 
         public UnitOfWork(ApplicationDbContext db, IPasswordHasher<User> passwordHasher)
         {
@@ -41,6 +43,7 @@ namespace IQSMART.Shared.Repository
             Screens = new ScreenRepository(db);
             Stores = new StoreRepository(db);
             RawMaterial = new RawMaterialRepository(db);
+            Factors = new FactorRepository(db);
         }
 
         public async Task<int> SaveAsync()

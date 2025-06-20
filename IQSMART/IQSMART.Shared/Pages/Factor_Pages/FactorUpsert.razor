@@ -1,0 +1,174 @@
+﻿@page "/factor/create"
+@page "/factor/update/{Id:int}"
+
+@inherits BaseUserRightsComponent
+
+@inject IUnitOfWork _unitOfWork
+@inject NavigationManager _navigationManager
+@inject IJSRuntime _JS
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+@if (isProcessing)
+{
+    <div class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-white z-3">
+        <img src="/_content/IQSMART.Shared/images/loading.gif" alt="loading.." style="max-width: 100px;" />
+    </div>
+}
+else
+{
+    @if (!CanView)
+    {
+        <RedirectToLogin />
+    }
+    else
+    {
+        <div class="container my-4">
+            <div class="card shadow border-0">
+                <div class="card-header bg-dark text-white text-center py-3">
+                    <h2>@(Id == 0 || Id == null ? "Create" : "Update") Factor</h2>
+                </div>
+
+                <div class="card-body">
+                    <EditForm Model="Factor" OnValidSubmit="UpsertFactor">
+                        <DataAnnotationsValidator />
+                        <ValidationSummary />
+
+                        <div class="row g-3">
+
+                            <div class="col-12">
+                                <div class="form-floating">
+                                    <TrimmedInputText @bind-Value="Factor.Factors"
+                                                      Id="FactorName"
+                                                      Placeholder="Factor Name"
+                                                      CssClass="form-control" />
+                                    <label for="FactorName">Factor Name</label>
+                                    <ValidationMessage For="@(() => Factor.Factors)" />
+                                </div>
+                            </div>
+
+                            @if (CanCreate || CanEdit)
+                            {
+                                <div class="col-6 col-md-3 mt-3">
+                                    <button type="submit" class="btn btn-primary w-100" disabled="@isProcessing">
+                                        <i class="bi bi-floppy2-fill me-1"></i> @(Id == 0 || Id == null ? "Create" : "Update")
+                                    </button>
+                                </div>
+                            }
+                            <div class="col-6 col-md-3 mt-3">
+                                <a href="/factorlist" class="btn btn-secondary w-100" disabled="@isProcessing">
+                                    <i class="bi bi-arrow-bar-left me-1"></i> Back To List
+                                </a>
+                            </div>
+                        </div>
+
+                        @if (Id > 0)
+                        {
+                            <div class="mt-4 small text-muted">
+                                <p><strong>Created By:</strong> @Factor.CreatedBy</p>
+                                <p><strong>Created Date:</strong> @Factor.CreatedDate?.ToString("g")</p>
+                                <p><strong>Modified By:</strong> @Factor.ModifiedBy</p>
+                                <p><strong>Modified Date:</strong> @Factor.ModifiedDate?.ToString("g")</p>
+                            </div>
+                        }
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+
+@code {
+    protected override string ScreenName => "Factors";
+
+    [Parameter]
+    public int? Id { get; set; }
+
+    private bool isProcessing = true;
+    private Factor Factor { get; set; } = new();
+    private string currentUser = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadRightsAsync(); // sets CanView, CanCreate, etc.
+
+        if (!CanView)
+        {
+            _navigationManager.NavigateTo("/access-denied");
+            return;
+        }
+
+        await GetCurrentUser();
+        await loadfactors();
+
+        isProcessing = false;
+    }
+
+    private async Task GetCurrentUser()
+    {
+        try
+        {
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+            if (user.Identity?.IsAuthenticated == true)
+            {
+                currentUser = user.Identity.Name;
+            }
+        }
+        catch
+        {
+            currentUser = "";
+        }
+    }
+
+    private async Task loadfactors()
+    {
+        if (Id > 0)
+        {
+            var existing = await _unitOfWork.Factors.GetAsync(Id.Value);
+            if (existing != null)
+            {
+                Factor = existing;
+            }
+        }
+    }
+
+    private async Task UpsertFactor()
+    {
+        isProcessing = true;
+
+        bool isDuplicate = await _unitOfWork.Factors.ExistsByNameAsync("Factors", Factor.Factors?.Trim(), "Id", Factor.Id == 0 ? null : Factor.Id);
+        if (isDuplicate)
+        {
+            await _JS.ToastrError("Factor name already exists.");
+            isProcessing = false;
+            return;
+        }
+
+        var now = DateTime.Now;
+
+        Factor.Factors = Factor.Factors?.Trim();
+
+        if (Factor.Id == 0)
+        {
+            Factor.CreatedBy = currentUser;
+            Factor.CreatedDate = now;
+
+            await _unitOfWork.Factors.CreateAsync(Factor);
+            await _unitOfWork.SaveAsync();
+            await _JS.ToastrSuccess("Factor Created Successfully");
+        }
+        else
+        {
+            Factor.ModifiedBy = currentUser;
+            Factor.ModifiedDate = now;
+
+            await _unitOfWork.Factors.UpdateAsync(Factor);
+            await _unitOfWork.SaveAsync();
+            await _JS.ToastrSuccess("Factor Updated Successfully");
+        }
+
+        isProcessing = false;
+        _navigationManager.NavigateTo("/factorlist");
+    }
+}
