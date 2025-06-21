@@ -45,6 +45,7 @@ namespace IQSMART
             builder.Services.AddScoped<IRawMaterialRepository, RawMaterialRepository>();
             builder.Services.AddScoped<IFactorRepository, FactorRepository>();
             builder.Services.AddScoped<IProcessRepository, ProcessRepository>();
+            builder.Services.AddScoped<IMachineRepository, MachineRepository>();
 
             builder.Services.AddMauiBlazorWebView();
 

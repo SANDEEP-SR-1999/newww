@@ -38,6 +38,7 @@ builder.Services.AddScoped<IStoreRepository, StoreRepository>();
 builder.Services.AddScoped<IRawMaterialRepository, RawMaterialRepository>();
 builder.Services.AddScoped<IFactorRepository, FactorRepository>();
 builder.Services.AddScoped<IProcessRepository, ProcessRepository>();
+builder.Services.AddScoped<IMachineRepository, MachineRepository>();
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));

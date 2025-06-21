@@ -13,25 +13,17 @@ namespace IQSMART.Shared.Repository
     {
         private readonly ApplicationDbContext _db;
         public IUserRepository Users { get; private set; }
-
         public IUserRightsRepository UserRights { get; private set; }
         public ICategoryRepository Categories { get; private set; }
-
         public IUOMRepository UOMs { get; private set; }
-
         public IStateRepository States { get; private set; }
-
         public ICurrencyRepository Currencyis { get; private set; }
-
         public IScreenRepository Screens { get; private set; }
-
         public IStoreRepository Stores { get; private set; }
-
         public IRawMaterialRepository RawMaterial { get; private set; }
-        
         public IFactorRepository Factors { get; private set; }
-
         public IProcessRepository Processes { get; private set; }
+        public IMachineRepository Machines { get; private set; }
         public UnitOfWork(ApplicationDbContext db, IPasswordHasher<User> passwordHasher)
         {
             _db = db;
@@ -46,6 +38,7 @@ namespace IQSMART.Shared.Repository
             RawMaterial = new RawMaterialRepository(db);
             Factors = new FactorRepository(db);
             Processes= new ProcessRepository(db);
+            Machines=new MachineRepository(db);  
         }
 
         public async Task<int> SaveAsync()

@@ -219,6 +219,70 @@ namespace IQSMART.Shared.Migrations
                     b.ToTable("Factors");
                 });
 
+            modelBuilder.Entity("IQSMART.Shared.Data.Machine", b =>
+                {
+                    b.Property<int>("MachineId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("MachineId"));
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Identification")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("Location")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("MachineAccuracy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MachineCapacity")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("MachineHrRate")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<string>("MachineModel")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MachineName")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("Make")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("OtherDetails")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SerialNo")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("MachineId");
+
+                    b.ToTable("Machine");
+                });
+
             modelBuilder.Entity("IQSMART.Shared.Data.Process", b =>
                 {
                     b.Property<int>("ProcessId")
@@ -373,6 +437,12 @@ namespace IQSMART.Shared.Migrations
                             Id = 10,
                             ScreenCode = 10,
                             ScreenName = "Process"
+                        },
+                        new
+                        {
+                            Id = 11,
+                            ScreenCode = 11,
+                            ScreenName = "Machine"
                         });
                 });
 
@@ -1332,6 +1402,17 @@ namespace IQSMART.Shared.Migrations
                             CanView = true,
                             IsHide = false,
                             ScreenCode = 10,
+                            UserId = 1
+                        },
+                        new
+                        {
+                            Id = 11,
+                            CanCreate = true,
+                            CanDelete = true,
+                            CanEdit = true,
+                            CanView = true,
+                            IsHide = false,
+                            ScreenCode = 11,
                             UserId = 1
                         });
                 });

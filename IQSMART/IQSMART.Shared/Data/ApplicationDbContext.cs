@@ -16,9 +16,7 @@ namespace IQSMART.Shared.Data
             : base(options) { }
 
         public DbSet<User> Users { get; set; }
-
         public DbSet<UserRight> UserRights { get; set; }
-
         public DbSet<Screens> Screens { get; set; }
         public DbSet<Category> Category { get; set; }
         public DbSet<UOM> UOM { get; set; }
@@ -28,6 +26,7 @@ namespace IQSMART.Shared.Data
         public DbSet<RawMaterial> RawMaterial { get; set; }
         public DbSet<Factor> Factors { get; set; }
         public DbSet<Process> Process { get; set; }
+        public DbSet<Machine> Machine { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -57,7 +56,8 @@ namespace IQSMART.Shared.Data
                 new Screens { Id = 7, ScreenCode = 7, ScreenName = "Store" },
                 new Screens { Id = 8, ScreenCode = 8, ScreenName = "Raw Material" },
                 new Screens { Id = 9, ScreenCode = 9, ScreenName = "Factors" },
-                new Screens { Id = 10, ScreenCode = 10, ScreenName = "Process" }
+                new Screens { Id = 10, ScreenCode = 10, ScreenName = "Process" },
+                new Screens { Id = 11, ScreenCode = 11, ScreenName = "Machine" }
 
             );
 
@@ -71,7 +71,8 @@ namespace IQSMART.Shared.Data
                 new UserRight { Id = 7, UserId = 1, ScreenCode = 7, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
                 new UserRight { Id = 8, UserId = 1, ScreenCode = 8, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
                 new UserRight { Id = 9, UserId = 1, ScreenCode = 9, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
-                new UserRight { Id = 10, UserId = 1, ScreenCode = 10, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true }
+                new UserRight { Id = 10, UserId = 1, ScreenCode = 10, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
+                new UserRight { Id = 11, UserId = 1, ScreenCode = 11, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true }
 
             );
 
