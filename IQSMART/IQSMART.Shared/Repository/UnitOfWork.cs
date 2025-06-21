@@ -24,6 +24,8 @@ namespace IQSMART.Shared.Repository
         public IFactorRepository Factors { get; private set; }
         public IProcessRepository Processes { get; private set; }
         public IMachineRepository Machines { get; private set; }
+        public IGroupingRepository Groupings { get; private set; }
+        public IGroupingSubRepository GroupingSubs { get; private set; }
         public UnitOfWork(ApplicationDbContext db, IPasswordHasher<User> passwordHasher)
         {
             _db = db;
@@ -39,6 +41,8 @@ namespace IQSMART.Shared.Repository
             Factors = new FactorRepository(db);
             Processes= new ProcessRepository(db);
             Machines=new MachineRepository(db);  
+            Groupings= new GroupingRepository(db);
+            GroupingSubs = new GroupingSubRepository(db);
         }
 
         public async Task<int> SaveAsync()

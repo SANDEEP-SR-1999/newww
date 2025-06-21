@@ -219,6 +219,75 @@ namespace IQSMART.Shared.Migrations
                     b.ToTable("Factors");
                 });
 
+            modelBuilder.Entity("IQSMART.Shared.Data.Grouping", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("FRCNo")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("LeadTime")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Prefix")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("ID");
+
+                    b.ToTable("Grouping");
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.GroupingSub", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
+
+                    b.Property<int?>("Factors")
+                        .HasColumnType("int");
+
+                    b.Property<int>("GroupingId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Processid")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SlNo")
+                        .HasColumnType("int");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("Factors");
+
+                    b.HasIndex("GroupingId");
+
+                    b.HasIndex("Processid");
+
+                    b.ToTable("GroupingSub");
+                });
+
             modelBuilder.Entity("IQSMART.Shared.Data.Machine", b =>
                 {
                     b.Property<int>("MachineId")
@@ -443,6 +512,12 @@ namespace IQSMART.Shared.Migrations
                             Id = 11,
                             ScreenCode = 11,
                             ScreenName = "Machine"
+                        },
+                        new
+                        {
+                            Id = 12,
+                            ScreenCode = 12,
+                            ScreenName = "Grouping"
                         });
                 });
 
@@ -1414,7 +1489,41 @@ namespace IQSMART.Shared.Migrations
                             IsHide = false,
                             ScreenCode = 11,
                             UserId = 1
+                        },
+                        new
+                        {
+                            Id = 12,
+                            CanCreate = true,
+                            CanDelete = true,
+                            CanEdit = true,
+                            CanView = true,
+                            IsHide = false,
+                            ScreenCode = 12,
+                            UserId = 1
                         });
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.GroupingSub", b =>
+                {
+                    b.HasOne("IQSMART.Shared.Data.Factor", "Factor")
+                        .WithMany()
+                        .HasForeignKey("Factors");
+
+                    b.HasOne("IQSMART.Shared.Data.Grouping", "Grouping")
+                        .WithMany()
+                        .HasForeignKey("GroupingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("IQSMART.Shared.Data.Process", "Process")
+                        .WithMany()
+                        .HasForeignKey("Processid");
+
+                    b.Navigation("Factor");
+
+                    b.Navigation("Grouping");
+
+                    b.Navigation("Process");
                 });
 
             modelBuilder.Entity("IQSMART.Shared.Data.UserRight", b =>

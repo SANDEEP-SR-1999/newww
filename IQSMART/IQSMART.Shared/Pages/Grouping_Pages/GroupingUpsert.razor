@@ -1,0 +1,387 @@
+﻿@page "/grouping/create"
+@page "/grouping/update/{Id:int}"
+
+@inherits BaseUserRightsComponent
+
+@inject IUnitOfWork _unitOfWork
+@inject NavigationManager _navigationManager
+@inject IJSRuntime _JS
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<BsModal OnModalConfirmation="UpsertGrouping"
+         ButtonBootstrapStyle="btn-success"
+         ButtonText="Save"
+         Title="Are you sure you want to Save this Grouping?">
+</BsModal>
+
+@if (isProcessing)
+{
+    <div class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-white z-3">
+        <img src="/_content/IQSMART.Shared/images/loading.gif" alt="loading.." style="max-width: 100px;" />
+    </div>
+}
+else if (!CanView)
+{
+    <RedirectToLogin />
+}
+else
+{
+    <div class="container my-4">
+        <div class="card shadow border-0">
+            <div class="card-header bg-dark text-white text-center py-3">
+                <h2>@(Id == 0 || Id == null ? "Create" : "Update") Grouping</h2>
+            </div>
+
+            <div class="card-body">
+                <EditForm Model="grouping" OnValidSubmit="ShowConfirmationModal">
+                    <DataAnnotationsValidator />
+                    <ValidationSummary />
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <div class="form-floating">
+                                <TrimmedInputText @bind-Value="grouping.Prefix"
+                                                  Id="Prefix"
+                                                  Placeholder="Prefix"
+                                                  CssClass="form-control" />
+                                <label for="Prefix">Prefix</label>
+                                <ValidationMessage For="@(() => grouping.Prefix)" />
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-floating">
+                                <TrimmedInputText @bind-Value="grouping.FRCNo"
+                                                  Id="FRCNo"
+                                                  Placeholder="FRC No"
+                                                  CssClass="form-control"
+                                                  readonly />
+                                <label for="FRCNo">FRC No</label>
+                                <ValidationMessage For="@(() => grouping.FRCNo)" />
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-6">
+                            <div class="form-floating">
+                                <InputNumber @bind-Value="grouping.LeadTime" Id="LeadTime" class="form-control" />
+                                <label for="LeadTime">Lead Time in (Days)</label>
+                                <ValidationMessage For="@(() => grouping.LeadTime)" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section Heading -->
+                    <div class="row g-2 mb-3">
+                        <div class="col-12">
+                            <i class="bi bi-backpack2-fill"></i> <span class="badge bg-success fst-italic">Factor Process Mapping</span>
+                        </div>
+                    </div>
+
+                    <!-- Input Row -->
+                    <div class="row g-2 mb-3 align-items-end">
+                        <div class="col-6 col-md-2">
+                            <input type="number" value="@GetNextSlNo()" class="form-control" readonly />
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <InputSelect @bind-Value="currentSub.Factors" class="form-select">
+                                <option value="0">-- Select Factor --</option>
+                                @foreach (var f in factors)
+                                {
+                                    <option value="@f.Id">@f.Factors</option>
+                                }
+                            </InputSelect>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <InputSelect @bind-Value="currentSub.Processid" class="form-select">
+                                <option value="0">-- Select Process --</option>
+                                @foreach (var p in process)
+                                {
+                                    <option value="@p.ProcessId">@p.ProcessName</option>
+                                }
+                            </InputSelect>
+                        </div>
+                        <div class="col-6 col-md-2">
+                            <button type="button" class="btn btn-success w-100 mt-md-0 mt-2" @onclick="AddSubAsync">
+                                <i class="bi bi-plus-square me-1"></i> Add
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Table -->
+                    @if (groupingSubs.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-striped table-sm align-middle text-center">
+                                <thead class="text-white">
+                                    <tr>
+                                        <th class="bg-info text-white">Sl No</th>
+                                        <th class="bg-info text-white">Factor</th>
+                                        <th class="bg-info text-white"> Process</th>
+                                        <th class="bg-info text-white">Action</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    @foreach (var item in groupingSubs)
+                                    {
+                                        <tr>
+                                            <td>@item.SlNo</td>
+                                            <td>@factors.FirstOrDefault(f => f.Id == item.Factors)?.Factors</td>
+                                            <td>@process.FirstOrDefault(p => p.ProcessId == item.Processid)?.ProcessName</td>
+                                            <td>
+                                                <button type="button" class="btn btn-sm btn-danger" @onclick="() => RemoveSub(item)">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    <div class="row g-2 mt-4">
+                        @if (CanCreate || CanEdit)
+                        {
+                            <div class="col-md-3">
+                                <button type="submit" class="btn btn-primary w-100" disabled="@isProcessing">
+                                    <i class="bi bi-floppy2-fill me-1"></i> @(Id == 0 || Id == null ? "Create" : "Update")
+                                </button>
+                            </div>
+                        }
+                        <div class="col-md-3">
+                            <a href="/groupingList" class="btn btn-secondary w-100">
+                                <i class="bi bi-arrow-bar-left me-1"></i> Back To List
+                            </a>
+                        </div>
+                    </div>
+
+                    @if (Id > 0)
+                    {
+                        <div class="mt-4 small text-muted">
+                            <p><strong>Created By:</strong> @grouping.CreatedBy</p>
+                            <p><strong>Created Date:</strong> @grouping.CreatedDate?.ToString("g")</p>
+                            <p><strong>Modified By:</strong> @grouping.ModifiedBy</p>
+                            <p><strong>Modified Date:</strong> @grouping.ModifiedDate?.ToString("g")</p>
+                        </div>
+                    }
+                </EditForm>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    protected override string ScreenName => "Grouping";
+    [Parameter] public int? Id { get; set; }
+
+    private bool isProcessing = true;
+    private Grouping grouping = new();
+    private List<GroupingSub> groupingSubs = new();
+    private GroupingSub currentSub = new();
+    private List<Process> process = new();
+    private List<Factor> factors = new();
+    private string currentUser = "";
+
+    private async Task RemoveSub(GroupingSub sub)
+    {
+        int totalWithFactor = groupingSubs.Count(x => x.Factors != null && x.Factors > 0);
+
+        if ((sub.Factors != null && sub.Factors > 0) && totalWithFactor <= 1)
+        {
+            await _JS.ToastrError("Cannot remove. At least one entry with a Factor must remain.");
+            return;
+        }
+
+        groupingSubs.Remove(sub);
+        RenumberSubSlNos(); // Reorder SlNo
+    }
+
+    private void RenumberSubSlNos()
+    {
+        int sl = 1;
+        foreach (var s in groupingSubs)
+        {
+            s.SlNo = sl++;
+        }
+    }
+
+    private async Task ShowConfirmationModal()
+    {
+        if (groupingSubs.Count > 0)
+        {
+            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+        }
+        else
+        {
+            await _JS.ToastrError("Please allocate the process to the respected factor.");
+        }
+    }
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadRightsAsync();
+        if (!CanView)
+        {
+            _navigationManager.NavigateTo("/access-denied");
+            return;
+        }
+
+        await GetCurrentUser();
+        await LoadProcesses();
+        await LoadFactors();
+
+        if (Id > 0)
+            await LoadGrouping();
+        else
+            await GenerateFRCNoAsync();
+
+        isProcessing = false;
+    }
+
+    private async Task GenerateFRCNoAsync()
+    {
+        (string prefix, string frcNo) = await _unitOfWork.Groupings.GetInitialPrefixAndFRCNoAsync();
+        grouping.Prefix = prefix;
+        grouping.FRCNo = frcNo;
+    }
+
+
+    private async Task GetCurrentUser()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+        currentUser = user.Identity?.Name ?? "Unknown";
+    }
+
+    private async Task LoadProcesses() => process = (await _unitOfWork.Processes.GetAllAsync())?.ToList() ?? new();
+    private async Task LoadFactors() => factors = (await _unitOfWork.Factors.GetAllAsync())?.ToList() ?? new();
+
+    private async Task LoadGrouping()
+    {
+        grouping = await _unitOfWork.Groupings.GetAsync(Id.Value) ?? new();
+        groupingSubs = (await _unitOfWork.GroupingSubs.FindAsync(x => x.GroupingId == Id))?.ToList() ?? new();
+    }
+
+    private async Task UpsertGrouping()
+    {
+        await _JS.InvokeVoidAsync("HideConfirmationModal");
+
+        isProcessing = true;
+        try
+        {
+            bool isDuplicate = await _unitOfWork.Groupings.ExistsByNameAsync("FRCNo", grouping.FRCNo?.Trim(), "ID", grouping.ID == 0 ? null : grouping.ID);
+            if (isDuplicate)
+            {
+                await _JS.ToastrError("An entry already exists with the same FRC No. Try another.");
+                return;
+            }
+
+            var now = DateTime.Now;
+            if (grouping.ID == 0)
+            {
+                grouping.CreatedBy = currentUser;
+                grouping.CreatedDate = now;
+                await _unitOfWork.Groupings.CreateAsync(grouping);
+                await _unitOfWork.SaveAsync();
+            }
+            else
+            {
+                grouping.ModifiedBy = currentUser;
+                grouping.ModifiedDate = now;
+                await _unitOfWork.Groupings.UpdateAsync(grouping);
+                var oldSubs = await _unitOfWork.GroupingSubs.FindAsync(s => s.GroupingId == grouping.ID);
+                foreach (var oldSub in oldSubs)
+                    await _unitOfWork.GroupingSubs.DeleteAsync(oldSub.ID);
+            }
+
+            int sl = 1;
+            foreach (var sub in groupingSubs)
+            {
+                sub.GroupingId = grouping.ID;
+                sub.SlNo = sl++;
+                await _unitOfWork.GroupingSubs.CreateAsync(sub);
+            }
+
+            await _unitOfWork.SaveAsync();
+            await _JS.ToastrSuccess($"Record {(grouping.ID == 0 ? "Created" : "Updated")} Successfully.");
+            _navigationManager.NavigateTo("/groupingList");
+        }
+        catch (Exception ex)
+        {
+            await _JS.ToastrError("Error while saving the record.");
+        }
+        finally
+        {
+            isProcessing = false;
+        }
+    }
+
+    private async Task AddSubAsync()
+    {
+        bool isFirstEntry = groupingSubs.Count == 0;
+
+        // First entry must have both Factor and Process
+        if (isFirstEntry && (currentSub.Factors == 0 || currentSub.Factors is null))
+        {
+            await _JS.ToastrInfo("Please select both Factor and Process for the first entry.");
+            return;
+        }
+
+        if ((currentSub.Processid == 0 || currentSub.Processid is null) && (currentSub.Factors == 0 || currentSub.Factors is null))
+        {
+            await _JS.ToastrInfo("Please select a process.");
+            return;
+        }
+
+        if (currentSub.Factors > 0)
+        {
+            bool factorExists = groupingSubs.Any(sub => sub.Factors == currentSub.Factors);
+            if (factorExists)
+            {
+                await _JS.ToastrInfo("This Factor is already added.");
+                return;
+            }
+            else if (currentSub.Processid == 0 || currentSub.Processid is null)
+            {
+                await _JS.ToastrInfo("Please select a process.");
+                return;
+            }
+        }
+
+        if (currentSub.Processid > 0)
+        {
+            bool processExists = groupingSubs.Any(sub => sub.Processid == currentSub.Processid);
+            if (processExists)
+            {
+                await _JS.ToastrInfo("This Process is already added.");
+                return;
+            }
+        }
+
+        groupingSubs.Add(new GroupingSub
+        {
+            Factors = currentSub.Factors,
+            Processid = currentSub.Processid
+        });
+
+        RenumberSubSlNos();
+        currentSub = new();
+    }
+
+
+    private int GetNextSlNo()
+    {
+        var existingSlNos = groupingSubs.Select(s => s.SlNo).OrderBy(s => s).ToList();
+        int nextSlNo = 1;
+        foreach (var sl in existingSlNos)
+        {
+            if (sl == nextSlNo)
+                nextSlNo++;
+            else
+                break;
+        }
+        return nextSlNo;
+    }
+}

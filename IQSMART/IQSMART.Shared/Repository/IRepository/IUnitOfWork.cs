@@ -21,7 +21,8 @@ namespace IQSMART.Shared.Repository.IRepository
         IFactorRepository Factors { get; }
         IProcessRepository Processes { get; }
         IMachineRepository Machines { get; }
-
+        IGroupingRepository Groupings { get; }
+        IGroupingSubRepository GroupingSubs { get; }
         Task<int> SaveAsync();
     }
 
