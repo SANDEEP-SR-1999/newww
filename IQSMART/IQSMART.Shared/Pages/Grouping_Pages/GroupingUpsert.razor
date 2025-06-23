@@ -10,8 +10,8 @@
 
 <BsModal OnModalConfirmation="UpsertGrouping"
          ButtonBootstrapStyle="btn-success"
-         ButtonText="Save"
-         Title="Are you sure you want to Save this Grouping?">
+         ButtonText="@buttontext"
+         Title=@ModalTitle>
 </BsModal>
 
 @if (isProcessing)
@@ -115,10 +115,10 @@ else
                             <table class="table table-bordered table-striped table-sm align-middle text-center">
                                 <thead class="text-white">
                                     <tr>
-                                        <th class="bg-info text-white">Sl No</th>
-                                        <th class="bg-info text-white">Factor</th>
-                                        <th class="bg-info text-white"> Process</th>
-                                        <th class="bg-info text-white">Action</th>
+                                        <th class="text-white" style="background-color: #1f7fb9">Sl No</th>
+                                        <th class="text-white" style="background-color: #1f7fb9">Factor</th>
+                                        <th class="text-white" style="background-color: #1f7fb9"> Process</th>
+                                        <th class="text-white" style="background-color: #1f7fb9">Action</th>
                                     </tr>
                                 </thead>
 
@@ -182,6 +182,8 @@ else
     private List<Process> process = new();
     private List<Factor> factors = new();
     private string currentUser = "";
+    private string ModalTitle => $"Are you sure you want to {(grouping.ID == 0 ? "Save" : "Update")} this Grouping?";
+    private string buttontext => $"{(grouping.ID == 0 ? "Save" : "Update")}";
 
     private async Task RemoveSub(GroupingSub sub)
     {
@@ -267,11 +269,18 @@ else
     private async Task UpsertGrouping()
     {
         await _JS.InvokeVoidAsync("HideConfirmationModal");
-
         isProcessing = true;
+
         try
         {
-            bool isDuplicate = await _unitOfWork.Groupings.ExistsByNameAsync("FRCNo", grouping.FRCNo?.Trim(), "ID", grouping.ID == 0 ? null : grouping.ID);
+            //Check for duplicate FRC No
+            bool isDuplicate = await _unitOfWork.Groupings.ExistsByNameAsync(
+                "FRCNo",
+                grouping.FRCNo?.Trim(),
+                "ID",
+                grouping.ID == 0 ? null : grouping.ID
+            );
+
             if (isDuplicate)
             {
                 await _JS.ToastrError("An entry already exists with the same FRC No. Try another.");
@@ -279,37 +288,56 @@ else
             }
 
             var now = DateTime.Now;
+
             if (grouping.ID == 0)
             {
                 grouping.CreatedBy = currentUser;
                 grouping.CreatedDate = now;
                 await _unitOfWork.Groupings.CreateAsync(grouping);
-                await _unitOfWork.SaveAsync();
+                await _unitOfWork.SaveAsync(); // Needed to get generated ID
             }
             else
             {
                 grouping.ModifiedBy = currentUser;
                 grouping.ModifiedDate = now;
                 await _unitOfWork.Groupings.UpdateAsync(grouping);
+
+                // Delete old sub records
                 var oldSubs = await _unitOfWork.GroupingSubs.FindAsync(s => s.GroupingId == grouping.ID);
                 foreach (var oldSub in oldSubs)
+                {
                     await _unitOfWork.GroupingSubs.DeleteAsync(oldSub.ID);
+                }
+
+                await _unitOfWork.SaveAsync(); 
+            }
+
+            var validFactorExists = await _unitOfWork.Factors
+                .AnyAsync(f => groupingSubs.Select(g => g.Factors).Contains(f.Id));
+
+            if (!validFactorExists)
+            {
+                await _JS.ToastrError("At least one valid Factor must be selected. None found.");
+                return;
             }
 
             int sl = 1;
             foreach (var sub in groupingSubs)
             {
+                sub.ID = 0; // Prevent identity insert error
                 sub.GroupingId = grouping.ID;
                 sub.SlNo = sl++;
                 await _unitOfWork.GroupingSubs.CreateAsync(sub);
             }
 
             await _unitOfWork.SaveAsync();
+
             await _JS.ToastrSuccess($"Record {(grouping.ID == 0 ? "Created" : "Updated")} Successfully.");
             _navigationManager.NavigateTo("/groupingList");
         }
         catch (Exception ex)
         {
+            Console.WriteLine(ex);
             await _JS.ToastrError("Error while saving the record.");
         }
         finally
@@ -317,6 +345,8 @@ else
             isProcessing = false;
         }
     }
+
+
 
     private async Task AddSubAsync()
     {
