@@ -25,6 +25,10 @@ namespace IQSMART.Shared.Repository
 
         public virtual async Task<IEnumerable<T>> GetAllAsync() => await _dbSet.ToListAsync();
 
+        public virtual async Task<IEnumerable<T>> GetAllAsync(Expression<Func<T, bool>> predicate)
+        {
+            return await _dbSet.Where(predicate).ToListAsync();
+        }
         public virtual async Task<T> CreateAsync(T entity)
         {
             await _dbSet.AddAsync(entity);

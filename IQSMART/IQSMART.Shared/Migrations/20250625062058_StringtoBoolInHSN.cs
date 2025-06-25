@@ -5,32 +5,30 @@
 namespace IQSMART.Shared.Migrations
 {
     /// <inheritdoc />
-    public partial class RawMaterialDensityFieldType : Migration
+    public partial class StringtoBoolInHSN : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.AlterColumn<decimal>(
-                name: "Density",
-                table: "RawMaterial",
-                type: "decimal(10,3)",
+            migrationBuilder.AlterColumn<bool>(
+                name: "Required",
+                table: "HSNMaster",
+                type: "bit",
                 nullable: false,
                 oldClrType: typeof(string),
-                oldType: "nvarchar(10)",
-                oldMaxLength: 10);
+                oldType: "nvarchar(max)");
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.AlterColumn<string>(
-                name: "Density",
-                table: "RawMaterial",
-                type: "nvarchar(10)",
-                maxLength: 10,
+                name: "Required",
+                table: "HSNMaster",
+                type: "nvarchar(max)",
                 nullable: false,
-                oldClrType: typeof(decimal),
-                oldType: "decimal(10,3)");
+                oldClrType: typeof(bool),
+                oldType: "bit");
         }
     }
 }

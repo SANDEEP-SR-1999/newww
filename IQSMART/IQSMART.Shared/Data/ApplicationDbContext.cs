@@ -29,6 +29,8 @@ namespace IQSMART.Shared.Data
         public DbSet<Machine> Machine { get; set; }
         public DbSet<Grouping> Grouping { get; set; }
         public DbSet<GroupingSub> GroupingSub { get; set; }
+        public DbSet<HSNMaster> HSNMaster { get; set; }
+        public DbSet<Item> Item { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -60,7 +62,10 @@ namespace IQSMART.Shared.Data
                 new Screens { Id = 9, ScreenCode = 9, ScreenName = "Factors" },
                 new Screens { Id = 10, ScreenCode = 10, ScreenName = "Process" },
                 new Screens { Id = 11, ScreenCode = 11, ScreenName = "Machine" },
-                new Screens { Id = 12, ScreenCode = 12, ScreenName = "Grouping" }
+                new Screens { Id = 12, ScreenCode = 12, ScreenName = "Grouping" },
+                new Screens { Id = 13, ScreenCode = 13, ScreenName = "Item" },
+                new Screens { Id = 14,ScreenCode =14, ScreenName = "HSNMaster" }
+
 
             );
 
@@ -76,7 +81,9 @@ namespace IQSMART.Shared.Data
                 new UserRight { Id = 9, UserId = 1, ScreenCode = 9, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
                 new UserRight { Id = 10, UserId = 1, ScreenCode = 10, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
                 new UserRight { Id = 11, UserId = 1, ScreenCode = 11, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
-                new UserRight { Id = 12, UserId = 1, ScreenCode = 12, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true }
+                new UserRight { Id = 12, UserId = 1, ScreenCode = 12, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
+                new UserRight { Id = 13, UserId = 1, ScreenCode = 13, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
+                new UserRight { Id = 14, UserId = 1, ScreenCode = 14, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true }
 
             );
 

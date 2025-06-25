@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace IQSMART.Shared.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20250621145441_CraeateLeadTimechangeitasint")]
-    partial class CraeateLeadTimechangeitasint
+    [Migration("20250623152933_CreateExistingTableDatabase")]
+    partial class CreateExistingTableDatabase
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -241,8 +241,7 @@ namespace IQSMART.Shared.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("LeadTime")
-                        .HasMaxLength(50)
+                    b.Property<int>("LeadTime")
                         .HasColumnType("int");
 
                     b.Property<string>("ModifiedBy")
@@ -290,6 +289,181 @@ namespace IQSMART.Shared.Migrations
                     b.HasIndex("Processid");
 
                     b.ToTable("GroupingSub");
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.Item", b =>
+                {
+                    b.Property<int>("ItemId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ItemId"));
+
+                    b.Property<double>("AltRate")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("float(18)");
+
+                    b.Property<string>("Barcode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("BinLocation")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("BtOtorMfg")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<double>("CGST")
+                        .HasPrecision(5, 3)
+                        .HasColumnType("float(5)");
+
+                    b.Property<int>("CategoryCode")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("ConsiderAsRm")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Density")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DrawingNo")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("HSNCode")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Height")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("Hide")
+                        .HasColumnType("bit");
+
+                    b.Property<double>("IGST")
+                        .HasPrecision(5, 3)
+                        .HasColumnType("float(5)");
+
+                    b.Property<string>("ImagePath")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("InnerDia")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("IsServcL")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("IsServcS")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ItemCode")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("ItemName")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("Leghth")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<double?>("MOL")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("float(18)");
+
+                    b.Property<string>("Make")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MeasureUnit")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("OuterDia")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<double?>("PartWeight")
+                        .HasColumnType("float");
+
+                    b.Property<string>("PurchaseUnit")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("QRCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<double?>("ROL")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("float(18)");
+
+                    b.Property<string>("RackNo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<double>("Rate")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("float(18)");
+
+                    b.Property<string>("Rev")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("RevItemId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SACCode")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<double>("SGST")
+                        .HasPrecision(5, 3)
+                        .HasColumnType("float(5)");
+
+                    b.Property<string>("Shape")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Specification")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Thickness")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<double>("UnitConvert")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("float(18)");
+
+                    b.Property<string>("WallThickness")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Weight")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Width")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("leadTime")
+                        .HasColumnType("int");
+
+                    b.HasKey("ItemId");
+
+                    b.HasIndex("CategoryCode");
+
+                    b.HasIndex("MeasureUnit");
+
+                    b.ToTable("Item");
                 });
 
             modelBuilder.Entity("IQSMART.Shared.Data.Machine", b =>
@@ -522,6 +696,12 @@ namespace IQSMART.Shared.Migrations
                             Id = 12,
                             ScreenCode = 12,
                             ScreenName = "Grouping"
+                        },
+                        new
+                        {
+                            Id = 13,
+                            ScreenCode = 13,
+                            ScreenName = "Item"
                         });
                 });
 
@@ -1504,6 +1684,17 @@ namespace IQSMART.Shared.Migrations
                             IsHide = false,
                             ScreenCode = 12,
                             UserId = 1
+                        },
+                        new
+                        {
+                            Id = 13,
+                            CanCreate = true,
+                            CanDelete = true,
+                            CanEdit = true,
+                            CanView = true,
+                            IsHide = false,
+                            ScreenCode = 13,
+                            UserId = 1
                         });
                 });
 
@@ -1528,6 +1719,25 @@ namespace IQSMART.Shared.Migrations
                     b.Navigation("Grouping");
 
                     b.Navigation("Process");
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.Item", b =>
+                {
+                    b.HasOne("IQSMART.Shared.Data.Category", "Category")
+                        .WithMany()
+                        .HasForeignKey("CategoryCode")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("IQSMART.Shared.Data.UOM", "UOM")
+                        .WithMany()
+                        .HasForeignKey("MeasureUnit")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Category");
+
+                    b.Navigation("UOM");
                 });
 
             modelBuilder.Entity("IQSMART.Shared.Data.UserRight", b =>

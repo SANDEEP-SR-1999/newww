@@ -26,6 +26,8 @@ namespace IQSMART.Shared.Repository
         public IMachineRepository Machines { get; private set; }
         public IGroupingRepository Groupings { get; private set; }
         public IGroupingSubRepository GroupingSubs { get; private set; }
+        public IItemRepository ItemRepositories { get; private set; }
+        public IHSNMasterRepository HSNMasters { get; private set; }
         public UnitOfWork(ApplicationDbContext db, IPasswordHasher<User> passwordHasher)
         {
             _db = db;
@@ -43,6 +45,8 @@ namespace IQSMART.Shared.Repository
             Machines=new MachineRepository(db);  
             Groupings= new GroupingRepository(db);
             GroupingSubs = new GroupingSubRepository(db);
+            ItemRepositories = new ItemRepository(db);
+            HSNMasters = new HSNMasterRepository(db);
         }
 
         public async Task<int> SaveAsync()

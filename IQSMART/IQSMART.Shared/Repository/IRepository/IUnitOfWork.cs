@@ -23,6 +23,9 @@ namespace IQSMART.Shared.Repository.IRepository
         IMachineRepository Machines { get; }
         IGroupingRepository Groupings { get; }
         IGroupingSubRepository GroupingSubs { get; }
+        IItemRepository ItemRepositories { get; }
+
+        IHSNMasterRepository HSNMasters { get; }
         Task<int> SaveAsync();
     }
 

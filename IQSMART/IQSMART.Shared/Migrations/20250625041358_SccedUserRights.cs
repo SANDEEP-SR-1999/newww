@@ -5,7 +5,7 @@
 namespace IQSMART.Shared.Migrations
 {
     /// <inheritdoc />
-    public partial class AssingRawMaterialScreenRights : Migration
+    public partial class SccedUserRights : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -13,12 +13,12 @@ namespace IQSMART.Shared.Migrations
             migrationBuilder.InsertData(
                 table: "Screens",
                 columns: new[] { "Id", "ScreenCode", "ScreenName" },
-                values: new object[] { 8, 8, "Raw Material" });
+                values: new object[] { 14, 14, "HSNMaster" });
 
             migrationBuilder.InsertData(
                 table: "UserRights",
                 columns: new[] { "Id", "CanCreate", "CanDelete", "CanEdit", "CanView", "CreatedBy", "CreatedDate", "IsHide", "Remarks", "ScreenCode", "UpdatedBy", "UpdatedDate", "UserId" },
-                values: new object[] { 8, true, true, true, true, null, null, false, null, 8, null, null, 1 });
+                values: new object[] { 14, true, true, true, true, null, null, false, null, 14, null, null, 1 });
         }
 
         /// <inheritdoc />
@@ -27,12 +27,12 @@ namespace IQSMART.Shared.Migrations
             migrationBuilder.DeleteData(
                 table: "UserRights",
                 keyColumn: "Id",
-                keyValue: 8);
+                keyValue: 14);
 
             migrationBuilder.DeleteData(
                 table: "Screens",
                 keyColumn: "Id",
-                keyValue: 8);
+                keyValue: 14);
         }
     }
 }

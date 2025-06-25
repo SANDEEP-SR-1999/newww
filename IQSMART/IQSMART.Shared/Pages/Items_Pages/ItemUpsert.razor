@@ -1,0 +1,654 @@
+﻿@page "/item/create"
+@page "/item/update/{ItemId:int}"
+
+@inherits BaseUserRightsComponent
+
+@inject CurrentUserService _userService
+@inject IUnitOfWork _unitOfWork
+@inject NavigationManager _navigationManager
+@inject IJSRuntime _JS
+
+@if (isProcessing)
+{
+    <div class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-white z-3">
+        <img src="/_content/IQSMART.Shared/images/loading.gif" alt="loading.." style="max-width: 100px;" />
+    </div>
+}
+else
+{
+    @if (!CanView)
+    {
+        <RedirectToLogin />
+    }
+    else
+    {
+        <div class="container my-4">
+            <div class="card shadow border-0 mt-2">
+                <div class="card-header bg-dark text-white text-center py-3">
+                    <h2>@(ItemId == 0 || ItemId == null ? "Create" : "Update") Item</h2>
+                </div>
+
+                <div class="card-body">
+                    <EditForm Model="Items" OnValidSubmit="UpsertItem">
+                        <DataAnnotationsValidator />
+                        <ValidationSummary />
+
+                        <div class="row g-3">
+
+                            <!-- Row 1: Category + 3 Checkboxes -->
+                            <div class="row g-3 mt-2">
+
+                                <!-- Column 1: Category -->
+                                <div class="col-12 col-md-3">
+                                    <div class="form-floating">
+                                        <InputSelect @bind-Value="Items.CategoryCode" class="form-select" id="category">
+                                            <option value="">--Select Category--</option>
+                                            @foreach (var category in _categories)
+                                            {
+                                                <option value="@category.CategoryCode">@category.CategoryName</option>
+                                            }
+                                        </InputSelect>
+                                        <label for="category">Category</label>
+                                        <ValidationMessage For="@(() => Items.CategoryCode)" />
+                                    </div>
+                                </div>
+
+                                <!-- Column 2: Brought-Out -->
+                                <div class="col-12 col-md-3">
+                                    <div class="border rounded p-3 d-flex align-items-center">
+                                        <div class="form-check form-switch ms-3">
+                                            <input class="form-check-input" type="checkbox" id="IsBroughtOut" checked="@IsBroughtOut" @onchange="ToggleBroughtOut" />
+                                            <label class="form-check-label ms-2" for="IsBroughtOut">
+                                                <span class="badge bg-success">Brought-Out</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Column 3: Manufacturing -->
+                                <div class="col-12 col-md-3">
+                                    <div class="border rounded p-3 d-flex align-items-center">
+                                        <div class="form-check form-switch ms-3">
+                                            <input class="form-check-input" type="checkbox" id="IsManufacturing" checked="@IsManufacturing" @onchange="ToggleManufacturing" />
+                                            <label class="form-check-label ms-2" for="IsManufacturing">
+                                                <span class="badge bg-success">Manufacturing</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Column 4: Hide Item -->
+                                <div class="col-12 col-md-3">
+                                    <div class="border rounded p-3 d-flex align-items-center">
+                                        <div class="form-check">
+                                            <InputCheckbox class="form-check-input" @bind-Value="Items.Hide" id="HideItem" />
+                                            <label class="form-check-label ms-2 bg-danger text-white px-2 rounded" for="HideItem">
+                                                Hide Item
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Row 2: Item Code & Item Name -->
+                            <div class="col-12 col-md-6">
+                                <div class="form-floating">
+                                    <TrimmedInputText @bind-Value="Items.ItemCode" class="form-control" id="ItemCode" placeholder="Item Code / Part No." CssClass="form-control" />
+                                    <label for="ItemCode">Item Code / Part No.</label>
+                                    <ValidationMessage for="@(() => Items.ItemCode)" />
+                                </div>
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                                <div class="form-floating">
+                                    <TrimmedInputText @bind-Value="Items.ItemName" class="form-control" id="ItemName" placeholder="Item Name" CssClass="form-control" />
+                                    <label for="ItemName">Item Name</label>
+                                    <ValidationMessage for="@(() => Items.ItemName)" />
+                                </div>
+                            </div>
+
+                            <!-- Row 3: Specification -->
+                            <div class="col-12 col-md-6">
+                                <div class="form-floating">
+                                    <InputTextArea @bind-Value="Items.Specification" class="form-control" id="Specification" placeholder="Specification" CssClass="form-control" />
+                                    <label for="Specification">Specification</label>
+                                    <ValidationMessage for="@(() => Items.Specification)" />
+                                </div>
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                            </div>
+
+                            @*    <div class="col-12 col-md-6 col-form-label-sm text-capitalize">
+                                <i class="bi bi-calculator"></i>
+                                <span>Measure-Unit & Unit-Convertion</span>
+                            </div> *@
+
+                            <!-- Measure Unit -->
+                            <div class="col-12 col-md-3">
+                                <div class="form-floating">
+                                    <InputSelect @bind-Value="Items.MeasureUnit"
+                                                 class="form-select"
+                                                 id="MeasureUnit"
+                                                 @onchange="OnMeasureUnitChanged">
+                                        <option value="">--Select MeasureUnit--</option>
+                                        @foreach (var uom in _uom)
+                                        {
+                                            <option value="@uom.UnitCode">@uom.UnitCode - @uom.UnitDescription</option>
+                                        }
+                                    </InputSelect>
+                                    <label for="MeasureUnit">Measure Unit</label>
+                                    <ValidationMessage For="@(() => Items.MeasureUnit)" />
+                                </div>
+                            </div>
+
+                            <!-- Purchase Unit -->
+                            <div class="col-12 col-md-3">
+                                <div class="form-floating">
+                                    <InputSelect @bind-Value="Items.PurchaseUnit"
+                                                 class="form-select"
+                                                 id="PurchaseUnit"
+                                                 @onchange="OnPurchaseUnitChanged">
+                                        <option value="">--Select Purchase Unit--</option>
+                                        @foreach (var uom in _uom)
+                                        {
+                                            <option value="@uom.UnitCode">@uom.UnitCode - @uom.UnitDescription</option>
+                                        }
+                                    </InputSelect>
+                                    <label for="PurchaseUnit">Purchase Unit</label>
+                                    <ValidationMessage For="@(() => Items.PurchaseUnit)" />
+                                </div>
+                            </div>
+
+                            @if (!string.IsNullOrEmpty(Items.MeasureUnit) &&
+                                                !string.IsNullOrEmpty(Items.PurchaseUnit) &&
+                                                Items.MeasureUnit != Items.PurchaseUnit)
+                            {
+                                <div class="col-12 col-md-6">
+                                    <div class="form-floating">
+                                        <InputNumber @bind-Value="Items.UnitConvert"
+                                                     class="form-control"
+                                                     id="UnitConvert"
+                                                     placeholder="@UnitConvertPlaceholder"
+                                                     CssClass="form-control" />
+                                        <label for="UnitConvert">Conversion: 1 @Items.PurchaseUnit = ? @Items.MeasureUnit</label>
+                                        <ValidationMessage For="@(() => Items.UnitConvert)" />
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="col-12 col-md-6"></div>
+                            }
+
+                            <div class="col-6 col-md-3">
+                                <div class="form-floating">
+                                    <InputNumber @bind-Value="Items.Rate"
+                                                 class="form-control"
+                                                 id="Rate"
+                                                 placeholder="Rate"
+                                                 CssClass="form-control" />
+                                    <label for="Rate">Rate</label>
+                                    <ValidationMessage For="@(() => Items.Rate)" />
+                                </div>
+                            </div>
+
+                            <div class="col-6 col-md-3">
+                                <div class="form-floating">
+                                    <InputNumber @bind-Value="Items.AltRate"
+                                                 class="form-control"
+                                                 id="AltRate"
+                                                 placeholder="AltRate"
+                                                 CssClass="form-control" />
+                                    <label for="AltRate">Alternative Rate</label>
+                                    <ValidationMessage For="@(() => Items.AltRate)" />
+                                </div>
+                            </div>
+
+                            <div class="col-6 col-md-3">
+                                <div class="form-floating">
+                                    <InputSelect @bind-Value="Items.HSNCode"
+                                                 class="form-select"
+                                                 id="HSNCode">
+                                        <option value="">--Select HSN Code--</option>
+                                        @foreach (var hsn in _hsnMasters)
+                                        {
+                                            <option value="@hsn.HSNcode">@hsn.HSNcode</option>
+                                        }
+                                    </InputSelect>
+                                    <label for="HSNCode">HSN Code</label>
+                                    <ValidationMessage For="@(() => Items.HSNCode)" />
+                                </div>
+                            </div>
+
+                            <div class="col-6 col-md-3">
+                                <div class="form-floating">
+                                    <InputSelect @bind-Value="Items.SACCode"
+                                                 class="form-select"
+                                                 id="SACCode">
+                                        <option value="">--Select SAC Code--</option>
+                                        @foreach (var hsn in _hsnMasters)
+                                        {
+                                            <option value="@hsn.HSNcode">@hsn.HSNcode</option>
+                                        }
+                                    </InputSelect>
+                                    <label for="SACCode">SAC Code</label>
+                                    <ValidationMessage For="@(() => Items.SACCode)" />
+                                </div>
+                            </div>
+
+@* 
+                            <---------------------Inventory------------------></> *@
+                            <hr class="my-2" />
+
+                            <h5> <i class="bi bi-house-gear-fill"></i> Inventory</h5>
+
+                            <div class="col-6 col-md-3">
+                                <div class="form-floating">
+                                    <InputNumber class="form-control" @bind-Value="Items.ROL" placeholder="ROL" />
+                                    <label for="ROL">Reorder Level (ROL)</label>
+                                    <ValidationMessage For="@(() => Items.ROL)" />
+                                </div>
+                            </div>
+
+                            <div class="col-6 col-md-3">
+                                <div class="form-floating">
+                                    <InputNumber class="form-control" @bind-Value="Items.MOL" placeholder="MOL" />
+                                    <label for="MOL">Min Order Level (MOL)</label>
+                                    <ValidationMessage For="@(() => Items.MOL)" />
+                                </div>
+                            </div>
+
+                            <div class="col-6 col-md-3">
+                                <div class="form-floating">
+                                    <InputText class="form-control" @bind-Value="Items.RackNo" placeholder="Rack No" />
+                                    <label for="Rack No">Rack No</label>
+                                    <ValidationMessage For="@(() => Items.RackNo)" />
+                                </div>
+                            </div>
+
+                            <div class="col-6 col-md-3">
+                                <div class="form-floating">
+                                    <InputText class="form-control" @bind-Value="Items.BinLocation" placeholder="BinLocation" />
+                                    <label for="BinLocation">Bin Location</label>
+                                    <ValidationMessage For="@(() => Items.BinLocation)" />
+                                </div>
+                            </div>
+
+                            <div class="col-6 col-md-3">
+                                <div class="form-floating">
+                                    <InputSelect @bind-Value="Items.RmId"
+                                                 class="form-select"
+                                                 id="RawMaterial">
+                                        <option value="">--Select Material--</option>
+                                        @foreach (var Rm in _rawMaterial)
+                                        {
+                                            <option value="@Rm.RMId">@Rm.Materials</option>
+                                        }
+                                    </InputSelect>
+                                    <label for="Material">Material</label>
+                                    <ValidationMessage For="@(() => Items.RmId)" />
+                                </div>
+                            </div>
+
+                            
+
+                          
+
+
+
+                                <div class="col-md-4"></div>
+
+                                <div class="col-md-4"><InputNumber class="form-control" @bind-Value="Items.leadTime" placeholder="Lead Time" /></div>
+                                <div class="col-md-4"><InputNumber class="form-control" @bind-Value="Items.PartWeight" placeholder="Part Weight" /></div>
+                                <div class="col-md-4">
+                                    <InputCheckbox class="form-check-input me-2" @bind-Value="Items.ConsiderAsRm" />
+                                    <label class="form-check-label">Consider as Raw Material</label>
+                                </div>
+
+
+                            <!-- Row 4: Audit Fields -->
+                            <div class="row g-3">
+                                <div class="col-12 col-md-6">
+                                    <div class="form-floating">
+                                        <InputText @bind-Value="Items.CreatedBy" class="form-control" id="CreatedBy" placeholder="Created By" CssClass="form-control" disabled />
+                                        <label for="CreatedBy">Created By</label>
+                                    </div>
+                                </div>
+
+                                <div class="col-12 col-md-6">
+                                    <div class="form-floating">
+                                        <input class="form-control" id="CreatedDate" value="@Items.CreatedDate?.ToString("dd/MM/yyyy")" disabled />
+                                        <label for="CreatedDate">Created Date</label>
+                                    </div>
+                                </div>
+
+                                <div class="col-12 col-md-6">
+                                    <div class="form-floating">
+                                        <InputText @bind-Value="Items.ModifiedBy" class="form-control" id="ModifiedBy" placeholder="Modified By" CssClass="form-control" disabled />
+                                        <label for="ModifiedBy">Modified By</label>
+                                    </div>
+                                </div>
+
+                                <div class="col-12 col-md-6">
+                                    <div class="form-floating">
+                                        <input class="form-control" id="ModifiedDate" value="@Items.ModifiedDate?.ToString("dd/MM/yyyy")" disabled />
+                                        <label for="ModifiedDate">Modified Date</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Row 5: Action Buttons -->
+                            <div class="row g-3">
+                                @if (CanCreate || CanEdit)
+                                {
+                                    <div class="col-6 col-md-3 mt-3">
+                                        <button type="submit" class="btn btn-primary w-100" disabled="@isProcessing">
+                                            <i class="bi bi-floppy2-fill me-1"></i> @(ItemId == 0 || ItemId == null ? "Create" : "Update")
+                                        </button>
+                                    </div>
+                                }
+
+                                <div class="col-6 col-md-3 mt-3">
+                                    <a href="/itemList" class="btn btn-secondary w-100" disabled="@isProcessing">
+                                        <i class="bi bi-arrow-bar-left me-1"></i> Back To List
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+
+
+                        <div class="container my-4">
+                            <div class="card shadow-sm">
+                                <div class="card-header bg-primary text-white">General Details</div>
+                                <div class="card-body">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <InputText class="form-control" @bind-Value="Items.ItemCode" placeholder="Item Code / Part No." />
+                                            <ValidationMessage For="@(() => Items.ItemCode)" />
+                                        </div>
+                                        <div class="col-md-6">
+                                            <InputText class="form-control" @bind-Value="Items.ItemName" placeholder="Item Name / Description" />
+                                            <ValidationMessage For="@(() => Items.ItemName)" />
+                                        </div>
+                                        <div class="col-md-6">
+                                            <InputText class="form-control" @bind-Value="Items.Specification" placeholder="Specification" />
+                                        </div>
+                                        <div class="col-md-6">
+                                            <InputText class="form-control" @bind-Value="Items.DrawingNo" placeholder="Drawing No" />
+                                        </div>
+                                        <div class="col-md-6">
+                                            <InputText class="form-control" @bind-Value="Items.Barcode" placeholder="Barcode" />
+                                        </div>
+                                        <div class="col-md-6">
+                                            <InputText class="form-control" @bind-Value="Items.QRCode" placeholder="QR Code" />
+                                        </div>
+                                        <div class="col-md-6">
+                                            <InputText class="form-control" @bind-Value="Items.ImagePath" placeholder="Image Path" />
+                                        </div>
+                                        <div class="col-md-6">
+                                            <InputText class="form-control" @bind-Value="Items.BtOtorMfg" placeholder="Item-Type (Brought-Out / Mfg)" />
+                                            <ValidationMessage For="@(() => Items.BtOtorMfg)" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Categorization -->
+                            <div class="card shadow-sm mt-3">
+                                <div class="card-header bg-secondary text-white">Categorization</div>
+                                <div class="card-body">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <InputNumber class="form-control" @bind-Value="Items.CategoryCode" placeholder="Category Code" />
+                                            <ValidationMessage For="@(() => Items.CategoryCode)" />
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Units -->
+                            <div class="card shadow-sm mt-3">
+                                <div class="card-header bg-info text-white">Units</div>
+                                <div class="card-body">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <InputText class="form-control" @bind-Value="Items.MeasureUnit" placeholder="Measure Unit" />
+                                            <ValidationMessage For="@(() => Items.MeasureUnit)" />
+                                        </div>
+                                        <div class="col-md-6">
+                                            <InputText class="form-control" @bind-Value="Items.PurchaseUnit" placeholder="Purchase Unit" />
+                                        </div>
+                                        <div class="col-md-6">
+                                            <InputNumber class="form-control" @bind-Value="Items.UnitConvert" placeholder="Unit Conversion Factor" />
+                                            <ValidationMessage For="@(() => Items.UnitConvert)" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Inventory -->
+                            <div class="card shadow-sm mt-3">
+                                <div class="card-header bg-success text-white">Inventory Details</div>
+                                <div class="card-body">
+                                    
+                                </div>
+                            </div>
+
+                            <!-- Physical Properties -->
+                            <div class="card shadow-sm mt-3">
+                                <div class="card-header bg-dark text-white">Physical Properties</div>
+                                <div class="card-body">
+                                    <div class="row g-3">
+                                        <div class="col-md-3"><InputText class="form-control" @bind-Value="Items.Make" placeholder="Make" /></div>
+                                        <div class="col-md-3"><InputText class="form-control" @bind-Value="Items.Shape" placeholder="Shape" /></div>
+                                        <div class="col-md-3"><InputText class="form-control" @bind-Value="Items.Density" placeholder="Density" /></div>
+                                        <div class="col-md-3"><InputText class="form-control" @bind-Value="Items.Leghth" placeholder="Length" /></div>
+                                        <div class="col-md-3"><InputText class="form-control" @bind-Value="Items.Width" placeholder="Width" /></div>
+                                        <div class="col-md-3"><InputText class="form-control" @bind-Value="Items.Height" placeholder="Height" /></div>
+                                        <div class="col-md-3"><InputText class="form-control" @bind-Value="Items.Thickness" placeholder="Thickness" /></div>
+                                        <div class="col-md-3"><InputText class="form-control" @bind-Value="Items.WallThickness" placeholder="Wall Thickness" /></div>
+                                        <div class="col-md-3"><InputText class="form-control" @bind-Value="Items.OuterDia" placeholder="Outer Dia" /></div>
+                                        <div class="col-md-3"><InputText class="form-control" @bind-Value="Items.InnerDia" placeholder="Inner Dia" /></div>
+                                        <div class="col-md-3"><InputText class="form-control" @bind-Value="Items.Weight" placeholder="Weight" /></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Pricing and Tax -->
+                            <div class="card shadow-sm mt-3">
+                                <div class="card-header bg-warning text-dark">Pricing & Tax</div>
+                                <div class="card-body">
+                                    <div class="row g-3">
+                                        <div class="col-md-3"><InputNumber class="form-control" @bind-Value="Items.Rate" placeholder="Rate" /></div>
+                                        <div class="col-md-3"><InputNumber class="form-control" @bind-Value="Items.AltRate" placeholder="Alt Rate" /></div>
+                                        <div class="col-md-3">
+                                            <InputText class="form-control" @bind-Value="Items.HSNCode" placeholder="HSN Code" />
+                                            <ValidationMessage For="@(() => Items.HSNCode)" />
+                                        </div>
+                                        <div class="col-md-3">
+                                            <InputText class="form-control" @bind-Value="Items.SACCode" placeholder="SAC Code" />
+                                            <ValidationMessage For="@(() => Items.SACCode)" />
+                                        </div>
+                                        <div class="col-md-3"><InputNumber class="form-control" @bind-Value="Items.CGST" placeholder="CGST %" /></div>
+                                        <div class="col-md-3"><InputNumber class="form-control" @bind-Value="Items.SGST" placeholder="SGST %" /></div>
+                                        <div class="col-md-3"><InputNumber class="form-control" @bind-Value="Items.IGST" placeholder="IGST %" /></div>
+                                        <div class="col-md-3"><InputText class="form-control" @bind-Value="Items.IsServcS" placeholder="IsServcS" /></div>
+                                        <div class="col-md-3"><InputText class="form-control" @bind-Value="Items.IsServcL" placeholder="IsServcL" /></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Revision -->
+                            <div class="card shadow-sm mt-3">
+                                <div class="card-header bg-light">Revision</div>
+                                <div class="card-body">
+                                    <div class="row g-3">
+                                        <div class="col-md-6"><InputText class="form-control" @bind-Value="Items.Rev" placeholder="Revision No" /></div>
+                                        <div class="col-md-6"><InputNumber class="form-control" @bind-Value="Items.RevItemId" placeholder="Reference Item ID" /></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Submit -->
+                            <div class="text-end my-3">
+                                <button type="submit" class="btn btn-primary px-4">Save Item</button>
+                            </div>
+                        </div>
+
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+
+    }
+}
+
+@code {
+    //User Rights
+    protected override string ScreenName => "Item";
+
+    [Parameter]
+    public int? ItemId { get; set; }
+
+    private bool isProcessing = true;
+
+    private Item Items { get; set; } = new Item();
+
+    private IEnumerable<Category> _categories = new List<Category>();
+    private IEnumerable<UOM> _uom = new List<UOM>();
+    private IEnumerable<HSNMaster> _hsnMasters = new List<HSNMaster>();
+    private IEnumerable<RawMaterial> _rawMaterial = new List<RawMaterial>();
+
+    private bool IsBroughtOut => Items.BtOtorMfg == "BtOt";
+    private bool IsManufacturing => Items.BtOtorMfg == "Mfg";
+    private string UnitConvertPlaceholder =>
+    $"Enter how many {Items.MeasureUnit} in 1 {Items.PurchaseUnit}";
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadRightsAsync(); // sets CanView, CanCreate, etc.
+
+        if (!CanView)
+        {
+            _navigationManager.NavigateTo("/access-denied");
+            return;
+        }
+
+        await LoadItems();
+        await LoadCategories();
+        await LoadUOM();
+        await LoaHSN();
+        await LoadRm();
+
+        if (_uom.Any(u => u.UnitCode == "NOS"))
+        {
+            Items.MeasureUnit = "NOS";
+            Items.PurchaseUnit = "NOS";
+        }
+
+        if (_categories.Any(c => c.CategoryCode == 2))
+        {
+            Items.CategoryCode = 2;
+        }
+
+
+        isProcessing = false;
+    }
+
+    private void ToggleBroughtOut(ChangeEventArgs e)
+    {
+        if ((bool)e.Value)
+            Items.BtOtorMfg = "BtOt";
+        else if (Items.BtOtorMfg == "BtOt")
+            Items.BtOtorMfg = null;
+    }
+
+    private void ToggleManufacturing(ChangeEventArgs e)
+    {
+        if ((bool)e.Value)
+            Items.BtOtorMfg = "Mfg";
+        else if (Items.BtOtorMfg == "Mfg")
+            Items.BtOtorMfg = null;
+    }
+
+    private void OnMeasureUnitChanged(ChangeEventArgs e)
+    {
+        Items.MeasureUnit = e.Value?.ToString();
+    }
+
+    private void OnPurchaseUnitChanged(ChangeEventArgs e)
+    {
+        Items.PurchaseUnit = e.Value?.ToString();
+    }
+
+
+    private async Task LoadCategories()
+    {
+        _categories = await _unitOfWork.Categories.GetAllAsync();
+    }
+    private async Task LoadRm()
+    {
+        _rawMaterial = await _unitOfWork.RawMaterial.GetAllAsync();
+    }
+
+    private async Task LoadUOM()
+    {
+        _uom = await _unitOfWork.UOMs.GetAllAsync();
+    }
+
+    private async Task LoaHSN()
+    {
+        _hsnMasters = await _unitOfWork.HSNMasters.GetAllAsync(h => h.Required);
+    }
+
+    private async Task LoadItems()
+    {
+        if (ItemId > 0)
+        {
+            var existing = await _unitOfWork.ItemRepositories.GetAsync(ItemId.Value);
+            if (existing != null)
+            {
+                Items = existing;
+            }
+        }
+    }
+    private async Task UpsertItem()
+    {
+        isProcessing = true;
+
+        bool isDuplicate = await _unitOfWork.ItemRepositories
+            .ExistsByNameAsync("ItemCode", Items.ItemName, "ItemId", Items.ItemId == 0 ? null : Items.ItemId);
+
+        if (isDuplicate)
+        {
+            await _JS.ToastrError("Item-Code already exists.");
+            isProcessing = false;
+            return;
+        }
+
+        if (Items.ItemId == 0)
+        {
+            Items.CreatedBy = await _userService.GetUsernameAsync();
+            Items.CreatedDate = DateTime.Now;
+            await _unitOfWork.ItemRepositories.CreateAsync(Items);
+            await _unitOfWork.SaveAsync();
+            await _JS.ToastrSuccess("Item Created Successfully");
+        }
+        else
+        {
+            Items.ModifiedBy = await _userService.GetUsernameAsync();
+            Items.ModifiedDate = DateTime.Now;
+
+            await _unitOfWork.ItemRepositories.UpdateAsync(Items);
+            await _unitOfWork.SaveAsync();
+            await _JS.ToastrSuccess("Item Updated Successfully");
+        }
+
+        isProcessing = false;
+        _navigationManager.NavigateTo("/itemList");
+    }
+}

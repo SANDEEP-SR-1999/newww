@@ -1,0 +1,238 @@
+﻿@page "/hsnMaster"
+
+@inherits BaseUserRightsComponent
+
+@inject IUnitOfWork _unitOfWork
+@inject IJSRuntime _JS
+@inject NavigationManager _navigation
+
+<BsModal OnModalConfirmation="confirmDelete_Click"
+         ButtonBootstrapStyle="btn-danger"
+         ButtonText="Delete"
+         Title="Are you sure you want to delete this HSN Code?">
+</BsModal>
+
+@if (isProcessing)
+{
+    <div class="position-absolute w-75 h-75 d-flex flex-column align-items-center bg-white justify-content-center">
+        <img src="/_content/IQSMART.Shared/images/loading.gif" alt="loading.." />
+    </div>
+}
+else if (!CanView)
+{
+    <RedirectToLogin />
+    return;
+}
+else
+{
+    <div class="container-fluid px-2 px-md-5 mt-3">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-black bg-gradient py-3">
+                <h2 class="text-white text-center mb-0">HSN Master</h2>
+            </div>
+
+            <div class="card-body">
+                <div class="row g-3 align-items-center mb-3">
+                    <div class="col-12 col-md-4">
+                        <input value="@hsnNameFilter"
+                               @oninput="OnSearchChanged"
+                               class="form-control form-control-sm"
+                               placeholder="Search by HSNCategory Code or HSN Code..." />
+                    </div>
+
+                    <div class="col-6 col-md-2">
+                        <select class="form-select form-select-sm" @onchange="OnPageSizeChanged">
+                            <option value="5" selected>5</option>
+                            <option value="10">10</option>
+                            <option value="20">20</option>
+                            <option value="50">50</option>
+                        </select>
+                    </div>
+
+                    @if (CanCreate)
+                    {
+                        <div class="col-12 col-md-6 text-md-end">
+                            <a href="/hsn/create" class="btn btn-success btn-sm d-block d-md-inline-block w-50 w-md-auto">
+                                <i class="bi bi-plus-square me-1"></i> Add New HSN
+                            </a>
+                        </div>
+                    }
+                </div>
+
+                @if (hsnMaster.Any())
+                {
+                    <div class="table-responsive">
+                        <QuickGrid class="table table-striped table-bordered align-middle text-wrap"
+                                   Items="hsnMaster.AsQueryable()"
+                                   ItemKey="@(c => c.Slno)"
+                                   Pagination="paginationState">
+
+                            <PropertyColumn Title="SlNo." Property="@(c => c.Slno)" Sortable="true" />
+                            <PropertyColumn Title="HSN CategoryCode" Property="@(c => c.HSNCategoryCode)" Sortable="true" />
+                            <PropertyColumn Title="HSN Code" Property="@(c => c.HSNcode)" Sortable="true" />
+
+                          <TemplateColumn Title="Required" Context="c">
+                            <div class="form-check form-switch d-flex justify-content-center align-items-center" style="height: 100%;">
+                                <input class="form-check-input"
+                                       type="checkbox"
+                                       role="switch"
+                                       id="@c.Slno"
+                                       checked="@c.Required"
+                                       @onchange="() => ToggleRequired(c)" />
+                            </div>
+                        </TemplateColumn>
+
+                            @* <TemplateColumn Title="Actions" Context="c">
+                                <div class="d-flex gap-2">
+                                    @if (CanEdit)
+                                    {
+                                        <a href="@($"hsn/update/{c.Slno}")" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </a>
+                                    }
+                                    @if (CanDelete)
+                                    {
+                                        <button class="btn btn-sm btn-outline-danger" @onclick="() => HandleDelete(c.Slno)">
+                                            <i class="bi bi-trash3"></i>
+                                        </button>
+                                    }
+                                </div>
+                            </TemplateColumn> *@
+
+                        </QuickGrid>
+                    </div>
+
+
+                    <div class="card-footer bg-white border-0 mt-3">
+                        <Paginator State="paginationState" />
+                    </div>
+                }
+                else
+                {
+                    <p class="text-center mt-4 text-muted">No HSN Code available.</p>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+
+
+
+@code {
+    // User Rights
+    protected override string ScreenName => "HSNMaster";
+    public int SlNo = 0;
+    private bool isProcessing = true;
+    private IEnumerable<HSNMaster> hsnMaster = new List<HSNMaster>();
+
+
+    private string? hsnNameFilter;
+    private PaginationState paginationState = new() { ItemsPerPage = 5 };
+
+    private Timer? debounceTimer;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadRightsAsync();
+
+        if (!CanView)
+        {
+            _navigation.NavigateTo("/access-denied");
+            return;
+        }
+
+        await LoadHSN();
+        isProcessing = false;
+    }
+
+   private async Task ToggleRequired(HSNMaster hSN)
+    {
+        hSN.Required = !hSN.Required;
+        await _unitOfWork.HSNMasters.UpdateAsync(hSN); // Corrected line
+        await _unitOfWork.SaveAsync();
+        await _JS.ToastrSuccess("Updated Required status.");
+    }
+
+
+
+
+    private async Task LoadHSN()
+    {
+        var AllHsn = await _unitOfWork.HSNMasters.GetAllAsync();
+
+        if (string.IsNullOrWhiteSpace(hsnNameFilter))
+        {
+            hsnMaster = AllHsn;
+        }
+        else
+        {
+            string keyword = hsnNameFilter.Trim().ToLower();
+            hsnMaster = AllHsn.Where(c =>
+                (!string.IsNullOrEmpty(c.HSNCategoryCode) && c.HSNCategoryCode.ToLower().Contains(keyword)) ||
+                (!string.IsNullOrEmpty(c.HSNcode) && c.HSNcode.ToLower().Contains(keyword))
+            );
+        }
+    }
+
+    private void OnSearchChanged(ChangeEventArgs e)
+    {
+        hsnNameFilter = e.Value?.ToString();
+
+        debounceTimer?.Dispose();
+        debounceTimer = new Timer(async _ =>
+        {
+            await InvokeAsync(async () =>
+            {
+                await LoadHSN();
+                StateHasChanged();
+            });
+        }, null, 300, Timeout.Infinite); // 300ms debounce
+    }
+
+    private async Task OnPageSizeChanged(ChangeEventArgs e)
+    {
+        if (e.Value is not null)
+        {
+            paginationState.ItemsPerPage = int.Parse((string)e.Value);
+            await LoadHSN();
+        }
+    }
+
+    private async Task HandleDelete(int Id)
+    {
+        SlNo = Id;
+        await _JS.InvokeVoidAsync("ShowConfirmationModal");
+    }
+
+    private async Task confirmDelete_Click(bool isConfirmed)
+    {
+        await _JS.InvokeVoidAsync("HideConfirmationModal");
+
+        if (isConfirmed && SlNo !=0)
+        {
+            isProcessing = true;
+
+            var deleted = await _unitOfWork.HSNMasters.DeleteAsync(SlNo);
+            if (deleted)
+            {
+                await _unitOfWork.SaveAsync();
+                await _JS.ToastrSuccess("HSN deleted successfully.");
+            }
+            else
+            {
+                await _JS.ToastrError("Error encountered while deleting HSN.");
+            }
+
+            await LoadHSN();
+            isProcessing = false;
+        }
+
+        SlNo = 0;
+    }
+
+    public void Dispose()
+    {
+        debounceTimer?.Dispose();
+    }
+}

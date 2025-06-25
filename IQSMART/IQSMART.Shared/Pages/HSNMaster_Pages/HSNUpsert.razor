@@ -1,0 +1,329 @@
+﻿@page "/hsn/create"
+@page "/hsn/update/{Slno:int}"
+@using System.Text
+
+@inherits BaseUserRightsComponent
+
+@inject IUnitOfWork _unitOfWork
+@inject NavigationManager _navigationManager
+@inject IJSRuntime _JS
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+@if (isProcessing)
+{
+    <div class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-white z-3">
+        <img src="/_content/IQSMART.Shared/images/loading.gif" alt="loading.." style="max-width: 100px;" />
+    </div>
+}
+else if (!CanView)
+{
+    <RedirectToLogin />
+}
+else
+{
+    <div class="container my-4">
+        <div class="card shadow border-0">
+            <div class="card-header bg-dark text-white text-center py-3">
+                <h2>@(Slno == null || Slno == 0 ? "Create" : "Update") HSN Code</h2>
+            </div>
+
+            <div class="card-body">
+                <EditForm Model="HSNMaster" OnValidSubmit="UpsertHSN">
+                    <DataAnnotationsValidator />
+                    <ValidationSummary />
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="form-floating">
+                                <InputText @bind-Value="HSNMaster.HSNCategoryCode" class="form-control" id="HSNCategoryCode" />
+                                <label for="HSNCategoryCode">HSN Category Code</label>
+                                <ValidationMessage For="@(() => HSNMaster.HSNCategoryCode)" />
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-floating">
+                                <InputText @bind-Value="HSNMaster.HSNcode" class="form-control" id="HSNcode" />
+                                <label for="HSNcode">HSN Code</label>
+                                <ValidationMessage For="@(() => HSNMaster.HSNcode)" />
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="border rounded p-3 d-flex align-items-center">
+                                <div class="form-check form-switch ms-2">
+                                    <InputCheckbox @bind-Value="HSNMaster.Required" class="form-check-input" id="Required" />
+                                    <label class="form-check-label ms-2" for="Required">
+                                        Required: @(HSNMaster.Required ? "Yes" : "No")
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-floating">
+                                <InputText @bind-Value="HSNMaster.HSNCategory" class="form-control" id="HSNCategory" />
+                                <label for="HSNCategory">HSN Category</label>
+                                <ValidationMessage For="@(() => HSNMaster.HSNCategory)" />
+                            </div>
+                        </div>
+
+                        <div class="col-6 col-md-3 mt-3">
+                            <button type="submit" class="btn btn-primary w-100" disabled="@isProcessing">
+                                <i class="bi bi-floppy2-fill me-1"></i> @(Slno == null || Slno == 0 ? "Create" : "Update")
+                            </button>
+                        </div>
+                        <div class="col-6 col-md-3 mt-3">
+                            <a href="/hsnMaster" class="btn btn-secondary w-100">Back To List</a>
+                        </div>
+                    </div>
+                </EditForm>
+
+                <hr class="mt-4 mb-0" />
+
+                <h5>📥 CSV Upload</h5>
+                <div class="row">
+                    <div class="col-md-6">
+                        <InputFile OnChange="OnFileChange" accept=".csv" class="form-control" />
+                    </div>
+                    <div class="col-md-6 mt-2">
+                        <button class="btn btn-success" @onclick="UploadCSVSave" disabled="@(!uploadedHSNMasters.Any() || !isFileSelected || isProcessing)">
+                            <i class="bi bi-upload me-1"></i> Save Uploaded Records
+                        </button>
+                        <button class="btn btn-outline-secondary ms-2" @onclick="ClearCSV" disabled="@isProcessing">
+                            Clear List
+                        </button>
+                        @if (!string.IsNullOrWhiteSpace(fileValidationError))
+                        {
+                            <div class="text-danger mt-2">@fileValidationError</div>
+                        }
+                    </div>
+                </div>
+
+                @if (uploadedHSNMasters.Any())
+                {
+                    <div class="table-responsive mt-4">
+                        <table class="table table-bordered table-striped">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>#</th>
+                                    <th>HSN Category Code</th>
+                                    <th>HSN Code</th>
+                                    <th>Required</th>
+                                    <th>HSN Category</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var (item, index) in uploadedHSNMasters.Select((val, i) => (val, i + 1)))
+                                {
+                                    <tr>
+                                        <td>@index</td>
+                                        <td>@item.HSNCategoryCode</td>
+                                        <td>@item.HSNcode</td>
+                                        <td>@(item.Required ? "Yes" : "No")</td>
+                                        <td>@item.HSNCategory</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    protected override string ScreenName => "HSNMaster";
+    [Parameter] public int? Slno { get; set; }
+
+    private bool isProcessing = true;
+    private bool isFileSelected = false;
+    private string fileValidationError = "";
+    private HSNMaster HSNMaster { get; set; } = new();
+    private List<HSNMaster> uploadedHSNMasters = new();
+    private string currentUser = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadRightsAsync();
+
+        if (!CanView)
+        {
+            _navigationManager.NavigateTo("/access-denied");
+            return;
+        }
+
+        await GetCurrentUser();
+        await LoadHSNMaster();
+        isProcessing = false;
+    }
+
+    private async Task GetCurrentUser()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        currentUser = authState.User?.Identity?.Name ?? "";
+    }
+
+    private async Task LoadHSNMaster()
+    {
+        if (Slno.HasValue && Slno.Value > 0)
+        {
+            var existing = await _unitOfWork.HSNMasters.GetAsync(Slno.Value);
+            if (existing != null)
+            {
+                HSNMaster = existing;
+            }
+        }
+    }
+
+    private async Task UpsertHSN()
+    {
+        isProcessing = true;
+
+        bool isDuplicate = await _unitOfWork.HSNMasters.ExistsByNameAsync("HSNcode", HSNMaster.HSNcode?.Trim(), "Slno", HSNMaster.Slno == 0 ? null : HSNMaster.Slno);
+        if (isDuplicate)
+        {
+            await _JS.ToastrError("HSN Code already exists.");
+            isProcessing = false;
+            return;
+        }
+
+        if (HSNMaster.Slno == 0)
+        {
+            await _unitOfWork.HSNMasters.CreateAsync(HSNMaster);
+            await _unitOfWork.SaveAsync();
+            await _JS.ToastrSuccess("HSN Code Created Successfully");
+        }
+        else
+        {
+            await _unitOfWork.HSNMasters.UpdateAsync(HSNMaster);
+            await _unitOfWork.SaveAsync();
+            await _JS.ToastrSuccess("HSN Code Updated Successfully");
+        }
+
+        isProcessing = false;
+        _navigationManager.NavigateTo("/hsnMaster");
+    }
+
+    private async Task OnFileChange(InputFileChangeEventArgs e)
+    {
+        isFileSelected = false;
+        fileValidationError = "";
+        uploadedHSNMasters.Clear();
+
+        var file = e.File;
+
+        if (file == null)
+        {
+            fileValidationError = "No file selected.";
+            await _JS.ToastrError(fileValidationError);
+            return;
+        }
+
+        const long maxFileSize = 10 * 1024 * 1024;
+        if (file.Size > maxFileSize)
+        {
+            fileValidationError = "File size exceeds 10MB.";
+            await _JS.ToastrError(fileValidationError);
+            return;
+        }
+
+        try
+        {
+            using var stream = file.OpenReadStream(maxFileSize);
+            using var reader = new StreamReader(stream);
+
+            bool isFirstRow = true;
+            string? line;
+
+            while ((line = await reader.ReadLineAsync()) != null)
+            {
+                if (isFirstRow) { isFirstRow = false; continue; }
+                if (string.IsNullOrWhiteSpace(line)) continue;
+
+                var values = line.Split(',');
+
+                if (values.Length >= 5)
+                {
+                    uploadedHSNMasters.Add(new HSNMaster
+                    {
+                        HSNCategoryCode = values[1].Trim(),
+                        HSNcode = values[2].Trim(),
+                        Required = values[3].Trim().ToLower() is "yes" or "true",
+                        HSNCategory = values[4].Trim()
+                    });
+                }
+            }
+
+            if (uploadedHSNMasters.Any())
+            {
+                isFileSelected = true;
+                await _JS.ToastrSuccess("File uploaded and parsed successfully.");
+            }
+            else
+            {
+                fileValidationError = "No valid records found.";
+                await _JS.ToastrWarning(fileValidationError);
+            }
+        }
+        catch (Exception ex)
+        {
+            fileValidationError = "Error processing file.";
+            await _JS.ToastrError(fileValidationError);
+            Console.WriteLine("CSV Upload Error: " + ex.Message);
+        }
+    }
+
+    private async Task UploadCSVSave()
+    {
+        isProcessing = true;
+
+        try
+        {
+            if (uploadedHSNMasters.Any())
+            {
+                var allHSNCodes = uploadedHSNMasters
+                    .Select(h => h.HSNcode?.Trim())
+                    .Where(code => !string.IsNullOrWhiteSpace(code))
+                    .Distinct()
+                    .ToList();
+
+                // Query DB only once to get existing HSN codes
+                var existingHSNCodes = await _unitOfWork.HSNMasters
+                    .GetExistingHSNCodesAsync(allHSNCodes); // Implement this in your repo
+
+                var newHSNs = uploadedHSNMasters
+                    .Where(h => !existingHSNCodes.Contains(h.HSNcode?.Trim()))
+                    .ToList();
+
+                if (newHSNs.Any())
+                {
+                    _unitOfWork.HSNMasters.AddRange(newHSNs);
+                    await _unitOfWork.SaveAsync();
+                    await _JS.ToastrSuccess($"{newHSNs.Count} new record(s) saved.");
+                }
+                else
+                {
+                    await _JS.ToastrInfo("All records already exist. Nothing saved.");
+                }
+
+                uploadedHSNMasters.Clear();
+                isFileSelected = false;
+            }
+        }
+        finally
+        {
+            isProcessing = false;
+            _navigationManager.NavigateTo("/hsnMaster");
+        }
+    }
+
+
+    private void ClearCSV()
+    {
+        uploadedHSNMasters.Clear();
+        isFileSelected = false;
+        fileValidationError = "";
+    }
+}
