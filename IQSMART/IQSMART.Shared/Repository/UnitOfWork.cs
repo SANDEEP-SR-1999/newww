@@ -28,6 +28,9 @@ namespace IQSMART.Shared.Repository
         public IGroupingSubRepository GroupingSubs { get; private set; }
         public IItemRepository ItemRepositories { get; private set; }
         public IHSNMasterRepository HSNMasters { get; private set; }
+        public ICustomerRepository Customers { get; private set; }
+        public ICustomerIndirectRepository CustomerIndirects { get; private set; }
+        public IContactPersonRepository ContactPersons { get; private set; }
         public UnitOfWork(ApplicationDbContext db, IPasswordHasher<User> passwordHasher)
         {
             _db = db;
@@ -47,6 +50,9 @@ namespace IQSMART.Shared.Repository
             GroupingSubs = new GroupingSubRepository(db);
             ItemRepositories = new ItemRepository(db);
             HSNMasters = new HSNMasterRepository(db);
+            Customers = new CustomerRepository(db);
+            CustomerIndirects = new CustomerIndirectRepository(db);
+            ContactPersons = new ContactPersonRepository(db);
         }
 
         public async Task<int> SaveAsync()

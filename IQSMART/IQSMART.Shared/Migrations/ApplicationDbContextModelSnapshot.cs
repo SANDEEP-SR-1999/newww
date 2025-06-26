@@ -124,6 +124,44 @@ namespace IQSMART.Shared.Migrations
                         });
                 });
 
+            modelBuilder.Entity("IQSMART.Shared.Data.ContactPerson", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Category")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("ContactPersonName")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int>("CustId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Designation")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("PhoneNo")
+                        .HasMaxLength(33)
+                        .HasColumnType("nvarchar(33)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustId");
+
+                    b.ToTable("ContactPerson");
+                });
+
             modelBuilder.Entity("IQSMART.Shared.Data.Currency", b =>
                 {
                     b.Property<int>("CurrId")
@@ -187,6 +225,229 @@ namespace IQSMART.Shared.Migrations
                             IsSystemDefined = true,
                             Symbol = "€"
                         });
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.Customer", b =>
+                {
+                    b.Property<int>("CustId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CustId"));
+
+                    b.Property<string>("BankDetails")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("BusiType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("CINNo")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("ContactNo")
+                        .HasMaxLength(26)
+                        .HasColumnType("nvarchar(26)");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CurrId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CustAddr")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("CustName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<float>("Distance")
+                        .HasColumnType("real");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("GSTNo")
+                        .IsRequired()
+                        .HasMaxLength(15)
+                        .HasColumnType("nvarchar(15)");
+
+                    b.Property<bool>("Inactive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("LineId")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Location")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal?>("OpenBal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime?>("OpenBalDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal?>("OpenBalPndg")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("PANNo")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("PinCode")
+                        .IsRequired()
+                        .HasMaxLength(6)
+                        .HasColumnType("nvarchar(6)");
+
+                    b.Property<bool>("RejectRetrac")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Remark")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("Scope")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("StateId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("StateName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("SupTyp")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<float?>("TDS")
+                        .HasColumnType("real");
+
+                    b.Property<float?>("TDSBillval")
+                        .HasColumnType("real");
+
+                    b.Property<float?>("TDSDeductper")
+                        .HasColumnType("real");
+
+                    b.Property<float?>("TDSExmptdAmt")
+                        .HasColumnType("real");
+
+                    b.Property<string>("TanNo")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<bool>("TaxValidate")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("TdsDeduct")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("TdsDeductInSales")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("VenderCode")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("CustId");
+
+                    b.HasIndex("CurrId");
+
+                    b.HasIndex("StateId");
+
+                    b.ToTable("Customer");
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.CustomerIndirect", b =>
+                {
+                    b.Property<int>("AltCustId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AltCustId"));
+
+                    b.Property<string>("AltCustAddr1")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("AltCustAddr2")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("AltCustName")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("City")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("ContactNo")
+                        .HasMaxLength(26)
+                        .HasColumnType("nvarchar(26)");
+
+                    b.Property<string>("ContactPerson")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Country")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("CustId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("GSTNo")
+                        .HasMaxLength(15)
+                        .HasColumnType("nvarchar(15)");
+
+                    b.Property<string>("PANNo")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("Pincode")
+                        .HasMaxLength(6)
+                        .HasColumnType("nvarchar(6)");
+
+                    b.Property<string>("State")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("AltCustId");
+
+                    b.HasIndex("CustId");
+
+                    b.ToTable("CustomerIndirect");
                 });
 
             modelBuilder.Entity("IQSMART.Shared.Data.Factor", b =>
@@ -739,310 +1000,273 @@ namespace IQSMART.Shared.Migrations
                             Id = 14,
                             ScreenCode = 14,
                             ScreenName = "HSNMaster"
+                        },
+                        new
+                        {
+                            Id = 15,
+                            ScreenCode = 15,
+                            ScreenName = "Customer"
                         });
                 });
 
             modelBuilder.Entity("IQSMART.Shared.Data.State", b =>
                 {
-                    b.Property<int>("StateId")
+                    b.Property<int>("StateCode")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("StateId"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("StateCode"));
 
                     b.Property<bool>("IsSystemDefined")
                         .HasColumnType("bit");
-
-                    b.Property<int>("StateCode")
-                        .HasColumnType("int");
 
                     b.Property<string>("StateName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.HasKey("StateId");
+                    b.HasKey("StateCode");
 
                     b.ToTable("State", (string)null);
 
                     b.HasData(
                         new
                         {
-                            StateId = 1,
-                            IsSystemDefined = true,
                             StateCode = 1,
+                            IsSystemDefined = true,
                             StateName = "JAMMU AND KASHMIR"
                         },
                         new
                         {
-                            StateId = 2,
-                            IsSystemDefined = true,
                             StateCode = 2,
+                            IsSystemDefined = true,
                             StateName = "HIMACHAL PRADESH"
                         },
                         new
                         {
-                            StateId = 3,
-                            IsSystemDefined = true,
                             StateCode = 3,
+                            IsSystemDefined = true,
                             StateName = "PUNJAB"
                         },
                         new
                         {
-                            StateId = 4,
-                            IsSystemDefined = true,
                             StateCode = 4,
+                            IsSystemDefined = true,
                             StateName = "CHANDIGARH"
                         },
                         new
                         {
-                            StateId = 5,
-                            IsSystemDefined = true,
                             StateCode = 5,
+                            IsSystemDefined = true,
                             StateName = "UTTARAKHAND"
                         },
                         new
                         {
-                            StateId = 6,
-                            IsSystemDefined = true,
                             StateCode = 6,
+                            IsSystemDefined = true,
                             StateName = "HARYANA"
                         },
                         new
                         {
-                            StateId = 7,
-                            IsSystemDefined = true,
                             StateCode = 7,
+                            IsSystemDefined = true,
                             StateName = "DELHI"
                         },
                         new
                         {
-                            StateId = 8,
-                            IsSystemDefined = true,
                             StateCode = 8,
+                            IsSystemDefined = true,
                             StateName = "RAJASTHAN"
                         },
                         new
                         {
-                            StateId = 9,
-                            IsSystemDefined = true,
                             StateCode = 9,
+                            IsSystemDefined = true,
                             StateName = "UTTAR PRADESH"
                         },
                         new
                         {
-                            StateId = 10,
-                            IsSystemDefined = true,
                             StateCode = 10,
+                            IsSystemDefined = true,
                             StateName = "BIHAR"
                         },
                         new
                         {
-                            StateId = 11,
-                            IsSystemDefined = true,
                             StateCode = 11,
+                            IsSystemDefined = true,
                             StateName = "SIKKIM"
                         },
                         new
                         {
-                            StateId = 12,
-                            IsSystemDefined = true,
                             StateCode = 12,
+                            IsSystemDefined = true,
                             StateName = "ARUNACHAL PRADESH"
                         },
                         new
                         {
-                            StateId = 13,
-                            IsSystemDefined = true,
                             StateCode = 13,
+                            IsSystemDefined = true,
                             StateName = "NAGALAND"
                         },
                         new
                         {
-                            StateId = 14,
-                            IsSystemDefined = true,
                             StateCode = 14,
+                            IsSystemDefined = true,
                             StateName = "MANIPUR"
                         },
                         new
                         {
-                            StateId = 15,
-                            IsSystemDefined = true,
                             StateCode = 15,
+                            IsSystemDefined = true,
                             StateName = "MIZORAM"
                         },
                         new
                         {
-                            StateId = 16,
-                            IsSystemDefined = true,
                             StateCode = 16,
+                            IsSystemDefined = true,
                             StateName = "TRIPURA"
                         },
                         new
                         {
-                            StateId = 17,
-                            IsSystemDefined = true,
                             StateCode = 17,
+                            IsSystemDefined = true,
                             StateName = "MEGHALAYA"
                         },
                         new
                         {
-                            StateId = 18,
-                            IsSystemDefined = true,
                             StateCode = 18,
+                            IsSystemDefined = true,
                             StateName = "ASSAM"
                         },
                         new
                         {
-                            StateId = 19,
-                            IsSystemDefined = true,
                             StateCode = 19,
+                            IsSystemDefined = true,
                             StateName = "WEST BENGAL"
                         },
                         new
                         {
-                            StateId = 20,
-                            IsSystemDefined = true,
                             StateCode = 20,
+                            IsSystemDefined = true,
                             StateName = "JHARKHAND"
                         },
                         new
                         {
-                            StateId = 21,
-                            IsSystemDefined = true,
                             StateCode = 21,
+                            IsSystemDefined = true,
                             StateName = "ODISHA"
                         },
                         new
                         {
-                            StateId = 22,
-                            IsSystemDefined = true,
                             StateCode = 22,
+                            IsSystemDefined = true,
                             StateName = "CHHATTISGARH"
                         },
                         new
                         {
-                            StateId = 23,
-                            IsSystemDefined = true,
                             StateCode = 23,
+                            IsSystemDefined = true,
                             StateName = "MADHYA PRADESH"
                         },
                         new
                         {
-                            StateId = 24,
-                            IsSystemDefined = true,
                             StateCode = 24,
+                            IsSystemDefined = true,
                             StateName = "GUJARAT"
                         },
                         new
                         {
-                            StateId = 25,
-                            IsSystemDefined = true,
                             StateCode = 25,
+                            IsSystemDefined = true,
                             StateName = "DAMAN AND DIU"
                         },
                         new
                         {
-                            StateId = 26,
-                            IsSystemDefined = true,
                             StateCode = 26,
+                            IsSystemDefined = true,
                             StateName = "DADRA AND NAGAR HAVELI"
                         },
                         new
                         {
-                            StateId = 27,
-                            IsSystemDefined = true,
                             StateCode = 27,
+                            IsSystemDefined = true,
                             StateName = "MAHARASHTRA"
                         },
                         new
                         {
-                            StateId = 28,
-                            IsSystemDefined = true,
                             StateCode = 29,
+                            IsSystemDefined = true,
                             StateName = "KARNATAKA"
                         },
                         new
                         {
-                            StateId = 29,
-                            IsSystemDefined = true,
                             StateCode = 30,
+                            IsSystemDefined = true,
                             StateName = "GOA"
                         },
                         new
                         {
-                            StateId = 30,
-                            IsSystemDefined = true,
                             StateCode = 31,
+                            IsSystemDefined = true,
                             StateName = "LAKSHADWEEP"
                         },
                         new
                         {
-                            StateId = 31,
-                            IsSystemDefined = true,
                             StateCode = 32,
+                            IsSystemDefined = true,
                             StateName = "KERALA"
                         },
                         new
                         {
-                            StateId = 32,
-                            IsSystemDefined = true,
                             StateCode = 33,
+                            IsSystemDefined = true,
                             StateName = "TAMIL NADU"
                         },
                         new
                         {
-                            StateId = 33,
-                            IsSystemDefined = true,
                             StateCode = 34,
+                            IsSystemDefined = true,
                             StateName = "PUDUCHERRY"
                         },
                         new
                         {
-                            StateId = 34,
-                            IsSystemDefined = true,
                             StateCode = 35,
+                            IsSystemDefined = true,
                             StateName = "ANDAMAN AND NICOBAR"
                         },
                         new
                         {
-                            StateId = 35,
-                            IsSystemDefined = true,
                             StateCode = 36,
+                            IsSystemDefined = true,
                             StateName = "TELANGANA"
                         },
                         new
                         {
-                            StateId = 36,
-                            IsSystemDefined = true,
                             StateCode = 37,
+                            IsSystemDefined = true,
                             StateName = "ANDHRA PRADESH"
                         },
                         new
                         {
-                            StateId = 37,
-                            IsSystemDefined = true,
                             StateCode = 38,
+                            IsSystemDefined = true,
                             StateName = "LADAKH"
                         },
                         new
                         {
-                            StateId = 38,
-                            IsSystemDefined = true,
                             StateCode = 96,
+                            IsSystemDefined = true,
                             StateName = "OTHER COUNTRIES"
                         },
                         new
                         {
-                            StateId = 39,
-                            IsSystemDefined = true,
                             StateCode = 97,
+                            IsSystemDefined = true,
                             StateName = "Other Territory"
                         },
                         new
                         {
-                            StateId = 40,
-                            IsSystemDefined = false,
                             StateCode = 99,
+                            IsSystemDefined = true,
                             StateName = "OTHER COUNTRIES"
                         });
                 });
@@ -1534,6 +1758,28 @@ namespace IQSMART.Shared.Migrations
                         });
                 });
 
+            modelBuilder.Entity("IQSMART.Shared.Data.UserPreference", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("PreferenceJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ScreenName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("UserPreferences");
+                });
+
             modelBuilder.Entity("IQSMART.Shared.Data.UserRight", b =>
                 {
                     b.Property<int>("Id")
@@ -1743,7 +1989,59 @@ namespace IQSMART.Shared.Migrations
                             IsHide = false,
                             ScreenCode = 14,
                             UserId = 1
+                        },
+                        new
+                        {
+                            Id = 15,
+                            CanCreate = true,
+                            CanDelete = true,
+                            CanEdit = true,
+                            CanView = true,
+                            IsHide = false,
+                            ScreenCode = 15,
+                            UserId = 1
                         });
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.ContactPerson", b =>
+                {
+                    b.HasOne("IQSMART.Shared.Data.Customer", "Customer")
+                        .WithMany()
+                        .HasForeignKey("CustId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Customer");
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.Customer", b =>
+                {
+                    b.HasOne("IQSMART.Shared.Data.Currency", "Currid")
+                        .WithMany()
+                        .HasForeignKey("CurrId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("IQSMART.Shared.Data.State", "State")
+                        .WithMany()
+                        .HasForeignKey("StateId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Currid");
+
+                    b.Navigation("State");
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.CustomerIndirect", b =>
+                {
+                    b.HasOne("IQSMART.Shared.Data.Customer", "Customer")
+                        .WithMany()
+                        .HasForeignKey("CustId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Customer");
                 });
 
             modelBuilder.Entity("IQSMART.Shared.Data.GroupingSub", b =>

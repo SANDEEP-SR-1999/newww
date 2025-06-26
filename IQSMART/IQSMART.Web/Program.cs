@@ -25,6 +25,7 @@ builder.Services.AddServerSideBlazor(options =>
 builder.Services.AddAuthorizationCore();
 builder.Services.AddScoped<AuthenticationStateProvider, CustomAuthStateProvider>();
 builder.Services.AddScoped<CurrentUserService>();
+builder.Services.AddScoped<IColumnPreferenceService, ColumnPreferenceService>();
 
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
@@ -40,6 +41,10 @@ builder.Services.AddScoped<IFactorRepository, FactorRepository>();
 builder.Services.AddScoped<IProcessRepository, ProcessRepository>();
 builder.Services.AddScoped<IMachineRepository, MachineRepository>();
 builder.Services.AddScoped<IGroupingRepository, GroupingRepository>();
+builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
+builder.Services.AddScoped<ICustomerIndirectRepository, CustomerIndirectRepository>();
+builder.Services.AddScoped<IContactPersonRepository, ContactPersonRepository>();
+
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));

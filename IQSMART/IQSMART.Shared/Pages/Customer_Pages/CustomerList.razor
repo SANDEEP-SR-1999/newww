@@ -1,0 +1,463 @@
+﻿@* // CustomerList.razor *@
+@page "/customer"
+
+@inherits BaseUserRightsComponent
+
+@using IQSMART.Shared.ViewModels
+@inject IUnitOfWork _unitOfWork
+@inject IJSRuntime _JS
+@inject IColumnPreferenceService PreferenceService
+@inject NavigationManager _navigation
+
+<BsModal OnModalConfirmation="confirmDelete_Click"
+         ButtonBootstrapStyle="btn-danger"
+         ButtonText="Delete"
+         Title="Are you sure you want to delete this Customer?">
+</BsModal>
+
+@if (isProcessing)
+{
+    <div class="position-absolute w-75 h-75 d-flex flex-column align-items-center bg-white justify-content-center">
+        <img src="/_content/IQSMART.Shared/images/loading.gif" alt="loading.." />
+    </div>
+}
+else
+    if (!CanView)
+    {
+        <RedirectToLogin />
+        return;
+    }
+    else
+    {
+        <div class="card shadow border-0 mt-2">
+            <div class="card-header bg-black bg-gradient ml-0 py-2">
+                <div class="row">
+                    <div class="col-12 text-center">
+                        <h3 class="text-white">Customer List</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-3 align-items-center justify-content-between mb-3">
+                    <div class="col-6 col-md-3">
+                        @if (preferencesLoaded)
+                        {
+                            <ColumnMenu Columns="Columns" ScreenName="CustomerList" UserId="admin" MaxVisible="8" OnChanged="HandleColumnChange" />
+                        }
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <InputText class="form-control form-control-sm"
+                                   placeholder="Search Data Here"
+                                   @bind-Value="searchText"
+                                   @oninput="e => searchText = e.Value?.ToString()" title="Filter data by Customer, State Name, Location, GST No, Business Type, and Customer Type."/>
+                    </div>
+
+                    <div class="col-6 col-md-3">
+                        <select class="form-select form-select-sm w-auto" style="min-width: 100px;" @onchange="OnPageSizeChanged">
+                            <option value="5">5</option>
+                            <option value="10" selected>10</option>
+                            <option value="20">20</option>
+                            <option value="50">50</option>
+                        </select>
+                    </div>
+
+                
+                    @if (CanCreate)
+                    {
+                        <div class="col-6 col-md-3 text-md-end">
+                            <a href="customer/create" class="btn btn-sm text-white w-100 w-md-auto bg-success">
+                                <i class="bi bi-plus-square"></i> Add New Customer
+                            </a>
+                        </div>
+                    }
+            </div>
+
+                @if (customer.Any())
+                {
+                    <div class="table-responsive">
+                       <QuickGrid Items="FilteredCurrency.AsQueryable()"
+                                   Pagination="@pagination"
+                                   Class="quickgrid table table-bordered text-wrap">
+
+                           @if (Columns.Count(c => c.IsVisible) >= 1)
+                            {
+                                foreach (var col in Columns.Where(c => c.IsVisible))
+                                {
+                                    <div>
+                                        @switch (col.Field)
+                                        {
+                                            case "CustId":
+                                                <PropertyColumn Title="Customer Code" Property="@(c => c.CustId)" Sortable="true" />
+                                                break;
+                                            case "CustName":
+                                                <PropertyColumn Title="Customer Name" Property="@(c => c.CustName)" Sortable="true" />
+                                                break;
+                                            case "CustAddr":
+                                                <PropertyColumn Title="Customer Address" Property="@(c => c.CustAddr)" Sortable="true" />
+                                                break;
+                                            case "StateName":
+                                                <PropertyColumn Title="State Name" Property="@(c => c.StateName)" Sortable="true" />
+                                                break;
+                                            case "CreatedBy":
+                                                <PropertyColumn Title="Created By" Property="@(c => c.CreatedBy)" Sortable="true" />
+                                                break;
+                                            case "CreatedDate":
+                                                <PropertyColumn Title="Created Date" Property="@(c => c.CreatedDate)" Format="dd/MM/yyyy" />
+                                                break;
+                                            case "ModifiedBy":
+                                                <PropertyColumn Title="Modified By" Property="@(c => c.ModifiedBy)" Sortable="true" />
+                                                break;
+                                            case "ModifiedDate":
+                                                <PropertyColumn Title="Modified Date" Property="@(c => c.ModifiedDate)" Format="dd/MM/yyyy" />
+                                                break;
+                                            case "PinCode":
+                                                <PropertyColumn Title="Pin Code" Property="@(c => c.PinCode)" Sortable="true" />
+                                                break;
+                                            case "Distance":
+                                                <PropertyColumn Title="Distance" Property="@(c => c.Distance)" Sortable="true" />
+                                                break;
+                                            case "Location":
+                                                <PropertyColumn Title="Location" Property="@(c => c.Location)" Sortable="true" />
+                                                break;
+                                            case "BusiType":
+                                                <PropertyColumn Title="Business Type" Property="@(c => c.BusiType)" Sortable="true" />
+                                                break;
+                                            case "VenderCode":
+                                                <PropertyColumn Title="Vendor Code" Property="@(c => c.VenderCode)" Sortable="true" />
+                                                break;
+                                            case "StateId":
+                                                <PropertyColumn Title="State Code" Property="@(c => c.StateId)" Sortable="true" />
+                                                break;
+                                            case "OpenBal":
+                                                <PropertyColumn Title="Opening Balance" Property="@(c => c.OpenBal)" Sortable="true" />
+                                                break;
+                                            case "OpenBalPndg":
+                                                <PropertyColumn Title="Opening Balance Pending" Property="@(c => c.OpenBalPndg)" />
+                                                break;
+                                            case "OpenBalDate":
+                                                <PropertyColumn Title="Opening Balance Date" Property="@(c => c.OpenBalDate)" />
+                                                break;
+                                            case "Inactive":
+                                                <PropertyColumn Title="Inactive" Property="@(c => c.Inactive)" Sortable="true">
+                                                    <ColumnOptions>
+                                                        <div class="d-flex flex-row align-items-center bg-light p-2 rounded shadow-sm">
+                                                            <select class="form-select form-select-sm me-2" @onchange="OnStatusChanged">
+                                                                <option value="Active" class="text-success">Active</option>
+                                                                <option value="Inactive" class="text-danger">Inactive</option>
+                                                            </select>
+                                                        </div>
+                                                    </ColumnOptions>
+                                                </PropertyColumn>
+                                                break;
+                                            case "Remark":
+                                                <PropertyColumn Title="Remark" Property="@(c => c.Remark)" />
+                                                break;
+                                            case "Scope":
+                                                <PropertyColumn Title="Scope" Property="@(c => c.Scope)" />
+                                                break;
+                                            case "TanNo":
+                                                <PropertyColumn Title="TAN No" Property="@(c => c.TanNo)" />
+                                                break;
+                                            case "CINNo":
+                                                <PropertyColumn Title="CIN No" Property="@(c => c.CINNo)" />
+                                                break;
+                                            case "RejectRetrac":
+                                                <PropertyColumn Title="Reject Retract" Property="@(c => c.RejectRetrac)" />
+                                                break;
+                                            case "CurrId":
+                                                <PropertyColumn Title="Currency ID" Property="@(c => c.CurrId)" />
+                                                break;
+                                            case "TDS":
+                                                <PropertyColumn Title="TDS" Property="@(c => c.TDS)" />
+                                                break;
+                                            case "SupTyp":
+                                                <PropertyColumn Title="Customer Type" Property="@(c => c.SupTyp)" Sortable="true" />
+                                                break;
+                                            case "TDSExmptdAmt":
+                                                <PropertyColumn Title="TDS Exempted Amount" Property="@(c => c.TDSExmptdAmt)" />
+                                                break;
+                                            case "TDSBillval":
+                                                <PropertyColumn Title="TDS Bill Value" Property="@(c => c.TDSBillval)" />
+                                                break;
+                                            case "TDSDeductper":
+                                                <PropertyColumn Title="TDS Deduct %" Property="@(c => c.TDSDeductper)" />
+                                                break;
+                                            case "TdsDeduct":
+                                                <PropertyColumn Title="TDS Deduct" Property="@(c => c.TdsDeduct)" />
+                                                break;
+                                            case "TdsDeductInSales":
+                                                <PropertyColumn Title="TDS Deduct in Sales" Property="@(c => c.TdsDeductInSales)" />
+                                                break;
+                                            case "LineId":
+                                                <PropertyColumn Title="Line ID" Property="@(c => c.LineId)" />
+                                                break;
+                                            case "TaxValidate":
+                                                <PropertyColumn Title="Tax Validate" Property="@(c => c.TaxValidate)" />
+                                                break;
+                                            case "GSTNo":
+                                                <PropertyColumn Title="Customer GST No." Property="@(c => c.GSTNo)" />
+                                                break;
+                                            case "PANNo":
+                                                <PropertyColumn Title="Customer PAN No." Property="@(c => c.PANNo)" />
+                                                break;
+                                            case "Email":
+                                                <PropertyColumn Title="Email" Property="@(c => c.Email)" />
+                                                break;
+                                            case "ContactNo":
+                                                <PropertyColumn Title="Contact No" Property="@(c => c.ContactNo)" />
+                                                break;
+                                            case "BankDetails":
+                                                <PropertyColumn Title="Bank Details" Property="@(c => c.BankDetails)" />
+                                                break;
+                                        }
+                                    </div>
+                                }
+                            }
+
+                            else
+                            {
+                                // Default fallback columns (you can change as needed)
+                                <PropertyColumn Title="Customer Name" Property="@(c => c.CustName)" Sortable="true" />
+                                <PropertyColumn Title="Customer Address" Property="@(c => c.CustAddr)" Sortable="true" />
+                                if (!IsHidden)
+                                {
+                                    <PropertyColumn Title="Customer GST No." Property="@(c => c.GSTNo)" Sortable="true" />
+                                }
+                                <PropertyColumn Title="State Name" Property="@(c => c.StateName)" Sortable="true" />
+                                <PropertyColumn Title="Inactive" Property="@(c => c.Inactive)" Sortable="true" />
+                                <PropertyColumn Title="Business Type" Property="@(c => c.BusiType)" Sortable="true" />
+                                <PropertyColumn Title="Created By" Property="@(c => c.CreatedBy)" Sortable="true" />
+                            }
+
+
+
+
+
+
+                            <TemplateColumn Title="Actions" Context="c">
+                                <div class="d-flex gap-2">
+                                    @if (CanEdit)
+                                    {
+                                        <a href="@($"customer/update/{c.CustId}")" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </a>
+                                    }
+                                     @if (CanDelete)
+                                    {
+                                        <button class="btn btn-sm btn-outline-danger" @onclick="() => HandleDelete(c.CustId)">
+                                                <i class="bi bi-trash3"></i>
+                                        </button>
+                                    }
+                                </div>
+
+                            </TemplateColumn>
+                        </QuickGrid>
+                    </div>
+
+                    <div class="card-footer bg-white border-0 mt-3">
+                        <Paginator State="pagination" />
+                    </div>
+                }
+                else
+                {
+                    <p class="text-center">No Customer available.</p>
+                }
+            </div>
+        </div>
+    }
+
+@code {
+    // User Rights
+    protected override string ScreenName => "Customer";
+
+    private bool isProcessing = true;
+    private bool preferencesLoaded = false;
+    private int DeleteCustID = 0;
+    private string searchText = string.Empty;
+    private IEnumerable<Customer> customer = new List<Customer>();
+    private PaginationState pagination = new() { ItemsPerPage = 10 };
+
+    private string selectedStatus = "All";
+    public List<GridColumn> Columns { get; set; }
+
+
+    public void InitializeColumns(bool Hidden)
+    {
+        Columns = new List<GridColumn>
+        {
+            new() { Title = "Customer Code", Field = "CustId", IsVisible = true },
+            new() { Title = "Customer Name", Field = "CustName", IsVisible = true },
+            new() { Title = "Customer Address", Field = "CustAddr", IsVisible = true },
+            new() { Title = "State Name", Field = "StateName", IsVisible = true },
+            new() { Title = "Created By", Field = "CreatedBy", IsVisible = true },
+            new() { Title = "Created Date", Field = "CreatedDate", IsVisible = true },
+            new() { Title = "Modified By", Field = "ModifiedBy", IsVisible = true },
+            new() { Title = "Modified Date", Field = "ModifiedDate", IsVisible = true },
+            new() { Title = "Pin Code", Field = "PinCode", IsVisible = true },
+            new() { Title = "Distance", Field = "Distance", IsVisible = true },
+            new() { Title = "Location", Field = "Location", IsVisible = true },
+            new() { Title = "Business Type", Field = "BusiType", IsVisible = true },
+            new() { Title = "Vendor Code", Field = "VenderCode", IsVisible = true },
+            new() { Title = "State Code", Field = "StateId", IsVisible = true },
+            new() { Title = "Opening Balance", Field = "OpenBal", IsVisible = true },
+            new() { Title = "Opening Balance Pending", Field = "OpenBalPndg", IsVisible = true },
+            new() { Title = "Opening Balance Date", Field = "OpenBalDate", IsVisible = true },
+            new() { Title = "Inactive", Field = "Inactive", IsVisible = true },
+            new() { Title = "Remark", Field = "Remark", IsVisible = true },
+            new() { Title = "Scope", Field = "Scope", IsVisible = true },
+            new() { Title = "TAN No", Field = "TanNo", IsVisible = true },
+            new() { Title = "CIN No", Field = "CINNo", IsVisible = true },
+            new() { Title = "Rejection Retract", Field = "RejectRetrac", IsVisible = true },
+            new() { Title = "Currency Id", Field = "CurrId", IsVisible = true },
+            new() { Title = "TDS", Field = "TDS", IsVisible = true },
+            new() { Title = "Customer Type", Field = "SupTyp", IsVisible = true },
+            new() { Title = "TDS Exempted Amount", Field = "TDSExmptdAmt", IsVisible = true },
+            new() { Title = "TDS Bill Value", Field = "TDSBillval", IsVisible = true },
+            new() { Title = "TDS Deduct %", Field = "TDSDeductper", IsVisible = true },
+            new() { Title = "TDS Deduct", Field = "TdsDeduct", IsVisible = true },
+            new() { Title = "TDS Deduct in Sales", Field = "TdsDeductInSales", IsVisible = true },
+            new() { Title = "Line ID", Field = "LineId", IsVisible = true },
+            new() { Title = "Tax Validate", Field = "TaxValidate", IsVisible = true },
+        };
+
+        if (!Hidden)
+        {
+            Columns.AddRange(new[]
+            {
+                new GridColumn { Title = "Customer GST No.", Field = "GSTNo", IsVisible = true },
+                new GridColumn { Title = "Customer PAN No.", Field = "PANNo", IsVisible = true },
+                new GridColumn { Title = "Email", Field = "Email", IsVisible = true },
+                new GridColumn { Title = "Contact No", Field = "ContactNo", IsVisible = true },
+                new GridColumn { Title = "Bank Details", Field = "BankDetails", IsVisible = true },
+            });
+        }
+    }
+
+
+    private IEnumerable<Customer> FilteredCurrency =>
+        string.IsNullOrWhiteSpace(searchText)
+            ? customer
+            : customer.Where(c =>
+                (c.CustName ?? "").Contains(searchText, StringComparison.OrdinalIgnoreCase) || 
+                (c.GSTNo ?? "").Contains(searchText, StringComparison.OrdinalIgnoreCase)||
+                (c.StateName ?? "").Contains(searchText, StringComparison.OrdinalIgnoreCase)||
+                (c.BusiType ?? "").Contains(searchText, StringComparison.OrdinalIgnoreCase)||
+                (c.Location ?? "").Contains(searchText, StringComparison.OrdinalIgnoreCase)||
+                (c.SupTyp ?? "").Contains(searchText, StringComparison.OrdinalIgnoreCase));
+
+    protected override async Task OnInitializedAsync()
+    {
+
+        await LoadRightsAsync();
+
+        if (!CanView)
+        {
+            _navigation.NavigateTo("/access-denied");
+            return;
+        }
+        //UserRights HiddenColumns
+        InitializeColumns(IsHidden);
+        
+        await loadCustomers();
+        var saved = await PreferenceService.LoadPreferencesAsync("CustomerList", "admin");
+        if (saved?.Any() == true)
+        {
+            foreach (var col in Columns)
+            {
+                var match = saved.FirstOrDefault(s => s.Field == col.Field);
+                if (match != null)
+                    col.IsVisible = match.IsVisible;
+            }
+        }
+
+        isProcessing = false;
+        preferencesLoaded = true;
+    }
+
+    private async Task HandleColumnChange(List<GridColumn> updated)
+    {
+        Columns = updated;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task OnPageSizeChanged(ChangeEventArgs e)
+    {
+        if (e.Value is not null)
+        {
+            pagination.ItemsPerPage = int.Parse((string)e.Value);
+            await loadCustomers();
+        }
+    }
+
+    private async Task loadCustomers()
+    {
+
+        customer = await _unitOfWork.Customers.GetAllAsync();
+
+    }
+    private async Task OnFilterChanged()
+    {
+        try
+        {
+            var allCustomers = await _unitOfWork.Customers.GetAllAsync(); // Refresh full list before filtering
+
+            if (selectedStatus == "Active")
+            {
+                customer = allCustomers.Where(c => c.Inactive == false).ToList();
+            }
+            else if (selectedStatus == "Inactive")
+            {
+                customer = allCustomers.Where(c => c.Inactive == true).ToList();
+            }
+            else
+            {
+                customer = allCustomers; // All
+            }
+
+            // Optional: Apply additional filtering (e.g. by userNameFilter) here
+        }
+        catch (Exception ex)
+        {
+            // Optional: log or handle error
+            Console.WriteLine($"Error filtering customers: {ex.Message}");
+        }
+    }
+    private async Task OnStatusChanged(ChangeEventArgs e)
+    {
+        selectedStatus = e.Value?.ToString() ?? "All";
+        await OnFilterChanged(); // ✅ Now works, no parameter required
+    }
+
+
+    private void HandleDelete(int id)
+    {
+        DeleteCustID = id;
+        _JS.InvokeVoidAsync("ShowConfirmationModal");
+    }
+
+    private async Task confirmDelete_Click(bool isConfirmed)
+    {
+        await _JS.InvokeVoidAsync("HideConfirmationModal");
+
+        if (isConfirmed && DeleteCustID != 0)
+        {
+            isProcessing = true;
+
+            var deleted = await _unitOfWork.Customers.DeleteAsync(DeleteCustID);
+            if (deleted)
+            {
+                await _unitOfWork.SaveAsync();
+                await _JS.ToastrSuccess("Customer deleted successfully.");
+            }
+            else
+            {
+                await _JS.ToastrError("Error encountered while deleting Customer.");
+            }
+
+            await loadCustomers();
+            isProcessing = false;
+        }
+
+        DeleteCustID = 0;
+    }
+}

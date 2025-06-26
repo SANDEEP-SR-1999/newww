@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace IQSMART.Shared.Migrations
 {
     /// <inheritdoc />
-    public partial class CreateExistingTableDatabase : Migration
+    public partial class CraeteNewb : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -86,6 +86,22 @@ namespace IQSMART.Shared.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Grouping", x => x.ID);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "HSNMaster",
+                columns: table => new
+                {
+                    Slno = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    HSNCategoryCode = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    HSNcode = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Required = table.Column<bool>(type: "bit", nullable: false),
+                    HSNCategory = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_HSNMaster", x => x.Slno);
                 });
 
             migrationBuilder.CreateTable(
@@ -170,15 +186,14 @@ namespace IQSMART.Shared.Migrations
                 name: "State",
                 columns: table => new
                 {
-                    StateId = table.Column<int>(type: "int", nullable: false)
+                    StateCode = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    StateCode = table.Column<int>(type: "int", nullable: false),
                     StateName = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     IsSystemDefined = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_State", x => x.StateId);
+                    table.PrimaryKey("PK_State", x => x.StateCode);
                 });
 
             migrationBuilder.CreateTable(
@@ -213,6 +228,21 @@ namespace IQSMART.Shared.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_UOM", x => x.UnitCode);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "UserPreferences",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    UserId = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ScreenName = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    PreferenceJson = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_UserPreferences", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -266,6 +296,67 @@ namespace IQSMART.Shared.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Customer",
+                columns: table => new
+                {
+                    CustId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    CustName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    CustAddr = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: false),
+                    GSTNo = table.Column<string>(type: "nvarchar(15)", maxLength: 15, nullable: false),
+                    PANNo = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: true),
+                    VenderCode = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    ContactNo = table.Column<string>(type: "nvarchar(26)", maxLength: 26, nullable: true),
+                    StateId = table.Column<int>(type: "int", nullable: false),
+                    StateName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    OpenBal = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: true),
+                    OpenBalPndg = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: true),
+                    OpenBalDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    Email = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    Inactive = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(40)", maxLength: 40, nullable: true),
+                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ModifiedBy = table.Column<string>(type: "nvarchar(40)", maxLength: 40, nullable: true),
+                    ModifiedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    Remark = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    PinCode = table.Column<string>(type: "nvarchar(6)", maxLength: 6, nullable: false),
+                    Scope = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    BusiType = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    TanNo = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    CINNo = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    RejectRetrac = table.Column<bool>(type: "bit", nullable: false),
+                    CurrId = table.Column<int>(type: "int", nullable: false),
+                    BankDetails = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    Location = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    Distance = table.Column<float>(type: "real", nullable: false),
+                    TDS = table.Column<float>(type: "real", nullable: true),
+                    TDSExmptdAmt = table.Column<float>(type: "real", nullable: true),
+                    TDSBillval = table.Column<float>(type: "real", nullable: true),
+                    TDSDeductper = table.Column<float>(type: "real", nullable: true),
+                    TdsDeduct = table.Column<bool>(type: "bit", nullable: false),
+                    SupTyp = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
+                    TdsDeductInSales = table.Column<bool>(type: "bit", nullable: false),
+                    LineId = table.Column<bool>(type: "bit", nullable: false),
+                    TaxValidate = table.Column<bool>(type: "bit", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Customer", x => x.CustId);
+                    table.ForeignKey(
+                        name: "FK_Customer_Currency_CurrId",
+                        column: x => x.CurrId,
+                        principalTable: "Currency",
+                        principalColumn: "CurrId",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_Customer_State_StateId",
+                        column: x => x.StateId,
+                        principalTable: "State",
+                        principalColumn: "StateCode",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Item",
                 columns: table => new
                 {
@@ -278,12 +369,13 @@ namespace IQSMART.Shared.Migrations
                     Barcode = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     QRCode = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ImagePath = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    BtOtorMfg = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
+                    BtOtorMfg = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Remarks = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     CategoryCode = table.Column<int>(type: "int", nullable: false),
                     Hide = table.Column<bool>(type: "bit", nullable: false),
                     MeasureUnit = table.Column<string>(type: "nvarchar(450)", nullable: false),
                     PurchaseUnit = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    UnitConvert = table.Column<double>(type: "float(18)", precision: 18, scale: 4, nullable: false),
+                    UnitConvert = table.Column<double>(type: "float(18)", precision: 18, scale: 4, nullable: true),
                     RackNo = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ROL = table.Column<double>(type: "float(18)", precision: 18, scale: 3, nullable: true),
                     MOL = table.Column<double>(type: "float(18)", precision: 18, scale: 3, nullable: true),
@@ -292,6 +384,7 @@ namespace IQSMART.Shared.Migrations
                     BinLocation = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ConsiderAsRm = table.Column<bool>(type: "bit", nullable: false),
                     Make = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    RmId = table.Column<int>(type: "int", nullable: true),
                     Shape = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     Density = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     Leghth = table.Column<string>(type: "nvarchar(max)", nullable: true),
@@ -311,8 +404,8 @@ namespace IQSMART.Shared.Migrations
                     CGST = table.Column<double>(type: "float(5)", precision: 5, scale: 3, nullable: false),
                     SGST = table.Column<double>(type: "float(5)", precision: 5, scale: 3, nullable: false),
                     IGST = table.Column<double>(type: "float(5)", precision: 5, scale: 3, nullable: false),
-                    Rev = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    RevItemId = table.Column<int>(type: "int", nullable: false),
+                    Rev = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    RevItemId = table.Column<int>(type: "int", nullable: true),
                     CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
                     ModifiedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
                     CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
@@ -327,6 +420,11 @@ namespace IQSMART.Shared.Migrations
                         principalTable: "Category",
                         principalColumn: "CategoryCode",
                         onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_Item_RawMaterial_RmId",
+                        column: x => x.RmId,
+                        principalTable: "RawMaterial",
+                        principalColumn: "RMId");
                     table.ForeignKey(
                         name: "FK_Item_UOM_MeasureUnit",
                         column: x => x.MeasureUnit,
@@ -368,6 +466,61 @@ namespace IQSMART.Shared.Migrations
                         column: x => x.UserId,
                         principalTable: "Users",
                         principalColumn: "UserId",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ContactPerson",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    CustId = table.Column<int>(type: "int", nullable: false),
+                    ContactPersonName = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    PhoneNo = table.Column<string>(type: "nvarchar(33)", maxLength: 33, nullable: true),
+                    Email = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    Designation = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    Category = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ContactPerson", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_ContactPerson_Customer_CustId",
+                        column: x => x.CustId,
+                        principalTable: "Customer",
+                        principalColumn: "CustId",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "CustomerIndirect",
+                columns: table => new
+                {
+                    AltCustId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    CustId = table.Column<int>(type: "int", nullable: false),
+                    AltCustName = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: true),
+                    AltCustAddr1 = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    AltCustAddr2 = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    City = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    Country = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    Email = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    GSTNo = table.Column<string>(type: "nvarchar(15)", maxLength: 15, nullable: true),
+                    State = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    Pincode = table.Column<string>(type: "nvarchar(6)", maxLength: 6, nullable: true),
+                    ContactPerson = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    ContactNo = table.Column<string>(type: "nvarchar(26)", maxLength: 26, nullable: true),
+                    PANNo = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_CustomerIndirect", x => x.AltCustId);
+                    table.ForeignKey(
+                        name: "FK_CustomerIndirect_Customer_CustId",
+                        column: x => x.CustId,
+                        principalTable: "Customer",
+                        principalColumn: "CustId",
                         onDelete: ReferentialAction.Cascade);
                 });
 
@@ -414,54 +567,56 @@ namespace IQSMART.Shared.Migrations
                     { 10, 10, "Process" },
                     { 11, 11, "Machine" },
                     { 12, 12, "Grouping" },
-                    { 13, 13, "Item" }
+                    { 13, 13, "Item" },
+                    { 14, 14, "HSNMaster" },
+                    { 15, 15, "Customer" }
                 });
 
             migrationBuilder.InsertData(
                 table: "State",
-                columns: new[] { "StateId", "IsSystemDefined", "StateCode", "StateName" },
+                columns: new[] { "StateCode", "IsSystemDefined", "StateName" },
                 values: new object[,]
                 {
-                    { 1, true, 1, "JAMMU AND KASHMIR" },
-                    { 2, true, 2, "HIMACHAL PRADESH" },
-                    { 3, true, 3, "PUNJAB" },
-                    { 4, true, 4, "CHANDIGARH" },
-                    { 5, true, 5, "UTTARAKHAND" },
-                    { 6, true, 6, "HARYANA" },
-                    { 7, true, 7, "DELHI" },
-                    { 8, true, 8, "RAJASTHAN" },
-                    { 9, true, 9, "UTTAR PRADESH" },
-                    { 10, true, 10, "BIHAR" },
-                    { 11, true, 11, "SIKKIM" },
-                    { 12, true, 12, "ARUNACHAL PRADESH" },
-                    { 13, true, 13, "NAGALAND" },
-                    { 14, true, 14, "MANIPUR" },
-                    { 15, true, 15, "MIZORAM" },
-                    { 16, true, 16, "TRIPURA" },
-                    { 17, true, 17, "MEGHALAYA" },
-                    { 18, true, 18, "ASSAM" },
-                    { 19, true, 19, "WEST BENGAL" },
-                    { 20, true, 20, "JHARKHAND" },
-                    { 21, true, 21, "ODISHA" },
-                    { 22, true, 22, "CHHATTISGARH" },
-                    { 23, true, 23, "MADHYA PRADESH" },
-                    { 24, true, 24, "GUJARAT" },
-                    { 25, true, 25, "DAMAN AND DIU" },
-                    { 26, true, 26, "DADRA AND NAGAR HAVELI" },
-                    { 27, true, 27, "MAHARASHTRA" },
-                    { 28, true, 29, "KARNATAKA" },
-                    { 29, true, 30, "GOA" },
-                    { 30, true, 31, "LAKSHADWEEP" },
-                    { 31, true, 32, "KERALA" },
-                    { 32, true, 33, "TAMIL NADU" },
-                    { 33, true, 34, "PUDUCHERRY" },
-                    { 34, true, 35, "ANDAMAN AND NICOBAR" },
-                    { 35, true, 36, "TELANGANA" },
-                    { 36, true, 37, "ANDHRA PRADESH" },
-                    { 37, true, 38, "LADAKH" },
-                    { 38, true, 96, "OTHER COUNTRIES" },
-                    { 39, true, 97, "Other Territory" },
-                    { 40, false, 99, "OTHER COUNTRIES" }
+                    { 1, true, "JAMMU AND KASHMIR" },
+                    { 2, true, "HIMACHAL PRADESH" },
+                    { 3, true, "PUNJAB" },
+                    { 4, true, "CHANDIGARH" },
+                    { 5, true, "UTTARAKHAND" },
+                    { 6, true, "HARYANA" },
+                    { 7, true, "DELHI" },
+                    { 8, true, "RAJASTHAN" },
+                    { 9, true, "UTTAR PRADESH" },
+                    { 10, true, "BIHAR" },
+                    { 11, true, "SIKKIM" },
+                    { 12, true, "ARUNACHAL PRADESH" },
+                    { 13, true, "NAGALAND" },
+                    { 14, true, "MANIPUR" },
+                    { 15, true, "MIZORAM" },
+                    { 16, true, "TRIPURA" },
+                    { 17, true, "MEGHALAYA" },
+                    { 18, true, "ASSAM" },
+                    { 19, true, "WEST BENGAL" },
+                    { 20, true, "JHARKHAND" },
+                    { 21, true, "ODISHA" },
+                    { 22, true, "CHHATTISGARH" },
+                    { 23, true, "MADHYA PRADESH" },
+                    { 24, true, "GUJARAT" },
+                    { 25, true, "DAMAN AND DIU" },
+                    { 26, true, "DADRA AND NAGAR HAVELI" },
+                    { 27, true, "MAHARASHTRA" },
+                    { 29, true, "KARNATAKA" },
+                    { 30, true, "GOA" },
+                    { 31, true, "LAKSHADWEEP" },
+                    { 32, true, "KERALA" },
+                    { 33, true, "TAMIL NADU" },
+                    { 34, true, "PUDUCHERRY" },
+                    { 35, true, "ANDAMAN AND NICOBAR" },
+                    { 36, true, "TELANGANA" },
+                    { 37, true, "ANDHRA PRADESH" },
+                    { 38, true, "LADAKH" },
+                    { 96, true, "OTHER COUNTRIES" },
+                    { 97, true, "Other Territory" },
+                    { 99, true, "OTHER COUNTRIES" }
                 });
 
             migrationBuilder.InsertData(
@@ -558,8 +713,30 @@ namespace IQSMART.Shared.Migrations
                     { 10, true, true, true, true, null, null, false, null, 10, null, null, 1 },
                     { 11, true, true, true, true, null, null, false, null, 11, null, null, 1 },
                     { 12, true, true, true, true, null, null, false, null, 12, null, null, 1 },
-                    { 13, true, true, true, true, null, null, false, null, 13, null, null, 1 }
+                    { 13, true, true, true, true, null, null, false, null, 13, null, null, 1 },
+                    { 14, true, true, true, true, null, null, false, null, 14, null, null, 1 },
+                    { 15, true, true, true, true, null, null, false, null, 15, null, null, 1 }
                 });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ContactPerson_CustId",
+                table: "ContactPerson",
+                column: "CustId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Customer_CurrId",
+                table: "Customer",
+                column: "CurrId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Customer_StateId",
+                table: "Customer",
+                column: "StateId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CustomerIndirect_CustId",
+                table: "CustomerIndirect",
+                column: "CustId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_GroupingSub_Factors",
@@ -587,6 +764,11 @@ namespace IQSMART.Shared.Migrations
                 column: "MeasureUnit");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Item_RmId",
+                table: "Item",
+                column: "RmId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_UserRights_ScreenCode",
                 table: "UserRights",
                 column: "ScreenCode");
@@ -601,10 +783,16 @@ namespace IQSMART.Shared.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "Currency");
+                name: "ContactPerson");
+
+            migrationBuilder.DropTable(
+                name: "CustomerIndirect");
 
             migrationBuilder.DropTable(
                 name: "GroupingSub");
+
+            migrationBuilder.DropTable(
+                name: "HSNMaster");
 
             migrationBuilder.DropTable(
                 name: "Item");
@@ -613,16 +801,16 @@ namespace IQSMART.Shared.Migrations
                 name: "Machine");
 
             migrationBuilder.DropTable(
-                name: "RawMaterial");
-
-            migrationBuilder.DropTable(
-                name: "State");
-
-            migrationBuilder.DropTable(
                 name: "Stores");
 
             migrationBuilder.DropTable(
+                name: "UserPreferences");
+
+            migrationBuilder.DropTable(
                 name: "UserRights");
+
+            migrationBuilder.DropTable(
+                name: "Customer");
 
             migrationBuilder.DropTable(
                 name: "Factors");
@@ -637,6 +825,9 @@ namespace IQSMART.Shared.Migrations
                 name: "Category");
 
             migrationBuilder.DropTable(
+                name: "RawMaterial");
+
+            migrationBuilder.DropTable(
                 name: "UOM");
 
             migrationBuilder.DropTable(
@@ -644,6 +835,12 @@ namespace IQSMART.Shared.Migrations
 
             migrationBuilder.DropTable(
                 name: "Users");
+
+            migrationBuilder.DropTable(
+                name: "Currency");
+
+            migrationBuilder.DropTable(
+                name: "State");
         }
     }
 }

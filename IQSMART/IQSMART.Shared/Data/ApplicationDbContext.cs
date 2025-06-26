@@ -30,8 +30,12 @@ namespace IQSMART.Shared.Data
         public DbSet<Grouping> Grouping { get; set; }
         public DbSet<GroupingSub> GroupingSub { get; set; }
         public DbSet<HSNMaster> HSNMaster { get; set; }
-        public DbSet<Item> Item { get; set; }
 
+        public DbSet<Item> Item { get; set; }
+        public DbSet<Customer> Customer { get; set; }
+        public DbSet<CustomerIndirect> CustomerIndirect { get; set; }
+        public DbSet<ContactPerson> ContactPerson { get; set; }
+        public DbSet<UserPreference> UserPreferences { get; set; }
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
@@ -64,7 +68,8 @@ namespace IQSMART.Shared.Data
                 new Screens { Id = 11, ScreenCode = 11, ScreenName = "Machine" },
                 new Screens { Id = 12, ScreenCode = 12, ScreenName = "Grouping" },
                 new Screens { Id = 13, ScreenCode = 13, ScreenName = "Item" },
-                new Screens { Id = 14,ScreenCode =14, ScreenName = "HSNMaster" }
+                new Screens { Id = 14,ScreenCode =14, ScreenName = "HSNMaster" },
+                new Screens { Id = 15, ScreenCode = 15, ScreenName = "Customer" }
 
 
             );
@@ -83,7 +88,9 @@ namespace IQSMART.Shared.Data
                 new UserRight { Id = 11, UserId = 1, ScreenCode = 11, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
                 new UserRight { Id = 12, UserId = 1, ScreenCode = 12, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
                 new UserRight { Id = 13, UserId = 1, ScreenCode = 13, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
-                new UserRight { Id = 14, UserId = 1, ScreenCode = 14, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true }
+                new UserRight { Id = 14, UserId = 1, ScreenCode = 14, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
+                new UserRight { Id = 15, UserId = 1, ScreenCode = 15, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true }
+
 
             );
 
@@ -167,46 +174,46 @@ namespace IQSMART.Shared.Data
             );
             builder.Entity<State>().ToTable("State");
             builder.Entity<State>().HasData(
-                new State { StateId = 1, StateCode = 1, StateName = "JAMMU AND KASHMIR", IsSystemDefined = true },
-                new State { StateId = 2, StateCode = 2, StateName = "HIMACHAL PRADESH", IsSystemDefined = true },
-                new State { StateId = 3, StateCode = 3, StateName = "PUNJAB" , IsSystemDefined = true },
-                new State { StateId = 4, StateCode = 4, StateName = "CHANDIGARH" , IsSystemDefined = true },
-                new State { StateId = 5, StateCode = 5, StateName = "UTTARAKHAND" , IsSystemDefined = true },
-                new State { StateId = 6, StateCode = 6, StateName = "HARYANA" , IsSystemDefined = true },
-                new State { StateId = 7, StateCode = 7, StateName = "DELHI" , IsSystemDefined = true },
-                new State { StateId = 8, StateCode = 8, StateName = "RAJASTHAN" , IsSystemDefined = true },
-                new State { StateId = 9, StateCode = 9, StateName = "UTTAR PRADESH" , IsSystemDefined = true },
-                new State { StateId = 10, StateCode = 10, StateName = "BIHAR" , IsSystemDefined = true },
-                new State { StateId = 11, StateCode = 11, StateName = "SIKKIM" , IsSystemDefined = true },
-                new State { StateId = 12, StateCode = 12, StateName = "ARUNACHAL PRADESH" , IsSystemDefined = true },
-                new State { StateId = 13, StateCode = 13, StateName = "NAGALAND" , IsSystemDefined = true },
-                new State { StateId = 14, StateCode = 14, StateName = "MANIPUR" , IsSystemDefined = true },
-                new State { StateId = 15, StateCode = 15, StateName = "MIZORAM" , IsSystemDefined = true },
-                new State { StateId = 16, StateCode = 16, StateName = "TRIPURA" , IsSystemDefined = true },
-                new State { StateId = 17, StateCode = 17, StateName = "MEGHALAYA" , IsSystemDefined = true },
-                new State { StateId = 18, StateCode = 18, StateName = "ASSAM" , IsSystemDefined = true },
-                new State { StateId = 19, StateCode = 19, StateName = "WEST BENGAL" , IsSystemDefined = true },
-                new State { StateId = 20, StateCode = 20, StateName = "JHARKHAND" , IsSystemDefined = true },
-                new State { StateId = 21, StateCode = 21, StateName = "ODISHA" , IsSystemDefined = true },
-                new State { StateId = 22, StateCode = 22, StateName = "CHHATTISGARH" , IsSystemDefined = true },
-                new State { StateId = 23, StateCode = 23, StateName = "MADHYA PRADESH" , IsSystemDefined = true },
-                new State { StateId = 24, StateCode = 24, StateName = "GUJARAT" , IsSystemDefined = true },
-                new State { StateId = 25, StateCode = 25, StateName = "DAMAN AND DIU" , IsSystemDefined = true },
-                new State { StateId = 26, StateCode = 26, StateName = "DADRA AND NAGAR HAVELI" , IsSystemDefined = true },
-                new State { StateId = 27, StateCode = 27, StateName = "MAHARASHTRA" , IsSystemDefined = true },
-                new State { StateId = 28, StateCode = 29, StateName = "KARNATAKA" , IsSystemDefined = true },
-                new State { StateId = 29, StateCode = 30, StateName = "GOA" , IsSystemDefined = true },
-                new State { StateId = 30, StateCode = 31, StateName = "LAKSHADWEEP" , IsSystemDefined = true },
-                new State { StateId = 31, StateCode = 32, StateName = "KERALA" , IsSystemDefined = true },
-                new State { StateId = 32, StateCode = 33, StateName = "TAMIL NADU" , IsSystemDefined = true },
-                new State { StateId = 33, StateCode = 34, StateName = "PUDUCHERRY" , IsSystemDefined = true },
-                new State { StateId = 34, StateCode = 35, StateName = "ANDAMAN AND NICOBAR" , IsSystemDefined = true },
-                new State { StateId = 35, StateCode = 36, StateName = "TELANGANA" , IsSystemDefined = true },
-                new State { StateId = 36, StateCode = 37, StateName = "ANDHRA PRADESH" , IsSystemDefined = true },
-                new State { StateId = 37, StateCode = 38, StateName = "LADAKH" , IsSystemDefined = true },
-                new State { StateId = 38, StateCode = 96, StateName = "OTHER COUNTRIES" , IsSystemDefined = true },
-                new State { StateId = 39, StateCode = 97, StateName = "Other Territory" , IsSystemDefined = true },
-                new State { StateId = 40, StateCode = 99, StateName = "OTHER COUNTRIES" }
+                new State { StateCode = 1, StateName = "JAMMU AND KASHMIR", IsSystemDefined = true },
+                new State { StateCode = 2, StateName = "HIMACHAL PRADESH", IsSystemDefined = true },
+                new State { StateCode = 3, StateName = "PUNJAB", IsSystemDefined = true },
+                new State { StateCode = 4, StateName = "CHANDIGARH", IsSystemDefined = true },
+                new State { StateCode = 5, StateName = "UTTARAKHAND", IsSystemDefined = true },
+                new State { StateCode = 6, StateName = "HARYANA", IsSystemDefined = true },
+                new State { StateCode = 7, StateName = "DELHI", IsSystemDefined = true },
+                new State { StateCode = 8, StateName = "RAJASTHAN", IsSystemDefined = true },
+                new State { StateCode = 9, StateName = "UTTAR PRADESH", IsSystemDefined = true },
+                new State { StateCode = 10, StateName = "BIHAR", IsSystemDefined = true },
+                new State { StateCode = 11, StateName = "SIKKIM", IsSystemDefined = true },
+                new State { StateCode = 12, StateName = "ARUNACHAL PRADESH", IsSystemDefined = true },
+                new State { StateCode = 13, StateName = "NAGALAND", IsSystemDefined = true },
+                new State { StateCode = 14, StateName = "MANIPUR", IsSystemDefined = true },
+                new State { StateCode = 15, StateName = "MIZORAM", IsSystemDefined = true },
+                new State { StateCode = 16, StateName = "TRIPURA", IsSystemDefined = true },
+                new State { StateCode = 17, StateName = "MEGHALAYA", IsSystemDefined = true },
+                new State { StateCode = 18, StateName = "ASSAM", IsSystemDefined = true },
+                new State { StateCode = 19, StateName = "WEST BENGAL", IsSystemDefined = true },
+                new State { StateCode = 20, StateName = "JHARKHAND", IsSystemDefined = true },
+                new State { StateCode = 21, StateName = "ODISHA", IsSystemDefined = true },
+                new State { StateCode = 22, StateName = "CHHATTISGARH", IsSystemDefined = true },
+                new State { StateCode = 23, StateName = "MADHYA PRADESH", IsSystemDefined = true },
+                new State { StateCode = 24, StateName = "GUJARAT", IsSystemDefined = true },
+                new State { StateCode = 25, StateName = "DAMAN AND DIU", IsSystemDefined = true },
+                new State { StateCode = 26, StateName = "DADRA AND NAGAR HAVELI", IsSystemDefined = true },
+                new State { StateCode = 27, StateName = "MAHARASHTRA", IsSystemDefined = true },
+                new State { StateCode = 29, StateName = "KARNATAKA", IsSystemDefined = true },
+                new State { StateCode = 30, StateName = "GOA", IsSystemDefined = true },
+                new State { StateCode = 31, StateName = "LAKSHADWEEP", IsSystemDefined = true },
+                new State { StateCode = 32, StateName = "KERALA", IsSystemDefined = true },
+                new State { StateCode = 33, StateName = "TAMIL NADU", IsSystemDefined = true },
+                new State { StateCode = 34, StateName = "PUDUCHERRY", IsSystemDefined = true },
+                new State { StateCode = 35, StateName = "ANDAMAN AND NICOBAR", IsSystemDefined = true },
+                new State { StateCode = 36, StateName = "TELANGANA", IsSystemDefined = true },
+                new State { StateCode = 37, StateName = "ANDHRA PRADESH", IsSystemDefined = true },
+                new State { StateCode = 38, StateName = "LADAKH", IsSystemDefined = true },
+                new State { StateCode = 96, StateName = "OTHER COUNTRIES", IsSystemDefined = true },
+                new State { StateCode = 97, StateName = "Other Territory", IsSystemDefined = true },
+                new State { StateCode = 99, StateName = "OTHER COUNTRIES", IsSystemDefined = true }
             );
 
             builder.Entity<Currency>().ToTable("Currency");

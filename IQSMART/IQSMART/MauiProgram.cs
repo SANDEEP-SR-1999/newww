@@ -32,6 +32,7 @@ namespace IQSMART
             builder.Services.AddAuthorizationCore();
             builder.Services.AddScoped<AuthenticationStateProvider, CustomAuthStateProvider>();
             builder.Services.AddScoped<CurrentUserService>();
+            builder.Services.AddScoped<IColumnPreferenceService, ColumnPreferenceService>();
 
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
             builder.Services.AddScoped<IUserRepository, UserRepository>();
@@ -47,6 +48,9 @@ namespace IQSMART
             builder.Services.AddScoped<IProcessRepository, ProcessRepository>();
             builder.Services.AddScoped<IMachineRepository, MachineRepository>();
             builder.Services.AddScoped<IGroupingRepository, GroupingRepository>();
+            builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
+            builder.Services.AddScoped<ICustomerIndirectRepository, CustomerIndirectRepository>();
+            builder.Services.AddScoped<IContactPersonRepository, ContactPersonRepository>();
 
 
             builder.Services.AddMauiBlazorWebView();

@@ -24,8 +24,10 @@ namespace IQSMART.Shared.Repository.IRepository
         IGroupingRepository Groupings { get; }
         IGroupingSubRepository GroupingSubs { get; }
         IItemRepository ItemRepositories { get; }
-
         IHSNMasterRepository HSNMasters { get; }
+        ICustomerRepository Customers { get; }
+        ICustomerIndirectRepository CustomerIndirects { get; }
+        IContactPersonRepository ContactPersons { get; }
         Task<int> SaveAsync();
     }
 
