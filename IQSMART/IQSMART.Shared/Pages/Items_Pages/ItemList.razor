@@ -64,17 +64,16 @@ else
                     <div class="table-responsive">
                         <QuickGrid class="table table-striped table-bordered align-middle text-wrap"
                                    Items="Items.AsQueryable()"
-                                   ItemKey="@(c => c.CategoryCode)"
+                                   ItemKey="@(i => i.ItemId)"
                                    Pagination="paginationState">
 
                             <PropertyColumn Title="Item Code/Part No." Property="@(i => i.ItemCode)" Sortable="true" />
                             <PropertyColumn Title="Item Name/Description" Property="@(i => i.ItemName)" Sortable="true" />
-                            <PropertyColumn Title="Category" Property="@(i => i.Category)" Sortable="true" />
-                            <PropertyColumn Title="Measure Unit" Property="@(i => i.UOM)" Format="dd/MM/yyyy hh:mm tt" Sortable="true" />
+                            <PropertyColumn Title="Category" Property="@(i => i.Category.CategoryName)" Sortable="true" />
+                            <PropertyColumn Title="Measure Unit" Property="@(i => i.MeasureUnit)" Sortable="true" />
                             <PropertyColumn Title="Rate" Property="@(i => i.Rate)" Sortable="true" />
-                            <PropertyColumn Title="HSN Code" Property="@(i => i.HSNCode)"  Sortable="true" />
-                            <PropertyColumn Title="Created By" Property="@(i => i.CreatedBy)"  Sortable="true" />
-                            <PropertyColumn Title="Created Date" Property="@(i => i.CreatedDate)" Format="dd/MM/yyyy hh:mm tt" Sortable="true" />
+                            <PropertyColumn Title="HSN Code" Property="@(i => i.HSNCode)" Sortable="true" />
+                            <PropertyColumn Title="Created By" Property="@(i => i.CreatedBy)" Sortable="true" />
 
                             <TemplateColumn Title="Actions" Context="i">
                                 <div class="d-flex gap-2">
@@ -92,8 +91,10 @@ else
                                     }
                                 </div>
                             </TemplateColumn>
+
                         </QuickGrid>
                     </div>
+
 
                     <div class="card-footer bg-white border-0 mt-3">
                         <Paginator State="paginationState" />

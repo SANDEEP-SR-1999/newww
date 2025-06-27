@@ -18,6 +18,16 @@ namespace IQSMART.Shared.Repository
             _db = db;
         }
 
+        public override async Task<IEnumerable<Item>> GetAllAsync()
+        {
+            return await _db.Item
+                .AsNoTracking()
+                .Include(i => i.Category)
+                .Include(i => i.RawMaterial)
+                .ToListAsync();
+        }
+
+
         public override async Task<Item> UpdateAsync(Item obj)
         {
             var existing = await _db.Item.FirstOrDefaultAsync(i => i.ItemId == obj.ItemId);
@@ -54,7 +64,7 @@ namespace IQSMART.Shared.Repository
                 existing.Make = obj.Make;
                 existing.Shape = obj.Shape;
                 existing.Density = obj.Density;
-                existing.Leghth = obj.Leghth;
+                existing.Length = obj.Length;
                 existing.Width = obj.Width;
                 existing.Height = obj.Height;
                 existing.Thickness = obj.Thickness;

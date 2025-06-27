@@ -207,15 +207,15 @@ else
 
                             <div class="col-6 col-md-3">
                                 <div class="form-floating">
-                                    <InputSelect @bind-Value="Items.HSNCode"
-                                                 class="form-select"
-                                                 id="HSNCode">
+                                    <select value="@Items.HSNCode" @onchange="OnHSNCodeChanged" class="form-select" id="HSNCode">
                                         <option value="">--Select HSN Code--</option>
                                         @foreach (var hsn in _hsnMasters)
                                         {
                                             <option value="@hsn.HSNcode">@hsn.HSNcode</option>
                                         }
-                                    </InputSelect>
+                                    </select>
+
+
                                     <label for="HSNCode">HSN Code</label>
                                     <ValidationMessage For="@(() => Items.HSNCode)" />
                                 </div>
@@ -223,114 +223,484 @@ else
 
                             <div class="col-6 col-md-3">
                                 <div class="form-floating">
-                                    <InputSelect @bind-Value="Items.SACCode"
-                                                 class="form-select"
-                                                 id="SACCode">
+                                    <select value="@Items.SACCode" @onchange="OnSACCodeChanged" class="form-select" id="SACCode">
                                         <option value="">--Select SAC Code--</option>
                                         @foreach (var hsn in _hsnMasters)
                                         {
                                             <option value="@hsn.HSNcode">@hsn.HSNcode</option>
                                         }
-                                    </InputSelect>
+                                    </select>
                                     <label for="SACCode">SAC Code</label>
                                     <ValidationMessage For="@(() => Items.SACCode)" />
                                 </div>
                             </div>
 
-@* 
-                            <---------------------Inventory------------------></> *@
-                            <hr class="my-2" />
+                            <!-- Section Divider with Title -->
+                            <hr class="mt-4 mb-2" />
+                            <h5 class="fw-semibold pb-0 text-primary"> <i class="bi bi-diagram-3-fill fs-4 text-primary me-2"></i> Physical Properties</h5>
 
-                            <h5> <i class="bi bi-house-gear-fill"></i> Inventory</h5>
+                            <!-- Physical Properties Fields -->
+                            <div class="row g-3">
 
-                            <div class="col-6 col-md-3">
-                                <div class="form-floating">
-                                    <InputNumber class="form-control" @bind-Value="Items.ROL" placeholder="ROL" />
-                                    <label for="ROL">Reorder Level (ROL)</label>
-                                    <ValidationMessage For="@(() => Items.ROL)" />
+                                <!-- Make -->
+                                <div class="col-6 col-md-3">
+                                    <div class="form-floating">
+                                        <InputText @bind-Value="Items.Make" class="form-control" id="Make" placeholder="Make" />
+                                        <label for="Make">Make</label>
+                                        <ValidationMessage For="@(() => Items.Make)" />
+                                    </div>
                                 </div>
+
+                                <!-- Lead Time -->
+                                <div class="col-6 col-md-3">
+                                    <div class="form-floating">
+                                        <InputNumber @bind-Value="Items.leadTime" class="form-control" placeholder="Lead Time" />
+                                        <label>Lead Time (days)</label>
+                                        <ValidationMessage For="@(() => Items.leadTime)" />
+                                    </div>
+                                </div>
+
+                                <!-- Part Weight -->
+                                <div class="col-6 col-md-3">
+                                    <div class="input-group">
+                                        <div class="form-floating flex-grow-1">
+                                            <InputNumber @bind-Value="Items.PartWeight" class="form-control" id="PartWeight" placeholder="Part Weight" title="Weight of the individual component (in kilograms)" />
+                                            <label for="PartWeight">Part/Component Weight</label>
+                                        </div>
+                                        <span class="input-group-text">KGs</span>
+                                    </div>
+                                    <ValidationMessage For="@(() => Items.PartWeight)" />
+                                </div>
+
+                                <!-- Material Weight -->
+                                <div class="col-6 col-md-3">
+                                    <div class="input-group">
+                                        <div class="form-floating flex-grow-1">
+                                            <InputNumber @bind-Value="Items.Weight" class="form-control" id="Weight" placeholder="Raw-Material Weight" title="Raw material weight is either calculated automatically or entered manually" />
+                                            <label for="Weight">Material Weight</label>
+                                        </div>
+                                        <span class="input-group-text">KGs</span>
+                                    </div>
+                                    <ValidationMessage For="@(() => Items.Weight)" />
+                                </div>
+
+                                <!-- Shape -->
+                                <div class="col-6 col-md-3">
+                                    <div class="form-floating">
+                                        <InputSelect @bind-Value="Items.Shape" class="form-select" id="Shape">
+                                            <option value="">-- Select Shape --</option>
+                                            <option>Rectangle Plate</option>
+                                            <option>Square Plate</option>
+                                            <option>Round Tube</option>
+                                            <option>Square Tube</option>
+                                            <option>Rectangle Tube</option>
+                                            <option>U or C Channel</option>
+                                            <option>I or H Channel</option>
+                                            <option>L Angle</option>
+                                            <option>Hexagonal Plate</option>
+                                            <option>Round</option>
+                                            <option>Sheet</option>
+                                            <option>Octagonal</option>
+                                            <option>Ring</option>
+                                        </InputSelect>
+                                        <label for="Shape">Shape</label>
+                                        <ValidationMessage For="@(() => Items.Shape)" />
+                                    </div>
+                                </div>
+
+                                <!-- Raw Material -->
+                                <div class="col-6 col-md-3">
+                                    <div class="form-floating">
+                                        <select class="form-select"
+                                                value="@Items.RmId"
+                                                id="RmId"
+                                                @onchange="OnRawMaterialChanged">
+                                            <option value="">Select Raw Material</option>
+                                            @foreach (var rm in _rawMaterial)
+                                            {
+                                                <option value="@rm.RMId">@rm.Materials</option>
+                                            }
+                                        </select>
+
+                                        <label for="RmId">Raw Material</label>
+                                    </div>
+                                </div>
+
+
+                                <!-- Conditional Fields -->
+                                @if (!string.IsNullOrWhiteSpace(Items.Shape))
+                                {
+                                    @* Density Field *@
+                                    @if (new[] { "Rectangle Plate", "Square Plate", "Round Tube", "Square Tube", "U or C Channel",
+                                                "L Angle", "Hexagonal Plate", "Round", "Sheet", "Octagonal","Rectangle Tube", "Ring", "I or H Channel" }.Contains(Items.Shape))
+                                    {
+                                        <div class="col-6 col-md-3">
+                                            <div class="input-group">
+                                                <div class="form-floating flex-grow-1">
+                                                    <InputNumber @bind-Value="Items.Density" class="form-control" id="Density" placeholder="Material Density"
+                                                                 readonly title="Auto-filled based on selected raw material"  @oninput="@(_ => CalculateWeight())" />
+                                                    <label for="Density">Density (D)</label>
+                                                </div>
+                                                <span class="input-group-text">g/cm³</span>
+                                            </div>
+                                            <ValidationMessage For="@(() => Items.Density)" />
+                                        </div>
+                                    }
+
+                                    @* Dimension Fields (Length, Width, Thickness, etc.) *@
+                                    @if (Items.Shape is "Rectangle Plate" or "Square Plate" or "Round Tube" or "Square Tube" or "Rectangle Tube" or "U or C Channel" or "I or H Channel" or "L Angle" or "Hexagonal Plate" or "Round" or "Sheet" or "Octagonal" or "Ring")
+                                    {
+                                        <div class="col-6 col-md-3">
+                                            <div class="input-group">
+                                                <div class="form-floating flex-grow-1">
+                                                    <InputNumber @bind-Value="Items.Length" class="form-control" id="Length" placeholder="Length"  @oninput="@(_ => CalculateWeight())" />
+                                                    <label for="Length">Length</label>
+                                                </div>
+                                                <span class="input-group-text">mm</span>
+                                            </div>
+                                            <ValidationMessage For="@(() => Items.Length)" />
+                                        </div>
+                                    }
+
+                                    @if (Items.Shape is "Rectangle Plate" or "Square Plate" or "Square Tube" or "Rectangle Tube" or "U or C Channel" or "I or H Channel" or "L Angle" or "Sheet")
+                                    {
+                                        <div class="col-6 col-md-3">
+                                            <div class="input-group">
+                                                <div class="form-floating flex-grow-1">
+                                                    <InputNumber @bind-Value="Items.Width" class="form-control" id="Width" placeholder="Width"  @oninput="@(_ => CalculateWeight())" />
+                                                    <label for="Width">Width</label>
+                                                </div>
+                                                <span class="input-group-text">mm</span>
+                                            </div>
+                                            <ValidationMessage For="@(() => Items.Width)" />
+                                        </div>
+                                    }
+
+                                    @if (Items.Shape is "Rectangle Plate" or "U or C Channel" or "I or H Channel" or "L Angle" or "Sheet")
+                                    {
+                                        <div class="col-6 col-md-3">
+                                            <div class="input-group">
+                                                <div class="form-floating flex-grow-1">
+                                                    <InputNumber @bind-Value="Items.Thickness" class="form-control" id="Thickness" placeholder="Thickness"  @oninput="@(_ => CalculateWeight())" />
+                                                    <label for="Thickness">Thickness</label>
+                                                </div>
+                                                <span class="input-group-text">mm</span>
+                                            </div>
+                                            <ValidationMessage For="@(() => Items.Thickness)" />
+                                        </div>
+                                    }
+
+                                    @if (Items.Shape is "Round Tube" or "Square Tube" or "U or C Channel" or "I or H Channel" or "L Angle" or "Rectangle Tube")
+                                    {
+                                        <div class="col-6 col-md-3">
+                                            <div class="input-group">
+                                                <div class="form-floating flex-grow-1">
+                                                    <InputNumber @bind-Value="Items.WallThickness" class="form-control" id="WallThickness" placeholder="Wall Thickness"  @oninput="@(_ => CalculateWeight())" />
+                                                    <label for="WallThickness">Wall Thickness</label>
+                                                </div>
+                                                <span class="input-group-text">mm</span>
+                                            </div>
+                                            <ValidationMessage For="@(() => Items.WallThickness)" />
+                                        </div>
+                                    }
+
+                                    @if (Items.Shape is "Round Tube" or "Hexagonal Plate" or "Round" or "Octagonal" or "Ring")
+                                    {
+                                        <div class="col-6 col-md-3">
+                                            <div class="input-group">
+                                                <div class="form-floating flex-grow-1">
+                                                    <InputNumber @bind-Value="Items.OuterDia" class="form-control" id="OuterDia" placeholder="Outer Diameter"  @oninput="@(_ => CalculateWeight())" />
+                                                    <label for="OuterDia">Outer Diameter</label>
+                                                </div>
+                                                <span class="input-group-text">mm</span>
+                                            </div>
+                                            <ValidationMessage For="@(() => Items.OuterDia)" />
+                                        </div>
+                                    }
+
+                                    @if (Items.Shape == "Ring")
+                                    {
+                                        <div class="col-6 col-md-3">
+                                            <div class="input-group">
+                                                <div class="form-floating flex-grow-1">
+                                                    <InputNumber @bind-Value="Items.InnerDia" class="form-control" id="InnerDia" placeholder="Inner Diameter" @oninput="@(_ => CalculateWeight())" />
+                                                    <label for="InnerDia">Inner Diameter</label>
+                                                </div>
+                                                <span class="input-group-text">mm</span>
+                                            </div>
+                                            <ValidationMessage For="@(() => Items.InnerDia)" />
+                                        </div>
+                                    }
+
+                                    @if (Items.Shape == "Rectangle Tube")
+                                    {
+                                        <div class="col-6 col-md-3">
+                                            <div class="input-group">
+                                                <div class="form-floating flex-grow-1">
+                                                    <InputNumber @bind-Value="Items.Height"
+                                                                 class="form-control"
+                                                                 id="Height"
+                                                                 placeholder="Height"
+                                                                 @oninput="@(_ => CalculateWeight())" />
+                                                    <label for="Height">Height</label>
+                                                </div>
+                                                <span class="input-group-text">mm</span>
+                                            </div>
+                                            <ValidationMessage For="@(() => Items.Height)" />
+                                        </div>
+                                    }
+
+                                    <div class="col-6 col-md-3 mt-4">
+                                        <a class="btn btn-secondary w-100" @onclick="CalculateWeight">
+                                            <i class="bi bi-calculator"></i> Calculate
+                                        </a>
+                                    </div>
+
+
+
+                                    @* Formula Section *@
+                                    <div class="col-12">
+                                        <div class="border border-primary rounded bg-light p-3 mb-3">
+                                            <div class="d-flex align-items-center gap-2 text-dark">
+                                                <i class="bi bi-calculator-fill fs-5 text-primary"></i>
+                                                <span class="fw-semibold">
+                                                    @if (Items.Shape == "Round")
+                                                    {
+                                                        <text>MW = (3.14 × 0.25 × OD² × L × D) / 1,000,000</text>
+                                                    }
+                                                    else if (Items.Shape == "Square Plate")
+                                                    {
+                                                        <text>MW = (L × W² × D) / 1,000,000</text>
+                                                    }
+                                                    else if (Items.Shape == "Rectangle Plate" || Items.Shape == "Sheet")
+                                                    {
+                                                        <text>MW = (L × W × T × D) / 1,000,000</text>
+                                                    }
+                                                    else if (Items.Shape == "Round Tube")
+                                                    {
+                                                        <text>MW = 3.14 × 0.25 × (OD² - (OD - 2WT)²) × L × D / 1,000,000</text>
+                                                    }
+                                                    else if (Items.Shape == "Square Tube")
+                                                    {
+                                                        <text>MW = L × (W² - (W - 2WT)²) × D / 1,000,000</text>
+                                                    }
+                                                    else if (Items.Shape == "Rectangle Tube")
+                                                    {
+                                                        <text>MW = L × ((W × H) - (W - 2WT) × (H - 2WT)) × D / 1,000,000</text>
+                                                    }
+                                                    else if (Items.Shape == "L Angle" || Items.Shape == "Tee" || Items.Shape == "Beam")
+                                                    {
+                                                        <text>MW = L × ((W × WT) + ((T - WT) × WT)) × D / 1,000,000</text>
+                                                    }
+                                                    else if (Items.Shape == "Ring")
+                                                    {
+                                                        <text>MW = 3.14 × 0.25 × (OD² - ID²) × D × L / 1,000,000</text>
+                                                    }
+                                                    else if (Items.Shape == "Hexagonal Plate")
+                                                    {
+                                                        <text>MW = (2.598 × OD² × L × D) / 1,000,000</text>
+                                                    }
+                                                    else if (Items.Shape == "Octagonal")
+                                                    {
+                                                        <text>MW = 2 × [2 × (1 + √2)] × OD² × L × D / 1,000,000</text>
+                                                    }
+                                                    else if (Items.Shape == "U or C Channel" || Items.Shape == "I or H Channel")
+                                                    {
+                                                        <text>MW = L × (((W - 2WT) × WT) + 2 × (T × WT)) × D / 1,000,000</text>
+                                                    }
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                }
+
                             </div>
 
-                            <div class="col-6 col-md-3">
-                                <div class="form-floating">
-                                    <InputNumber class="form-control" @bind-Value="Items.MOL" placeholder="MOL" />
-                                    <label for="MOL">Min Order Level (MOL)</label>
-                                    <ValidationMessage For="@(() => Items.MOL)" />
-                                </div>
+
+                            <!-- Tabs -->
+                            <div class="row g-3 mt-1">
+                                <ul class="nav nav-tabs flex-wrap" id="tabNav">
+                                    <li class="nav-item">
+                                        <a class="nav-link @(activeTab == "Inventory" ? "active fw-bold" : "")"
+                                           @onclick="@(() => SetTab("Inventory"))">
+                                            <i class="bi bi-house-gear-fill me-1"></i> Inventory
+                                        </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link @(activeTab == "Tax" ? "active fw-bold" : "")"
+                                           @onclick="@(() => SetTab("Tax"))">
+                                            <i class="bi bi-percent me-1"></i> Tax
+                                        </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link @(activeTab == "Remarks" ? "active fw-bold" : "")"
+                                           @onclick="@(() => SetTab("Remarks"))">
+                                            <i class="bi bi-chat-left-text me-1"></i> Remarks
+                                        </a>
+                                    </li>
+                                </ul>
                             </div>
 
-                            <div class="col-6 col-md-3">
-                                <div class="form-floating">
-                                    <InputText class="form-control" @bind-Value="Items.RackNo" placeholder="Rack No" />
-                                    <label for="Rack No">Rack No</label>
-                                    <ValidationMessage For="@(() => Items.RackNo)" />
-                                </div>
+                            <!-- Tab Content -->
+                            <div class="tab-content mt-3">
+                                @if (activeTab == "Inventory")
+                                {
+                                    <!-- Inventory Card -->
+                                    <div class="card shadow-sm border-0">
+                                        <div class="card-header bg-secondary text-white text-center py-2 fs-5">
+                                            <i class="bi bi-house-gear-fill me-2"></i>Inventory Details
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row g-3">
+
+                                                <!-- ROL -->
+                                                <div class="col-12 col-md-6 col-lg-3">
+                                                    <div class="form-floating">
+                                                        <InputNumber class="form-control" @bind-Value="Items.ROL" placeholder="ROL" />
+                                                        <label>Reorder Level (ROL)</label>
+                                                        <ValidationMessage For="@(() => Items.ROL)" />
+                                                    </div>
+                                                </div>
+
+                                                <!-- MOL -->
+                                                <div class="col-12 col-md-6 col-lg-3">
+                                                    <div class="form-floating">
+                                                        <InputNumber class="form-control" @bind-Value="Items.MOL" placeholder="MOL" />
+                                                        <label>Min Order Level (MOL)</label>
+                                                        <ValidationMessage For="@(() => Items.MOL)" />
+                                                    </div>
+                                                </div>
+
+                                                <!-- Rack No -->
+                                                <div class="col-12 col-md-6 col-lg-3">
+                                                    <div class="form-floating">
+                                                        <InputText class="form-control" @bind-Value="Items.RackNo" placeholder="Rack No" />
+                                                        <label>Rack No</label>
+                                                        <ValidationMessage For="@(() => Items.RackNo)" />
+                                                    </div>
+                                                </div>
+
+                                                <!-- Bin Location -->
+                                                <div class="col-12 col-md-6 col-lg-3">
+                                                    <div class="form-floating">
+                                                        <InputText class="form-control" @bind-Value="Items.BinLocation" placeholder="Bin Location" />
+                                                        <label>Bin Location</label>
+                                                        <ValidationMessage For="@(() => Items.BinLocation)" />
+                                                    </div>
+                                                </div>
+
+
+
+                                                <!-- Consider As RM -->
+                                                <div class="col-12 col-md-6 col-lg-3 d-flex align-items-center mt-2">
+                                                    <div class="form-check form-switch ms-2">
+                                                        <InputCheckbox class="form-check-input" @bind-Value="Items.ConsiderAsRm" id="ConsiderAsRm" />
+                                                        <label class="form-check-label ms-2" for="ConsiderAsRm">
+                                                            Consider As RM
+                                                        </label>
+                                                    </div>
+                                                </div>
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                                else if (activeTab == "Tax")
+                                {
+                                    <div class="card shadow-sm border-0">
+                                        <div class="card-header bg-secondary text-white text-center py-2 fs-5">
+                                            <i class="bi bi-percent me-1"></i> Tax
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row g-3">
+
+                                                <!-- CGST -->
+                                                <div class="col-12 col-md-6 col-lg-3">
+                                                    <div class="form-floating">
+                                                        <InputNumber class="form-control"
+                                                                     @bind-Value="Items.CGST"
+                                                                     placeholder="CGST"
+                                                                     @oninput="OnCgstChanged" />
+                                                        <label>CGST</label>
+                                                        <ValidationMessage For="@(() => Items.CGST)" />
+                                                    </div>
+                                                </div>
+
+                                                <!-- SGST -->
+                                                <div class="col-12 col-md-6 col-lg-3">
+                                                    <div class="form-floating">
+                                                        <InputNumber class="form-control"
+                                                                     @bind-Value="Items.SGST"
+                                                                     placeholder="SGST" readonly />
+                                                        <label>SGST</label>
+                                                        <ValidationMessage For="@(() => Items.SGST)" />
+                                                    </div>
+                                                </div>
+
+                                                <!-- IGST -->
+                                                <div class="col-12 col-md-6 col-lg-3">
+                                                    <div class="form-floating">
+                                                        <InputNumber class="form-control"
+                                                                     @bind-Value="Items.IGST"
+                                                                     placeholder="IGST"
+                                                                     @oninput="OnIgstChanged" />
+                                                        <label>IGST</label>
+                                                        <ValidationMessage For="@(() => Items.IGST)" />
+                                                    </div>
+                                                </div>
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                                else if (activeTab == "Remarks")
+                                {
+                                    <!--  -->
+                                    <div class="container my-4">
+                                        <div class="card shadow border-0">
+                                            <div class="card-body">
+                                                <div class="row g-3">
+                                                    <div class="col-12">
+                                                        <div class="form-floating">
+                                                            <InputTextArea @bind-Value="Items.Remarks" id="Remarks" class="form-control" placeholder="Remarks" />
+                                                            <label for="Remarks">Remarks</label>
+                                                        </div>
+                                                        <ValidationMessage For="@(() => Items.Remarks)" />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
                             </div>
 
-                            <div class="col-6 col-md-3">
-                                <div class="form-floating">
-                                    <InputText class="form-control" @bind-Value="Items.BinLocation" placeholder="BinLocation" />
-                                    <label for="BinLocation">Bin Location</label>
-                                    <ValidationMessage For="@(() => Items.BinLocation)" />
-                                </div>
-                            </div>
-
-                            <div class="col-6 col-md-3">
-                                <div class="form-floating">
-                                    <InputSelect @bind-Value="Items.RmId"
-                                                 class="form-select"
-                                                 id="RawMaterial">
-                                        <option value="">--Select Material--</option>
-                                        @foreach (var Rm in _rawMaterial)
-                                        {
-                                            <option value="@Rm.RMId">@Rm.Materials</option>
-                                        }
-                                    </InputSelect>
-                                    <label for="Material">Material</label>
-                                    <ValidationMessage For="@(() => Items.RmId)" />
-                                </div>
-                            </div>
-
-                            
-
-                          
-
-
-
-                                <div class="col-md-4"></div>
-
-                                <div class="col-md-4"><InputNumber class="form-control" @bind-Value="Items.leadTime" placeholder="Lead Time" /></div>
-                                <div class="col-md-4"><InputNumber class="form-control" @bind-Value="Items.PartWeight" placeholder="Part Weight" /></div>
-                                <div class="col-md-4">
-                                    <InputCheckbox class="form-check-input me-2" @bind-Value="Items.ConsiderAsRm" />
-                                    <label class="form-check-label">Consider as Raw Material</label>
-                                </div>
 
 
                             <!-- Row 4: Audit Fields -->
                             <div class="row g-3">
-                                <div class="col-12 col-md-6">
+                                <div class="col-6 col-md-3">
                                     <div class="form-floating">
                                         <InputText @bind-Value="Items.CreatedBy" class="form-control" id="CreatedBy" placeholder="Created By" CssClass="form-control" disabled />
                                         <label for="CreatedBy">Created By</label>
                                     </div>
                                 </div>
 
-                                <div class="col-12 col-md-6">
+                                <div class="col-6 col-md-3">
                                     <div class="form-floating">
                                         <input class="form-control" id="CreatedDate" value="@Items.CreatedDate?.ToString("dd/MM/yyyy")" disabled />
                                         <label for="CreatedDate">Created Date</label>
                                     </div>
                                 </div>
 
-                                <div class="col-12 col-md-6">
+                                <div class="col-6 col-md-3">
                                     <div class="form-floating">
                                         <InputText @bind-Value="Items.ModifiedBy" class="form-control" id="ModifiedBy" placeholder="Modified By" CssClass="form-control" disabled />
                                         <label for="ModifiedBy">Modified By</label>
                                     </div>
                                 </div>
 
-                                <div class="col-12 col-md-6">
+                                <div class="col-6 col-md-3">
                                     <div class="form-floating">
                                         <input class="form-control" id="ModifiedDate" value="@Items.ModifiedDate?.ToString("dd/MM/yyyy")" disabled />
                                         <label for="ModifiedDate">Modified Date</label>
@@ -357,147 +727,6 @@ else
                             </div>
                         </div>
 
-
-
-                        <div class="container my-4">
-                            <div class="card shadow-sm">
-                                <div class="card-header bg-primary text-white">General Details</div>
-                                <div class="card-body">
-                                    <div class="row g-3">
-                                        <div class="col-md-6">
-                                            <InputText class="form-control" @bind-Value="Items.ItemCode" placeholder="Item Code / Part No." />
-                                            <ValidationMessage For="@(() => Items.ItemCode)" />
-                                        </div>
-                                        <div class="col-md-6">
-                                            <InputText class="form-control" @bind-Value="Items.ItemName" placeholder="Item Name / Description" />
-                                            <ValidationMessage For="@(() => Items.ItemName)" />
-                                        </div>
-                                        <div class="col-md-6">
-                                            <InputText class="form-control" @bind-Value="Items.Specification" placeholder="Specification" />
-                                        </div>
-                                        <div class="col-md-6">
-                                            <InputText class="form-control" @bind-Value="Items.DrawingNo" placeholder="Drawing No" />
-                                        </div>
-                                        <div class="col-md-6">
-                                            <InputText class="form-control" @bind-Value="Items.Barcode" placeholder="Barcode" />
-                                        </div>
-                                        <div class="col-md-6">
-                                            <InputText class="form-control" @bind-Value="Items.QRCode" placeholder="QR Code" />
-                                        </div>
-                                        <div class="col-md-6">
-                                            <InputText class="form-control" @bind-Value="Items.ImagePath" placeholder="Image Path" />
-                                        </div>
-                                        <div class="col-md-6">
-                                            <InputText class="form-control" @bind-Value="Items.BtOtorMfg" placeholder="Item-Type (Brought-Out / Mfg)" />
-                                            <ValidationMessage For="@(() => Items.BtOtorMfg)" />
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Categorization -->
-                            <div class="card shadow-sm mt-3">
-                                <div class="card-header bg-secondary text-white">Categorization</div>
-                                <div class="card-body">
-                                    <div class="row g-3">
-                                        <div class="col-md-6">
-                                            <InputNumber class="form-control" @bind-Value="Items.CategoryCode" placeholder="Category Code" />
-                                            <ValidationMessage For="@(() => Items.CategoryCode)" />
-                                        </div>
-
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Units -->
-                            <div class="card shadow-sm mt-3">
-                                <div class="card-header bg-info text-white">Units</div>
-                                <div class="card-body">
-                                    <div class="row g-3">
-                                        <div class="col-md-6">
-                                            <InputText class="form-control" @bind-Value="Items.MeasureUnit" placeholder="Measure Unit" />
-                                            <ValidationMessage For="@(() => Items.MeasureUnit)" />
-                                        </div>
-                                        <div class="col-md-6">
-                                            <InputText class="form-control" @bind-Value="Items.PurchaseUnit" placeholder="Purchase Unit" />
-                                        </div>
-                                        <div class="col-md-6">
-                                            <InputNumber class="form-control" @bind-Value="Items.UnitConvert" placeholder="Unit Conversion Factor" />
-                                            <ValidationMessage For="@(() => Items.UnitConvert)" />
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Inventory -->
-                            <div class="card shadow-sm mt-3">
-                                <div class="card-header bg-success text-white">Inventory Details</div>
-                                <div class="card-body">
-                                    
-                                </div>
-                            </div>
-
-                            <!-- Physical Properties -->
-                            <div class="card shadow-sm mt-3">
-                                <div class="card-header bg-dark text-white">Physical Properties</div>
-                                <div class="card-body">
-                                    <div class="row g-3">
-                                        <div class="col-md-3"><InputText class="form-control" @bind-Value="Items.Make" placeholder="Make" /></div>
-                                        <div class="col-md-3"><InputText class="form-control" @bind-Value="Items.Shape" placeholder="Shape" /></div>
-                                        <div class="col-md-3"><InputText class="form-control" @bind-Value="Items.Density" placeholder="Density" /></div>
-                                        <div class="col-md-3"><InputText class="form-control" @bind-Value="Items.Leghth" placeholder="Length" /></div>
-                                        <div class="col-md-3"><InputText class="form-control" @bind-Value="Items.Width" placeholder="Width" /></div>
-                                        <div class="col-md-3"><InputText class="form-control" @bind-Value="Items.Height" placeholder="Height" /></div>
-                                        <div class="col-md-3"><InputText class="form-control" @bind-Value="Items.Thickness" placeholder="Thickness" /></div>
-                                        <div class="col-md-3"><InputText class="form-control" @bind-Value="Items.WallThickness" placeholder="Wall Thickness" /></div>
-                                        <div class="col-md-3"><InputText class="form-control" @bind-Value="Items.OuterDia" placeholder="Outer Dia" /></div>
-                                        <div class="col-md-3"><InputText class="form-control" @bind-Value="Items.InnerDia" placeholder="Inner Dia" /></div>
-                                        <div class="col-md-3"><InputText class="form-control" @bind-Value="Items.Weight" placeholder="Weight" /></div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Pricing and Tax -->
-                            <div class="card shadow-sm mt-3">
-                                <div class="card-header bg-warning text-dark">Pricing & Tax</div>
-                                <div class="card-body">
-                                    <div class="row g-3">
-                                        <div class="col-md-3"><InputNumber class="form-control" @bind-Value="Items.Rate" placeholder="Rate" /></div>
-                                        <div class="col-md-3"><InputNumber class="form-control" @bind-Value="Items.AltRate" placeholder="Alt Rate" /></div>
-                                        <div class="col-md-3">
-                                            <InputText class="form-control" @bind-Value="Items.HSNCode" placeholder="HSN Code" />
-                                            <ValidationMessage For="@(() => Items.HSNCode)" />
-                                        </div>
-                                        <div class="col-md-3">
-                                            <InputText class="form-control" @bind-Value="Items.SACCode" placeholder="SAC Code" />
-                                            <ValidationMessage For="@(() => Items.SACCode)" />
-                                        </div>
-                                        <div class="col-md-3"><InputNumber class="form-control" @bind-Value="Items.CGST" placeholder="CGST %" /></div>
-                                        <div class="col-md-3"><InputNumber class="form-control" @bind-Value="Items.SGST" placeholder="SGST %" /></div>
-                                        <div class="col-md-3"><InputNumber class="form-control" @bind-Value="Items.IGST" placeholder="IGST %" /></div>
-                                        <div class="col-md-3"><InputText class="form-control" @bind-Value="Items.IsServcS" placeholder="IsServcS" /></div>
-                                        <div class="col-md-3"><InputText class="form-control" @bind-Value="Items.IsServcL" placeholder="IsServcL" /></div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Revision -->
-                            <div class="card shadow-sm mt-3">
-                                <div class="card-header bg-light">Revision</div>
-                                <div class="card-body">
-                                    <div class="row g-3">
-                                        <div class="col-md-6"><InputText class="form-control" @bind-Value="Items.Rev" placeholder="Revision No" /></div>
-                                        <div class="col-md-6"><InputNumber class="form-control" @bind-Value="Items.RevItemId" placeholder="Reference Item ID" /></div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Submit -->
-                            <div class="text-end my-3">
-                                <button type="submit" class="btn btn-primary px-4">Save Item</button>
-                            </div>
-                        </div>
-
                     </EditForm>
                 </div>
             </div>
@@ -512,10 +741,16 @@ else
 
     [Parameter]
     public int? ItemId { get; set; }
-
     private bool isProcessing = true;
-
     private Item Items { get; set; } = new Item();
+
+    //Image Upload
+    private string? _directoryPath { get; set; }
+    // private bool _isImageLoading { get; set; } = false;
+
+    private string activeTab = "";
+    private void SetTab(string tab) => activeTab = tab;
+    private bool IsNoTabActive => string.IsNullOrEmpty(activeTab);
 
     private IEnumerable<Category> _categories = new List<Category>();
     private IEnumerable<UOM> _uom = new List<UOM>();
@@ -555,8 +790,142 @@ else
             Items.CategoryCode = 2;
         }
 
-
         isProcessing = false;
+    }
+
+
+
+    private void OnCgstChanged(ChangeEventArgs e)
+    {
+        if (double.TryParse(e?.Value?.ToString(), out double cgst))
+        {
+            Items.CGST = cgst;
+            Items.SGST = cgst;
+            Items.IGST = 0; // Optional: clear IGST if CGST entered
+        }
+    }
+
+    private void OnIgstChanged(ChangeEventArgs e)
+    {
+        if (double.TryParse(e?.Value?.ToString(), out double igst))
+        {
+            Items.IGST = igst;
+            Items.CGST = 0;
+            Items.SGST = 0;
+        }
+    }
+
+    private void OnHSNCodeChanged(ChangeEventArgs e)
+    {
+        var selectedCode = e.Value?.ToString() ?? "";
+
+        Items.HSNCode = selectedCode;
+        Items.IsServcS = selectedCode.StartsWith("99") ? "Y" : "N";
+    }
+    private void OnSACCodeChanged(ChangeEventArgs e)
+    {
+        var selectedCode = e.Value?.ToString() ?? "";
+
+        Items.SACCode = selectedCode;
+        Items.IsServcL = selectedCode.StartsWith("99") ? "Y" : "N";
+    }
+
+
+    private async Task OnRawMaterialChanged(ChangeEventArgs e)
+    {
+        if (e?.Value is null) return;
+
+        if (int.TryParse(e.Value.ToString(), out int rmId))
+        {
+            Items.RmId = rmId; // Optional: update selected RMId
+            var selectedMaterial = _rawMaterial.FirstOrDefault(rm => rm.RMId == rmId);
+            if (selectedMaterial != null)
+            {
+                Items.Density = (double)selectedMaterial.Density;
+            }
+        }
+    }
+
+    private void CalculateWeight()
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(Items.Shape) || Items.Density <= 0)
+                return;
+
+            double weight = 0;
+            double D = Items.Density; // g/cm³
+            double L = Items.Length;
+            double W = Items.Width;
+            double H = Items.Height;
+            double T = Items.Thickness;
+            double WT = Items.WallThickness;
+            double OD = Items.OuterDia;
+            double ID = Items.InnerDia;
+
+            switch (Items.Shape)
+            {
+                case "Round":
+                    weight = (Math.PI * 0.25 * OD * OD * L * D) / 1_000_000;
+                    break;
+
+                case "Square Plate":
+                    weight = (L * W * W * D) / 1_000_000;
+                    break;
+
+                case "Rectangle Plate":
+                case "Sheet":
+                    weight = (L * W * T * D) / 1_000_000;
+                    break;
+
+                case "Round Tube":
+                    double roundTubeInner = OD - 2 * WT;
+                    weight = (Math.PI * 0.25 * (OD * OD - roundTubeInner * roundTubeInner) * L * D) / 1_000_000;
+                    break;
+
+                case "Square Tube":
+                    double squareTubeInner = W - 2 * WT;
+                    weight = (L * (W * W - squareTubeInner * squareTubeInner) * D) / 1_000_000;
+                    break;
+
+                case "Rectangle Tube":
+                    double innerWidth = W - 2 * WT;
+                    double innerHeight = H - 2 * WT;
+                    weight = (L * ((W * H) - (innerWidth * innerHeight)) * D) / 1_000_000;
+                    break;
+
+                case "L Angle":
+                case "Tee":
+                case "Beam":
+                    weight = (L * ((W * WT) + ((T - WT) * WT)) * D) / 1_000_000;
+                    break;
+
+                case "Ring":
+                    weight = (Math.PI * 0.25 * (OD * OD - ID * ID) * D * L) / 1_000_000;
+                    break;
+
+                case "Hexagonal Plate":
+                    weight = (2.598 * OD * OD * L * D) / 1_000_000;
+                    break;
+
+                case "Octagonal":
+                    weight = (2 * 2 * (1 + Math.Sqrt(2)) * OD * OD * L * D) / 1_000_000;
+                    break;
+
+                case "U or C Channel":
+                case "I or H Channel":
+                    double web = (W - 2 * WT) * WT;
+                    double flanges = 2 * (T * WT);
+                    weight = (L * (web + flanges) * D) / 1_000_000;
+                    break;
+            }
+
+            Items.Weight = Math.Round(weight, 4); // Optional: round to 4 decimals
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("Weight calculation error: " + ex.Message);
+        }
     }
 
     private void ToggleBroughtOut(ChangeEventArgs e)

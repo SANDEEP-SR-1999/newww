@@ -615,8 +615,9 @@ namespace IQSMART.Shared.Migrations
                     b.Property<DateTime?>("CreatedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("Density")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<double>("Density")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("float(18)");
 
                     b.Property<string>("DrawingNo")
                         .HasMaxLength(50)
@@ -626,8 +627,9 @@ namespace IQSMART.Shared.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Height")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<double>("Height")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("float(18)");
 
                     b.Property<bool>("Hide")
                         .HasColumnType("bit");
@@ -639,8 +641,9 @@ namespace IQSMART.Shared.Migrations
                     b.Property<string>("ImagePath")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("InnerDia")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<double>("InnerDia")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("float(18)");
 
                     b.Property<string>("IsServcL")
                         .HasColumnType("nvarchar(max)");
@@ -658,8 +661,9 @@ namespace IQSMART.Shared.Migrations
                         .HasMaxLength(250)
                         .HasColumnType("nvarchar(250)");
 
-                    b.Property<string>("Leghth")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<double>("Length")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("float(18)");
 
                     b.Property<double?>("MOL")
                         .HasPrecision(18, 3)
@@ -678,10 +682,11 @@ namespace IQSMART.Shared.Migrations
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("OuterDia")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<double>("OuterDia")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("float(18)");
 
-                    b.Property<double?>("PartWeight")
+                    b.Property<double>("PartWeight")
                         .HasColumnType("float");
 
                     b.Property<string>("PurchaseUnit")
@@ -728,21 +733,25 @@ namespace IQSMART.Shared.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
-                    b.Property<string>("Thickness")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<double>("Thickness")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("float(18)");
 
                     b.Property<double?>("UnitConvert")
                         .HasPrecision(18, 4)
                         .HasColumnType("float(18)");
 
-                    b.Property<string>("WallThickness")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<double>("WallThickness")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("float(18)");
 
-                    b.Property<string>("Weight")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<double>("Weight")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("float(18)");
 
-                    b.Property<string>("Width")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<double>("Width")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("float(18)");
 
                     b.Property<int?>("leadTime")
                         .HasColumnType("int");

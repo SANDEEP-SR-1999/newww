@@ -83,8 +83,8 @@ namespace IQSMART.Shared.Data
         [Range(0, int.MaxValue, ErrorMessage = "Lead Time must be a non-negative number.")]
         public int? leadTime { get; set; }
 
-        [Range(0.001, double.MaxValue, ErrorMessage = "Part Weight must be at least 0.001 and greater than zero.")]
-        public double? PartWeight { get; set; }
+        [Range(0, double.MaxValue, ErrorMessage = "Lead Time must be a non-negative number.")]
+        public double PartWeight { get; set; }
 
         public string? BinLocation { get; set; }
 
@@ -102,34 +102,35 @@ namespace IQSMART.Shared.Data
 
         public string? Shape { get; set; }
 
-        [RegularExpression(@"^\d+(\.\d+)?$", ErrorMessage = "Density must be numeric.")]
-        public string? Density { get; set; }
+        [Precision(18, 3)]
+        public double Density { get; set; }
 
-        [RegularExpression(@"^\d+(\.\d+)?$", ErrorMessage = "Length must be numeric.")]
-        public string? Leghth { get; set; }
+        [Precision(18, 3)]
+        public double Length { get; set; }
 
-        [RegularExpression(@"^\d+(\.\d+)?$", ErrorMessage = "Width must be numeric.")]
-        public string? Width { get; set; }
+        [Precision(18, 3)]
+        public double Width { get; set; }
 
-        [RegularExpression(@"^\d+(\.\d+)?$", ErrorMessage = "Height must be numeric.")]
-        public string? Height { get; set; }
+        [Precision(18, 3)]
+        public double Height { get; set; }
 
-        [RegularExpression(@"^\d+(\.\d+)?$", ErrorMessage = "Thickness must be numeric.")]
-        public string? Thickness { get; set; }
+        [Precision(18, 3)]
+        public double Thickness { get; set; }
 
-        [RegularExpression(@"^\d+(\.\d+)?$", ErrorMessage = "Wall Thickness must be numeric.")]
-        public string? WallThickness { get; set; }
-
-        [RegularExpression(@"^\d+(\.\d+)?$", ErrorMessage = "Outer Diameter must be numeric.")]
-        public string? OuterDia { get; set; }
-
-        [RegularExpression(@"^\d+(\.\d+)?$", ErrorMessage = "Inner Diameter must be numeric.")]
-        public string? InnerDia { get; set; }
-
-        [RegularExpression(@"^\d+(\.\d+)?$", ErrorMessage = "Weight must be numeric.")]
-        public string? Weight { get; set; }
+        [Precision(18, 3)]
+        public double WallThickness { get; set; }
 
 
+        [Precision(18, 3)]
+        public double OuterDia { get; set; }
+
+
+        [Precision(18, 3)]
+        public double InnerDia { get; set; }
+
+
+        [Precision(18, 3)]
+        public double Weight { get; set; }
 
         // 🔹 Pricing & Tax
 
@@ -153,24 +154,19 @@ namespace IQSMART.Shared.Data
 
         public string? IsServcL { get; set; }
 
-        public static readonly double[] ValidGstRates =
-        {
-            0.000, 0.100, 0.250, 1.000, 1.500, 3.000,
-            5.000, 6.000, 7.500, 12.000, 18.000, 28.000
-        };
 
-        [Precision(5, 3)] // Total 5 digits, 3 after decimal (e.g., 28.000)
-        [GstRateValidation]
+
+        [Precision(5, 3)]
+        [Range(0, 100, ErrorMessage = "CGST must be between 0 and 100")]
         public double CGST { get; set; }
 
         [Precision(5, 3)]
-        [GstRateValidation]
+        [Range(0, 100, ErrorMessage = "SGST must be between 0 and 100")]
         public double SGST { get; set; }
 
         [Precision(5, 3)]
-        [GstRateValidation]
+        [Range(0, 100, ErrorMessage = "IGST must be between 0 and 100")]
         public double IGST { get; set; }
-
 
 
         // 🔹 Revision
@@ -188,28 +184,6 @@ namespace IQSMART.Shared.Data
         public string? CreatedBy { get; set; }
 
         public string? ModifiedBy { get; set; }
-
-        public class GstRateValidationAttribute : ValidationAttribute
-        {
-            protected override ValidationResult IsValid(object value, ValidationContext validationContext)
-            {
-                if (value is double rate)
-                {
-                    if (ValidGstRates.Contains(Math.Round(rate, 3)))
-                    {
-                        return ValidationResult.Success;
-                    }
-                    else
-                    {
-                        return new ValidationResult("Invalid GST rate. Allowed values: " +
-                            string.Join(", ", ValidGstRates));
-                    }
-                }
-
-                return new ValidationResult("GST rate must be a number.");
-            }
-        }
-
     }
 
 }
