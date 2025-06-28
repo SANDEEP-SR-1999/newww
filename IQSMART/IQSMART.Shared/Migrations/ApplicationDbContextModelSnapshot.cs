@@ -938,6 +938,128 @@ namespace IQSMART.Shared.Migrations
                     b.ToTable("RawMaterial");
                 });
 
+            modelBuilder.Entity("IQSMART.Shared.Data.ScreenManagement", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Display")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("Required")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ScreenName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Topic")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ScreenManagements");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Description = "Main dashboard screen",
+                            Display = "Dashboard",
+                            Required = true,
+                            ScreenName = "Dashboard",
+                            Topic = "Overview"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Description = "Manage sales data",
+                            Display = "Sales",
+                            Required = true,
+                            ScreenName = "Sales",
+                            Topic = "Sales Management"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Description = "Manage purchase entries",
+                            Display = "Purchase",
+                            Required = false,
+                            ScreenName = "Purchase",
+                            Topic = "Purchase Management"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Description = "Manage inventory and stock levels",
+                            Display = "Inventory",
+                            Required = false,
+                            ScreenName = "Inventory",
+                            Topic = "Stock Control"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Description = "System configuration and settings",
+                            Display = "Settings",
+                            Required = true,
+                            ScreenName = "Settings",
+                            Topic = "Configuration"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Description = "Main dashboard screen",
+                            Display = "Dashboard",
+                            Required = true,
+                            ScreenName = "Dashboard Limited",
+                            Topic = "Overview"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Description = "Manage sales data",
+                            Display = "Sales",
+                            Required = true,
+                            ScreenName = "Sales High",
+                            Topic = "Sales Management"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Description = "Manage purchase entries",
+                            Display = "Purchase",
+                            Required = false,
+                            ScreenName = "Purchase Work",
+                            Topic = "Purchase Management"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            Description = "Manage inventory and stock levels",
+                            Display = "Inventory",
+                            Required = false,
+                            ScreenName = "Inventory Management",
+                            Topic = "Stock Control"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            Description = "System configuration and settings",
+                            Display = "Settings",
+                            Required = true,
+                            ScreenName = "Settings hook",
+                            Topic = "Configuration"
+                        });
+                });
+
             modelBuilder.Entity("IQSMART.Shared.Data.Screens", b =>
                 {
                     b.Property<int>("Id")
