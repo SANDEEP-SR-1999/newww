@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace IQSMART.Shared.Migrations
 {
     /// <inheritdoc />
-    public partial class CreateDatabase : Migration
+    public partial class CreateExistingDatabase : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -380,21 +380,21 @@ namespace IQSMART.Shared.Migrations
                     ROL = table.Column<double>(type: "float(18)", precision: 18, scale: 3, nullable: true),
                     MOL = table.Column<double>(type: "float(18)", precision: 18, scale: 3, nullable: true),
                     leadTime = table.Column<int>(type: "int", nullable: true),
-                    PartWeight = table.Column<double>(type: "float", nullable: true),
+                    PartWeight = table.Column<double>(type: "float", nullable: false),
                     BinLocation = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ConsiderAsRm = table.Column<bool>(type: "bit", nullable: false),
                     Make = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     RmId = table.Column<int>(type: "int", nullable: true),
                     Shape = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Density = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Leghth = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Width = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Height = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Thickness = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    WallThickness = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    OuterDia = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    InnerDia = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Weight = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Density = table.Column<double>(type: "float(18)", precision: 18, scale: 3, nullable: false),
+                    Length = table.Column<double>(type: "float(18)", precision: 18, scale: 3, nullable: false),
+                    Width = table.Column<double>(type: "float(18)", precision: 18, scale: 3, nullable: false),
+                    Height = table.Column<double>(type: "float(18)", precision: 18, scale: 3, nullable: false),
+                    Thickness = table.Column<double>(type: "float(18)", precision: 18, scale: 3, nullable: false),
+                    WallThickness = table.Column<double>(type: "float(18)", precision: 18, scale: 3, nullable: false),
+                    OuterDia = table.Column<double>(type: "float(18)", precision: 18, scale: 3, nullable: false),
+                    InnerDia = table.Column<double>(type: "float(18)", precision: 18, scale: 3, nullable: false),
+                    Weight = table.Column<double>(type: "float(18)", precision: 18, scale: 3, nullable: false),
                     Rate = table.Column<double>(type: "float(18)", precision: 18, scale: 3, nullable: false),
                     AltRate = table.Column<double>(type: "float(18)", precision: 18, scale: 3, nullable: false),
                     HSNCode = table.Column<string>(type: "nvarchar(max)", nullable: false),
@@ -521,6 +521,34 @@ namespace IQSMART.Shared.Migrations
                         column: x => x.CustId,
                         principalTable: "Customer",
                         principalColumn: "CustId",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ItemProductAssign",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    ItemId = table.Column<int>(type: "int", nullable: false),
+                    CustId = table.Column<int>(type: "int", nullable: false),
+                    ProuctName = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ItemProductAssign", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_ItemProductAssign_Customer_CustId",
+                        column: x => x.CustId,
+                        principalTable: "Customer",
+                        principalColumn: "CustId",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_ItemProductAssign_Item_ItemId",
+                        column: x => x.ItemId,
+                        principalTable: "Item",
+                        principalColumn: "ItemId",
                         onDelete: ReferentialAction.Cascade);
                 });
 
@@ -769,6 +797,16 @@ namespace IQSMART.Shared.Migrations
                 column: "RmId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_ItemProductAssign_CustId",
+                table: "ItemProductAssign",
+                column: "CustId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ItemProductAssign_ItemId",
+                table: "ItemProductAssign",
+                column: "ItemId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_UserRights_ScreenCode",
                 table: "UserRights",
                 column: "ScreenCode");
@@ -795,7 +833,7 @@ namespace IQSMART.Shared.Migrations
                 name: "HSNMaster");
 
             migrationBuilder.DropTable(
-                name: "Item");
+                name: "ItemProductAssign");
 
             migrationBuilder.DropTable(
                 name: "Machine");
@@ -810,9 +848,6 @@ namespace IQSMART.Shared.Migrations
                 name: "UserRights");
 
             migrationBuilder.DropTable(
-                name: "Customer");
-
-            migrationBuilder.DropTable(
                 name: "Factors");
 
             migrationBuilder.DropTable(
@@ -822,13 +857,10 @@ namespace IQSMART.Shared.Migrations
                 name: "Process");
 
             migrationBuilder.DropTable(
-                name: "Category");
+                name: "Customer");
 
             migrationBuilder.DropTable(
-                name: "RawMaterial");
-
-            migrationBuilder.DropTable(
-                name: "UOM");
+                name: "Item");
 
             migrationBuilder.DropTable(
                 name: "Screens");
@@ -841,6 +873,15 @@ namespace IQSMART.Shared.Migrations
 
             migrationBuilder.DropTable(
                 name: "State");
+
+            migrationBuilder.DropTable(
+                name: "Category");
+
+            migrationBuilder.DropTable(
+                name: "RawMaterial");
+
+            migrationBuilder.DropTable(
+                name: "UOM");
         }
     }
 }

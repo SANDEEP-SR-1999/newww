@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace IQSMART.Shared.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20250626135252_ChangesomefieldesinDb")]
-    partial class ChangesomefieldesinDb
+    [Migration("20250628065018_CreateExistingDatabase")]
+    partial class CreateExistingDatabase
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -619,7 +619,8 @@ namespace IQSMART.Shared.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<double>("Density")
-                        .HasColumnType("float");
+                        .HasPrecision(18, 3)
+                        .HasColumnType("float(18)");
 
                     b.Property<string>("DrawingNo")
                         .HasMaxLength(50)
@@ -630,7 +631,8 @@ namespace IQSMART.Shared.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<double>("Height")
-                        .HasColumnType("float");
+                        .HasPrecision(18, 3)
+                        .HasColumnType("float(18)");
 
                     b.Property<bool>("Hide")
                         .HasColumnType("bit");
@@ -643,7 +645,8 @@ namespace IQSMART.Shared.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<double>("InnerDia")
-                        .HasColumnType("float");
+                        .HasPrecision(18, 3)
+                        .HasColumnType("float(18)");
 
                     b.Property<string>("IsServcL")
                         .HasColumnType("nvarchar(max)");
@@ -662,7 +665,8 @@ namespace IQSMART.Shared.Migrations
                         .HasColumnType("nvarchar(250)");
 
                     b.Property<double>("Length")
-                        .HasColumnType("float");
+                        .HasPrecision(18, 3)
+                        .HasColumnType("float(18)");
 
                     b.Property<double?>("MOL")
                         .HasPrecision(18, 3)
@@ -682,7 +686,8 @@ namespace IQSMART.Shared.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<double>("OuterDia")
-                        .HasColumnType("float");
+                        .HasPrecision(18, 3)
+                        .HasColumnType("float(18)");
 
                     b.Property<double>("PartWeight")
                         .HasColumnType("float");
@@ -732,20 +737,24 @@ namespace IQSMART.Shared.Migrations
                         .HasColumnType("nvarchar(500)");
 
                     b.Property<double>("Thickness")
-                        .HasColumnType("float");
+                        .HasPrecision(18, 3)
+                        .HasColumnType("float(18)");
 
                     b.Property<double?>("UnitConvert")
                         .HasPrecision(18, 4)
                         .HasColumnType("float(18)");
 
                     b.Property<double>("WallThickness")
-                        .HasColumnType("float");
+                        .HasPrecision(18, 3)
+                        .HasColumnType("float(18)");
 
                     b.Property<double>("Weight")
-                        .HasColumnType("float");
+                        .HasPrecision(18, 3)
+                        .HasColumnType("float(18)");
 
                     b.Property<double>("Width")
-                        .HasColumnType("float");
+                        .HasPrecision(18, 3)
+                        .HasColumnType("float(18)");
 
                     b.Property<int?>("leadTime")
                         .HasColumnType("int");
@@ -759,6 +768,38 @@ namespace IQSMART.Shared.Migrations
                     b.HasIndex("RmId");
 
                     b.ToTable("Item");
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.ItemProductAssign", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CustId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("ItemId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ProuctName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustId");
+
+                    b.HasIndex("ItemId");
+
+                    b.ToTable("ItemProductAssign");
                 });
 
             modelBuilder.Entity("IQSMART.Shared.Data.Machine", b =>
@@ -2093,6 +2134,25 @@ namespace IQSMART.Shared.Migrations
                     b.Navigation("RawMaterial");
 
                     b.Navigation("UOM");
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.ItemProductAssign", b =>
+                {
+                    b.HasOne("IQSMART.Shared.Data.Customer", "Customer")
+                        .WithMany()
+                        .HasForeignKey("CustId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("IQSMART.Shared.Data.Item", "Item")
+                        .WithMany()
+                        .HasForeignKey("ItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Customer");
+
+                    b.Navigation("Item");
                 });
 
             modelBuilder.Entity("IQSMART.Shared.Data.UserRight", b =>

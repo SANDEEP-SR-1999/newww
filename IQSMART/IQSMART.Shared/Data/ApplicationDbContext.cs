@@ -36,6 +36,7 @@ namespace IQSMART.Shared.Data
         public DbSet<CustomerIndirect> CustomerIndirect { get; set; }
         public DbSet<ContactPerson> ContactPerson { get; set; }
         public DbSet<UserPreference> UserPreferences { get; set; }
+        public DbSet<ItemProductAssign> ItemProductAssign { get; set; }
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);

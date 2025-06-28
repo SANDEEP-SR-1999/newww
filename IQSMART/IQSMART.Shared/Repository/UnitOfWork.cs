@@ -31,6 +31,8 @@ namespace IQSMART.Shared.Repository
         public ICustomerRepository Customers { get; private set; }
         public ICustomerIndirectRepository CustomerIndirects { get; private set; }
         public IContactPersonRepository ContactPersons { get; private set; }
+
+        public IItemProductAssignRepository ItemProductAssigns { get; private set; }
         public UnitOfWork(ApplicationDbContext db, IPasswordHasher<User> passwordHasher)
         {
             _db = db;
@@ -53,6 +55,7 @@ namespace IQSMART.Shared.Repository
             Customers = new CustomerRepository(db);
             CustomerIndirects = new CustomerIndirectRepository(db);
             ContactPersons = new ContactPersonRepository(db);
+            ItemProductAssigns = new ItemProductAssignRepository(db);
         }
 
         public async Task<int> SaveAsync()

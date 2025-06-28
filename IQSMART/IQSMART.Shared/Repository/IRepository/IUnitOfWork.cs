@@ -28,6 +28,7 @@ namespace IQSMART.Shared.Repository.IRepository
         ICustomerRepository Customers { get; }
         ICustomerIndirectRepository CustomerIndirects { get; }
         IContactPersonRepository ContactPersons { get; }
+        IItemProductAssignRepository ItemProductAssigns { get; }
         Task<int> SaveAsync();
     }
 

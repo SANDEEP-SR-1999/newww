@@ -1,5 +1,6 @@
 ﻿@page "/item/create"
 @page "/item/update/{ItemId:int}"
+@using System.ComponentModel.DataAnnotations
 
 @inherits BaseUserRightsComponent
 
@@ -118,11 +119,6 @@ else
 
                             <div class="col-12 col-md-6">
                             </div>
-
-                            @*    <div class="col-12 col-md-6 col-form-label-sm text-capitalize">
-                                <i class="bi bi-calculator"></i>
-                                <span>Measure-Unit & Unit-Convertion</span>
-                            </div> *@
 
                             <!-- Measure Unit -->
                             <div class="col-12 col-md-3">
@@ -335,7 +331,7 @@ else
                                 <!-- Conditional Fields -->
                                 @if (!string.IsNullOrWhiteSpace(Items.Shape))
                                 {
-                                    @* Density Field *@
+
                                     @if (new[] { "Rectangle Plate", "Square Plate", "Round Tube", "Square Tube", "U or C Channel",
                                                 "L Angle", "Hexagonal Plate", "Round", "Sheet", "Octagonal","Rectangle Tube", "Ring", "I or H Channel" }.Contains(Items.Shape))
                                     {
@@ -352,7 +348,6 @@ else
                                         </div>
                                     }
 
-                                    @* Dimension Fields (Length, Width, Thickness, etc.) *@
                                     @if (Items.Shape is "Rectangle Plate" or "Square Plate" or "Round Tube" or "Square Tube" or "Rectangle Tube" or "U or C Channel" or "I or H Channel" or "L Angle" or "Hexagonal Plate" or "Round" or "Sheet" or "Octagonal" or "Ring")
                                     {
                                         <div class="col-6 col-md-3">
@@ -732,49 +727,49 @@ else
                                                                <tbody>
                                                                    @foreach (var CustInd in Indirect)
                                                                    {
-                                                                               <tr>
-                                                                                   <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.AltCustName" /></td>
-                                                                                   <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.AltCustAddr1" /></td>
-                                                                                   <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.AltCustAddr2" /></td>
-                                                                                   <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.Pincode" /></td>
-                                                                                   <td>
-                                                                                       <InputText class="form-control form-control-sm"
-                                                                                                  @bind-Value="CustInd.GSTNo"
-                                                                                                  @oninput="@(e => OnGstChanged(e, CustInd))" maxlength="15" />
-                                                                                   </td>
+                                                                                       <tr>
+                                                                                           <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.AltCustName" /></td>
+                                                                                           <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.AltCustAddr1" /></td>
+                                                                                           <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.AltCustAddr2" /></td>
+                                                                                           <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.Pincode" /></td>
+                                                                                           <td>
+                                                                                               <InputText class="form-control form-control-sm"
+                                                                                                          @bind-Value="CustInd.GSTNo"
+                                                                                                          @oninput="@(e => OnGstChanged(e, CustInd))" maxlength="15" />
+                                                                                           </td>
 
-                                                                                   <td>
-                                                                                       <InputText class="form-control form-control-sm"
-                                                                                                  @bind-Value="CustInd.PANNo" />
-                                                                                   </td>
+                                                                                           <td>
+                                                                                               <InputText class="form-control form-control-sm"
+                                                                                                          @bind-Value="CustInd.PANNo" />
+                                                                                           </td>
 
-                                                                                   <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.Email" /></td>
-                                                                                   <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.ContactPerson" /></td>
-                                                                                   <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.ContactNo" /></td>
+                                                                                           <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.Email" /></td>
+                                                                                           <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.ContactPerson" /></td>
+                                                                                           <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.ContactNo" /></td>
 
-                                                                                   @* <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.State" /></td> *@
-                                                                                   <td>
+                                                                                           @* <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.State" /></td> *@
+                                                                                           <td>
 
 
-                                                                                       <select id="SateSelect" @bind="CustInd.State" class="form-select">
+                                                                                               <select id="SateSelect" @bind="CustInd.State" class="form-select">
 
-                                                                                           <option value="">Select State</option>
-                                                                                           @foreach (var sta in state)
-                                                                                           {
-                                                                                                       <option value="@sta.StateCode">@sta.StateName</option>
+                                                                                                   <option value="">Select State</option>
+                                                                                                   @foreach (var sta in state)
+                                                                                                   {
+                                                                                                                       <option value="@sta.StateCode">@sta.StateName</option>
 
-                                                                                           }
-                                                                                       </select>
-                                                                                   </td>
+                                                                                                   }
+                                                                                               </select>
+                                                                                           </td>
 
-                                                                                   <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.City" /></td>
-                                                                                   <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.Country" /></td>
-                                                                                   <td>
-                                                                                       <button type="button" class="btn btn-danger btn-sm" @onclick="@(() => RemoveCustomerIndirect(CustInd))">
-                                                                                           <i class="bi bi-trash"></i>
-                                                                                       </button>
-                                                                                   </td>
-                                                                               </tr>
+                                                                                           <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.City" /></td>
+                                                                                           <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.Country" /></td>
+                                                                                           <td>
+                                                                                               <button type="button" class="btn btn-danger btn-sm" @onclick="@(() => RemoveCustomerIndirect(CustInd))">
+                                                                                                   <i class="bi bi-trash"></i>
+                                                                                               </button>
+                                                                                           </td>
+                                                                                       </tr>
                                                                    }
                                                                </tbody>
                                                            </table>
@@ -792,60 +787,125 @@ else
                                            </div>
                                     </div>  -->
                                 }
-                                else if (activeTab == "assignProduct")
+                                @if (activeTab == "assignProduct")
                                 {
                                     <div class="container my-4">
                                         <div class="card shadow border-0">
-                                            @* <div class="bg-secondary text-center py-2 card-header">
-                                                <h5 class="text-white">Contact Details</h5>
+                                            <div class="bg-secondary text-center py-2 card-header">
+                                                <h5 class="text-white">Assign Product Details</h5>
                                             </div>
                                             <div class="card-body">
-                                                <div class="row g-3">
-                                                    <div class="table-responsive">
-                                                        <table class="table table-bordered table-sm align-middle text-center" style="table-layout: fixed; width: 100%;">
-                                                            <thead class="table-light">
+                                                <div class="table-responsive">
+                                                    <table class="table table-bordered table-sm align-middle text-center" style="table-layout: fixed; width: 100%;">
+                                                        <thead class="table-light">
+                                                            <tr>
+                                                                <th style="width: 160px;">Customer</th>
+                                                                <th style="width: 160px;">Product Name</th>
+                                                                <th style="width: 160px;">Description</th>
+                                                                <th style="width: 80px;">Actions</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            @foreach (var assign in itemProductAssign)
+                                                            {
                                                                 <tr>
-                                                                    <th style="width: 160px;font-size: 12px;background-color: #1f7fb9; color: white;">Contact Name</th>
-                                                                    <th style="width: 160px;font-size: 12px;background-color: #1f7fb9; color: white;">Phone Number</th>
-                                                                    <th style="width: 160px;font-size: 12px;background-color: #1f7fb9; color: white;">Email</th>
-                                                                    <th style="width: 80px;font-size: 12px;background-color: #1f7fb9; color: white;">Actions</th>
-                                                                </tr>
-                                                            </thead>
-                                                            <tbody>
-                                                                @foreach (var contact in Contacts)
-                                                                {
-                                                                    <tr>
-                                                                        <td>
-                                                                            <InputText class="form-control" @bind-Value="contact.ContactPersonName" />
-                                                                        </td>
-                                                                        <td>
-                                                                            <InputText class="form-control" @bind-Value="contact.PhoneNo" />
-                                                                        </td>
-                                                                        <td>
-                                                                            <InputText class="form-control" @bind-Value="contact.Email" />
-                                                                        </td>
-                                                                        <td>
-                                                                            <button type="button" class="btn btn-danger btn-sm" @onclick="@(() => RemoveContact(contact))">
-                                                                                <i class="bi bi-trash"></i>
+                                                                    <td>
+                                                                        @if (assign.IsEditable)
+                                                                        {
+                                                                            <InputSelect class="form-control form-control-sm" @bind-Value="assign.CustId">
+                                                                                <option value="">-- Select Customer --</option>
+                                                                                @foreach (var cust in _customers)
+                                                                                {
+                                                                                    var isAlreadySelected = itemProductAssign.Any(x => x.CustId == cust.CustId && x != assign);
+                                                                                    <option value="@cust.CustId" disabled="@isAlreadySelected">@cust.CustName</option>
+                                                                                }
+                                                                            </InputSelect>
+                                                                            <ValidationMessage For="@(() => assign.CustId)" />
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <span>@_customers.FirstOrDefault(c => c.CustId == assign.CustId)?.CustName</span>
+                                                                        }
+                                                                    </td>
+                                                                    <td>
+                                                                        @if (assign.IsEditable)
+                                                                        {
+                                                                            <InputText class="form-control form-control-sm" @bind-Value="assign.ProuctName" />
+                                                                            <ValidationMessage For="@(() => assign.ProuctName)" />
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <span>@assign.ProuctName</span>
+                                                                        }
+                                                                    </td>
+                                                                    <td>
+                                                                        @if (assign.IsEditable)
+                                                                        {
+                                                                            <InputText class="form-control form-control-sm" @bind-Value="assign.Description" />
+                                                                            <ValidationMessage For="@(() => assign.Description)" />
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <span>@assign.Description</span>
+                                                                        }
+                                                                    </td>
+                                                                    <td>
+                                                                        @if (assign.IsEditable)
+                                                                        {
+                                                                            <button type="button" class="btn btn-sm btn-success me-1" @onclick="() => ValidateAndSaveRow(assign)">
+                                                                                <i class="bi bi-check-lg"></i>
                                                                             </button>
-                                                                        </td>
-                                                                    </tr>
-                                                                }
-                                                            </tbody>
-                                                        </table>
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <button type="button" class="btn btn-sm btn-primary me-1" @onclick="() => EditRow(assign)">
+                                                                                <i class="bi bi-pencil-square"></i>
+                                                                            </button>
+                                                                        }
+                                                                        <button type="button" class="btn btn-sm btn-danger" @onclick="() => DeleteRow(assign)">
+                                                                            <i class="bi bi-trash"></i>
+                                                                        </button>
+                                                                    </td>
+                                                                </tr>
+                                                            }
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+
+                                                <div class="col-md-6 text-end text-muted fst-italic small text-black">
+                                                    Total Rows: @itemProductAssign.Count
+                                                </div>
+
+                                                <div class="row mt-4 align-items-center">
+                                                    <div class="col-md-3 mb-2">
+                                                        <button type="button" class="btn btn-outline-dark w-100 d-flex align-items-center justify-content-center" @onclick="AssignProduct">
+                                                            <i class="bi bi-plus-circle me-2"></i> Add Row
+                                                        </button>
                                                     </div>
-                                                    <div class="row mt-1">
-                                                        <div class="col-md-3 d-flex align-items-center " style="height: 50px;">
-                                                            <button type="button" class="btn" style="font-size: 12px; background-color:Purple;color:white" @onclick="AddContact">
-                                                                <i class="bi bi-plus-circle"></i> Add Row
-                                                            </button>
-                                                        </div>
+
+                                                    <div class="col-md-3 mb-2">
+                                                        <button type="button" class="btn btn-outline-success w-100 d-flex align-items-center justify-content-center"
+                                                                @onclick="AssignProductSave" disabled="@isProcessing">
+                                                            @if (isProcessing)
+                                                            {
+                                                                <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                                                                <span>Saving...</span>
+                                                            }
+                                                            else
+                                                            {
+                                                                <i class="bi bi-save me-2"></i>
+                                                                <span>Save Assign Products</span>
+                                                            }
+                                                        </button>
                                                     </div>
                                                 </div>
-                                            </div> *@
+
+                                            </div>
                                         </div>
                                     </div>
                                 }
+
+
 
                             </div>
 
@@ -918,6 +978,8 @@ else
     private bool isProcessing = true;
     private Item Items { get; set; } = new Item();
 
+    private List<ItemProductAssign> itemProductAssign { get; set; } = new List<ItemProductAssign> { new ItemProductAssign() };
+
     //Image Upload
     private string? _directoryPath { get; set; }
     // private bool _isImageLoading { get; set; } = false;
@@ -930,6 +992,7 @@ else
     private IEnumerable<UOM> _uom = new List<UOM>();
     private IEnumerable<HSNMaster> _hsnMasters = new List<HSNMaster>();
     private IEnumerable<RawMaterial> _rawMaterial = new List<RawMaterial>();
+    private IEnumerable<Customer> _customers = new List<Customer>();
 
     private bool IsBroughtOut => Items.BtOtorMfg == "BtOt";
     private bool IsManufacturing => Items.BtOtorMfg == "Mfg";
@@ -952,6 +1015,9 @@ else
         await LoaHSN();
         await LoadRm();
 
+        await LoaditemProductAssign();
+        await LoadCustomers();
+
         if (_uom.Any(u => u.UnitCode == "NOS"))
         {
             Items.MeasureUnit = "NOS";
@@ -966,7 +1032,55 @@ else
         isProcessing = false;
     }
 
+    private async Task LoaditemProductAssign()
+    {
+        if (Items.ItemId > 0)
+        {
+            var assignments = await _unitOfWork.ItemProductAssigns.FindAsync(x => x.ItemId == Items.ItemId);
+            itemProductAssign = assignments?.ToList() ?? new List<ItemProductAssign> { new ItemProductAssign() };
+        }
+        else
+        {
+            itemProductAssign = new List<ItemProductAssign> { new ItemProductAssign() };
+        }
+    }
 
+    private async Task LoadCategories()
+    {
+        _categories = await _unitOfWork.Categories.GetAllAsync();
+    }
+
+    private async Task LoadRm()
+    {
+        _rawMaterial = await _unitOfWork.RawMaterial.GetAllAsync();
+    }
+
+    private async Task LoadUOM()
+    {
+        _uom = await _unitOfWork.UOMs.GetAllAsync();
+    }
+
+    private async Task LoaHSN()
+    {
+        _hsnMasters = await _unitOfWork.HSNMasters.GetAllAsync(h => h.Required);
+    }
+
+    private async Task LoadCustomers()
+    {
+        _customers = await _unitOfWork.Customers.GetAllAsync(c => !c.Inactive);
+    }
+
+    private async Task LoadItems()
+    {
+        if (ItemId > 0)
+        {
+            var existing = await _unitOfWork.ItemRepositories.GetAsync(ItemId.Value);
+            if (existing != null)
+            {
+                Items = existing;
+            }
+        }
+    }
 
     private void OnCgstChanged(ChangeEventArgs e)
     {
@@ -995,6 +1109,7 @@ else
         Items.HSNCode = selectedCode;
         Items.IsServcS = selectedCode.StartsWith("99") ? "Y" : "N";
     }
+
     private void OnSACCodeChanged(ChangeEventArgs e)
     {
         var selectedCode = e.Value?.ToString() ?? "";
@@ -1002,7 +1117,6 @@ else
         Items.SACCode = selectedCode;
         Items.IsServcL = selectedCode.StartsWith("99") ? "Y" : "N";
     }
-
 
     private async Task OnRawMaterialChanged(ChangeEventArgs e)
     {
@@ -1127,37 +1241,6 @@ else
         Items.PurchaseUnit = e.Value?.ToString();
     }
 
-
-    private async Task LoadCategories()
-    {
-        _categories = await _unitOfWork.Categories.GetAllAsync();
-    }
-    private async Task LoadRm()
-    {
-        _rawMaterial = await _unitOfWork.RawMaterial.GetAllAsync();
-    }
-
-    private async Task LoadUOM()
-    {
-        _uom = await _unitOfWork.UOMs.GetAllAsync();
-    }
-
-    private async Task LoaHSN()
-    {
-        _hsnMasters = await _unitOfWork.HSNMasters.GetAllAsync(h => h.Required);
-    }
-
-    private async Task LoadItems()
-    {
-        if (ItemId > 0)
-        {
-            var existing = await _unitOfWork.ItemRepositories.GetAsync(ItemId.Value);
-            if (existing != null)
-            {
-                Items = existing;
-            }
-        }
-    }
     private async Task UpsertItem()
     {
         isProcessing = true;
@@ -1209,6 +1292,107 @@ else
 
         return true;
     }
+
+
+    private async Task ValidateAndSaveRow(ItemProductAssign assign)
+    {
+        var validationResults = new List<ValidationResult>();
+        var context = new ValidationContext(assign);
+
+        if (!Validator.TryValidateObject(assign, context, validationResults, true))
+        {
+            foreach (var error in validationResults)
+                await _JS.ToastrError(error.ErrorMessage ?? "Invalid data.");
+            return;
+        }
+
+        var duplicate = itemProductAssign.Any(x => x != assign && x.CustId == assign.CustId);
+        if (duplicate)
+        {
+            var custName = _customers.FirstOrDefault(c => c.CustId == assign.CustId)?.CustName ?? "This customer";
+            await _JS.ToastrError($"{custName} is already selected in another row.");
+            return;
+        }
+
+        assign.IsEditable = false;
+    }
+
+    private async Task AssignProduct()
+    {
+        if (itemProductAssign.Any(assign => assign.IsEditable))
+        {
+            await _JS.ToastrError("Please save or cancel the current row before adding a new one.");
+            return;
+        }
+
+        itemProductAssign.Add(new ItemProductAssign
+        {
+            ItemId = Items.ItemId,
+            IsEditable = true
+        });
+    }
+
+    private void EditRow(ItemProductAssign assign)
+    {
+        assign.IsEditable = true;
+    }
+
+    private async Task DeleteRow(ItemProductAssign assign)
+    {
+        if (assign.Id > 0)
+        {
+            await _unitOfWork.ItemProductAssigns.DeleteAsync(assign.Id);
+            await _unitOfWork.SaveAsync();
+            await _JS.ToastrSuccess("Product Assign Deleted Successfully");
+        }
+
+        itemProductAssign.Remove(assign);
+    }
+
+    private async Task AssignProductSave()
+    {
+        // Validate all rows
+        foreach (var assign in itemProductAssign)
+        {
+            var context = new ValidationContext(assign);
+            var validationResults = new List<ValidationResult>();
+
+            if (!Validator.TryValidateObject(assign, context, validationResults, true))
+            {
+                foreach (var result in validationResults)
+                    await _JS.ToastrError(result.ErrorMessage ?? "Validation error.");
+                return;
+            }
+
+            var duplicate = itemProductAssign.Any(x => x != assign && x.CustId == assign.CustId);
+            if (duplicate)
+            {
+                var custName = _customers.FirstOrDefault(c => c.CustId == assign.CustId)?.CustName ?? "This customer";
+                await _JS.ToastrError($"{custName} is already selected in another row.");
+                return;
+            }
+        }
+
+        isProcessing = true;
+
+        foreach (var assign in itemProductAssign)
+        {
+            assign.ItemId = Items.ItemId;
+            assign.IsEditable = false;
+
+            if (assign.Id == 0)
+                await _unitOfWork.ItemProductAssigns.CreateAsync(assign);
+            else
+                await _unitOfWork.ItemProductAssigns.UpdateAsync(assign);
+        }
+
+        await _unitOfWork.SaveAsync();
+        isProcessing = false;
+
+        await _JS.ToastrSuccess("All Assign Products Saved Successfully");
+    }
+
+
 
 
 }
