@@ -276,13 +276,18 @@ else
                                 <div class="col-6 col-md-3">
                                     <div class="input-group">
                                         <div class="form-floating flex-grow-1">
-                                            <InputNumber @bind-Value="Items.Weight" class="form-control" id="Weight" placeholder="Raw-Material Weight" title="Raw material weight is either calculated automatically or entered manually" />
+                                            <InputNumber @bind-Value="Items.Weight"
+                                                         @bind-Value:format="F4"
+                                                         class="form-control" id="weightInput"
+                                                         placeholder="Raw-Material Weight"
+                                                         title="Raw material weight is either calculated automatically or entered manually" />
                                             <label for="Weight">Material Weight</label>
                                         </div>
                                         <span class="input-group-text">KGs</span>
                                     </div>
                                     <ValidationMessage For="@(() => Items.Weight)" />
                                 </div>
+
 
                                 <!-- Shape -->
                                 <div class="col-6 col-md-3">
@@ -338,7 +343,7 @@ else
                                             <div class="input-group">
                                                 <div class="form-floating flex-grow-1">
                                                     <InputNumber @bind-Value="Items.Density" class="form-control" id="Density" placeholder="Material Density"
-                                                                 readonly title="Auto-filled based on selected raw material"  @oninput="@(_ => CalculateWeight())" />
+                                                                 readonly title="Auto-filled based on selected raw material" @oninput="@(_ => CalculateWeight())" />
                                                     <label for="Density">Density (D)</label>
                                                 </div>
                                                 <span class="input-group-text">g/cm³</span>
@@ -353,7 +358,7 @@ else
                                         <div class="col-6 col-md-3">
                                             <div class="input-group">
                                                 <div class="form-floating flex-grow-1">
-                                                    <InputNumber @bind-Value="Items.Length" class="form-control" id="Length" placeholder="Length"  @oninput="@(_ => CalculateWeight())" />
+                                                    <InputNumber @bind-Value="Items.Length" class="form-control" id="Length" placeholder="Length" @oninput="@(_ => CalculateWeight())" />
                                                     <label for="Length">Length</label>
                                                 </div>
                                                 <span class="input-group-text">mm</span>
@@ -367,7 +372,7 @@ else
                                         <div class="col-6 col-md-3">
                                             <div class="input-group">
                                                 <div class="form-floating flex-grow-1">
-                                                    <InputNumber @bind-Value="Items.Width" class="form-control" id="Width" placeholder="Width"  @oninput="@(_ => CalculateWeight())" />
+                                                    <InputNumber @bind-Value="Items.Width" class="form-control" id="Width" placeholder="Width" @oninput="@(_ => CalculateWeight())" />
                                                     <label for="Width">Width</label>
                                                 </div>
                                                 <span class="input-group-text">mm</span>
@@ -381,7 +386,7 @@ else
                                         <div class="col-6 col-md-3">
                                             <div class="input-group">
                                                 <div class="form-floating flex-grow-1">
-                                                    <InputNumber @bind-Value="Items.Thickness" class="form-control" id="Thickness" placeholder="Thickness"  @oninput="@(_ => CalculateWeight())" />
+                                                    <InputNumber @bind-Value="Items.Thickness" class="form-control" id="Thickness" placeholder="Thickness" @oninput="@(_ => CalculateWeight())" />
                                                     <label for="Thickness">Thickness</label>
                                                 </div>
                                                 <span class="input-group-text">mm</span>
@@ -395,7 +400,7 @@ else
                                         <div class="col-6 col-md-3">
                                             <div class="input-group">
                                                 <div class="form-floating flex-grow-1">
-                                                    <InputNumber @bind-Value="Items.WallThickness" class="form-control" id="WallThickness" placeholder="Wall Thickness"  @oninput="@(_ => CalculateWeight())" />
+                                                    <InputNumber @bind-Value="Items.WallThickness" class="form-control" id="WallThickness" placeholder="Wall Thickness" @oninput="@(_ => CalculateWeight())" />
                                                     <label for="WallThickness">Wall Thickness</label>
                                                 </div>
                                                 <span class="input-group-text">mm</span>
@@ -409,7 +414,7 @@ else
                                         <div class="col-6 col-md-3">
                                             <div class="input-group">
                                                 <div class="form-floating flex-grow-1">
-                                                    <InputNumber @bind-Value="Items.OuterDia" class="form-control" id="OuterDia" placeholder="Outer Diameter"  @oninput="@(_ => CalculateWeight())" />
+                                                    <InputNumber @bind-Value="Items.OuterDia" class="form-control" id="OuterDia" placeholder="Outer Diameter" @oninput="@(_ => CalculateWeight())" />
                                                     <label for="OuterDia">Outer Diameter</label>
                                                 </div>
                                                 <span class="input-group-text">mm</span>
@@ -539,6 +544,28 @@ else
                                             <i class="bi bi-chat-left-text me-1"></i> Remarks
                                         </a>
                                     </li>
+
+                                    @if (Items.ItemId > 0)
+                                    {
+                                        @if (Items.Category?.CategoryName == "COMPONENT")
+                                        {
+                                            <li class="nav-item">
+                                                <a class="nav-link @(activeTab == "moreDetails" ? "active fw-bold" : "")"
+                                                   @onclick="@(() => SetTab("moreDetails"))">
+                                                    <i class="bi bi-menu-down"></i> More Details..
+                                                </a>
+                                            </li>
+                                        }
+
+                                        <li class="nav-item">
+                                            <a class="nav-link @(activeTab == "assignProduct" ? "active fw-bold" : "")"
+                                               @onclick="@(() => SetTab("assignProduct"))">
+                                                <i class="bi bi-link me-1"></i> Assign Product
+                                            </a>
+                                        </li>
+                                    }
+
+
                                 </ul>
                             </div>
 
@@ -673,6 +700,153 @@ else
                                         </div>
                                     </div>
                                 }
+                                else if (activeTab == "moreDetails")
+                                {
+                                    <!--  <div class="container my-4">
+                                           <div class="card shadow border-0">
+                                               <div class="bg-secondary text-center py-2 card-header">
+                                                   <h5 class="text-white">Consignee Details</h5>
+                                               </div>
+                                               <div class="card-body">
+                                                   <div class="row g-3">
+
+                                                       <div class="table-responsive">
+                                                           <table class="table table-bordered table-sm align-middle text-center" style="table-layout: fixed; width: 100%;">
+                                                               <thead class="table-light">
+                                                                   <tr>
+                                                                       <th style="width: 160px;font-size: 12px;background-color: #1f7fb9; color: white;">Alternate Customer</th>
+                                                                       <th style="width: 180px;font-size: 12px;background-color: #1f7fb9; color: white;">Address</th>
+                                                                       <th style="width: 180px;font-size: 12px;background-color: #1f7fb9; color: white;">Address-2</th>
+                                                                       <th style="width: 100px;font-size: 12px;background-color: #1f7fb9; color: white;">PinCode</th>
+                                                                       <th style="width: 160px;font-size: 12px;background-color: #1f7fb9; color: white;">GSTNo</th>
+                                                                       <th style="width: 130px;font-size: 12px;background-color: #1f7fb9; color: white;">PANNo</th>
+                                                                       <th style="width: 200px;font-size: 12px;background-color: #1f7fb9; color: white;">Email</th>
+                                                                       <th style="width: 150px;font-size: 12px;background-color: #1f7fb9; color: white;">Contact Person</th>
+                                                                       <th style="width: 130px;font-size: 12px;background-color: #1f7fb9; color: white;">Contact No</th>
+                                                                       <th style="width: 150px;font-size: 12px;background-color: #1f7fb9; color: white;">State</th>
+                                                                       <th style="width: 120px;font-size: 12px;background-color: #1f7fb9; color: white;">City</th>
+                                                                       <th style="width: 120px;font-size: 12px;background-color: #1f7fb9; color: white;">Country</th>
+                                                                       <th style="width: 80px; font-size: 12px;background-color: #1f7fb9; color: white;">Actions</th>
+                                                                   </tr>
+                                                               </thead>
+                                                               <tbody>
+                                                                   @foreach (var CustInd in Indirect)
+                                                                   {
+                                                                               <tr>
+                                                                                   <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.AltCustName" /></td>
+                                                                                   <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.AltCustAddr1" /></td>
+                                                                                   <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.AltCustAddr2" /></td>
+                                                                                   <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.Pincode" /></td>
+                                                                                   <td>
+                                                                                       <InputText class="form-control form-control-sm"
+                                                                                                  @bind-Value="CustInd.GSTNo"
+                                                                                                  @oninput="@(e => OnGstChanged(e, CustInd))" maxlength="15" />
+                                                                                   </td>
+
+                                                                                   <td>
+                                                                                       <InputText class="form-control form-control-sm"
+                                                                                                  @bind-Value="CustInd.PANNo" />
+                                                                                   </td>
+
+                                                                                   <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.Email" /></td>
+                                                                                   <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.ContactPerson" /></td>
+                                                                                   <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.ContactNo" /></td>
+
+                                                                                   @* <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.State" /></td> *@
+                                                                                   <td>
+
+
+                                                                                       <select id="SateSelect" @bind="CustInd.State" class="form-select">
+
+                                                                                           <option value="">Select State</option>
+                                                                                           @foreach (var sta in state)
+                                                                                           {
+                                                                                                       <option value="@sta.StateCode">@sta.StateName</option>
+
+                                                                                           }
+                                                                                       </select>
+                                                                                   </td>
+
+                                                                                   <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.City" /></td>
+                                                                                   <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.Country" /></td>
+                                                                                   <td>
+                                                                                       <button type="button" class="btn btn-danger btn-sm" @onclick="@(() => RemoveCustomerIndirect(CustInd))">
+                                                                                           <i class="bi bi-trash"></i>
+                                                                                       </button>
+                                                                                   </td>
+                                                                               </tr>
+                                                                   }
+                                                               </tbody>
+                                                           </table>
+                                                       </div>
+
+                                                       <div class="row mt-1">
+                                                           <div class="col-md-3 d-flex align-items-center " style="height: 50px;">
+                                                               <button type="button" class="btn" style="font-size: 12px; background-color:Purple;color:white" @onclick="AddCustomerIndirect">
+                                                                   <i class="bi bi-plus-circle"></i> Add Row
+                                                               </button>
+                                                           </div>
+                                                       </div>
+                                                   </div>
+                                               </div>
+                                           </div>
+                                    </div>  -->
+                                }
+                                else if (activeTab == "assignProduct")
+                                {
+                                    <div class="container my-4">
+                                        <div class="card shadow border-0">
+                                            @* <div class="bg-secondary text-center py-2 card-header">
+                                                <h5 class="text-white">Contact Details</h5>
+                                            </div>
+                                            <div class="card-body">
+                                                <div class="row g-3">
+                                                    <div class="table-responsive">
+                                                        <table class="table table-bordered table-sm align-middle text-center" style="table-layout: fixed; width: 100%;">
+                                                            <thead class="table-light">
+                                                                <tr>
+                                                                    <th style="width: 160px;font-size: 12px;background-color: #1f7fb9; color: white;">Contact Name</th>
+                                                                    <th style="width: 160px;font-size: 12px;background-color: #1f7fb9; color: white;">Phone Number</th>
+                                                                    <th style="width: 160px;font-size: 12px;background-color: #1f7fb9; color: white;">Email</th>
+                                                                    <th style="width: 80px;font-size: 12px;background-color: #1f7fb9; color: white;">Actions</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                @foreach (var contact in Contacts)
+                                                                {
+                                                                    <tr>
+                                                                        <td>
+                                                                            <InputText class="form-control" @bind-Value="contact.ContactPersonName" />
+                                                                        </td>
+                                                                        <td>
+                                                                            <InputText class="form-control" @bind-Value="contact.PhoneNo" />
+                                                                        </td>
+                                                                        <td>
+                                                                            <InputText class="form-control" @bind-Value="contact.Email" />
+                                                                        </td>
+                                                                        <td>
+                                                                            <button type="button" class="btn btn-danger btn-sm" @onclick="@(() => RemoveContact(contact))">
+                                                                                <i class="bi bi-trash"></i>
+                                                                            </button>
+                                                                        </td>
+                                                                    </tr>
+                                                                }
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                    <div class="row mt-1">
+                                                        <div class="col-md-3 d-flex align-items-center " style="height: 50px;">
+                                                            <button type="button" class="btn" style="font-size: 12px; background-color:Purple;color:white" @onclick="AddContact">
+                                                                <i class="bi bi-plus-circle"></i> Add Row
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div> *@
+                                        </div>
+                                    </div>
+                                }
+
                             </div>
 
 
@@ -761,7 +935,6 @@ else
     private bool IsManufacturing => Items.BtOtorMfg == "Mfg";
     private string UnitConvertPlaceholder =>
     $"Enter how many {Items.MeasureUnit} in 1 {Items.PurchaseUnit}";
-
 
     protected override async Task OnInitializedAsync()
     {
@@ -989,15 +1162,12 @@ else
     {
         isProcessing = true;
 
-        bool isDuplicate = await _unitOfWork.ItemRepositories
-            .ExistsByNameAsync("ItemCode", Items.ItemName, "ItemId", Items.ItemId == 0 ? null : Items.ItemId);
-
-        if (isDuplicate)
+        if (!await ValidateItemAsync())
         {
-            await _JS.ToastrError("Item-Code already exists.");
             isProcessing = false;
             return;
         }
+
 
         if (Items.ItemId == 0)
         {
@@ -1020,4 +1190,25 @@ else
         isProcessing = false;
         _navigationManager.NavigateTo("/itemList");
     }
+
+    private async Task<bool> ValidateItemAsync()
+    {
+        if (await _unitOfWork.ItemRepositories
+            .ExistsByNameAsync("ItemCode", Items.ItemCode, "ItemId", Items.ItemId == 0 ? null : Items.ItemId))
+        {
+            await _JS.ToastrError("Item-Code already exists.");
+            return false;
+        }
+
+        if (Items.Category?.CategoryName?.ToUpper() == "COMPONENT" && Items.Weight == 0)
+        {
+            await _JS.ToastrError("Material Weight is Required.");
+            return false;
+        }
+
+
+        return true;
+    }
+
+
 }

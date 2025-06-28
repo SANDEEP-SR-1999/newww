@@ -184,6 +184,26 @@ namespace IQSMART.Shared.Data
         public string? CreatedBy { get; set; }
 
         public string? ModifiedBy { get; set; }
+
+        /// <summary>
+        /// Returns the display-friendly name of the Category.
+        /// If the Category or CategoryName is null or empty, returns "N/A".
+        /// This property is for UI display purposes only and is not stored in the database.
+        /// </summary>
+        [NotMapped]
+        public string CategoryNameDisplay =>
+            string.IsNullOrWhiteSpace(Category?.CategoryName) ? "N/A" : Category.CategoryName;
+
+        /// <summary>
+        /// Returns a human-readable version of the Item Type (BtOt or Mfg).
+        /// </summary>
+        [NotMapped]
+        public string BtOtorMfgDisplay =>
+            BtOtorMfg == "BtOt" ? "Brought-Out" :
+            BtOtorMfg == "Mfg" ? "Manufacturing" : "N/A";
+
+
+
     }
 
 }
