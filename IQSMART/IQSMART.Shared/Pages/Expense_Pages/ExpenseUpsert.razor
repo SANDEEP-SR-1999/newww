@@ -1,0 +1,169 @@
+﻿@page "/expense/create"
+@page "/expense/update/{ExpenseCode:int}"
+
+@inherits BaseUserRightsComponent
+
+@inject CurrentUserService _userService
+@inject IUnitOfWork _unitOfWork
+@inject NavigationManager _navigationManager
+@inject IJSRuntime _JS
+
+@if (isProcessing)
+{
+    <div class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-white z-3">
+        <img src="/_content/IQSMART.Shared/images/loading.gif" alt="loading.." style="max-width: 100px;" />
+    </div>
+}
+else
+{
+    if (!CanView)
+    {
+        <RedirectToLogin />
+        return;
+    }
+    else
+    {
+        <div class="container my-4">
+            <div class="card shadow border-0 mt-2">
+                <div class="card-header bg-dark text-white text-center bg-gradient py-2">
+                    <h3>@(ExpenseCode == 0 || ExpenseCode == null ? "Create" : "Update") Expense</h3>
+                </div>
+
+                <div class="card-body">
+                    <EditForm Model="Expense" OnValidSubmit="UpsertExpense">
+                        <DataAnnotationsValidator />
+                        <ValidationSummary />
+
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <div class="form-floating">
+                                    <TrimmedInputText @bind-Value="Expense.ExpenseName" class="form-control" id="ExpenseName" placeholder="Expense Name" CssClass="form-control" />
+                                    <label for="ExpenseName">Expense Name</label>
+                                    <ValidationMessage For="@(() => Expense.ExpenseName)" />
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="form-floating">
+                                    <InputTextArea @bind-Value="Expense.ExpenseDesc" class="form-control" id="ExpenseDesc" placeholder="Expense Description" CssClass="form-control" />
+                                    <label for="ExpenseDesc">Expense Description</label>
+                                    <ValidationMessage For="@(() => Expense.ExpenseDesc)" />
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Expense Type</label>
+                                <InputRadioGroup @bind-Value="Expense.IsDirect">
+                                    <div class="d-flex gap-4">
+                                        <div class="form-check">
+                                            <InputRadio id="direct" class="form-check-input" Value="true" />
+                                            <label for="direct" class="form-check-label">Direct</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <InputRadio id="indirect" class="form-check-input" Value="false" />
+                                            <label for="indirect" class="form-check-label">Indirect</label>
+                                        </div>
+                                    </div>
+                                </InputRadioGroup>
+                                <ValidationMessage For="@(() => Expense.IsDirect)" />
+                            </div>
+
+                            @if (CanCreate || CanEdit)
+                            {
+                                <div class="col-6 col-md-3 mt-3">
+                                    <button type="submit" class="btn btn-primary w-100" disabled="@isProcessing">
+                                        <i class="bi bi-floppy2-fill me-1"></i> @(ExpenseCode == 0 || ExpenseCode == null ? "Create" : "Update")
+                                    </button>
+                                </div>
+                            }
+                            <div class="col-6 col-md-3 mt-3">
+                                <a href="/expense" class="btn btn-secondary w-100" disabled="@isProcessing">
+                                    <i class="bi bi-arrow-bar-left me-1"></i> Back To List
+                                </a>
+                            </div>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+@code {
+    // User Rights
+    protected override string ScreenName => "Expense";
+
+    [Parameter]
+    public int? ExpenseCode { get; set; }
+
+    private bool isProcessing = true;
+    // private Expense Expense { get; set; } = new();
+    private Expense Expense { get; set; } = new Expense();
+    private string? UserName = string.Empty;
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadRightsAsync();
+
+        if (!CanView)
+        {
+            _navigationManager.NavigateTo("/access-denied");
+            return;
+        }
+
+        UserName = await _userService.GetUsernameAsync();
+        await LoadExpense();
+        isProcessing = false;
+    }
+
+    private async Task LoadExpense()
+    {
+        if (ExpenseCode > 0)
+        {
+            var existing = await _unitOfWork.Expenses.GetAsync(ExpenseCode.Value);
+            if (existing != null)
+            {
+                Expense = existing;
+            }
+        }
+    }
+
+    private async Task UpsertExpense()
+    {
+        isProcessing = true;
+        bool isDuplicate = await _unitOfWork.Expenses.ExistsByNameAsync("ExpenseName", Expense.ExpenseName?.Trim(), "ExpenseCode", Expense.ExpenseCode == 0 ? null : Expense.ExpenseCode);
+        if (isDuplicate)
+        {
+            await _JS.ToastrError("Expense name already exists.");
+            isProcessing = false;
+            return;
+        }
+
+        if (Expense.ExpenseCode == 0)
+        {
+            Expense.CreatedBy = UserName;
+            Expense.CreatedDate = DateTime.Now;
+            await _unitOfWork.Expenses.CreateAsync(Expense);
+            await _unitOfWork.SaveAsync();
+            await _JS.ToastrSuccess("Expense created successfully.");
+        }
+        else
+        {
+            Expense.ModifiedBy = UserName;
+            Expense.ModifiedDate = DateTime.Now;
+            await _unitOfWork.Expenses.UpdateAsync(Expense);
+            await _unitOfWork.SaveAsync();
+            await _JS.ToastrSuccess("Expense updated successfully.");
+        }
+
+        isProcessing = false;
+        _navigationManager.NavigateTo("/expense");
+    }
+}
+
+
+
+
+
+

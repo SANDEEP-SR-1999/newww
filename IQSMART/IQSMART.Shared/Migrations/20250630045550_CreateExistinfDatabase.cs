@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace IQSMART.Shared.Migrations
 {
     /// <inheritdoc />
-    public partial class CreateExistingDatabase : Migration
+    public partial class CreateExistinfDatabase : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -50,6 +50,25 @@ namespace IQSMART.Shared.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Currency", x => x.CurrId);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Expense",
+                columns: table => new
+                {
+                    ExpenseCode = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    ExpenseName = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: false),
+                    ExpenseDesc = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    IsDirect = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ModifiedBy = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    ModifiedDate = table.Column<DateTime>(type: "datetime2", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Expense", x => x.ExpenseCode);
                 });
 
             migrationBuilder.CreateTable(
@@ -166,6 +185,23 @@ namespace IQSMART.Shared.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_RawMaterial", x => x.RMId);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ScreenManagements",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    ScreenName = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Display = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Topic = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Required = table.Column<bool>(type: "bit", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ScreenManagements", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -579,6 +615,23 @@ namespace IQSMART.Shared.Migrations
                 });
 
             migrationBuilder.InsertData(
+                table: "ScreenManagements",
+                columns: new[] { "Id", "Description", "Display", "Required", "ScreenName", "Topic" },
+                values: new object[,]
+                {
+                    { 1, "Main dashboard screen", "Dashboard", true, "Dashboard", "Overview" },
+                    { 2, "Manage sales data", "Sales", true, "Sales", "Sales Management" },
+                    { 3, "Manage purchase entries", "Purchase", false, "Purchase", "Purchase Management" },
+                    { 4, "Manage inventory and stock levels", "Inventory", false, "Inventory", "Stock Control" },
+                    { 5, "System configuration and settings", "Settings", true, "Settings", "Configuration" },
+                    { 6, "Main dashboard screen", "Dashboard", true, "Dashboard Limited", "Overview" },
+                    { 7, "Manage sales data", "Sales", true, "Sales High", "Sales Management" },
+                    { 8, "Manage purchase entries", "Purchase", false, "Purchase Work", "Purchase Management" },
+                    { 9, "Manage inventory and stock levels", "Inventory", false, "Inventory Management", "Stock Control" },
+                    { 10, "System configuration and settings", "Settings", true, "Settings hook", "Configuration" }
+                });
+
+            migrationBuilder.InsertData(
                 table: "Screens",
                 columns: new[] { "Id", "ScreenCode", "ScreenName" },
                 values: new object[,]
@@ -597,7 +650,8 @@ namespace IQSMART.Shared.Migrations
                     { 12, 12, "Grouping" },
                     { 13, 13, "Item" },
                     { 14, 14, "HSNMaster" },
-                    { 15, 15, "Customer" }
+                    { 15, 15, "Customer" },
+                    { 16, 16, "Expense" }
                 });
 
             migrationBuilder.InsertData(
@@ -743,7 +797,8 @@ namespace IQSMART.Shared.Migrations
                     { 12, true, true, true, true, null, null, false, null, 12, null, null, 1 },
                     { 13, true, true, true, true, null, null, false, null, 13, null, null, 1 },
                     { 14, true, true, true, true, null, null, false, null, 14, null, null, 1 },
-                    { 15, true, true, true, true, null, null, false, null, 15, null, null, 1 }
+                    { 15, true, true, true, true, null, null, false, null, 15, null, null, 1 },
+                    { 16, true, true, true, true, null, null, false, null, 16, null, null, 1 }
                 });
 
             migrationBuilder.CreateIndex(
@@ -827,6 +882,9 @@ namespace IQSMART.Shared.Migrations
                 name: "CustomerIndirect");
 
             migrationBuilder.DropTable(
+                name: "Expense");
+
+            migrationBuilder.DropTable(
                 name: "GroupingSub");
 
             migrationBuilder.DropTable(
@@ -837,6 +895,9 @@ namespace IQSMART.Shared.Migrations
 
             migrationBuilder.DropTable(
                 name: "Machine");
+
+            migrationBuilder.DropTable(
+                name: "ScreenManagements");
 
             migrationBuilder.DropTable(
                 name: "Stores");

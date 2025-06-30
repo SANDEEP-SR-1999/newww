@@ -25,7 +25,7 @@ namespace IQSMART
 
             // ✅ Register EF Core DbContext with SQL Server connection
             builder.Services.AddDbContext<ApplicationDbContext>(options =>
-                options.UseSqlServer("Server=DESKTOP-47PUCC7;Database=IQSmartDb_2025-26;User Id=sa;Password=aDMIN@123;TrustServerCertificate=True;MultipleActiveResultSets=true;"));
+                options.UseSqlServer("Server=DESKTOP-47PUCC7;Database=IQSmartDb-2025-26;User Id=sa;Password=aDMIN@123;TrustServerCertificate=True;MultipleActiveResultSets=true;"));
 
 
             // Add device-specific services used by the IQSMART.Shared project

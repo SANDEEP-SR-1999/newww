@@ -12,13 +12,20 @@ namespace IQSMART.Shared.Repository
     public class UnitOfWork : IUnitOfWork
     {
         private readonly ApplicationDbContext _db;
+
+        //Screen management
+        public IScreenRepository Screens { get; private set; }
+        public IScreenManagementRepository ScreenManagements { get; private set; }
+
+
+        //users
         public IUserRepository Users { get; private set; }
         public IUserRightsRepository UserRights { get; private set; }
+
+
+        //Inventory
         public ICategoryRepository Categories { get; private set; }
         public IUOMRepository UOMs { get; private set; }
-        public IStateRepository States { get; private set; }
-        public ICurrencyRepository Currencyis { get; private set; }
-        public IScreenRepository Screens { get; private set; }
         public IStoreRepository Stores { get; private set; }
         public IRawMaterialRepository RawMaterial { get; private set; }
         public IFactorRepository Factors { get; private set; }
@@ -28,13 +35,20 @@ namespace IQSMART.Shared.Repository
         public IGroupingSubRepository GroupingSubs { get; private set; }
         public IItemRepository ItemRepositories { get; private set; }
         public IHSNMasterRepository HSNMasters { get; private set; }
+        public IItemProductAssignRepository ItemProductAssigns { get; private set; }
+
+
+        // Genenral
+        public IStateRepository States { get; private set; }
         public ICustomerRepository Customers { get; private set; }
         public ICustomerIndirectRepository CustomerIndirects { get; private set; }
         public IContactPersonRepository ContactPersons { get; private set; }
 
-        public IItemProductAssignRepository ItemProductAssigns { get; private set; }
+        //Accounts
 
-        public IScreenManagementRepository ScreenManagements { get; private set; }
+        public IExpenseRepository Expenses { get; private set; }
+        public ICurrencyRepository Currencyis { get; private set; }
+
         public UnitOfWork(ApplicationDbContext db, IPasswordHasher<User> passwordHasher)
         {
             _db = db;
@@ -59,6 +73,7 @@ namespace IQSMART.Shared.Repository
             ContactPersons = new ContactPersonRepository(db);
             ItemProductAssigns = new ItemProductAssignRepository(db);
             ScreenManagements = new ScreenManagementRepository(db);
+            Expenses = new ExpenseRepository(db);   
         }
 
         public async Task<int> SaveAsync()

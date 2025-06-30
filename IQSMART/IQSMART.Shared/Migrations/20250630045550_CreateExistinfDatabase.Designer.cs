@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace IQSMART.Shared.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20250628142702_ScreenManagementSeedDate")]
-    partial class ScreenManagementSeedDate
+    [Migration("20250630045550_CreateExistinfDatabase")]
+    partial class CreateExistinfDatabase
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -451,6 +451,45 @@ namespace IQSMART.Shared.Migrations
                     b.HasIndex("CustId");
 
                     b.ToTable("CustomerIndirect");
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.Expense", b =>
+                {
+                    b.Property<int>("ExpenseCode")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ExpenseCode"));
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ExpenseDesc")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("ExpenseName")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<bool>("IsDirect")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("ExpenseCode");
+
+                    b.ToTable("Expense");
                 });
 
             modelBuilder.Entity("IQSMART.Shared.Data.Factor", b =>
@@ -968,17 +1007,98 @@ namespace IQSMART.Shared.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("ScreenManagement", (string)null);
+                    b.ToTable("ScreenManagements");
 
                     b.HasData(
                         new
                         {
                             Id = 1,
-                            Description = "Enforces that material weight is required when adding or editing an item categorized as a component.",
-                            Display = "Material Weight",
+                            Description = "Main dashboard screen",
+                            Display = "Dashboard",
+                            Required = true,
+                            ScreenName = "Dashboard",
+                            Topic = "Overview"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Description = "Manage sales data",
+                            Display = "Sales",
+                            Required = true,
+                            ScreenName = "Sales",
+                            Topic = "Sales Management"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Description = "Manage purchase entries",
+                            Display = "Purchase",
                             Required = false,
-                            ScreenName = "Item",
-                            Topic = "Mandatory Validation for Material Weight"
+                            ScreenName = "Purchase",
+                            Topic = "Purchase Management"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Description = "Manage inventory and stock levels",
+                            Display = "Inventory",
+                            Required = false,
+                            ScreenName = "Inventory",
+                            Topic = "Stock Control"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Description = "System configuration and settings",
+                            Display = "Settings",
+                            Required = true,
+                            ScreenName = "Settings",
+                            Topic = "Configuration"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Description = "Main dashboard screen",
+                            Display = "Dashboard",
+                            Required = true,
+                            ScreenName = "Dashboard Limited",
+                            Topic = "Overview"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Description = "Manage sales data",
+                            Display = "Sales",
+                            Required = true,
+                            ScreenName = "Sales High",
+                            Topic = "Sales Management"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Description = "Manage purchase entries",
+                            Display = "Purchase",
+                            Required = false,
+                            ScreenName = "Purchase Work",
+                            Topic = "Purchase Management"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            Description = "Manage inventory and stock levels",
+                            Display = "Inventory",
+                            Required = false,
+                            ScreenName = "Inventory Management",
+                            Topic = "Stock Control"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            Description = "System configuration and settings",
+                            Display = "Settings",
+                            Required = true,
+                            ScreenName = "Settings hook",
+                            Topic = "Configuration"
                         });
                 });
 
@@ -1091,6 +1211,12 @@ namespace IQSMART.Shared.Migrations
                             Id = 15,
                             ScreenCode = 15,
                             ScreenName = "Customer"
+                        },
+                        new
+                        {
+                            Id = 16,
+                            ScreenCode = 16,
+                            ScreenName = "Expense"
                         });
                 });
 
@@ -2084,6 +2210,17 @@ namespace IQSMART.Shared.Migrations
                             CanView = true,
                             IsHide = false,
                             ScreenCode = 15,
+                            UserId = 1
+                        },
+                        new
+                        {
+                            Id = 16,
+                            CanCreate = true,
+                            CanDelete = true,
+                            CanEdit = true,
+                            CanView = true,
+                            IsHide = false,
+                            ScreenCode = 16,
                             UserId = 1
                         });
                 });

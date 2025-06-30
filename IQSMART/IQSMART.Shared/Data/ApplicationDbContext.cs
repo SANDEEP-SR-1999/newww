@@ -15,13 +15,20 @@ namespace IQSMART.Shared.Data
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
             : base(options) { }
 
+        // Screen management
+        public DbSet<UserPreference> UserPreferences { get; set; }
+        public DbSet<ScreenManagement> ScreenManagements { get; set; }
+        public DbSet<Screens> Screens { get; set; }
+
+
+        //Users
         public DbSet<User> Users { get; set; }
         public DbSet<UserRight> UserRights { get; set; }
-        public DbSet<Screens> Screens { get; set; }
+
+
+        //Inventory
         public DbSet<Category> Category { get; set; }
         public DbSet<UOM> UOM { get; set; }
-        public DbSet<State> State { get; set; }
-        public DbSet<Currency> Currency { get; set; }
         public DbSet<Store> Stores { get; set; }
         public DbSet<RawMaterial> RawMaterial { get; set; }
         public DbSet<Factor> Factors { get; set; }
@@ -30,15 +37,20 @@ namespace IQSMART.Shared.Data
         public DbSet<Grouping> Grouping { get; set; }
         public DbSet<GroupingSub> GroupingSub { get; set; }
         public DbSet<HSNMaster> HSNMaster { get; set; }
-
         public DbSet<Item> Item { get; set; }
+        public DbSet<ItemProductAssign> ItemProductAssign { get; set; }
+
+
+        //General
+        public DbSet<State> State { get; set; }
         public DbSet<Customer> Customer { get; set; }
         public DbSet<CustomerIndirect> CustomerIndirect { get; set; }
         public DbSet<ContactPerson> ContactPerson { get; set; }
-        public DbSet<UserPreference> UserPreferences { get; set; }
-        public DbSet<ItemProductAssign> ItemProductAssign { get; set; }
 
-        public DbSet<ScreenManagement> ScreenManagements { get; set; }
+
+        //Accounts
+        public DbSet<Expense> Expense { get; set; }
+        public DbSet<Currency> Currency { get; set; }
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
@@ -72,7 +84,8 @@ namespace IQSMART.Shared.Data
                 new Screens { Id = 12, ScreenCode = 12, ScreenName = "Grouping" },
                 new Screens { Id = 13, ScreenCode = 13, ScreenName = "Item" },
                 new Screens { Id = 14,ScreenCode =14, ScreenName = "HSNMaster" },
-                new Screens { Id = 15, ScreenCode = 15, ScreenName = "Customer" }
+                new Screens { Id = 15, ScreenCode = 15, ScreenName = "Customer" },
+                new Screens { Id = 16, ScreenCode = 16, ScreenName = "Expense" }
 
 
             );
@@ -92,7 +105,8 @@ namespace IQSMART.Shared.Data
                 new UserRight { Id = 12, UserId = 1, ScreenCode = 12, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
                 new UserRight { Id = 13, UserId = 1, ScreenCode = 13, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
                 new UserRight { Id = 14, UserId = 1, ScreenCode = 14, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
-                new UserRight { Id = 15, UserId = 1, ScreenCode = 15, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true }
+                new UserRight { Id = 15, UserId = 1, ScreenCode = 15, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
+                new UserRight { Id = 16, UserId = 1, ScreenCode = 16, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true }
 
 
             );

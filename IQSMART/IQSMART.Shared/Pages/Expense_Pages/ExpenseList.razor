@@ -1,0 +1,174 @@
+﻿@page "/expense"
+
+@inherits BaseUserRightsComponent
+
+@inject IUnitOfWork _unitOfWork
+@inject IJSRuntime _JS
+@inject NavigationManager _navigation
+
+<BsModal OnModalConfirmation="confirmDelete_Click"
+         ButtonBootstrapStyle="btn-danger"
+         ButtonText="Delete"
+         Title="Are you sure you want to delete this Expense?">
+</BsModal>
+
+@if (isProcessing)
+{
+    <div class="position-absolute w-75 h-75 d-flex flex-column align-items-center bg-white justify-content-center">
+        <img src="/_content/IQSMART.Shared/images/loading.gif" alt="loading.." />
+    </div>
+}
+else
+{
+    if (!CanView)
+    {
+        <RedirectToLogin />
+        return;
+    }
+    else
+    {
+        <div class="container-fluid mt-2">
+            <div class="card shadow border-0">
+                <div class="card-header bg-black bg-gradient py-2 text-center">
+                    <h3 class="text-white m-0">Expense List</h3>
+                </div>
+
+                <div class="card-body">
+                    <div class="row g-3 align-items-center justify-content-between mb-3">
+                        <div class="col-12 col-md-4">
+                            <InputText class="form-control form-control-sm"
+                                       placeholder="Search Data Here"
+                                       @bind-Value="searchText"
+                                       @oninput="e => searchText = e.Value?.ToString()" />
+                        </div>
+
+                        @if (CanCreate)
+                        {
+                            <div class="col-12 col-md-2 text-md-end">
+                                <a href="Expense/create"
+                                   class="btn btn-sm text-white w-100 w-md-auto bg-success">
+                                    <i class="bi bi-plus-square"></i> Add New Expense
+                                </a>
+                            </div>
+                        }
+                    </div>
+                    @if (FilteredExpense.Any())
+                    {
+                        <div class="table-responsive">
+                            <QuickGrid Items="FilteredExpense.AsQueryable()" Class="quickgrid table table-secondary text-lg-center table-bordered">
+                                <PropertyColumn Title="Expense Code" Property="@(c => c.ExpenseCode)" Sortable="true" />
+                                <PropertyColumn Title="Expense Name" Property="@(c => c.ExpenseName)" Sortable="true" />
+                                <PropertyColumn Title="Description" Property="@(c => c.ExpenseDesc)" Sortable="true" />
+                                <PropertyColumn Title="Expense Type" Property="@(c => c.ExpenseType)" Sortable="true" />
+                                <PropertyColumn Title="Created By" Property="@(c => c.CreatedBy)" Sortable="true" />
+                                <PropertyColumn Title="Created Date" Property="@(c => c.CreatedDate)" Format="dd/MM/yyyy" Sortable="true" />
+                                @*                             <PropertyColumn Title="Modified By" Property="@(c => c.ModifiedBy)" Sortable="true" />
+                            <PropertyColumn Title="Modified Date" Property="@(c => c.ModifiedDate)" Format="dd/MM/yyyy" Sortable="true" /> *@
+
+                                <TemplateColumn Title="Actions" Context="c">
+                                    <div class="d-flex gap-2">
+                                        @if (CanEdit)
+                                        {
+                                            <a href="@($"expense/update/{c.ExpenseCode}")" class="btn btn-sm btn-outline-primary" title="Edit this expense">
+                                                <i class="bi bi-pencil-square"></i>
+                                            </a>
+                                        }
+                                        @if (CanDelete)
+                                        {
+                                            <button class="btn btn-sm btn-outline-danger" @onclick="() => HandleDelete(c.ExpenseCode)" title="Delete this expense">
+                                                <i class="bi bi-trash3"></i>
+                                            </button>
+                                        }
+                                    </div>
+                                </TemplateColumn>
+                            </QuickGrid>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-center">No Expenses available.</p>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+}
+
+@code {
+    // User Rights
+    protected override string ScreenName => "Expense";
+
+    private bool isProcessing { get; set; } = true;
+    private int DeleteExpenseId { get; set; } = 0;
+    private IEnumerable<Expense> expense { get; set; } = new List<Expense>();
+    private string searchText = string.Empty;
+
+    private IEnumerable<Expense> FilteredExpense =>
+    string.IsNullOrWhiteSpace(searchText)
+        ? expense
+        : expense.Where(e =>
+            string.IsNullOrWhiteSpace(searchText) ||
+            (e.ExpenseName?.Contains(searchText, StringComparison.OrdinalIgnoreCase) ?? false) ||
+            (e.ExpenseDesc?.Contains(searchText, StringComparison.OrdinalIgnoreCase) ?? false) ||
+            (e.ExpenseType?.Contains(searchText, StringComparison.OrdinalIgnoreCase) ?? false));
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadRightsAsync();
+
+        if (!CanView)
+        {
+            _navigation.NavigateTo("/access-denied");
+            return;
+        }
+
+        await LoadExpenses();
+        isProcessing = false;
+    }
+
+    private async Task LoadExpenses()
+    {
+        expense = (await _unitOfWork.Expenses.GetAllAsync()).ToList();
+    }
+
+    private async Task HandleDelete(int id)
+    {
+        DeleteExpenseId = id;
+
+        var existing = await _unitOfWork.Expenses.GetAsync(id);
+        if (existing != null)
+        {
+            await _JS.ToastrWarning("You cannot delete a system-defined Expense.");
+            DeleteExpenseId = 0;
+            return;
+        }
+
+        await _JS.InvokeVoidAsync("ShowConfirmationModal");
+    }
+
+    private async Task confirmDelete_Click(bool isConfirmed)
+    {
+        await _JS.InvokeVoidAsync("HideConfirmationModal");
+
+        if (isConfirmed && DeleteExpenseId != 0)
+        {
+            isProcessing = true;
+
+            var deleted = await _unitOfWork.Expenses.DeleteAsync(DeleteExpenseId);
+            if (deleted)
+            {
+                await _unitOfWork.SaveAsync();
+                await _JS.ToastrSuccess("Expense deleted successfully.");
+            }
+            else
+            {
+                await _JS.ToastrError("Error encountered while deleting Expense.");
+            }
+
+            await LoadExpenses();
+            isProcessing = false;
+        }
+
+        DeleteExpenseId = 0;
+    }
+}

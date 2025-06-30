@@ -450,6 +450,45 @@ namespace IQSMART.Shared.Migrations
                     b.ToTable("CustomerIndirect");
                 });
 
+            modelBuilder.Entity("IQSMART.Shared.Data.Expense", b =>
+                {
+                    b.Property<int>("ExpenseCode")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ExpenseCode"));
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ExpenseDesc")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("ExpenseName")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<bool>("IsDirect")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("ExpenseCode");
+
+                    b.ToTable("Expense");
+                });
+
             modelBuilder.Entity("IQSMART.Shared.Data.Factor", b =>
                 {
                     b.Property<int>("Id")
@@ -1169,6 +1208,12 @@ namespace IQSMART.Shared.Migrations
                             Id = 15,
                             ScreenCode = 15,
                             ScreenName = "Customer"
+                        },
+                        new
+                        {
+                            Id = 16,
+                            ScreenCode = 16,
+                            ScreenName = "Expense"
                         });
                 });
 
@@ -2162,6 +2207,17 @@ namespace IQSMART.Shared.Migrations
                             CanView = true,
                             IsHide = false,
                             ScreenCode = 15,
+                            UserId = 1
+                        },
+                        new
+                        {
+                            Id = 16,
+                            CanCreate = true,
+                            CanDelete = true,
+                            CanEdit = true,
+                            CanView = true,
+                            IsHide = false,
+                            ScreenCode = 16,
                             UserId = 1
                         });
                 });
