@@ -194,6 +194,7 @@ namespace IQSMART.Shared.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Symbol")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("CurrId");
@@ -1220,6 +1221,12 @@ namespace IQSMART.Shared.Migrations
                             Id = 17,
                             ScreenCode = 17,
                             ScreenName = "Screen Management"
+                        },
+                        new
+                        {
+                            Id = 18,
+                            ScreenCode = 18,
+                            ScreenName = "Vendor"
                         });
                 });
 
@@ -2236,7 +2243,190 @@ namespace IQSMART.Shared.Migrations
                             IsHide = false,
                             ScreenCode = 17,
                             UserId = 1
+                        },
+                        new
+                        {
+                            Id = 18,
+                            CanCreate = true,
+                            CanDelete = true,
+                            CanEdit = true,
+                            CanView = true,
+                            IsHide = false,
+                            ScreenCode = 18,
+                            UserId = 1
                         });
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.Vendor", b =>
+                {
+                    b.Property<int>("VendorCode")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("VendorCode"));
+
+                    b.Property<string>("BankAccountNo")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("BankBranchName")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("BankIFSCCode")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("BankName")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("BusiType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("CINNo")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("City")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("ContactNo")
+                        .HasMaxLength(26)
+                        .HasColumnType("nvarchar(26)");
+
+                    b.Property<string>("Country")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CustomerCode")
+                        .HasMaxLength(15)
+                        .HasColumnType("nvarchar(15)");
+
+                    b.Property<float>("Distance")
+                        .HasColumnType("real");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("GSTNo")
+                        .IsRequired()
+                        .HasMaxLength(15)
+                        .HasColumnType("nvarchar(15)");
+
+                    b.Property<bool>("Inactive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsitPurch")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsitSubCon")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal?>("OpenBal")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime?>("OpenBalDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal?>("OpenBalPndg")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("PANNo")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("PinCode")
+                        .IsRequired()
+                        .HasMaxLength(6)
+                        .HasColumnType("nvarchar(6)");
+
+                    b.Property<bool>("RejectRetrackSCN")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("RejectionRetract")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Remarks")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<bool>("SSI")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Scope")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<int>("StateCode")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StateId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("StateName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("TANNo")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<float?>("TDS")
+                        .HasColumnType("real");
+
+                    b.Property<float?>("TDSBillval")
+                        .HasColumnType("real");
+
+                    b.Property<float?>("TDSDeductper")
+                        .HasColumnType("real");
+
+                    b.Property<float?>("TDSExmptdAmt")
+                        .HasColumnType("real");
+
+                    b.Property<bool>("TaxValidate")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("TdsDeduct")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("TermsAndCondition")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("VendorAddress")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("VendorName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("VendorCode");
+
+                    b.HasIndex("StateId");
+
+                    b.ToTable("Vendor");
                 });
 
             modelBuilder.Entity("IQSMART.Shared.Data.ContactPerson", b =>
@@ -2252,7 +2442,7 @@ namespace IQSMART.Shared.Migrations
 
             modelBuilder.Entity("IQSMART.Shared.Data.Customer", b =>
                 {
-                    b.HasOne("IQSMART.Shared.Data.Currency", "Currid")
+                    b.HasOne("IQSMART.Shared.Data.Currency", "Currency")
                         .WithMany()
                         .HasForeignKey("CurrId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -2264,7 +2454,7 @@ namespace IQSMART.Shared.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Currid");
+                    b.Navigation("Currency");
 
                     b.Navigation("State");
                 });
@@ -2364,6 +2554,17 @@ namespace IQSMART.Shared.Migrations
                     b.Navigation("Screens");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.Vendor", b =>
+                {
+                    b.HasOne("IQSMART.Shared.Data.State", "State")
+                        .WithMany()
+                        .HasForeignKey("StateId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("State");
                 });
 
             modelBuilder.Entity("IQSMART.Shared.Data.Screens", b =>

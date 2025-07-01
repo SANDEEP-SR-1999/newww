@@ -44,6 +44,7 @@ namespace IQSMART.Shared.Repository
         public ICustomerRepository Customers { get; private set; }
         public ICustomerIndirectRepository CustomerIndirects { get; private set; }
         public IContactPersonRepository ContactPersons { get; private set; }
+        public IVendorRepository Vendors { get; private set; }
 
         //Accounts
 
@@ -74,7 +75,8 @@ namespace IQSMART.Shared.Repository
             ContactPersons = new ContactPersonRepository(db, loggingService, currentUserService);
             ItemProductAssigns = new ItemProductAssignRepository(db, loggingService, currentUserService);
             ScreenManagements = new ScreenManagementRepository(db);
-            Expenses = new ExpenseRepository(db, loggingService, currentUserService);   
+            Expenses = new ExpenseRepository(db, loggingService, currentUserService);
+            Vendors = new VendorRepository(db, loggingService, currentUserService);
         }
 
         public async Task<int> SaveAsync()

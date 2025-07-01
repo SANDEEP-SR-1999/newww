@@ -24,4 +24,8 @@
     <PackageReference Include="MudBlazor" Version="8.8.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Pages\Supplier_Pages\" />
+  </ItemGroup>
+
 </Project>
