@@ -1,6 +1,8 @@
 ﻿@page "/item/create"
 @page "/item/update/{ItemId:int}"
 @using System.ComponentModel.DataAnnotations
+@using IQSMART.Shared.Data.Master.General
+@using IQSMART.Shared.Data.Master.Inventory
 
 @inherits BaseUserRightsComponent
 
@@ -62,6 +64,7 @@ else
                                             <label class="form-check-label ms-2" for="IsBroughtOut">
                                                 <span class="badge bg-success">Brought-Out</span>
                                             </label>
+                                            <ValidationMessage For="@(() => Items.BtOtorMfg)" />
                                         </div>
                                     </div>
                                 </div>
@@ -74,6 +77,7 @@ else
                                             <label class="form-check-label ms-2" for="IsManufacturing">
                                                 <span class="badge bg-success">Manufacturing</span>
                                             </label>
+                                            <ValidationMessage For="@(() => Items.BtOtorMfg)" />
                                         </div>
                                     </div>
                                 </div>
@@ -1283,15 +1287,21 @@ else
             return false;
         }
 
-        if (Items.Category?.CategoryName?.ToUpper() == "COMPONENT" && Items.Weight == 0)
-        {
-            await _JS.ToastrError("Material Weight is Required.");
-            return false;
-        }
+        var weight = await _unitOfWork.ScreenManagements
+            .GetAsync(x => x.ScreenName == "Item" && x.Display == "Material Weight");
 
+        if (weight?.Required == true && Items.CategoryCode == 2)
+        {
+            if (Items.Weight == null || Items.Weight == 0)
+            {
+                await _JS.ToastrError("Material Weight is required for Component items.");
+                return false;
+            }
+        }
 
         return true;
     }
+
 
 
     private async Task ValidateAndSaveRow(ItemProductAssign assign)

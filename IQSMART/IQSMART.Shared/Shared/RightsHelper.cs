@@ -1,4 +1,4 @@
-﻿using IQSMART.Shared.Data;
+﻿using IQSMART.Shared.Data.Master.Admin;
 using System.Collections.Generic;
 using System.Linq;
 

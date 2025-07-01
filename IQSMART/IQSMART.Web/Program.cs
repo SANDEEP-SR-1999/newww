@@ -1,7 +1,16 @@
 using IQSMART.Shared.Authentication;
 using IQSMART.Shared.Data;
+using IQSMART.Shared.Data.Master.Admin;
 using IQSMART.Shared.Repository;
 using IQSMART.Shared.Repository.IRepository;
+using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccountsRepository;
+using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAdminRepository;
+using IQSMART.Shared.Repository.IRepository.IMasterRepository.IGeneralRepository;
+using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItemRepository;
+using IQSMART.Shared.Repository.MasterRepository.AdminRepository;
+using IQSMART.Shared.Repository.MasterRepository.ExpenseRepository;
+using IQSMART.Shared.Repository.MasterRepository.GeneralRepository;
+using IQSMART.Shared.Repository.MasterRepository.ItemsRepository;
 using IQSMART.Shared.Services;
 using IQSMART.Web.Components;
 using Microsoft.AspNetCore.Components.Authorization;

@@ -1,4 +1,4 @@
-﻿using IQSMART.Shared.Data;
+﻿using IQSMART.Shared.Data.Master.Admin;
 using IQSMART.Shared.Repository.IRepository;
 using IQSMART.Shared.Services;
 using Microsoft.AspNetCore.Components;

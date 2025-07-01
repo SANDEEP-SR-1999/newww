@@ -1,4 +1,9 @@
-﻿using System;
+﻿using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccountsRepository;
+using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAdminRepository;
+using IQSMART.Shared.Repository.IRepository.IMasterRepository.IGeneralRepository;
+using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItemRepository;
+using IQSMART.Shared.Repository.IRepository.IMasterRepository.IMasterSettings;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;

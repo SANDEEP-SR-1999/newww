@@ -1,0 +1,42 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace IQSMART.Shared.Data.Master.Inventory
+{
+    public class RawMaterial
+    {
+        [Key]
+        public int RMId { get; set; }
+
+        [Required(ErrorMessage = "Materials is required")]
+        [StringLength(50, ErrorMessage = "Materials cannot exceed 50 characters")]
+        public string Materials { get; set; }
+
+        [Required(ErrorMessage = "Grade is required")]
+        [StringLength(50, ErrorMessage = "Grade cannot exceed 50 characters")]
+        public string Grade { get; set; } 
+
+        
+        [StringLength(150, ErrorMessage = "Specification cannot exceed 150 characters")]
+        public string? Specification { get; set; }
+
+        [Required(ErrorMessage = "Density is required")]
+        [Column(TypeName = "decimal(10, 3)")] 
+        [Range(0, 9999999.999, ErrorMessage = "Density must be a valid positive number")]
+        public decimal Density { get; set; }
+
+
+        public string? CreatedBy { get; set; }
+
+        public DateTime? CreatedDate { get; set; }
+
+        public string? ModifiedBy { get; set; }
+
+        public DateTime? ModifiedDate { get; set; }
+    }
+}

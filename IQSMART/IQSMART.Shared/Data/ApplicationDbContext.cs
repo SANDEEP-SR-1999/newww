@@ -1,4 +1,9 @@
 ﻿using IQSMART.Shared.Data.Enum;
+using IQSMART.Shared.Data.Master.Accounts;
+using IQSMART.Shared.Data.Master.Admin;
+using IQSMART.Shared.Data.Master.General;
+using IQSMART.Shared.Data.Master.Inventory;
+using IQSMART.Shared.Data.Master.MasterScreeenManagement;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using System;
@@ -115,16 +120,16 @@ namespace IQSMART.Shared.Data
             );
 
                 builder.Entity<ScreenManagement>().HasData(
-               new ScreenManagement { Id = 1, ScreenName = "Dashboard", Display = "Dashboard", Topic = "Overview", Description = "Main dashboard screen", Required = true },
-               new ScreenManagement { Id = 2, ScreenName = "Sales", Display = "Sales", Topic = "Sales Management", Description = "Manage sales data", Required = true },
-               new ScreenManagement { Id = 3, ScreenName = "Purchase", Display = "Purchase", Topic = "Purchase Management", Description = "Manage purchase entries", Required = false },
-               new ScreenManagement { Id = 4, ScreenName = "Inventory", Display = "Inventory", Topic = "Stock Control", Description = "Manage inventory and stock levels", Required = false },
-               new ScreenManagement { Id = 5, ScreenName = "Settings", Display = "Settings", Topic = "Configuration", Description = "System configuration and settings", Required = true },
-               new ScreenManagement { Id = 6, ScreenName = "Dashboard Limited", Display = "Dashboard", Topic = "Overview", Description = "Main dashboard screen", Required = true },
-               new ScreenManagement { Id = 7, ScreenName = "Sales High", Display = "Sales", Topic = "Sales Management", Description = "Manage sales data", Required = true },
-               new ScreenManagement { Id = 8, ScreenName = "Purchase Work", Display = "Purchase", Topic = "Purchase Management", Description = "Manage purchase entries", Required = false },
-               new ScreenManagement { Id = 9, ScreenName = "Inventory Management", Display = "Inventory", Topic = "Stock Control", Description = "Manage inventory and stock levels", Required = false },
-               new ScreenManagement { Id = 10, ScreenName = "Settings hook", Display = "Settings", Topic = "Configuration", Description = "System configuration and settings", Required = true }
+                   new ScreenManagement
+                   {
+                       Id = 1,
+                       ScreenName = "Item",
+                       Display = "Material Weight",
+                       Topic = "Enable this option to validate component weight before saving the item.",
+                       Description = "If enabled, the system will check whether the Material Weight is properly assigned for each component when saving an item.",
+                       Required = false
+                   }
+
             );
 
             builder.Entity<Category>().ToTable("Category");

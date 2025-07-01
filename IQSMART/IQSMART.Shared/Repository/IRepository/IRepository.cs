@@ -10,6 +10,7 @@ namespace IQSMART.Shared.Repository.IRepository
     public interface IRepository<T> where T : class
     {
         Task<T> GetAsync(int id);
+        Task<T?> GetAsync(Expression<Func<T, bool>> predicate);
         Task<IEnumerable<T>> GetAllAsync();
         Task<IEnumerable<T>> GetAllAsync(Expression<Func<T, bool>> predicate);
         Task<T> CreateAsync(T entity);

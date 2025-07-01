@@ -1,4 +1,5 @@
 ﻿using IQSMART.Shared.Data;
+using IQSMART.Shared.Data.Master.MasterScreeenManagement;
 using IQSMART.Shared.ViewModels;
 using Microsoft.EntityFrameworkCore;
 using System;
