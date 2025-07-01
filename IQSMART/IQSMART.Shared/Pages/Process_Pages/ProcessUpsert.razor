@@ -3,6 +3,9 @@
 
 @inherits BaseUserRightsComponent
 
+
+@inject ILoggingService LoggingService
+@inject CurrentUserService _userService
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
 @inject IJSRuntime _JS
@@ -135,13 +138,20 @@ else
 
     private async Task loadProcesses()
     {
-        if (ProcessId > 0)
+        try
         {
-            var existing = await _unitOfWork.Processes.GetAsync(ProcessId.Value);
-            if (existing != null)
+            if (ProcessId > 0)
             {
-                Process = existing;
+                var existing = await _unitOfWork.Processes.GetAsync(ProcessId.Value);
+                if (existing != null)
+                {
+                    Process = existing;
+                }
             }
+        }
+        catch
+        {
+            
         }
     }
 
@@ -149,38 +159,52 @@ else
     {
         isProcessing = true;
 
-        bool isDuplicate = await _unitOfWork.Processes.ExistsByNameAsync("ProcessName", Process.ProcessName?.Trim(), "ProcessId", Process.ProcessId == 0 ? null : Process.ProcessId);
-        if (isDuplicate)
+        try
         {
-            await _JS.ToastrError("Process name already exists.");
+            bool isDuplicate = await _unitOfWork.Processes.ExistsByNameAsync("ProcessName", Process.ProcessName?.Trim(), "ProcessId", Process.ProcessId == 0 ? null : Process.ProcessId);
+            if (isDuplicate)
+            {
+                await _JS.ToastrError("Process name already exists.");
+                isProcessing = false;
+                return;
+            }
+
+            var now = DateTime.Now;
+
+            Process.ProcessName = Process.ProcessName?.Trim();
+
+            if (Process.ProcessId == 0)
+            {
+                Process.CreatedBy = currentUser;
+                Process.CreatedDate = now;
+
+                await _unitOfWork.Processes.CreateAsync(Process);
+                await _unitOfWork.SaveAsync();
+                await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress,
+                screen: "Process", action: $"User tried to create duplicate Process. {Process.ProcessName}",
+                additionalInfo: $"ProcessName: {Process.ProcessName}");
+                await _JS.ToastrSuccess("Process Created Successfully");
+            }
+            else
+            {
+                Process.ModifiedBy = currentUser;
+                Process.ModifiedDate = now;
+
+                await _unitOfWork.Processes.UpdateAsync(Process);
+                await _unitOfWork.SaveAsync();
+                await _JS.ToastrSuccess("Process Updated Successfully");
+                await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress,
+                screen: "Process", action: $"User created new Process. {Process.ProcessName}",
+                additionalInfo: $"ProcessName: {Process.ProcessName}");
+            }
+
             isProcessing = false;
-            return;
+            _navigationManager.NavigateTo("/processList");
         }
-
-        var now = DateTime.Now;
-
-        Process.ProcessName = Process.ProcessName?.Trim();
-
-        if (Process.ProcessId == 0)
+        catch (Exception ex)
         {
-            Process.CreatedBy = currentUser;
-            Process.CreatedDate = now;
-
-            await _unitOfWork.Processes.CreateAsync(Process);
-            await _unitOfWork.SaveAsync();
-            await _JS.ToastrSuccess("Process Created Successfully");
-        }
-        else
-        {
-            Process.ModifiedBy = currentUser;
-            Process.ModifiedDate = now;
-
-            await _unitOfWork.Processes.UpdateAsync(Process);
-            await _unitOfWork.SaveAsync();
-            await _JS.ToastrSuccess("Process Updated Successfully");
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the UpsertProcess() event for ProcessUpsert");
         }
 
-        isProcessing = false;
-        _navigationManager.NavigateTo("/processList");
     }
 }

@@ -1,22 +1,35 @@
 ﻿using Microsoft.AspNetCore.Components.Authorization;
-using Microsoft.IdentityModel.Tokens;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.Net;
 
 namespace IQSMART.Shared.Services
 {
     public class CurrentUserService
     {
         private readonly AuthenticationStateProvider _authProvider;
+
         private string? _username;
-        private int?  _userId;
+        private int? _userId;
+
+        public string MachineName { get; private set; }
+        public string IpAddress { get; private set; }
 
         public CurrentUserService(AuthenticationStateProvider authProvider)
         {
             _authProvider = authProvider;
+
+            MachineName = Environment.MachineName;
+
+            try
+            {
+                IpAddress = Dns.GetHostEntry(MachineName)
+                    .AddressList
+                    .First(ip => ip.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork)
+                    .ToString();
+            }
+            catch
+            {
+                IpAddress = "Unavailable";
+            }
         }
 
         public async Task<string> GetUsernameAsync()
@@ -27,7 +40,9 @@ namespace IQSMART.Shared.Services
             var authState = await _authProvider.GetAuthenticationStateAsync();
             var user = authState.User;
 
-            _username = user.Identity?.IsAuthenticated == true ? user.Identity.Name : "";
+            _username = user.Identity?.IsAuthenticated == true
+                ? user.Identity.Name ?? string.Empty
+                : string.Empty;
 
             return _username;
         }
@@ -41,10 +56,12 @@ namespace IQSMART.Shared.Services
             var user = authState.User;
 
             var userIdClaim = user.Claims.FirstOrDefault(c => c.Type == "UserId");
-            _userId = userIdClaim != null ? int.Parse(userIdClaim.Value) : 0;
+
+            _userId = userIdClaim != null && int.TryParse(userIdClaim.Value, out int id)
+                ? id
+                : 0;
 
             return _userId.Value;
         }
-
     }
 }

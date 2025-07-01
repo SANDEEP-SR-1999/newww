@@ -5,6 +5,7 @@
 @inherits BaseUserRightsComponent
 
 @inject CurrentUserService _userService
+@inject ILoggingService LoggingService
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
 @inject IJSRuntime _JS
@@ -147,9 +148,8 @@ else
                                     <label for="currencySelect">Currency</label>
                                 </div>
 
-                                <ValidationMessage For="@(() => Customer.Currid)" />
+                                <ValidationMessage For="@(() => Customer.CurrId)" />
                             </div>
-
 
                         </div>
 
@@ -200,6 +200,7 @@ else
                                 </div>
                                 <ValidationMessage For="@(() => Customer.Distance)" />
                             </div>
+
                             <div class="col-md-4">
                                 <div class="form-floating">
                                     <InputText @bind-Value="Customer.VenderCode" id="VenderCode" class="form-control" placeholder="VenderCode" />
@@ -207,6 +208,7 @@ else
                                 </div>
                                 <ValidationMessage For="@(() => Customer.VenderCode)" />
                             </div>
+
                             <div class="col-md-4">
                                 <div class="form-floating">
                                     <InputText @bind-Value="Customer.Email" id="Email" class="form-control" placeholder="Email" />
@@ -560,113 +562,155 @@ else
     private int SelectedBusinessType;
     public List<string> CustomerTypes { get; set; } = new();
 
-    private void OnGstChanged(ChangeEventArgs e, CustomerIndirect CustInd)
-    {
-        var gst = e.Value?.ToString();
-        CustInd.GSTNo = gst.Trim();
+    private string username;
 
-        if (!string.IsNullOrWhiteSpace(gst) && gst.Length == 15)
-        {
-            CustInd.PANNo = gst.Substring(2, 10);
-        }
-    }
-    private void OnVATChanged(ChangeEventArgs e)
+    private async Task OnGstChanged(ChangeEventArgs e, CustomerIndirect CustInd)
     {
-        if (e.Value is string vatValue)
+        try
         {
-            vatValue = vatValue.ToUpper();
-            Customer.GSTNo = vatValue;
+            var gst = e.Value?.ToString();
+            CustInd.GSTNo = gst.Trim();
 
-            if (!string.IsNullOrEmpty(vatValue) && vatValue.Length == 15)
+            if (!string.IsNullOrWhiteSpace(gst) && gst.Length == 15)
             {
-                try
+                CustInd.PANNo = gst.Substring(2, 10);
+            }
+
+
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the Customer Consignee GST Changed event");
+        }
+
+    }
+
+    private async Task OnVATChanged(ChangeEventArgs e)
+    {
+        try
+        {
+            if (e.Value is string vatValue)
+            {
+                vatValue = vatValue.ToUpper();
+                Customer.GSTNo = vatValue;
+
+                if (!string.IsNullOrEmpty(vatValue) && vatValue.Length == 15)
                 {
+
                     Customer.PANNo = vatValue.Substring(2, vatValue.Length - 5);
                 }
-                catch
+                else
                 {
                     Customer.PANNo = string.Empty;
                 }
             }
-            else
-            {
-                Customer.PANNo = string.Empty;
-            }
+        }
+        catch (Exception ex)
+        {
+
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the OnVATChanged(GST) event");
         }
     }
 
 
-    private void OnStateChanged(ChangeEventArgs e)
+    private async Task OnStateChanged(ChangeEventArgs e)
     {
-        if (int.TryParse(e.Value?.ToString(), out int stateId))
+        try
         {
-
-            var stateItem = state.FirstOrDefault(s => s.StateCode == stateId);
-
-            if (stateItem != null)
+            if (int.TryParse(e.Value?.ToString(), out int stateId))
             {
-                Customer.StateId = stateItem.StateCode;
-                Customer.StateName = stateItem.StateName;
-            }
 
+                var stateItem = state.FirstOrDefault(s => s.StateCode == stateId);
+
+                if (stateItem != null)
+                {
+                    Customer.StateId = stateItem.StateCode;
+                    Customer.StateName = stateItem.StateName;
+                }
+
+            }
+            else
+            {
+                Customer.StateId = 0;
+                Customer.StateName = "";
+            }
         }
-        else
+        catch (Exception ex)
         {
-            Customer.StateId = 0;
-            Customer.StateName = "";
+
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the Customer OnStateChanged event");
         }
     }
 
     protected override async Task OnInitializedAsync()
     {
-        await LoadRightsAsync(); // sets CanView, CanCreate, etc.
-
-        if (!CanView)
+        try
         {
-            _navigationManager.NavigateTo("/access-denied");
-            return;
-        }
+            username = await _userService.GetUsernameAsync();
 
-        await LoadCurrency();
-        await LoadState();
-        await LoadCustomer();
-        await LoadCustomerTypesForBusinessType(Customer.BusiType);
-        await Task.CompletedTask;
-        isProcessing = false;
+            await LoadRightsAsync(); // sets CanView, CanCreate, etc.
+
+            if (!CanView)
+            {
+                _navigationManager.NavigateTo("/access-denied");
+                return;
+            }
+
+            await LoadCurrency();
+            await LoadState();
+            await LoadCustomer();
+            await LoadCustomerTypesForBusinessType(Customer.BusiType);
+            await Task.CompletedTask;
+            isProcessing = false;
+
+        }
+        catch (Exception ex)
+        {
+
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the Customer OnInitializedAsync event");
+        }
     }
 
-    private Task LoadCustomerTypesForBusinessType(string? busiType)
+    private async Task LoadCustomerTypesForBusinessType(string? busiType)
     {
-        Customer.BusiType = busiType;
-        CustomerTypes.Clear();
-
-        if (string.IsNullOrEmpty(busiType))
-            return Task.CompletedTask;
-
-        switch (busiType)
+        try
         {
-            case "Local":
-            case "InterState": // InterState
-                CustomerTypes.AddRange(new[] { "B2B", "SEZWP", "SEZWOP" });
+            Customer.BusiType = busiType;
+            CustomerTypes.Clear();
 
-                if (string.IsNullOrEmpty(Customer.SupTyp) || !CustomerTypes.Contains(Customer.SupTyp))
-                    Customer.SupTyp = "B2B";
-                break;
+            if (string.IsNullOrEmpty(busiType))
+                //return Task.CompletedTask;
+                return;
 
-            case "Imports": // Imports
-            case "Exports": // Exports
-                CustomerTypes.AddRange(new[] { "SEZWP", "SEZWOP", "EXPWP", "EXPWOP" });
+            switch (busiType)
+            {
+                case "Local":
+                case "InterState": // InterState
+                    CustomerTypes.AddRange(new[] { "B2B", "SEZWP", "SEZWOP" });
 
-                if (string.IsNullOrEmpty(Customer.SupTyp) || !CustomerTypes.Contains(Customer.SupTyp))
-                    Customer.SupTyp = "SEZWP";
-                break;
+                    if (string.IsNullOrEmpty(Customer.SupTyp) || !CustomerTypes.Contains(Customer.SupTyp))
+                        Customer.SupTyp = "B2B";
+                    break;
 
-            default:
-                Customer.SupTyp = null;
-                break;
+                case "Imports": // Imports
+                case "Exports": // Exports
+                    CustomerTypes.AddRange(new[] { "SEZWP", "SEZWOP", "EXPWP", "EXPWOP" });
+
+                    if (string.IsNullOrEmpty(Customer.SupTyp) || !CustomerTypes.Contains(Customer.SupTyp))
+                        Customer.SupTyp = "SEZWP";
+                    break;
+
+                default:
+                    Customer.SupTyp = null;
+                    break;
+
+            }
         }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the Customer LoadCustomerTypesForBusinessType Method");
 
-        return Task.CompletedTask;
+        }
     }
 
     private async Task LoadState()
@@ -679,7 +723,7 @@ else
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"State load failed: {ex.Message}");
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the Customer LoadState Method");
         }
     }
 
@@ -693,25 +737,33 @@ else
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Currency load failed: {ex.Message}");
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the Customer LoadCurrency() Method");
         }
     }
 
     private async Task LoadCustomer()
     {
-        if (CustId > 0)
+        try
         {
-            var existing = await _unitOfWork.Customers.GetAsync(CustId.Value);
-            if (existing != null)
+            if (CustId > 0)
             {
-                Customer = existing;
+                var existing = await _unitOfWork.Customers.GetAsync(CustId.Value);
+                if (existing != null)
+                {
+                    Customer = existing;
 
-                var indirects = await _unitOfWork.CustomerIndirects.FindAsync(x => x.CustId == Customer.CustId);
-                Indirect = indirects?.ToList() ?? new();
+                    var indirects = await _unitOfWork.CustomerIndirects.FindAsync(x => x.CustId == Customer.CustId);
+                    Indirect = indirects?.ToList() ?? new();
 
-                var contacts = await _unitOfWork.ContactPersons.FindAsync(x => x.CustId == Customer.CustId);
-                Contacts = contacts?.ToList() ?? new();
+                    var contacts = await _unitOfWork.ContactPersons.FindAsync(x => x.CustId == Customer.CustId);
+                    Contacts = contacts?.ToList() ?? new();
+                }
             }
+        }
+        catch (Exception ex)
+        {
+
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the Customer LoadCustomer() Method");
         }
     }
     private List<(int Id, string Name)> BusinessTypes = new()
@@ -835,6 +887,8 @@ else
                 }
 
                 await _unitOfWork.SaveAsync();
+                await LoggingService.LogUserAction(UserName: username, Machine: _userService.MachineName, IP_Address: _userService.IpAddress, screen: "Customer", action: $"Customer Created to {Customer.CustName}",
+                additionalInfo: $"CustomerName: {Customer.CustName}");
                 await _JS.ToastrSuccess("Customer Created Successfully");
             }
             else
@@ -844,6 +898,9 @@ else
                 Customer.ModifiedDate = DateTime.Now;
 
                 await _unitOfWork.Customers.UpdateAsync(Customer);
+                await LoggingService.LogUserAction(UserName: username, Machine: _userService.MachineName, IP_Address: _userService.IpAddress, screen: "Customer", action: $"Customer Modified to {Customer.CustName}",
+                additionalInfo: $"CustomerName: {Customer.CustName}");
+
                 await _unitOfWork.SaveAsync();
 
                 await _JS.ToastrSuccess("Customer Updated Successfully");
@@ -857,7 +914,7 @@ else
         catch (Exception ex)
         {
             await _JS.ToastrError("An error occurred while saving the customer.");
-            Console.Error.WriteLine($"UpsertCustomer error: {ex.Message}");
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the Customer UpsertCustomer() Method");
         }
         finally
         {
@@ -868,34 +925,40 @@ else
 
     private async Task OnBusinessTypeChanged(ChangeEventArgs e)
     {
-        if (e?.Value is null) return;
-
-        var value = e.Value.ToString();
-
-        await LoadCustomerTypesForBusinessType(value);
-
-        if (value == "Imports" || value == "Exports")
+        try
         {
-            Customer.GSTNo = "URP";
+            if (e?.Value is null) return;
 
-            var urpState = state.FirstOrDefault(s => s.StateCode == 99);
-            if (urpState != null)
+            var value = e.Value.ToString();
+
+            await LoadCustomerTypesForBusinessType(value);
+
+            if (value == "Imports" || value == "Exports")
             {
-                Customer.StateId = 99;
-                Customer.StateName = urpState.StateName;
-                Customer.PANNo = string.Empty;
+                Customer.GSTNo = "URP";
+
+                var urpState = state.FirstOrDefault(s => s.StateCode == 99);
+                if (urpState != null)
+                {
+                    Customer.StateId = 99;
+                    Customer.StateName = urpState.StateName;
+                    Customer.PANNo = string.Empty;
+                }
             }
+            else
+            {
+                // Optional: Clear values for other types
+                Customer.GSTNo = string.Empty;
+                Customer.PANNo = string.Empty;
+                Customer.StateId = 0;
+            }
+            await Task.CompletedTask;
         }
-        else
+        catch (Exception ex)
         {
-            // Optional: Clear values for other types
-            Customer.GSTNo = string.Empty;
-            Customer.PANNo = string.Empty;
-            Customer.StateId = 0;
+
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the Customer OnBusinessTypeChanged event");
         }
-
-
-        await Task.CompletedTask;
     }
 
 

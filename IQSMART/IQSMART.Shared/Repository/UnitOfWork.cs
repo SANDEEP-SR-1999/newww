@@ -1,5 +1,6 @@
 ﻿using IQSMART.Shared.Data;
 using IQSMART.Shared.Repository.IRepository;
+using IQSMART.Shared.Services;
 using Microsoft.AspNetCore.Identity;
 using System;
 using System.Collections.Generic;
@@ -49,31 +50,31 @@ namespace IQSMART.Shared.Repository
         public IExpenseRepository Expenses { get; private set; }
         public ICurrencyRepository Currencyis { get; private set; }
 
-        public UnitOfWork(ApplicationDbContext db, IPasswordHasher<User> passwordHasher)
+        public UnitOfWork(ApplicationDbContext db, IPasswordHasher<User> passwordHasher, ILoggingService loggingService,CurrentUserService currentUserService)
         {
             _db = db;
-            Users = new UserRepository(db, passwordHasher);
+            Users = new UserRepository(db, passwordHasher, loggingService, currentUserService);
             UserRights = new UserRightsRepository(db);
-            Categories = new CategoryRepository(db);
+            Categories = new CategoryRepository(db, loggingService, currentUserService);
             UOMs = new UOMRepository(db);
             States = new StateRepository(db);
-            Currencyis = new CurrencyRepository(db);
+            Currencyis = new CurrencyRepository(db, loggingService, currentUserService);
             Screens = new ScreenRepository(db);
-            Stores = new StoreRepository(db);
-            RawMaterial = new RawMaterialRepository(db);
-            Factors = new FactorRepository(db);
-            Processes= new ProcessRepository(db);
-            Machines=new MachineRepository(db);  
-            Groupings= new GroupingRepository(db);
-            GroupingSubs = new GroupingSubRepository(db);
-            ItemRepositories = new ItemRepository(db);
+            Stores = new StoreRepository(db, loggingService, currentUserService);
+            RawMaterial = new RawMaterialRepository(db, loggingService, currentUserService);
+            Factors = new FactorRepository(db, loggingService, currentUserService);
+            Processes= new ProcessRepository(db, loggingService, currentUserService);
+            Machines=new MachineRepository(db, loggingService, currentUserService);  
+            Groupings= new GroupingRepository(db, loggingService, currentUserService);
+            GroupingSubs = new GroupingSubRepository(db, loggingService, currentUserService);
+            ItemRepositories = new ItemRepository(db, loggingService, currentUserService);
             HSNMasters = new HSNMasterRepository(db);
-            Customers = new CustomerRepository(db);
-            CustomerIndirects = new CustomerIndirectRepository(db);
-            ContactPersons = new ContactPersonRepository(db);
-            ItemProductAssigns = new ItemProductAssignRepository(db);
+            Customers = new CustomerRepository(db, loggingService, currentUserService);
+            CustomerIndirects = new CustomerIndirectRepository(db, loggingService, currentUserService);
+            ContactPersons = new ContactPersonRepository(db, loggingService, currentUserService);
+            ItemProductAssigns = new ItemProductAssignRepository(db, loggingService, currentUserService);
             ScreenManagements = new ScreenManagementRepository(db);
-            Expenses = new ExpenseRepository(db);   
+            Expenses = new ExpenseRepository(db, loggingService, currentUserService);   
         }
 
         public async Task<int> SaveAsync()

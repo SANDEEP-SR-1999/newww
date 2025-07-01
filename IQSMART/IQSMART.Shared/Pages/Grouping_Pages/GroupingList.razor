@@ -2,6 +2,8 @@
 
 @inherits BaseUserRightsComponent
 
+@inject ILoggingService LoggingService
+@inject CurrentUserService currentUserService
 @inject IUnitOfWork _unitOfWork
 @inject IJSRuntime _JS
 @inject NavigationManager _navigation
@@ -123,92 +125,145 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        await LoadRightsAsync();
+       try
+       {
+            await LoadRightsAsync();
 
-        if (!CanView)
-        {
-            _navigation.NavigateTo("/access-denied");
-            return;
-        }
+            if (!CanView)
+            {
+                _navigation.NavigateTo("/access-denied");
+                return;
+            }
 
-        await loadGroupings();
-        isProcessing = false;
+            await loadGroupings();
+            isProcessing = false;
+       }
+       catch (Exception ex)
+       {
+            
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the OnInitializedAsync() Method for GroupingList");
+       }
     }
 
     private async Task loadGroupings()
     {
-        var allGrouping = await _unitOfWork.Groupings.GetAllAsync();
+        try
+        {
+            var allGrouping = await _unitOfWork.Groupings.GetAllAsync();
 
-        if (string.IsNullOrWhiteSpace(GroupingNameFilter))
-        {
-            Groupings = allGrouping;
+            if (string.IsNullOrWhiteSpace(GroupingNameFilter))
+            {
+                Groupings = allGrouping;
+            }
+            else
+            {
+                string keyword = GroupingNameFilter.Trim().ToLower();
+                Groupings = allGrouping.Where(g =>
+                    (!string.IsNullOrEmpty(g.FRCNo) && g.FRCNo.ToLower().Contains(keyword)) 
+                );
+            }
+
         }
-        else
+        catch (Exception ex)
         {
-            string keyword = GroupingNameFilter.Trim().ToLower();
-            Groupings = allGrouping.Where(g =>
-                (!string.IsNullOrEmpty(g.FRCNo) && g.FRCNo.ToLower().Contains(keyword)) 
-            );
+            
+             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the loadGroupings() Method for GroupingList");
         }
     }
 
-    private void OnSearchChanged(ChangeEventArgs e)
+    private async Task OnSearchChanged(ChangeEventArgs e)
     {
-        GroupingNameFilter = e.Value?.ToString();
-
-        debounceTimer?.Dispose();
-        debounceTimer = new Timer(async _ =>
+        try
         {
-            await InvokeAsync(async () =>
+            GroupingNameFilter = e.Value?.ToString();
+
+            debounceTimer?.Dispose();
+            debounceTimer = new Timer(async _ =>
             {
-                await loadGroupings();
-                StateHasChanged();
-            });
-        }, null, 300, Timeout.Infinite); // 300ms debounce
+                await InvokeAsync(async () =>
+                {
+                    await loadGroupings();
+                    StateHasChanged();
+                });
+            }, null, 300, Timeout.Infinite); // 300ms debounce
+
+        }
+        catch (Exception ex)
+        {
+            
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the OnSearchChanged() event for GroupingList");
+        }
     }
 
     private async Task OnPageSizeChanged(ChangeEventArgs e)
     {
-        if (e.Value is not null)
+        try
         {
-            paginationState.ItemsPerPage = int.Parse((string)e.Value);
-            await loadGroupings();
+            if (e.Value is not null)
+            {
+                paginationState.ItemsPerPage = int.Parse((string)e.Value);
+                await loadGroupings();
+            }
+        }
+        catch (Exception ex)
+        {
+            
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the OnPageSizeChanged() event for GroupingList");
         }
     }
 
     private async Task HandleDelete(int id)
     {
-        DeleteGroupingId = id;
+       try
+       {
+            DeleteGroupingId = id;
 
-        var group = await _unitOfWork.Groupings.GetAsync(DeleteGroupingId);
+            var group = await _unitOfWork.Groupings.GetAsync(DeleteGroupingId);
        
-        await _JS.InvokeVoidAsync("ShowConfirmationModal");
+            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+       }
+       catch (Exception ex)
+       {
+            
+             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the confirmDelete_Click() Method for GroupingList");
+       }
     }
 
     private async Task confirmDelete_Click(bool isConfirmed)
     {
-        await _JS.InvokeVoidAsync("HideConfirmationModal");
+       try
+       {
+            await _JS.InvokeVoidAsync("HideConfirmationModal");
 
-        if (isConfirmed && DeleteGroupingId != 0)
-        {
-            isProcessing = true;
-
-            var deleted = await _unitOfWork.Groupings.DeleteAsync(DeleteGroupingId);
-            if (deleted)
+            if (isConfirmed && DeleteGroupingId != 0)
             {
-                await _unitOfWork.SaveAsync();
-                await _JS.ToastrSuccess("Grouping deleted successfully.");
-            }
-            else
-            {
-                await _JS.ToastrError("Error encountered while deleting Grouping.");
+                isProcessing = true;
+                var grp=await _unitOfWork.Groupings.GetAsync(DeleteGroupingId);
+                await LoggingService.LogUserAction(UserName: await currentUserService.GetUsernameAsync(), Machine: currentUserService.MachineName, IP_Address: currentUserService.IpAddress,
+                screen: "GroupingList", action: $"User Deleted a GroupingId. {grp.ID}",
+                additionalInfo: $"GroupingId: {grp.ID}");
+                var deleted = await _unitOfWork.Groupings.DeleteAsync(DeleteGroupingId);
+                if (deleted)
+                {
+                    await _unitOfWork.SaveAsync();
+                    await _JS.ToastrSuccess("Grouping deleted successfully.");
+                }
+                else
+                {
+                    await _JS.ToastrError("Error encountered while deleting Grouping.");
+                }
+
+                await loadGroupings();
+                isProcessing = false;
             }
 
-            await loadGroupings();
-            isProcessing = false;
-        }
-
-        DeleteGroupingId = 0;
+            DeleteGroupingId = 0;
+       }
+       catch (Exception ex)
+       {
+            
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the confirmDelete_Click() Method for GroupingList");
+       }
     }
 
     public void Dispose()

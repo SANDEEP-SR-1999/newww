@@ -1,37 +1,85 @@
 ﻿using IQSMART.Shared.Data;
 using IQSMART.Shared.Repository.IRepository;
+using IQSMART.Shared.Services;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
 
 namespace IQSMART.Shared.Repository
 {
     public class ExpenseRepository : Repository<Expense>, IExpenseRepository
     {
         private readonly ApplicationDbContext _db;
+        private readonly ILoggingService _loggingService;
+        private readonly CurrentUserService _currentUserService;
 
-        public ExpenseRepository(ApplicationDbContext db) : base(db)
+        public ExpenseRepository(ApplicationDbContext db, ILoggingService loggingService, CurrentUserService currentUserService)
+            : base(db)
         {
             _db = db;
+            _loggingService = loggingService;
+            _currentUserService = currentUserService;
         }
+
         public override async Task<Expense> UpdateAsync(Expense obj)
         {
-            var existing = await _db.Expense.FirstOrDefaultAsync(c => c.ExpenseCode == obj.ExpenseCode);
-            if (existing != null)
+            try
             {
-                existing.ExpenseCode = obj.ExpenseCode;
-                existing.ExpenseName = obj.ExpenseName;
-                existing.ExpenseDesc = obj.ExpenseDesc;
-                existing.IsDirect= obj.IsDirect;
-                existing.ModifiedBy = obj.ModifiedBy;
-                existing.ModifiedDate = DateTime.Now;
+                var existing = await _db.Expense
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(c => c.ExpenseCode == obj.ExpenseCode);
+
+                if (existing == null)
+                    return new Expense();
+
+                var changes = new StringBuilder();
+
+                void LogIfChanged<T>(string propName, T? oldVal, T? newVal)
+                {
+                    if (!EqualityComparer<T>.Default.Equals(oldVal, newVal))
+                    {
+                        changes.AppendLine($"{propName}: '{oldVal}' → '{newVal}'");
+                    }
+                }
+
+                LogIfChanged(nameof(existing.ExpenseCode), existing.ExpenseCode, obj.ExpenseCode);
+                LogIfChanged(nameof(existing.ExpenseName), existing.ExpenseName, obj.ExpenseName);
+                LogIfChanged(nameof(existing.ExpenseDesc), existing.ExpenseDesc, obj.ExpenseDesc);
+                LogIfChanged(nameof(existing.IsDirect), existing.IsDirect, obj.IsDirect);
+
+                if (changes.Length == 0)
+                    return existing;
+
+                var tracked = await _db.Expense.FirstOrDefaultAsync(c => c.ExpenseCode == obj.ExpenseCode);
+                if (tracked != null)
+                {
+                    tracked.ExpenseCode = obj.ExpenseCode;
+                    tracked.ExpenseName = obj.ExpenseName;
+                    tracked.ExpenseDesc = obj.ExpenseDesc;
+                    tracked.IsDirect = obj.IsDirect;
+                    tracked.ModifiedBy = obj.ModifiedBy;
+                    tracked.ModifiedDate = DateTime.Now;
+
+                    await _db.SaveChangesAsync();
+
+                    await _loggingService.LogUserAction(
+                        UserName: await _currentUserService.GetUsernameAsync(),
+                        Machine: _currentUserService.MachineName,
+                        IP_Address: _currentUserService.IpAddress,
+                        screen: "Expense Master",
+                        action: "Expense updated",
+                        additionalInfo: changes.ToString()
+                    );
+
+                    return tracked;
+                }
+
                 return existing;
             }
-
-            return new Expense();
+            catch (Exception ex)
+            {
+                await _loggingService.LogDeveloperError(ex, "Error in ExpenseRepository.UpdateAsync");
+                return new Expense();
+            }
         }
     }
 }

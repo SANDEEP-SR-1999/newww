@@ -100,7 +100,7 @@ namespace IQSMART.Shared.Data
         public int CurrId { get; set; }
 
         [ForeignKey("CurrId")]
-        public Currency Currid { get; set; }
+        public Currency Currency { get; set; }
 
         [StringLength(500)]
         public string? BankDetails { get; set; }

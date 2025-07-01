@@ -3,6 +3,9 @@
 
 @inherits BaseUserRightsComponent
 
+@inject ILoggingService LoggingService
+
+@inject CurrentUserService CurrentUserService
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
 @inject IJSRuntime _JS
@@ -102,18 +105,27 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        await LoadRightsAsync(); // sets CanView, CanCreate, etc.
-
-        if (!CanView)
+        try
         {
-            _navigationManager.NavigateTo("/access-denied");
-            return;
+            await LoadRightsAsync(); // sets CanView, CanCreate, etc.
+
+            if (!CanView)
+            {
+                _navigationManager.NavigateTo("/access-denied");
+                return;
+            }
+
+            await GetCurrentUser();
+            await LoadCategory();
+
+            isProcessing = false;
         }
-
-        await GetCurrentUser();
-        await LoadCategory();
-
-        isProcessing = false;
+        catch (Exception ex)
+        {
+            isProcessing = false;
+            await LoggingService.LogDeveloperError(ex, "Error initializing CategoryUpsert page.");
+            await _JS.ToastrError("An error occurred while loading the page. Please try again later.");
+        }
     }
 
     private async Task GetCurrentUser()
@@ -127,68 +139,91 @@ else
                 currentUser = user.Identity.Name;
             }
         }
-        catch
+        catch (Exception ex)
         {
             currentUser = "";
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the Category GetCurrentUser() Method");
         }
     }
 
     private async Task LoadCategory()
     {
-        if (CategoryCode > 0)
+        try
         {
-            var existing = await _unitOfWork.Categories.GetAsync(CategoryCode.Value);
-            if (existing != null)
+            if (CategoryCode > 0)
             {
-                Category = existing;
+                var existing = await _unitOfWork.Categories.GetAsync(CategoryCode.Value);
+                if (existing != null)
+                {
+                    Category = existing;
+                }
             }
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "An error occurred while loading the category.");
+            await _JS.ToastrError("An error occurred while loading the category. Please try again later.");
         }
     }
 
     private async Task UpsertCategory()
     {
-        isProcessing = true;
-
-        if (Category.IsSystemDefined)
+        try
         {
-            await _JS.ToastrWarning("You cannot modify a system-defined category.");
+            isProcessing = true;
+
+            if (Category.IsSystemDefined)
+            {
+                await _JS.ToastrWarning("You cannot modify a system-defined category.");
+                isProcessing = false;
+                return;
+            }
+
+            bool isDuplicate = await _unitOfWork.Categories.ExistsByNameAsync("CategoryName", Category.CategoryName?.Trim(), "CategoryCode", Category.CategoryCode == 0 ? null : Category.CategoryCode);
+            if (isDuplicate)
+            {
+                await _JS.ToastrError("Category name already exists.");
+                await LoggingService.LogUserAction(UserName: await CurrentUserService.GetUsernameAsync(), Machine: CurrentUserService.MachineName, IP_Address: CurrentUserService.IpAddress,
+                screen: "Category", action: $"User attempted to modify this category. {Category.CategoryName}",
+                additionalInfo: $"CategoryName: {Category.CategoryName}");
+                isProcessing = false;
+                return;
+            }
+
+            var now = DateTime.Now;
+
+            Category.CategoryName = Category.CategoryName?.Trim();
+            Category.CategoryDesc = Category.CategoryDesc?.Trim();
+
+            if (Category.CategoryCode == 0)
+            {
+                Category.CreatedBy = currentUser;
+                Category.CreatedDate = now;
+
+                await _unitOfWork.Categories.CreateAsync(Category);
+                await _unitOfWork.SaveAsync();
+                await LoggingService.LogUserAction(UserName: await CurrentUserService.GetUsernameAsync(), Machine: CurrentUserService.MachineName, IP_Address: CurrentUserService.IpAddress,
+                screen: "Category", action: $"User has created a new category. {Category.CategoryName}",
+                additionalInfo: $"CategoryName: {Category.CategoryName}");
+            }
+            else
+            {
+                Category.ModifiedBy = currentUser;
+                Category.ModifiedDate = now;
+
+                await _unitOfWork.Categories.UpdateAsync(Category);
+                await _unitOfWork.SaveAsync();
+                await _JS.ToastrSuccess("Category Updated Successfully");
+            }
+
             isProcessing = false;
-            return;
+            _navigationManager.NavigateTo("/category");
         }
-
-        bool isDuplicate = await _unitOfWork.Categories.ExistsByNameAsync("CategoryName", Category.CategoryName?.Trim(), "CategoryCode",Category.CategoryCode == 0 ? null : Category.CategoryCode);
-        if (isDuplicate)
+        catch (Exception ex)
         {
-            await _JS.ToastrError("Category name already exists.");
             isProcessing = false;
-            return;
+            await LoggingService.LogDeveloperError(ex, "An error occurred while upserting the category.");
+            await _JS.ToastrError("An error occurred while saving the category. Please try again later.");
         }
-
-        var now = DateTime.Now;
-
-        Category.CategoryName = Category.CategoryName?.Trim();
-        Category.CategoryDesc = Category.CategoryDesc?.Trim();
-
-        if (Category.CategoryCode == 0)
-        {
-            Category.CreatedBy = currentUser;
-            Category.CreatedDate = now;
-
-            await _unitOfWork.Categories.CreateAsync(Category);
-            await _unitOfWork.SaveAsync();
-            await _JS.ToastrSuccess("Category Created Successfully");
-        }
-        else
-        {
-            Category.ModifiedBy = currentUser;
-            Category.ModifiedDate = now;
-
-            await _unitOfWork.Categories.UpdateAsync(Category);
-            await _unitOfWork.SaveAsync();
-            await _JS.ToastrSuccess("Category Updated Successfully");
-        }
-
-        isProcessing = false;
-        _navigationManager.NavigateTo("/category");
     }
 }

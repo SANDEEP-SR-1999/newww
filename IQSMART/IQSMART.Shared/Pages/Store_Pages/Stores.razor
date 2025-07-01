@@ -2,6 +2,8 @@
 
 @inherits BaseUserRightsComponent
 
+@inject CurrentUserService currentUserService
+@inject ILoggingService LoggingService
 @inject IUnitOfWork _unitOfWork
 @inject IJSRuntime _JS
 @inject NavigationManager _navigation
@@ -125,99 +127,153 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        await LoadRightsAsync();
+       try
+       {
+            await LoadRightsAsync();
 
-        if (!CanView)
-        {
-            _navigation.NavigateTo("/access-denied");
-            return;
-        }
+            if (!CanView)
+            {
+                _navigation.NavigateTo("/access-denied");
+                return;
+            }
 
-        await loadStores();
-        isProcessing = false;
+            await loadStores();
+            isProcessing = false;
+       }
+       catch (Exception ex)
+       {
+            
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the OnInitializedAsync() method for Stores");
+       }
     }
 
     private async Task loadStores()
     {
-        var allStores = await _unitOfWork.Stores.GetAllAsync();
+        try
+        {
+            var allStores = await _unitOfWork.Stores.GetAllAsync();
 
-        if (string.IsNullOrWhiteSpace(storeNameFilter))
-        {
-            stores = allStores;
+            if (string.IsNullOrWhiteSpace(storeNameFilter))
+            {
+                stores = allStores;
+            }
+            else
+            {
+                string keyword = storeNameFilter.Trim().ToLower();
+                stores = allStores.Where(s =>
+                    (!string.IsNullOrEmpty(s.StoreName) && s.StoreName.ToLower().Contains(keyword)) ||
+                    (!string.IsNullOrEmpty(s.StoreDesc) && s.StoreDesc.ToLower().Contains(keyword))
+                );
+            }
         }
-        else
+        catch (Exception ex)
         {
-            string keyword = storeNameFilter.Trim().ToLower();
-            stores = allStores.Where(s =>
-                (!string.IsNullOrEmpty(s.StoreName) && s.StoreName.ToLower().Contains(keyword)) ||
-                (!string.IsNullOrEmpty(s.StoreDesc) && s.StoreDesc.ToLower().Contains(keyword))
-            );
+            
+           await LoggingService.LogDeveloperError(ex, "An error occurred while handling the loadStores() method for Stores");
         }
     }
 
-    private void OnSearchChanged(ChangeEventArgs e)
+    private async Task OnSearchChanged(ChangeEventArgs e)
     {
-        storeNameFilter = e.Value?.ToString();
-
-        debounceTimer?.Dispose();
-        debounceTimer = new Timer(async _ =>
+        try
         {
-            await InvokeAsync(async () =>
+            storeNameFilter = e.Value?.ToString();
+
+            debounceTimer?.Dispose();
+            debounceTimer = new Timer(async _ =>
             {
-                await loadStores();
-                StateHasChanged();
-            });
-        }, null, 300, Timeout.Infinite); // 300ms debounce
+                await InvokeAsync(async () =>
+                {
+                    await loadStores();
+                    StateHasChanged();
+                });
+            }, null, 300, Timeout.Infinite); // 300ms debounce
+        }
+        catch (Exception ex)
+        {
+            
+             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the OnSearchChanged() event for Stores");
+        }
     }
 
     private async Task OnPageSizeChanged(ChangeEventArgs e)
     {
-        if (e.Value is not null)
+        try
         {
-            paginationState.ItemsPerPage = int.Parse((string)e.Value);
-            await loadStores();
+            if (e.Value is not null)
+            {
+                paginationState.ItemsPerPage = int.Parse((string)e.Value);
+                await loadStores();
+            }
+        }
+        catch (Exception ex)
+        {
+           await LoggingService.LogDeveloperError(ex, "An error occurred while handling the OnPageSizeChanged() event for Stores");
         }
     }
 
     private async Task HandleDelete(int id)
     {
-        DeleteStoreID = id;
-
-        var category = await _unitOfWork.Categories.GetAsync(DeleteStoreID);
-        if (category != null && category.IsSystemDefined)
+        try
         {
-            await _JS.ToastrWarning("You cannot delete a system-defined Store.");
-            DeleteStoreID = 0;
-            return;
-        }
+            DeleteStoreID = id;
 
-        await _JS.InvokeVoidAsync("ShowConfirmationModal");
+            var stores = await _unitOfWork.Stores.GetAsync(DeleteStoreID);
+            if (stores != null && stores.IsSystemDefined)
+            {
+                await _JS.ToastrWarning("You cannot delete a system-defined Store.");
+                await LoggingService.LogUserAction(UserName: await currentUserService.GetUsernameAsync(), Machine: currentUserService.MachineName, IP_Address: currentUserService.IpAddress, 
+                screen: "Stores", action: $"User tried to delete a system-defined Store. {stores.StoreName}",
+                additionalInfo: $"StoreName: {stores.StoreName}");
+                DeleteStoreID = 0;
+                return;
+            }
+
+            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+        }
+        catch (Exception ex)
+        {
+            
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the HandleDelete() method for Stores");
+        }
     }
 
     private async Task confirmDelete_Click(bool isConfirmed)
     {
-        await _JS.InvokeVoidAsync("HideConfirmationModal");
-
-        if (isConfirmed && DeleteStoreID != 0)
+        try
         {
-            isProcessing = true;
+            await _JS.InvokeVoidAsync("HideConfirmationModal");
 
-            var deleted = await _unitOfWork.Stores.DeleteAsync(DeleteStoreID);
-            if (deleted)
+            if (isConfirmed && DeleteStoreID != 0)
             {
-                await _unitOfWork.SaveAsync();
-                await _JS.ToastrSuccess("Store deleted successfully.");
-            }
-            else
-            {
-                await _JS.ToastrError("Error encountered while deleting store.");
+                isProcessing = true;
+                var store=await _unitOfWork.Stores.GetAsync(DeleteStoreID);
+              
+
+                var deleted = await _unitOfWork.Stores.DeleteAsync(DeleteStoreID);
+                if (deleted)
+                {   await LoggingService.LogUserAction(UserName: await currentUserService.GetUsernameAsync(), Machine: currentUserService.MachineName, IP_Address: currentUserService.IpAddress, 
+                    screen: "Stores", action: $"User deleted a store. {store.StoreName}",
+                    additionalInfo: $"StoreName: {store.StoreName}");
+                    await _unitOfWork.SaveAsync();
+                    await _JS.ToastrSuccess("Store deleted successfully.");
+                }
+                else
+                {
+                    await _JS.ToastrError("Error encountered while deleting store.");
+                }
+
+                await loadStores();
+                isProcessing = false;
             }
 
-            await loadStores();
-            isProcessing = false;
+            DeleteStoreID = 0;
         }
-
-        DeleteStoreID = 0;
+        catch (Exception ex)
+        {
+            
+             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the confirmDelete_Click() method for Stores");
+        }
     }
 
     public void Dispose()

@@ -3,6 +3,8 @@
 
 @inherits BaseUserRightsComponent
 
+@inject CurrentUserService currentUserService
+@inject ILoggingService LoggingService
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
 @inject IJSRuntime _JS
@@ -187,16 +189,28 @@ else
 
     private async Task RemoveSub(GroupingSub sub)
     {
-        int totalWithFactor = groupingSubs.Count(x => x.Factors != null && x.Factors > 0);
-
-        if ((sub.Factors != null && sub.Factors > 0) && totalWithFactor <= 1)
+        try
         {
-            await _JS.ToastrError("Cannot remove. At least one entry with a Factor must remain.");
-            return;
-        }
+            int totalWithFactor = groupingSubs.Count(x => x.Factors != null && x.Factors > 0);
 
-        groupingSubs.Remove(sub);
-        RenumberSubSlNos(); // Reorder SlNo
+            if ((sub.Factors != null && sub.Factors > 0) && totalWithFactor <= 1)
+            {
+                await _JS.ToastrError("Cannot remove. At least one entry with a Factor must remain.");
+                await LoggingService.LogUserAction(UserName: await currentUserService.GetUsernameAsync(), Machine: currentUserService.MachineName, IP_Address: currentUserService.IpAddress, 
+                screen: "Grouping", action: $"User tried remove At least one entry with a Factor must remain.",
+                additionalInfo: $"");
+                return;
+            }
+
+            groupingSubs.Remove(sub);
+            RenumberSubSlNos(); // Reorder SlNo
+
+        }
+        catch (Exception ex)
+        {
+
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the RemoveSub() method for Grouping");
+        }
     }
 
     private void RenumberSubSlNos()
@@ -210,51 +224,84 @@ else
 
     private async Task ShowConfirmationModal()
     {
-        if (groupingSubs.Count > 0)
+        try
         {
-            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+            if (groupingSubs.Count > 0)
+            {
+                await _JS.InvokeVoidAsync("ShowConfirmationModal");
+            }
+            else
+            {
+                await _JS.ToastrError("Please allocate the process to the respected factor.");
+            }
         }
-        else
+        catch (Exception ex)
         {
-            await _JS.ToastrError("Please allocate the process to the respected factor.");
+
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the ShowConfirmationModal() method for Grouping");
         }
     }
 
 
     protected override async Task OnInitializedAsync()
     {
-        await LoadRightsAsync();
-        if (!CanView)
+        try
         {
-            _navigationManager.NavigateTo("/access-denied");
-            return;
+            await LoadRightsAsync();
+            if (!CanView)
+            {
+                _navigationManager.NavigateTo("/access-denied");
+                return;
+            }
+
+            await GetCurrentUser();
+            await LoadProcesses();
+            await LoadFactors();
+
+            if (Id > 0)
+                await LoadGrouping();
+            else
+                await GenerateFRCNoAsync();
+
+            isProcessing = false;
         }
+        catch (Exception ex)
+        {
 
-        await GetCurrentUser();
-        await LoadProcesses();
-        await LoadFactors();
-
-        if (Id > 0)
-            await LoadGrouping();
-        else
-            await GenerateFRCNoAsync();
-
-        isProcessing = false;
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the OnInitializedAsync() method for Grouping");
+        }
     }
 
     private async Task GenerateFRCNoAsync()
     {
-        (string prefix, string frcNo) = await _unitOfWork.Groupings.GetInitialPrefixAndFRCNoAsync();
-        grouping.Prefix = prefix;
-        grouping.FRCNo = frcNo;
+        try
+        {
+            (string prefix, string frcNo) = await _unitOfWork.Groupings.GetInitialPrefixAndFRCNoAsync();
+            grouping.Prefix = prefix;
+            grouping.FRCNo = frcNo;
+
+        }
+        catch (Exception ex)
+        {
+
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the GenerateFRCNoAsync() method for Grouping");
+        }
     }
 
 
     private async Task GetCurrentUser()
     {
-        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
-        var user = authState.User;
-        currentUser = user.Identity?.Name ?? "Unknown";
+        try
+        {
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+            currentUser = user.Identity?.Name ?? "Unknown";
+        }
+        catch (Exception ex)
+        {
+
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the GetCurrentUser() method for Grouping");
+        }
     }
 
     private async Task LoadProcesses() => process = (await _unitOfWork.Processes.GetAllAsync())?.ToList() ?? new();
@@ -262,8 +309,16 @@ else
 
     private async Task LoadGrouping()
     {
-        grouping = await _unitOfWork.Groupings.GetAsync(Id.Value) ?? new();
-        groupingSubs = (await _unitOfWork.GroupingSubs.FindAsync(x => x.GroupingId == Id))?.ToList() ?? new();
+        try
+        {
+            grouping = await _unitOfWork.Groupings.GetAsync(Id.Value) ?? new();
+            groupingSubs = (await _unitOfWork.GroupingSubs.FindAsync(x => x.GroupingId == Id))?.ToList() ?? new();
+        }
+        catch (Exception ex)
+        {
+
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the LoadGrouping() method for Grouping");
+        }
     }
 
     private async Task UpsertGrouping()
@@ -284,6 +339,9 @@ else
             if (isDuplicate)
             {
                 await _JS.ToastrError("An entry already exists with the same FRC No. Try another.");
+                await LoggingService.LogUserAction(UserName: await currentUserService.GetUsernameAsync(), Machine: currentUserService.MachineName, IP_Address: currentUserService.IpAddress, 
+                screen: "Grouping", action: $"User tried to an enter already exists with the same FRC No.",
+                additionalInfo: $"");
                 return;
             }
 
@@ -295,6 +353,9 @@ else
                 grouping.CreatedDate = now;
                 await _unitOfWork.Groupings.CreateAsync(grouping);
                 await _unitOfWork.SaveAsync(); // Needed to get generated ID
+                await LoggingService.LogUserAction(UserName: await currentUserService.GetUsernameAsync(), Machine: currentUserService.MachineName, IP_Address: currentUserService.IpAddress,
+                screen: "Grouping", action: $"User created a new grouping",
+                additionalInfo: $"");
             }
             else
             {
@@ -304,12 +365,15 @@ else
 
                 // Delete old sub records
                 var oldSubs = await _unitOfWork.GroupingSubs.FindAsync(s => s.GroupingId == grouping.ID);
+                await LoggingService.LogUserAction(UserName: await currentUserService.GetUsernameAsync(), Machine: currentUserService.MachineName, IP_Address: currentUserService.IpAddress,
+                screen: "Grouping", action: $"User Deleted a  grouping",
+                additionalInfo: $"Grouping: ");
                 foreach (var oldSub in oldSubs)
                 {
                     await _unitOfWork.GroupingSubs.DeleteAsync(oldSub.ID);
                 }
 
-                await _unitOfWork.SaveAsync(); 
+                await _unitOfWork.SaveAsync();
             }
 
             var validFactorExists = await _unitOfWork.Factors
@@ -324,7 +388,7 @@ else
             int sl = 1;
             foreach (var sub in groupingSubs)
             {
-                sub.ID = 0; // Prevent identity insert error
+                sub.ID = 0;
                 sub.GroupingId = grouping.ID;
                 sub.SlNo = sl++;
                 await _unitOfWork.GroupingSubs.CreateAsync(sub);
@@ -337,8 +401,9 @@ else
         }
         catch (Exception ex)
         {
-            Console.WriteLine(ex);
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the UpsertGrouping() method for Grouping");
             await _JS.ToastrError("Error while saving the record.");
+
         }
         finally
         {
@@ -350,68 +415,108 @@ else
 
     private async Task AddSubAsync()
     {
-        bool isFirstEntry = groupingSubs.Count == 0;
-
-        // First entry must have both Factor and Process
-        if (isFirstEntry && (currentSub.Factors == 0 || currentSub.Factors is null))
+        try
         {
-            await _JS.ToastrInfo("Please select both Factor and Process for the first entry.");
-            return;
-        }
+            bool isFirstEntry = groupingSubs.Count == 0;
 
-        if ((currentSub.Processid == 0 || currentSub.Processid is null) && (currentSub.Factors == 0 || currentSub.Factors is null))
-        {
-            await _JS.ToastrInfo("Please select a process.");
-            return;
-        }
-
-        if (currentSub.Factors > 0)
-        {
-            bool factorExists = groupingSubs.Any(sub => sub.Factors == currentSub.Factors);
-            if (factorExists)
+            // First entry must have both Factor and Process
+            if (isFirstEntry && (currentSub.Factors == 0 || currentSub.Factors is null))
             {
-                await _JS.ToastrInfo("This Factor is already added.");
+                await _JS.ToastrInfo("Please select both Factor and Process for the first entry.");
                 return;
             }
-            else if (currentSub.Processid == 0 || currentSub.Processid is null)
+
+            if ((currentSub.Processid == 0 || currentSub.Processid is null) && (currentSub.Factors == 0 || currentSub.Factors is null))
             {
                 await _JS.ToastrInfo("Please select a process.");
                 return;
             }
-        }
 
-        if (currentSub.Processid > 0)
-        {
-            bool processExists = groupingSubs.Any(sub => sub.Processid == currentSub.Processid);
-            if (processExists)
+            if (currentSub.Factors > 0)
             {
-                await _JS.ToastrInfo("This Process is already added.");
-                return;
+                bool factorExists = groupingSubs.Any(sub => sub.Factors == currentSub.Factors);
+                if (factorExists)
+                {
+                    await _JS.ToastrInfo("This Factor is already added.");
+                    return;
+                }
+                else if (currentSub.Processid == 0 || currentSub.Processid is null)
+                {
+                    await _JS.ToastrInfo("Please select a process.");
+                    return;
+                }
             }
+
+            if (currentSub.Processid > 0)
+            {
+
+                bool processExists = groupingSubs.Any(sub => sub.Processid == currentSub.Processid);
+                if (processExists)
+                {
+                    await _JS.ToastrInfo("This Process is already added.");
+                    return;
+                }
+            }
+
+            groupingSubs.Add(new GroupingSub
+            {
+                Factors = currentSub.Factors,
+                Processid = currentSub.Processid
+            });
+
+            RenumberSubSlNos();
+            currentSub = new();
         }
-
-        groupingSubs.Add(new GroupingSub
+        catch (Exception ex)
         {
-            Factors = currentSub.Factors,
-            Processid = currentSub.Processid
-        });
 
-        RenumberSubSlNos();
-        currentSub = new();
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the AddSubAsync() method for Grouping");
+        }
     }
 
-
-    private int GetNextSlNo()
+    private async Task<int> GetNextSlNo()
     {
-        var existingSlNos = groupingSubs.Select(s => s.SlNo).OrderBy(s => s).ToList();
-        int nextSlNo = 1;
-        foreach (var sl in existingSlNos)
+        try
         {
-            if (sl == nextSlNo)
-                nextSlNo++;
-            else
-                break;
+            var existingSlNos = groupingSubs.Select(s => s.SlNo).OrderBy(s => s).ToList();
+            int nextSlNo = 1;
+            foreach (var sl in existingSlNos)
+            {
+                if (sl == nextSlNo)
+                    nextSlNo++;
+                else
+                    break;
+            }
+            return nextSlNo;
         }
-        return nextSlNo;
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the GetNextSlNo() method for Grouping");
+            return 1; // or some default/fallback value
+        }
     }
+
+    // private async Task int GetNextSlNo()
+    // {
+    //     try
+    //     {
+    //         var existingSlNos = groupingSubs.Select(s => s.SlNo).OrderBy(s => s).ToList();
+    //         int nextSlNo = 1;
+    //         foreach (var sl in existingSlNos)
+    //         {
+    //             if (sl == nextSlNo)
+    //                 nextSlNo++;
+    //             else
+    //                 break;
+    //         }
+    //         return nextSlNo;
+
+    //     }
+    //     catch (Exception ex)
+    //     {
+
+
+    //         await LoggingService.LogDeveloperError(ex, "An error occurred while handling the OnPageSizeChanged() event for Stores");
+    //     }
+    // }
 }

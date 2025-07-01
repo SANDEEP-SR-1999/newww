@@ -2,7 +2,7 @@
 @page "/rawMaterial/update/{RmId:int}"
 
 @inherits BaseUserRightsComponent
-
+@inject ILoggingService LoggingService
 @inject CurrentUserService _userService
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
@@ -63,9 +63,9 @@ else
                             <div class="col-12">
                                 <div class="form-floating">
                                     <InputNumber @bind-Value="rawMaterial.Density"
-                                               id="Density"
-                                               class="form-control"
-                                               placeholder="Density" />
+                                                 id="Density"
+                                                 class="form-control"
+                                                 placeholder="Density" />
                                     <label for="Density">Density (g/cm3)</label>
                                 </div>
                                 <ValidationMessage For="@(() => rawMaterial.Density)" />
@@ -105,16 +105,24 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        await LoadRightsAsync(); // sets CanView, CanCreate, etc.
-
-        if (!CanView)
+        try
         {
-            _navigationManager.NavigateTo("/access-denied");
-            return;
-        }
+            await LoadRightsAsync(); // sets CanView, CanCreate, etc.
 
-        await LoadRm();
-        isProcessing = false;
+            if (!CanView)
+            {
+                _navigationManager.NavigateTo("/access-denied");
+                return;
+            }
+
+            await LoadRm();
+            isProcessing = false;
+        }
+        catch (Exception ex)
+        {
+
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the OnInitializedAsync() Method for RawMaterial");
+        }
     }
 
     private void OnRawMaterialChanged(ChangeEventArgs e)
@@ -124,49 +132,74 @@ else
 
     private async Task LoadRm()
     {
-        if (RmId > 0)
+        try
         {
-            var existing = await _unitOfWork.RawMaterial.GetAsync(RmId.Value);
-            if (existing != null)
+            if (RmId > 0)
             {
-                rawMaterial = existing;
+                var existing = await _unitOfWork.RawMaterial.GetAsync(RmId.Value);
+                if (existing != null)
+                {
+                    rawMaterial = existing;
+                }
             }
+        }
+        catch (Exception ex)
+        {
+
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the LoadRm() Method for RawMaterial");
         }
     }
     private async Task UpsertRawMaterial()
     {
-        isProcessing = true;
-
-        // Check if a category with the same name already exists
-        bool isDuplicate = await _unitOfWork.RawMaterial
-            .ExistsByNameAsync("Materials", rawMaterial.Materials, "RmId", rawMaterial.RMId == 0 ? null : rawMaterial.RMId);
-
-        if (isDuplicate)
+        try
         {
-            await _JS.ToastrError("Raw-Material name already exists.");
+            isProcessing = true;
+
+            // Check if a category with the same name already exists
+            bool isDuplicate = await _unitOfWork.RawMaterial
+                .ExistsByNameAsync("Materials", rawMaterial.Materials, "RmId", rawMaterial.RMId == 0 ? null : rawMaterial.RMId);
+
+            if (isDuplicate)
+            {
+                await _JS.ToastrError("Raw-Material name already exists.");
+                await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress, 
+                screen: "RawMaterial", action: $"User tried to create duplicate RawMaterial. {rawMaterial.Materials}",
+                additionalInfo: $"RAWMaterialName: {rawMaterial.Materials}");
+                isProcessing = false;
+                return;
+            }
+            if (rawMaterial.RMId == 0)
+            {
+                rawMaterial.CreatedBy = await _userService.GetUsernameAsync();
+                rawMaterial.CreatedDate = DateTime.Now;
+                await _unitOfWork.RawMaterial.CreateAsync(rawMaterial);
+                await _unitOfWork.SaveAsync();
+                await _JS.ToastrSuccess("RawMaterial Created Successfully");
+                await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress, 
+                screen: "RawMaterial", action: $"User create a  RawMaterial. {rawMaterial.Materials}",
+                additionalInfo: $"RAWMaterialName: {rawMaterial.Materials}");
+            }
+            else
+            {
+                rawMaterial.ModifiedBy = await _userService.GetUsernameAsync();
+                rawMaterial.ModifiedDate = DateTime.Now;
+
+                await _unitOfWork.RawMaterial.UpdateAsync(rawMaterial);
+                await _unitOfWork.SaveAsync();
+                await _JS.ToastrSuccess("RawMaterial Updated Successfully");
+                await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress,
+                screen: "RawMaterial", action: $"User Modified and existing RawMaterial. {rawMaterial.Materials}",
+                additionalInfo: $"RAWMaterialName: {rawMaterial.Materials}");
+            }
+
             isProcessing = false;
-            return;
+            _navigationManager.NavigateTo("/rawMaterialList");
         }
-        if (rawMaterial.RMId == 0)
+        catch (Exception ex)
         {
-            rawMaterial.CreatedBy = await _userService.GetUsernameAsync();
-            rawMaterial.CreatedDate = DateTime.Now;
-            await _unitOfWork.RawMaterial.CreateAsync(rawMaterial);
-            await _unitOfWork.SaveAsync();
-            await _JS.ToastrSuccess("RawMaterial Created Successfully");
-        }
-        else
-        {
-            rawMaterial.ModifiedBy = await _userService.GetUsernameAsync();
-            rawMaterial.ModifiedDate = DateTime.Now;
 
-            await _unitOfWork.RawMaterial.UpdateAsync(rawMaterial);
-            await _unitOfWork.SaveAsync();
-            await _JS.ToastrSuccess("RawMaterial Updated Successfully");
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the UpsertRawMaterial() Method for RawMaterial");
         }
-
-        isProcessing = false;
-        _navigationManager.NavigateTo("/rawMaterialList");
     }
 }
 

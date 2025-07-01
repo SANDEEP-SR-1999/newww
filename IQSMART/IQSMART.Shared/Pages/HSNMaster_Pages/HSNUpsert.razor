@@ -4,6 +4,8 @@
 
 @inherits BaseUserRightsComponent
 
+@inject CurrentUserService currentUserService
+@inject ILoggingService LoggingService
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
 @inject IJSRuntime _JS
@@ -146,17 +148,25 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        await LoadRightsAsync();
-
-        if (!CanView)
+        try
         {
-            _navigationManager.NavigateTo("/access-denied");
-            return;
-        }
+            await LoadRightsAsync();
 
-        await GetCurrentUser();
-        await LoadHSNMaster();
-        isProcessing = false;
+            if (!CanView)
+            {
+                _navigationManager.NavigateTo("/access-denied");
+                return;
+            }
+
+            await GetCurrentUser();
+            await LoadHSNMaster();
+            isProcessing = false;
+        }
+        catch (Exception ex)
+        {
+
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the OnInitializedAsync() Method for HSNUpsert");
+        }
     }
 
     private async Task GetCurrentUser()
@@ -167,43 +177,69 @@ else
 
     private async Task LoadHSNMaster()
     {
-        if (Slno.HasValue && Slno.Value > 0)
+        try
         {
-            var existing = await _unitOfWork.HSNMasters.GetAsync(Slno.Value);
-            if (existing != null)
+            if (Slno.HasValue && Slno.Value > 0)
             {
-                HSNMaster = existing;
+                var existing = await _unitOfWork.HSNMasters.GetAsync(Slno.Value);
+                if (existing != null)
+                {
+                    HSNMaster = existing;
+                }
             }
+        }
+        catch (Exception ex)
+        {
+
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the LoadHSNMaster() Method for HSNUpsert");
         }
     }
 
     private async Task UpsertHSN()
     {
-        isProcessing = true;
-
-        bool isDuplicate = await _unitOfWork.HSNMasters.ExistsByNameAsync("HSNcode", HSNMaster.HSNcode?.Trim(), "Slno", HSNMaster.Slno == 0 ? null : HSNMaster.Slno);
-        if (isDuplicate)
+        try
         {
-            await _JS.ToastrError("HSN Code already exists.");
+            isProcessing = true;
+
+            bool isDuplicate = await _unitOfWork.HSNMasters.ExistsByNameAsync("HSNcode", HSNMaster.HSNcode?.Trim(), "Slno", HSNMaster.Slno == 0 ? null : HSNMaster.Slno);
+            if (isDuplicate)
+            {
+                await _JS.ToastrError("HSN Code already exists.");
+                await LoggingService.LogUserAction(UserName: await currentUserService.GetUsernameAsync(), Machine: currentUserService.MachineName, IP_Address: currentUserService.IpAddress, 
+                screen: "HSNUpsert", action: $"User tried to create duplicate HSN Code {HSNMaster.HSNcode} ",
+                additionalInfo: $"User tried to create duplicate HSN Code");
+                isProcessing = false;
+                return;
+            }
+
+            if (HSNMaster.Slno == 0)
+            {
+                await _unitOfWork.HSNMasters.CreateAsync(HSNMaster);
+                await _unitOfWork.SaveAsync();
+                await _JS.ToastrSuccess("HSN Code Created Successfully");
+
+                await LoggingService.LogUserAction(UserName: await currentUserService.GetUsernameAsync(), Machine: currentUserService.MachineName, IP_Address: currentUserService.IpAddress, 
+                screen: "HSNUpsert", action: $"User  created New HSN Code {HSNMaster.HSNcode}",
+                additionalInfo: $"User  created New HSN Code");
+            }
+            else
+            {
+                await _unitOfWork.HSNMasters.UpdateAsync(HSNMaster);
+                await _unitOfWork.SaveAsync();
+                await _JS.ToastrSuccess("HSN Code Updated Successfully");
+                await LoggingService.LogUserAction(UserName: await currentUserService.GetUsernameAsync(), Machine: currentUserService.MachineName, IP_Address: currentUserService.IpAddress, 
+                screen: "HSNUpsert", action: $"User  Modified HSN Code {HSNMaster.HSNcode} ",
+                additionalInfo: $"User  Modified HSN Code");
+            }
+
             isProcessing = false;
-            return;
+            _navigationManager.NavigateTo("/hsnMaster");
         }
-
-        if (HSNMaster.Slno == 0)
+        catch (Exception ex)
         {
-            await _unitOfWork.HSNMasters.CreateAsync(HSNMaster);
-            await _unitOfWork.SaveAsync();
-            await _JS.ToastrSuccess("HSN Code Created Successfully");
-        }
-        else
-        {
-            await _unitOfWork.HSNMasters.UpdateAsync(HSNMaster);
-            await _unitOfWork.SaveAsync();
-            await _JS.ToastrSuccess("HSN Code Updated Successfully");
-        }
 
-        isProcessing = false;
-        _navigationManager.NavigateTo("/hsnMaster");
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the UpsertHSN() Method for HSNUpsert");
+        }
     }
 
     private async Task OnFileChange(InputFileChangeEventArgs e)
@@ -260,10 +296,14 @@ else
             {
                 isFileSelected = true;
                 await _JS.ToastrSuccess("File uploaded and parsed successfully.");
+                await LoggingService.LogUserAction(UserName: await currentUserService.GetUsernameAsync(), Machine: currentUserService.MachineName, IP_Address: currentUserService.IpAddress, screen: "HSNUpsert", action: $"User File uploaded and parsed successfully",
+                additionalInfo: $"");
             }
             else
             {
                 fileValidationError = "No valid records found.";
+                await LoggingService.LogUserAction(UserName: await currentUserService.GetUsernameAsync(), Machine: currentUserService.MachineName, IP_Address: currentUserService.IpAddress, screen: "HSNUpsert", action: $"User tried to Upload file but  No valid records found.",
+                additionalInfo: $"");
                 await _JS.ToastrWarning(fileValidationError);
             }
         }
@@ -272,6 +312,7 @@ else
             fileValidationError = "Error processing file.";
             await _JS.ToastrError(fileValidationError);
             Console.WriteLine("CSV Upload Error: " + ex.Message);
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the OnFileChange() event for HSNUpsert");
         }
     }
 
@@ -302,15 +343,28 @@ else
                     _unitOfWork.HSNMasters.AddRange(newHSNs);
                     await _unitOfWork.SaveAsync();
                     await _JS.ToastrSuccess($"{newHSNs.Count} new record(s) saved.");
+                    await LoggingService.LogUserAction(UserName: await currentUserService.GetUsernameAsync(), Machine: currentUserService.MachineName, IP_Address: currentUserService.IpAddress, 
+                    screen: "HSNUpsert", action: $"User Created a new HSNCODE.{HSNMaster.HSNcode}",
+                    additionalInfo: $"HSNCODE: {HSNMaster.HSNcode}");
                 }
                 else
                 {
+
                     await _JS.ToastrInfo("All records already exist. Nothing saved.");
+
+                    await LoggingService.LogUserAction(UserName: await currentUserService.GetUsernameAsync(), Machine: currentUserService.MachineName, IP_Address: currentUserService.IpAddress,
+                    screen: "HSNUpsert", action: $"User Created a new HSNCODE.{HSNMaster.HSNcode}",
+                    additionalInfo: $"HSNCODE: {HSNMaster.HSNcode}");
+
                 }
 
                 uploadedHSNMasters.Clear();
                 isFileSelected = false;
             }
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the UploadCSVSave() Method for HSNUpsert");
         }
         finally
         {

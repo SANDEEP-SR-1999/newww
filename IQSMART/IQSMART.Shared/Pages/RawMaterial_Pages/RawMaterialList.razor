@@ -2,6 +2,8 @@
 
 @inherits BaseUserRightsComponent
 
+@inject CurrentUserService currentUserService
+@inject ILoggingService LoggingService
 @inject IUnitOfWork _unitOfWork
 @inject IJSRuntime _JS
 @inject NavigationManager _navigation
@@ -118,54 +120,90 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        await LoadRightsAsync();
-
-        if (!CanView)
+        try
         {
-            _navigation.NavigateTo("/access-denied");
-            return;
-        }
+            await LoadRightsAsync();
 
-        await loadRM();
-        isProcessing = false;
-    }
-
-    private async Task loadRM()
-    {
-        rawMaterials = await _unitOfWork.RawMaterial.GetAllAsync();
-    }
-    private async Task HandleDelete(int id)
-    {
-        DeleteRMID = id;
-
-        var ExistRm = await _unitOfWork.RawMaterial.GetAsync(DeleteRMID);
-        await _JS.InvokeVoidAsync("ShowConfirmationModal");
-    }
-    private async Task confirmDelete_Click(bool isConfirmed)
-    {
-
-        await _JS.InvokeVoidAsync("HideConfirmationModal");
-
-        if (isConfirmed && DeleteRMID != 0)
-        {
-            isProcessing = true;
-
-            var deleted = await _unitOfWork.RawMaterial.DeleteAsync(DeleteRMID);
-            if (deleted)
+            if (!CanView)
             {
-                await _unitOfWork.SaveAsync();
-                await _JS.ToastrSuccess("Raw-Material deleted successfully.");
-            }
-            else
-            {
-                await _JS.ToastrError("Error encountered while deleting Raw-Material.");
+                _navigation.NavigateTo("/access-denied");
+                return;
             }
 
             await loadRM();
             isProcessing = false;
         }
+        catch (Exception ex)
+        {
+            
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the OnInitializedAsync() Method for RawMaterialList");
+        }
+    }
 
-        DeleteRMID = 0;
+    private async Task loadRM()
+    {
+        try
+        {
+            rawMaterials = await _unitOfWork.RawMaterial.GetAllAsync();
+        }
+        catch (Exception ex)
+        {
+            
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the OnInitializedAsync() Method for RawMaterialList");
+        }
+    }
+    private async Task HandleDelete(int id)
+    {
+       try
+       {
+            DeleteRMID = id;
+
+            var ExistRm = await _unitOfWork.RawMaterial.GetAsync(DeleteRMID);
+            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+       }
+       catch (Exception ex)
+       {
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the HandleDelete() Method for RawMaterialList");
+            
+       }
+    }
+    private async Task confirmDelete_Click(bool isConfirmed)
+    {
+
+        try
+        {
+            await _JS.InvokeVoidAsync("HideConfirmationModal");
+
+            if (isConfirmed && DeleteRMID != 0)
+            {
+                isProcessing = true;
+                var Raw=await _unitOfWork.RawMaterial.GetAsync(DeleteRMID);
+
+                var deleted = await _unitOfWork.RawMaterial.DeleteAsync(DeleteRMID);
+                if (deleted)
+                {
+                    await _unitOfWork.SaveAsync();
+                    await _JS.ToastrSuccess("Raw-Material deleted successfully.");
+                    await LoggingService.LogUserAction(UserName: await currentUserService.GetUsernameAsync(), Machine: currentUserService.MachineName, IP_Address: currentUserService.IpAddress, 
+                    screen: "RawMaterialList", action: $"User deleted an existing RawMaterial. {Raw.Materials}",
+                    additionalInfo: $"RawMaterialName: {Raw.Materials}");
+                }
+                else
+                {
+                    await _JS.ToastrError("Error encountered while deleting Raw-Material.");
+                }
+
+                await loadRM();
+                isProcessing = false;
+            }
+
+            DeleteRMID = 0;
+        }
+        catch (Exception ex)
+        {
+            
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the confirmDelete_Click() Method for RawMaterialList");
+        }
     }
 
 }

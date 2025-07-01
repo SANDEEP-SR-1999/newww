@@ -1214,6 +1214,12 @@ namespace IQSMART.Shared.Migrations
                             Id = 16,
                             ScreenCode = 16,
                             ScreenName = "Expense"
+                        },
+                        new
+                        {
+                            Id = 17,
+                            ScreenCode = 17,
+                            ScreenName = "Screen Management"
                         });
                 });
 
@@ -2218,6 +2224,17 @@ namespace IQSMART.Shared.Migrations
                             CanView = true,
                             IsHide = false,
                             ScreenCode = 16,
+                            UserId = 1
+                        },
+                        new
+                        {
+                            Id = 17,
+                            CanCreate = true,
+                            CanDelete = true,
+                            CanEdit = true,
+                            CanView = true,
+                            IsHide = false,
+                            ScreenCode = 17,
                             UserId = 1
                         });
                 });

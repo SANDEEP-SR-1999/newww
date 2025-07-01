@@ -33,6 +33,7 @@ namespace IQSMART
             builder.Services.AddScoped<AuthenticationStateProvider, CustomAuthStateProvider>();
             builder.Services.AddScoped<CurrentUserService>();
             builder.Services.AddScoped<IColumnPreferenceService, ColumnPreferenceService>();
+            builder.Services.AddScoped<ILoggingService, FileLoggingService>();
 
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
             builder.Services.AddScoped<IUserRepository, UserRepository>();

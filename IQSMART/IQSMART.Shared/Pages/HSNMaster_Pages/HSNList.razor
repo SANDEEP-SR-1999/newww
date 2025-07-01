@@ -2,6 +2,8 @@
 
 @inherits BaseUserRightsComponent
 
+@inject CurrentUserService currentUserService
+@inject ILoggingService LoggingService
 @inject IUnitOfWork _unitOfWork
 @inject IJSRuntime _JS
 @inject NavigationManager _navigation
@@ -134,68 +136,111 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        await LoadRightsAsync();
-
-        if (!CanView)
+        try
         {
-            _navigation.NavigateTo("/access-denied");
-            return;
-        }
+            await LoadRightsAsync();
 
-        await LoadHSN();
-        isProcessing = false;
+            if (!CanView)
+            {
+                _navigation.NavigateTo("/access-denied");
+                return;
+            }
+
+            await LoadHSN();
+            isProcessing = false;
+        }
+        catch (Exception ex)
+        {
+            
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the OnInitializedAsync() method for HSNList");
+        }
     }
 
    private async Task ToggleRequired(HSNMaster hSN)
-    {
-        hSN.Required = !hSN.Required;
+   {
+        try
+        {
+            hSN.Required = !hSN.Required;
         await _unitOfWork.HSNMasters.UpdateAsync(hSN); // Corrected line
         await _unitOfWork.SaveAsync();
         await _JS.ToastrSuccess("Updated Required status.");
-    }
+
+        }
+        catch (Exception ex)
+        {
+            
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the ToggleRequired() method for HSNList");
+        }
+   }
 
 
 
 
     private async Task LoadHSN()
     {
-        var AllHsn = await _unitOfWork.HSNMasters.GetAllAsync();
+        try
+        {
+            var AllHsn = await _unitOfWork.HSNMasters.GetAllAsync();
 
-        if (string.IsNullOrWhiteSpace(hsnNameFilter))
-        {
-            hsnMaster = AllHsn;
+            if (string.IsNullOrWhiteSpace(hsnNameFilter))
+            {
+                hsnMaster = AllHsn;
+            }
+            else
+            {
+                string keyword = hsnNameFilter.Trim().ToLower();
+                hsnMaster = AllHsn.Where(c =>
+                    (!string.IsNullOrEmpty(c.HSNCategoryCode) && c.HSNCategoryCode.ToLower().Contains(keyword)) ||
+                    (!string.IsNullOrEmpty(c.HSNcode) && c.HSNcode.ToLower().Contains(keyword))
+                );
+            }
         }
-        else
+        catch (Exception ex)
         {
-            string keyword = hsnNameFilter.Trim().ToLower();
-            hsnMaster = AllHsn.Where(c =>
-                (!string.IsNullOrEmpty(c.HSNCategoryCode) && c.HSNCategoryCode.ToLower().Contains(keyword)) ||
-                (!string.IsNullOrEmpty(c.HSNcode) && c.HSNcode.ToLower().Contains(keyword))
-            );
+            
+             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the LoadHSN() method for HSNList");
         }
     }
 
-    private void OnSearchChanged(ChangeEventArgs e)
+    private async Task OnSearchChanged(ChangeEventArgs e)
     {
-        hsnNameFilter = e.Value?.ToString();
-
-        debounceTimer?.Dispose();
-        debounceTimer = new Timer(async _ =>
+        try
         {
-            await InvokeAsync(async () =>
+            //hsnMaster
+            hsnNameFilter = e.Value?.ToString();
+            await LoggingService.LogUserAction(UserName: await currentUserService.GetUsernameAsync(), Machine: currentUserService.MachineName, IP_Address: currentUserService.IpAddress, 
+            screen: "Stores", action: $"User tried to searched for HSN. {hsnNameFilter}",
+            additionalInfo: $"HSNCODE: {hsnNameFilter}");
+            debounceTimer?.Dispose();
+            debounceTimer = new Timer(async _ =>
             {
-                await LoadHSN();
-                StateHasChanged();
-            });
-        }, null, 300, Timeout.Infinite); // 300ms debounce
+                await InvokeAsync(async () =>
+                {
+                    await LoadHSN();
+                    StateHasChanged();
+                });
+            }, null, 300, Timeout.Infinite); // 300ms debounce
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the OnPageSizeChanged() event for HSNList");
+        }
     }
 
     private async Task OnPageSizeChanged(ChangeEventArgs e)
     {
-        if (e.Value is not null)
+        try
         {
-            paginationState.ItemsPerPage = int.Parse((string)e.Value);
-            await LoadHSN();
+            if (e.Value is not null)
+            {
+                paginationState.ItemsPerPage = int.Parse((string)e.Value);
+                await LoadHSN();
+            }
+        }
+        catch (Exception ex)
+        {
+            
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the OnPageSizeChanged() event for HSNList");
         }
     }
 
@@ -207,28 +252,40 @@ else
 
     private async Task confirmDelete_Click(bool isConfirmed)
     {
-        await _JS.InvokeVoidAsync("HideConfirmationModal");
+       try
+       {
+            await _JS.InvokeVoidAsync("HideConfirmationModal");
 
-        if (isConfirmed && SlNo !=0)
-        {
-            isProcessing = true;
-
-            var deleted = await _unitOfWork.HSNMasters.DeleteAsync(SlNo);
-            if (deleted)
+            if (isConfirmed && SlNo !=0)
             {
-                await _unitOfWork.SaveAsync();
-                await _JS.ToastrSuccess("HSN deleted successfully.");
-            }
-            else
-            {
-                await _JS.ToastrError("Error encountered while deleting HSN.");
+                isProcessing = true;
+                var hsn=await _unitOfWork.HSNMasters.GetAsync(SlNo);
+ 
+                var deleted = await _unitOfWork.HSNMasters.DeleteAsync(SlNo);
+                if (deleted)
+                {
+                    await _unitOfWork.SaveAsync();
+                    await LoggingService.LogUserAction(UserName: await currentUserService.GetUsernameAsync(), Machine: currentUserService.MachineName, IP_Address: currentUserService.IpAddress, 
+                    screen: "HSNList", action: $"User Deleted a HSNCODE. {hsn.HSNcode}",
+                    additionalInfo: $"HSNCODE: {hsn.HSNcode}");
+                    await _JS.ToastrSuccess("HSN deleted successfully.");
+                }
+                else
+                {
+                    await _JS.ToastrError("Error encountered while deleting HSN.");
+                }
+
+                await LoadHSN();
+                isProcessing = false;
             }
 
-            await LoadHSN();
-            isProcessing = false;
-        }
-
-        SlNo = 0;
+            SlNo = 0;
+       }
+       catch (Exception ex)
+       {
+            
+           await LoggingService.LogDeveloperError(ex, "An error occurred while handling the confirmDelete_Click() Method for HSNList");
+       }
     }
 
     public void Dispose()

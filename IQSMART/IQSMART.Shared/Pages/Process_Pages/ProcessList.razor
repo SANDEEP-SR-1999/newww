@@ -2,6 +2,8 @@
 
 @inherits BaseUserRightsComponent
 
+@inject CurrentUserService currentUserService
+@inject ILoggingService LoggingService
 @inject IUnitOfWork _unitOfWork
 @inject IJSRuntime _JS
 @inject NavigationManager _navigation
@@ -123,56 +125,90 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        await LoadRightsAsync();
-
-        if (!CanView)
+        try
         {
-            _navigation.NavigateTo("/access-denied");
-            return;
-        }
+            await LoadRightsAsync();
 
-        await loadProcess();
-        isProcessing = false;
+            if (!CanView)
+            {
+                _navigation.NavigateTo("/access-denied");
+                return;
+            }
+
+            await loadProcess();
+            isProcessing = false;
+        }
+        catch (Exception ex)
+        {
+            
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the OnInitializedAsync() event for ProcessList");
+        }
     }
 
     private async Task loadProcess()
     {
-        var allProcess = await _unitOfWork.Processes.GetAllAsync();
+        try
+        {
+            var allProcess = await _unitOfWork.Processes.GetAllAsync();
 
-        if (string.IsNullOrWhiteSpace(ProcessNameFilter))
-        {
-            Processes = allProcess;
+            if (string.IsNullOrWhiteSpace(ProcessNameFilter))
+            {
+                Processes = allProcess;
+            }
+            else
+            {
+                string keyword = ProcessNameFilter.Trim().ToLower();
+                Processes = allProcess.Where(P =>
+                    (!string.IsNullOrEmpty(P.ProcessName) && P.ProcessName.ToLower().Contains(keyword)) 
+                );
+            }
+
         }
-        else
+        catch (Exception ex)
         {
-            string keyword = ProcessNameFilter.Trim().ToLower();
-            Processes = allProcess.Where(P =>
-                (!string.IsNullOrEmpty(P.ProcessName) && P.ProcessName.ToLower().Contains(keyword)) 
-            );
+            
+             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the loadProcess() event for ProcessList");
         }
     }
 
-    private void OnSearchChanged(ChangeEventArgs e)
+    private async Task OnSearchChanged(ChangeEventArgs e)
     {
-        ProcessNameFilter = e.Value?.ToString();
-
-        debounceTimer?.Dispose();
-        debounceTimer = new Timer(async _ =>
+        try
         {
-            await InvokeAsync(async () =>
+            ProcessNameFilter = e.Value?.ToString();
+
+            debounceTimer?.Dispose();
+            debounceTimer = new Timer(async _ =>
             {
-                await loadProcess();
-                StateHasChanged();
-            });
-        }, null, 300, Timeout.Infinite); // 300ms debounce
+                await InvokeAsync(async () =>
+                {
+                    await loadProcess();
+                    StateHasChanged();
+                });
+            }, null, 300, Timeout.Infinite); // 300ms debounce
+        }
+        catch (Exception ex)
+        {
+            
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the OnSearchChanged() event for ProcessList");
+        }
     }
 
     private async Task OnPageSizeChanged(ChangeEventArgs e)
     {
-        if (e.Value is not null)
+        try
         {
-            paginationState.ItemsPerPage = int.Parse((string)e.Value);
-            await loadProcess();
+            if (e.Value is not null)
+            {
+                paginationState.ItemsPerPage = int.Parse((string)e.Value);
+                await loadProcess();
+            }
+
+        }
+        catch (Exception ex)
+        {
+            
+             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the OnPageSizeChanged() Method for ProcessList");
         }
     }
 
@@ -187,28 +223,42 @@ else
 
     private async Task confirmDelete_Click(bool isConfirmed)
     {
-        await _JS.InvokeVoidAsync("HideConfirmationModal");
-
-        if (isConfirmed && DeleteProcessID != 0)
+        try
         {
-            isProcessing = true;
+            await _JS.InvokeVoidAsync("HideConfirmationModal");
 
-            var deleted = await _unitOfWork.Processes.DeleteAsync(DeleteProcessID);
-            if (deleted)
+            if (isConfirmed && DeleteProcessID != 0)
             {
-                await _unitOfWork.SaveAsync();
-                await _JS.ToastrSuccess("Process deleted successfully.");
-            }
-            else
-            {
-                await _JS.ToastrError("Error encountered while deleting Process.");
+                isProcessing = true;
+                var proc=await _unitOfWork.Processes.GetAsync(DeleteProcessID);
+
+               
+                var deleted = await _unitOfWork.Processes.DeleteAsync(DeleteProcessID);
+                if (deleted)
+                {
+                    await _unitOfWork.SaveAsync();
+                    await _JS.ToastrSuccess("Process deleted successfully.");
+                    await LoggingService.LogUserAction(UserName: await currentUserService.GetUsernameAsync(), Machine: currentUserService.MachineName, IP_Address: currentUserService.IpAddress, 
+                    screen: "ProcessList", action: $" User Deleted a Process. {proc.ProcessName}",
+                    additionalInfo: $"ProcessName: {proc.ProcessName}");
+                }
+                else
+                {
+                    await _JS.ToastrError("Error encountered while deleting Process.");
+                }
+
+                await loadProcess();
+                isProcessing = false;
             }
 
-            await loadProcess();
-            isProcessing = false;
+            DeleteProcessID = 0;
+
         }
-
-        DeleteProcessID = 0;
+        catch (Exception ex)
+        {
+            
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the confirmDelete_Click() Method for ProcessList");
+        }
     }
 
     public void Dispose()

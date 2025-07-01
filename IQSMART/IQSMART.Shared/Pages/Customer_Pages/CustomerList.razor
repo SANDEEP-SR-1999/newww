@@ -3,6 +3,8 @@
 
 @inherits BaseUserRightsComponent
 
+@inject ILoggingService LoggingService
+@inject CurrentUserService CurrentUserService
 @using IQSMART.Shared.ViewModels
 @inject IUnitOfWork _unitOfWork
 @inject IJSRuntime _JS
@@ -40,10 +42,7 @@ else
             <div class="card-body p-4">
                 <div class="row g-3 align-items-center justify-content-between mb-3">
                     <div class="col-6 col-md-3">
-                        @if (preferencesLoaded)
-                        {
-                            <ColumnMenu Columns="Columns" ScreenName="CustomerList" UserId="admin" MaxVisible="8" OnChanged="HandleColumnChange" />
-                        }
+                        <ColumnMenu Columns="Columns" ScreenName="CustomerList" UserId="@UserName" MaxVisible="8" OnChanged="HandleColumnChange" />
                     </div>
                     <div class="col-6 col-md-3">
                         <InputText class="form-control form-control-sm"
@@ -277,13 +276,17 @@ else
     private IEnumerable<Customer> customer = new List<Customer>();
     private PaginationState pagination = new() { ItemsPerPage = 10 };
 
+    private string? UserName;
+
     private string selectedStatus = "All";
     public List<GridColumn> Columns { get; set; }
+    private string? _searchText;
 
-
-    public void InitializeColumns(bool Hidden)
+    public async Task InitializeColumns(bool Hidden)
     {
-        Columns = new List<GridColumn>
+        try
+        {
+            Columns = new List<GridColumn>
         {
             new() { Title = "Customer Code", Field = "CustId", IsVisible = false },
             new() { Title = "Customer Name", Field = "CustName", IsVisible = false },
@@ -320,16 +323,22 @@ else
             new() { Title = "Tax Validate", Field = "TaxValidate", IsVisible = false },
         };
 
-        if (!Hidden)
-        {
-            Columns.AddRange(new[]
+            if (!Hidden)
             {
+                Columns.AddRange(new[]
+                {
                 new GridColumn { Title = "Customer GST No.", Field = "GSTNo", IsVisible = false },
                 new GridColumn { Title = "Customer PAN No.", Field = "PANNo", IsVisible = false },
                 new GridColumn { Title = "Email", Field = "Email", IsVisible = false },
                 new GridColumn { Title = "Contact No", Field = "ContactNo", IsVisible = false },
                 new GridColumn { Title = "Bank Details", Field = "BankDetails", IsVisible = false },
             });
+            }
+        }
+        catch (Exception ex)
+        {
+
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CustomerList InitializeColumns() Method");
         }
     }
 
@@ -347,53 +356,86 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-
-        await LoadRightsAsync();
-
-        if (!CanView)
+        try
         {
-            _navigation.NavigateTo("/access-denied");
-            return;
-        }
-        // //UserRights HiddenColumns
-             InitializeColumns(IsHidden);
-     
-        
-        await loadCustomers();
-        var saved = await PreferenceService.LoadPreferencesAsync("CustomerList", "admin");
-        if (saved?.Any() == true)
-        {
-            foreach (var col in Columns)
+
+            await LoadRightsAsync();
+
+            if (!CanView)
             {
-                var match = saved.FirstOrDefault(s => s.Field == col.Field);
-                if (match != null)
-                    col.IsVisible = match.IsVisible;
+                _navigation.NavigateTo("/access-denied");
+                return;
             }
-        }
+            // //UserRights HiddenColumns
+            InitializeColumns(IsHidden);
 
-        isProcessing = false;
-        preferencesLoaded = true;
+            UserName = await _userService.GetUsernameAsync();
+            await loadCustomers();
+            var saved = await PreferenceService.LoadPreferencesAsync("CustomerList",UserName);
+            if (saved?.Any() == true)
+            {
+                foreach (var col in Columns)
+                {
+                    var match = saved.FirstOrDefault(s => s.Field == col.Field);
+                    if (match != null)
+                        col.IsVisible = match.IsVisible;
+                }
+            }
+
+            isProcessing = false;
+            preferencesLoaded = true;
+        }
+         
+         catch (Exception ex)
+         {
+             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CustomerList OnInitializedAsync() Method");
+
+         }
     }
 
     private async Task HandleColumnChange(List<GridColumn> updated)
     {
-        Columns = updated;
-        await InvokeAsync(StateHasChanged);
+        try
+        {
+            Columns = updated;
+            await InvokeAsync(StateHasChanged);
+        }
+        catch (Exception ex)
+        {
+
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CustomerList HandleColumnChange() Method");
+        }
     }
 
     private async Task OnPageSizeChanged(ChangeEventArgs e)
     {
-        if (e.Value is not null)
+       try
         {
-            pagination.ItemsPerPage = int.Parse((string)e.Value);
-            await loadCustomers();
+            if (e.Value is not null)
+            {
+                pagination.ItemsPerPage = int.Parse((string)e.Value);
+                await loadCustomers();
+            }
+        }
+        catch (Exception ex)
+        {
+
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CustomerList OnPageSizeChanged() Event");
         }
     }
 
     private async Task loadCustomers()
     {
 
-        customer = await _unitOfWork.Customers.GetAllAsync();
+         try
+        {
+            customer = await _unitOfWork.Customers.GetAllAsync();
+        }
+        catch (Exception ex)
+        {
+
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CustomerList loadCustomers() Method");
+        }
 
     }
     private async Task OnFilterChanged()
@@ -405,28 +447,42 @@ else
             if (selectedStatus == "Active")
             {
                 customer = allCustomers.Where(c => c.Inactive == false).ToList();
+                await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: CurrentUserService.MachineName,IP_Address: CurrentUserService.IpAddress,
+                screen: "Customer List",action: "Filtering Active or Inactive Customer",
+                additionalInfo: $"User selected Active: Customer"
+                );
             }
             else if (selectedStatus == "Inactive")
             {
                 customer = allCustomers.Where(c => c.Inactive == true).ToList();
+        
+                await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: CurrentUserService.MachineName,IP_Address: CurrentUserService.IpAddress,
+                screen: "Customer List",action: "Filtering Active or Inactive Customer",
+                additionalInfo: $"User selected Inactive: Customer"
+                );
             }
             else
             {
                 customer = allCustomers; // All
             }
-
-            // Optional: Apply additional filtering (e.g. by userNameFilter) here
         }
         catch (Exception ex)
         {
-            // Optional: log or handle error
-            Console.WriteLine($"Error filtering customers: {ex.Message}");
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CustomerList OnFilterChanged() Event");
         }
     }
     private async Task OnStatusChanged(ChangeEventArgs e)
     {
-        selectedStatus = e.Value?.ToString() ?? "All";
-        await OnFilterChanged(); // ✅ Now works, no parameter required
+         try
+         {
+               selectedStatus = e.Value?.ToString() ?? "All";
+               await OnFilterChanged(); // ✅ Now works, no parameter required
+         }
+         catch (Exception ex)
+         {
+      
+              await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CustomerList OnStatusChanged() Event");
+         }
     }
 
 
@@ -438,27 +494,37 @@ else
 
     private async Task confirmDelete_Click(bool isConfirmed)
     {
-        await _JS.InvokeVoidAsync("HideConfirmationModal");
-
-        if (isConfirmed && DeleteCustID != 0)
+        try
         {
-            isProcessing = true;
+             await _JS.InvokeVoidAsync("HideConfirmationModal");
 
-            var deleted = await _unitOfWork.Customers.DeleteAsync(DeleteCustID);
-            if (deleted)
+            if (isConfirmed && DeleteCustID != 0)
             {
-                await _unitOfWork.SaveAsync();
-                await _JS.ToastrSuccess("Customer deleted successfully.");
-            }
-            else
-            {
-                await _JS.ToastrError("Error encountered while deleting Customer.");
-            }
+                isProcessing = true;
 
-            await loadCustomers();
-            isProcessing = false;
+                var deleted = await _unitOfWork.Customers.DeleteAsync(DeleteCustID);
+                if (deleted)
+                {
+                    await _unitOfWork.SaveAsync();
+                    await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: CurrentUserService.MachineName,IP_Address: CurrentUserService.IpAddress,
+                        screen: "Customer List",action: "Deleted Customer",
+                        additionalInfo: $"Customer:{(await _unitOfWork.Customers.GetAsync(DeleteCustID))?.CustName ?? "Unknown"}");
+                    await _JS.ToastrSuccess("Customer deleted successfully.");
+                }
+                else
+                {
+                    await _JS.ToastrError("Error encountered while deleting Customer.");
+                }
+
+                await loadCustomers();
+                isProcessing = false;
+            }
+            DeleteCustID = 0;
         }
-
-        DeleteCustID = 0;
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CustomerList confirmDelete_Click() Method");
+    
+        }
     }
 }

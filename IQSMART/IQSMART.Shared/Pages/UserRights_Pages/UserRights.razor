@@ -1,7 +1,7 @@
 ﻿@page "/userRights"
 
 @inherits BaseUserRightsComponent
-
+@inject ILoggingService LoggingService
 @inject CurrentUserService _userService
 @inject IUnitOfWork _unitOfWork
 @inject IJSRuntime _JS
@@ -156,84 +156,139 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        await LoadRightsAsync();
-
-        currentUserName = await _userService.GetUsernameAsync();
-        currentUserRole = (await _unitOfWork.Users
-                    .FindAsync(u => u.UserName == currentUserName))
-                    .FirstOrDefault()
-                    ?.Role;
-
-        if (!CanView && currentUserRole != UserRole.Administrator)
+        try
         {
-            _navigation.NavigateTo("/access-denied");
-            return;
-        }
+            await LoadRightsAsync();
 
-        await loadUsers();
-        await loadScreens();
-        isProcessing = false;
+            currentUserName = await _userService.GetUsernameAsync();
+            currentUserRole = (await _unitOfWork.Users
+                        .FindAsync(u => u.UserName == currentUserName))
+                        .FirstOrDefault()
+                        ?.Role;
+
+            if (!CanView && currentUserRole != UserRole.Administrator)
+            {
+                _navigation.NavigateTo("/access-denied");
+                return;
+            }
+
+            await loadUsers();
+            await loadScreens();
+            isProcessing = false;
+        }
+        catch (Exception ex)
+        {
+
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the UserRights OnInitializedAsync() method");
+        }
     }
 
     private async Task loadUsers()
     {
-        users = (await _unitOfWork.Users.GetAllAsync()).ToList();
+        try
+        {
+            users = (await _unitOfWork.Users.GetAllAsync()).ToList();
+        }
+        catch (Exception ex)
+        {
+
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the UserRights loadUsers() method");
+        }
     }
 
     private async Task loadScreens()
     {
-        screens = (await _unitOfWork.Screens.GetAllAsync()).ToList();
+
+        try
+        {
+            screens = (await _unitOfWork.Screens.GetAllAsync()).ToList();
+        }
+        catch (Exception ex)
+        {
+
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the UserRights loadScreens() method");
+        }
     }
 
     private async Task loadUserRights()
     {
-        var rightsFromDb = (await _unitOfWork.UserRights.FindAsync(r => r.UserId == selectedUserId)).ToList();
-
-        userRights = screens.Select(screen =>
+        try
         {
-            var existing = rightsFromDb.FirstOrDefault(r => r.ScreenCode == screen.Id);
-            return existing != null
-                ? new UserRight
-                {
-                    Id = existing.Id,
-                    UserId = existing.UserId,
-                    ScreenCode = existing.ScreenCode,
-                    CanView = existing.CanView,
-                    CanCreate = existing.CanCreate,
-                    CanEdit = existing.CanEdit,
-                    CanDelete = existing.CanDelete,
-                    IsHide = existing.IsHide,
-                }
-                : new UserRight
-                {
-                    UserId = selectedUserId,
-                    ScreenCode = screen.Id,
-                    CanView = false,
-                    CanCreate = false,
-                    CanEdit = false,
-                    CanDelete = false,
-                    IsHide = false
-                };
-        }).ToList();
+            var rightsFromDb = (await _unitOfWork.UserRights.FindAsync(r => r.UserId == selectedUserId)).ToList();
+
+            userRights = screens.Select(screen =>
+            {
+                var existing = rightsFromDb.FirstOrDefault(r => r.ScreenCode == screen.Id);
+                return existing != null
+                    ? new UserRight
+                    {
+                        Id = existing.Id,
+                        UserId = existing.UserId,
+                        ScreenCode = existing.ScreenCode,
+                        CanView = existing.CanView,
+                        CanCreate = existing.CanCreate,
+                        CanEdit = existing.CanEdit,
+                        CanDelete = existing.CanDelete,
+                        IsHide = existing.IsHide,
+                    }
+                    : new UserRight
+                    {
+                        UserId = selectedUserId,
+                        ScreenCode = screen.Id,
+                        CanView = false,
+                        CanCreate = false,
+                        CanEdit = false,
+                        CanDelete = false,
+                        IsHide = false
+                    };
+            }).ToList();
+        }
+        catch (Exception ex)
+        {
+
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the UserRights loadUserRights() method");
+        }
     }
 
     private async Task OnUserChanged(ChangeEventArgs e)
     {
-        if (int.TryParse(e.Value?.ToString(), out int newUserId))
+        try
         {
-            selectedUserId = newUserId;
-            selectAll = false;
-            await loadUserRights();
-            StateHasChanged();
+            if (int.TryParse(e.Value?.ToString(), out int newUserId))
+            {
+                selectedUserId = newUserId;
+                var SelectedUser = await _unitOfWork.Users.GetUsernameByIdAsync(selectedUserId);
+
+                selectAll = false;
+                await loadUserRights();
+                StateHasChanged();
+                await LoggingService.LogUserAction(UserName: currentUserName, Machine: _userService.MachineName, IP_Address: _userService.IpAddress, 
+                    screen: "UserRights", action: $"UserRights OnUserChanged to {SelectedUser.UserName}",
+                additionalInfo: $"UserName: {SelectedUser.UserName}");
+            }
+
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the UserRights OnUserChanged() Event");
+
         }
     }
 
-    private void ToggleRowAll(UserRight right, bool isChecked)
+    private async Task ToggleRowAll(UserRight right, bool isChecked)
     {
-        right.CanView = isChecked;
-        right.CanCreate = isChecked;
-        right.CanEdit = isChecked;
-        right.CanDelete = isChecked;
+        try
+        {
+            right.CanView = isChecked;
+            right.CanCreate = isChecked;
+            right.CanEdit = isChecked;
+            right.CanDelete = isChecked;
+
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the UserRights ToggleRowAll() Method");
+        }
     }
 
     private bool SelectAll
@@ -254,46 +309,79 @@ else
 
     private async Task SaveRights()
     {
-        if (selectedUserId == 0)
+        try
         {
-            await _JS.ToastrWarning("Please select a user.");
-            return;
-        }
-
-        if (!IsAdminWithEditRights)
-        {
-            await _JS.ToastrError("You do not have permission to perform this action.");
-            return;
-        }
-
-        var allRightsFromDb = (await _unitOfWork.UserRights.FindAsync(r => r.UserId == selectedUserId)).ToList();
-
-        foreach (var right in userRights)
-        {
-            var existing = allRightsFromDb.FirstOrDefault(r => r.ScreenCode == right.ScreenCode);
-
-            if (existing != null)
+            var SelectedUser = await _unitOfWork.Users.GetUsernameByIdAsync(selectedUserId);
+            if (selectedUserId == 0)
             {
-                existing.CanView = right.CanView;
-                existing.CanCreate = right.CanCreate;
-                existing.CanEdit = right.CanEdit;
-                existing.CanDelete = right.CanDelete;
-                existing.IsHide = right.IsHide;
-
-                existing.UpdatedBy = currentUserName;
-                existing.UpdatedDate = DateTime.Now;
-
-                await _unitOfWork.UserRights.UpdateAsync(existing);
+                await _JS.ToastrWarning("Please select a user.");
+                return;
             }
-            else
+
+            if (!IsAdminWithEditRights)
             {
-                right.CreatedBy = currentUserName;
-                right.CreatedDate = DateTime.Now;
-                await _unitOfWork.UserRights.CreateAsync(right);
+                await _JS.ToastrError("You do not have permission to perform this action.");
+                return;
             }
-        }
 
-        await _unitOfWork.SaveAsync();
-        await _JS.ToastrSuccess("UserRights saved successfully!");
+            var allRightsFromDb = (await _unitOfWork.UserRights.FindAsync(r => r.UserId == selectedUserId)).ToList();
+
+            foreach (var right in userRights)
+            {
+                var existing = allRightsFromDb.FirstOrDefault(r => r.ScreenCode == right.ScreenCode);
+                var screen = await _unitOfWork.Screens.GetAsync(right.ScreenCode);
+
+                string rightsSummary = $@"Screen: {screen.ScreenName}, View: {right.CanView}, Create: {right.CanCreate},
+                       Edit: {right.CanEdit}, Delete: {right.CanDelete}, Hide: {right.IsHide}";
+
+
+                if (existing != null)
+                {
+                    existing.CanView = right.CanView;
+                    existing.CanCreate = right.CanCreate;
+                    existing.CanEdit = right.CanEdit;
+                    existing.CanDelete = right.CanDelete;
+                    existing.IsHide = right.IsHide;
+
+                    existing.UpdatedBy = currentUserName;
+                    existing.UpdatedDate = DateTime.Now;
+
+                    await _unitOfWork.UserRights.UpdateAsync(existing);
+                    await LoggingService.LogUserAction(
+                     UserName: currentUserName,
+                     Machine: _userService.MachineName,
+                     IP_Address: _userService.IpAddress,
+                     screen: "UserRights",
+                     action: $"Updated rights for {SelectedUser.UserName}",
+                     additionalInfo: rightsSummary);
+                }
+                else
+                {
+                    right.UserId = selectedUserId;
+                    right.CreatedBy = currentUserName;
+                    right.CreatedDate = DateTime.Now;
+
+                    await _unitOfWork.UserRights.CreateAsync(right);
+
+                    await LoggingService.LogUserAction(
+                        UserName: currentUserName,
+                        Machine: _userService.MachineName,
+                        IP_Address: _userService.IpAddress,
+                        screen: "UserRights",
+                        action: $"Created rights for {SelectedUser.UserName}",
+                        additionalInfo: rightsSummary
+                    );
+                }
+            }
+
+            await _unitOfWork.SaveAsync();
+            await _JS.ToastrSuccess("UserRights saved successfully!");
+
+        }
+        catch (Exception ex)
+        {
+
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the UserRights SaveRights() Method");
+        }
     }
 }

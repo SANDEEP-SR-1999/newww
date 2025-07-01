@@ -12,6 +12,7 @@ namespace IQSMART.Shared.Repository
     public class UserRightsRepository :  Repository<UserRight>, IUserRightsRepository
     {
         private readonly ApplicationDbContext _db;
+
         public UserRightsRepository(ApplicationDbContext db) : base(db)
         {
             _db = db;

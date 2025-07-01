@@ -2,6 +2,8 @@
 
 @inherits BaseUserRightsComponent
 
+@inject CurrentUserService CurrentUserService
+@inject ILoggingService LoggingService
 @using Microsoft.AspNetCore.Components.QuickGrid
 @inject IUnitOfWork _unitOfWork
 @inject IJSRuntime _JS
@@ -65,7 +67,7 @@ else
                             <PropertyColumn Title="Created By" Property="@(c => c.CreatedBy)" Sortable="true"/>
                             <PropertyColumn Title="Created Date" Property="@(c => c.CreatedDate)" Format="dd/MM/yyyy" Sortable="true"/>
                             <PropertyColumn Title="Modified By" Property="@(c => c.ModifiedBy)" Sortable="true"/>
-                            <PropertyColumn Title="Modified Date"  Property="@(c => c.ModifiedDate)" Format="dd/MM/yyyy" Sortable="true"/>
+                            @* <PropertyColumn Title="Modified Date"  Property="@(c => c.ModifiedDate)" Format="dd/MM/yyyy" Sortable="true"/> *@
 
                             <TemplateColumn Title="Actions" Context="c">
                                   <div class="d-flex gap-2">
@@ -120,61 +122,101 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        await LoadRightsAsync();
-
-        if (!CanView)
+        try
         {
-            _navigation.NavigateTo("/access-denied");
-            return;
-        }
+            await LoadRightsAsync();
 
-        await loadCurrency();
-        isProcessing = false;
-    }
-
-    private async Task loadCurrency()
-    {
-        currency = await _unitOfWork.Currencyis.GetAllAsync();
-    }
-    private async Task HandleDelete(int id)
-    {
-        DeleteCurrID = id;
-
-        var ExistCurrency = await _unitOfWork.Currencyis.GetAsync(DeleteCurrID);
-        if (ExistCurrency != null && ExistCurrency.IsSystemDefined)
-        {
-            await _JS.ToastrWarning("You cannot delete a system-defined Currency.");
-            DeleteCurrID = 0;
-            return;
-        }
-
-        await _JS.InvokeVoidAsync("ShowConfirmationModal");
-    }
-    private async Task confirmDelete_Click(bool isConfirmed)
-    {
-
-        await _JS.InvokeVoidAsync("HideConfirmationModal");
-
-        if (isConfirmed && DeleteCurrID != 0)
-        {
-            isProcessing = true;
-
-            var deleted = await _unitOfWork.Currencyis.DeleteAsync(DeleteCurrID);
-            if (deleted)
+            if (!CanView)
             {
-                await _unitOfWork.SaveAsync();
-                await _JS.ToastrSuccess("Currency deleted successfully.");
-            }
-            else
-            {
-                await _JS.ToastrError("Error encountered while deleting Currency.");
+                _navigation.NavigateTo("/access-denied");
+                return;
             }
 
             await loadCurrency();
             isProcessing = false;
         }
+         catch (Exception ex)
+         {
+             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CurrencyList OnInitializedAsync() Method");
+         }
 
-        DeleteCurrID = 0;
+    }
+
+    private async Task loadCurrency()
+    {
+         try
+         {
+             currency = await _unitOfWork.Currencyis.GetAllAsync();
+         }
+         catch (Exception ex)
+         {
+
+             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CurrencyList loadCurrency() Method");
+         }
+    }
+    private async Task HandleDelete(int id)
+    {
+         try
+         {
+             DeleteCurrID = id;
+
+             var ExistCurrency = await _unitOfWork.Currencyis.GetAsync(DeleteCurrID);
+             if (ExistCurrency != null && ExistCurrency.IsSystemDefined)
+             {
+                 await _JS.ToastrWarning("You cannot delete a system-defined Currency.");
+                 DeleteCurrID = 0;
+                 await LoggingService.LogUserAction(UserName: await CurrentUserService.GetUsernameAsync(), Machine: CurrentUserService.MachineName, 
+                 IP_Address: CurrentUserService.IpAddress, screen: "CurrencyList", action: $"You cannot delete a system-defined Currency. {(await _unitOfWork.Currencyis.GetAsync(DeleteCurrID))?.CurrName ?? "Unknown"}",
+                 additionalInfo: $"Currency:{(await _unitOfWork.Currencyis.GetAsync(DeleteCurrID))?.CurrName ?? "Unknown"}");
+                 return;
+             }
+     
+             await _JS.InvokeVoidAsync("ShowConfirmationModal");
+
+        }
+        catch (Exception ex)
+        {
+     
+             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CurrencyList HandleDelete() Method");
+        }
+    }
+    private async Task confirmDelete_Click(bool isConfirmed)
+    {
+
+        try
+        {
+            await _JS.InvokeVoidAsync("HideConfirmationModal");
+
+            if (isConfirmed && DeleteCurrID != 0)
+            {
+                isProcessing = true;
+
+
+                var deleted = await _unitOfWork.Currencyis.DeleteAsync(DeleteCurrID);
+                if (deleted)
+                {
+                    await _unitOfWork.SaveAsync();
+                    await LoggingService.LogUserAction(UserName: await CurrentUserService.GetUsernameAsync(), Machine: CurrentUserService.MachineName, IP_Address: CurrentUserService.IpAddress,
+                        screen: "CurrencyList", action: $"Currency Deleted successfully. {(await _unitOfWork.Currencyis.GetAsync(DeleteCurrID))?.CurrName ?? "Unknown"}",
+                        additionalInfo: $"Currency:{(await _unitOfWork.Currencyis.GetAsync(DeleteCurrID))?.CurrName ?? "Unknown"}");
+                    await _JS.ToastrSuccess("Currency deleted successfully.");
+                }
+                else
+                {
+                    await _JS.ToastrError("Error encountered while deleting Currency.");
+                }
+
+                await loadCurrency();
+                isProcessing = false;
+            }
+
+            DeleteCurrID = 0;
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CurrencyList confirmDelete_Click() Method");
+        
+        }
     }
 
 }

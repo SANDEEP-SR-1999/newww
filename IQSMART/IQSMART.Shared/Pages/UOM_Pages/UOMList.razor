@@ -1,7 +1,7 @@
 ﻿@page "/uom"
 
 @inherits BaseUserRightsComponent
-
+@inject ILoggingService LoggingService
 @inject IUnitOfWork _unitofworkRepository
 @inject IJSRuntime _JS
 @inject NavigationManager _nav
@@ -71,19 +71,35 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        await LoadRightsAsync();
-        if (!CanView)
+        try
         {
-            _nav.NavigateTo("/access-denied");
-            return;
-        }
+            await LoadRightsAsync();
+            if (!CanView)
+            {
+                _nav.NavigateTo("/access-denied");
+                return;
+            }
 
-        await LoadUOMs();
-        IsProcessing = false;
+            await LoadUOMs();
+            IsProcessing = false;
+        }
+        catch (Exception ex)
+        {
+            
+             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the UOMList OnInitializedAsync() Method");
+        }
     }
 
     private async Task LoadUOMs()
     {
-        AllUOMs = await _unitofworkRepository.UOMs.GetAllAsync();
+        try
+        {
+            AllUOMs = await _unitofworkRepository.UOMs.GetAllAsync();
+        }
+        catch (Exception ex)
+        {
+            
+           await LoggingService.LogDeveloperError(ex, "An error occurred while handling the UOMList LoadUOMs() Method");
+        }
     }
 }

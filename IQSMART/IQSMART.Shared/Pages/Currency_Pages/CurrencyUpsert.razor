@@ -3,7 +3,9 @@
 
 @inherits BaseUserRightsComponent
 
-@inject CurrentUserService _userService
+
+@inject CurrentUserService CurrentUserService
+@inject ILoggingService LoggingService
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
 @inject IJSRuntime _JS
@@ -52,7 +54,12 @@ else
                             </div>
                             <div class="col-12">
                                 <div class="form-floating">
-                                    <TrimmedInputText @bind-Value="Currency.Symbol" class="form-control" id="Symbol" placeholder="Currency Symbol" CssClass="form-control" />
+                                    <InputText @bind-Value="Currency.Symbol"
+                                               class="form-control"
+                                               id="Symbol"
+                                               placeholder="Currency Symbol"
+                                               CssClass="form-control"
+                                               maxlength="1" />
                                     <label for="Symbol">Symbol</label>
                                     <ValidationMessage for="@(() => Currency.Symbol)" />
                                 </div>
@@ -92,70 +99,103 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        await LoadRightsAsync(); // sets CanView, CanCreate, etc.
-
-        if (!CanView)
+        try
         {
-            _navigationManager.NavigateTo("/access-denied");
-            return;
-        }
+            await LoadRightsAsync(); // sets CanView, CanCreate, etc.
 
-        await LoadCurrency();
-        isProcessing = false;
+            if (!CanView)
+            {
+                _navigationManager.NavigateTo("/access-denied");
+                return;
+            }
+
+            await LoadCurrency();
+            isProcessing = false;
+        }
+        catch (Exception ex)
+        {
+
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the Currency OnInitializedAsync() Method");
+        }
     }
 
     private async Task LoadCurrency()
     {
-        if (CurrId > 0)
+        try
         {
-            var existing = await _unitOfWork.Currencyis.GetAsync(CurrId.Value);
-            if (existing != null)
+            if (CurrId > 0)
             {
-                Currency = existing;
+                var existing = await _unitOfWork.Currencyis.GetAsync(CurrId.Value);
+                if (existing != null)
+                {
+                    Currency = existing;
+                }
             }
+        }
+        catch (Exception ex)
+        {
+
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the Currency LoadCurrency() Method");
         }
     }
     private async Task UpsertCurrency()
     {
-        isProcessing = true;
-
-        if (Currency.IsSystemDefined)
+        try
         {
-            await _JS.ToastrWarning("You cannot modify a system-defined Currency.");
+            isProcessing = true;
+
+            if (Currency.IsSystemDefined)
+            {
+                await _JS.ToastrWarning("You cannot modify a system-defined Currency.");
+                isProcessing = false;
+                await LoggingService.LogUserAction(UserName: await CurrentUserService.GetUsernameAsync(), Machine: CurrentUserService.MachineName, IP_Address: CurrentUserService.IpAddress, screen: "Currency", action: $"You cannot modify a system-defined Currency {Currency.CurrName}",
+                additionalInfo: $"CurrencyName: {Currency.CurrName}");
+                return;
+            }
+
+            // Check if a category with the same name already exists
+            bool isDuplicate = await _unitOfWork.Currencyis
+                .ExistsByNameAsync("CurrName", Currency.CurrName, "CurrId", Currency.CurrId == 0 ? null : Currency.CurrId);
+
+            if (isDuplicate)
+            {
+                await _JS.ToastrError("Currency name already exists.");
+                isProcessing = false;
+                await LoggingService.LogUserAction(UserName: await CurrentUserService.GetUsernameAsync(), Machine: CurrentUserService.MachineName, IP_Address: CurrentUserService.IpAddress, screen: "Currency", action: $"Currency name already exists. {Currency.CurrName}",
+                additionalInfo: $"CurrencyName: {Currency.CurrName}");
+                return;
+            }
+
+            if (Currency.CurrId == 0)
+            {
+                Currency.CreatedBy = await CurrentUserService.GetUsernameAsync();
+                Currency.CreatedDate = DateTime.Now;
+                await _unitOfWork.Currencyis.CreateAsync(Currency);
+                await _unitOfWork.SaveAsync();
+                await LoggingService.LogUserAction(UserName: await CurrentUserService.GetUsernameAsync(), Machine: CurrentUserService.MachineName, IP_Address: CurrentUserService.IpAddress, screen: "Currency", action: $"Currency Created Successfully {Currency.CurrName}",
+                additionalInfo: $"CurrencyName: {Currency.CurrName}");
+                await _JS.ToastrSuccess("Currency Created Successfully");
+            }
+            else
+            {
+                Currency.ModifiedBy = await CurrentUserService.GetUsernameAsync();
+                Currency.ModifiedDate = DateTime.Now;
+
+                await _unitOfWork.Currencyis.UpdateAsync(Currency);
+                await _unitOfWork.SaveAsync();
+                await LoggingService.LogUserAction(UserName: await CurrentUserService.GetUsernameAsync(), Machine: CurrentUserService.MachineName, IP_Address: CurrentUserService.IpAddress, screen: "Currency", action: $"Currency Updated Successfully {Currency.CurrName}",
+                additionalInfo: $"CurrencyName: {Currency.CurrName}");
+                await _JS.ToastrSuccess("Currency Updated Successfully");
+            }
+
             isProcessing = false;
-            return;
+            _navigationManager.NavigateTo("/currency");
+
         }
-
-        // Check if a category with the same name already exists
-        bool isDuplicate = await _unitOfWork.Currencyis
-            .ExistsByNameAsync("CurrName", Currency.CurrName, "CurrId", Currency.CurrId == 0 ? null : Currency.CurrId);
-
-        if (isDuplicate)
+        catch (Exception ex)
         {
-            await _JS.ToastrError("Currency name already exists.");
-            isProcessing = false;
-            return;
-        }
 
-        if (Currency.CurrId == 0)
-        {
-            Currency.CreatedBy = await _userService.GetUsernameAsync();
-            Currency.CreatedDate = DateTime.Now;
-            await _unitOfWork.Currencyis.CreateAsync(Currency);
-            await _unitOfWork.SaveAsync();
-            await _JS.ToastrSuccess("Currency Created Successfully");
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the Currency CurrencyUpsert() Method");
         }
-        else
-        {
-            Currency.ModifiedBy = await _userService.GetUsernameAsync();
-            Currency.ModifiedDate = DateTime.Now;
-
-            await _unitOfWork.Currencyis.UpdateAsync(Currency);
-            await _unitOfWork.SaveAsync();
-            await _JS.ToastrSuccess("Currency Updated Successfully");
-        }
-
-        isProcessing = false;
-        _navigationManager.NavigateTo("/currency");
     }
 }

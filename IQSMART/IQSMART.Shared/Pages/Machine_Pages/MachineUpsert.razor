@@ -3,6 +3,7 @@
 
 @inherits BaseUserRightsComponent
 
+@inject ILoggingService LoggingService
 @inject CurrentUserService _userService
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
@@ -181,63 +182,96 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        await LoadRightsAsync(); // sets CanView, CanCreate, etc.
-
-        if (!CanView)
+        try
         {
-            _navigationManager.NavigateTo("/access-denied");
-            return;
-        }
+            await LoadRightsAsync(); // sets CanView, CanCreate, etc.
 
-        await LoadMachine();
-        isProcessing = false;
+            if (!CanView)
+            {
+                _navigationManager.NavigateTo("/access-denied");
+                return;
+            }
+
+            await LoadMachine();
+            isProcessing = false;
+        }
+        catch (Exception ex)
+        {
+
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the OnInitializedAsync() Method for MachineUpsert");
+        }
     }
 
     private async Task LoadMachine()
     {
-        if (MachineId > 0)
+        try
         {
-            var existing = await _unitOfWork.Machines.GetAsync(MachineId.Value);
-            if (existing != null)
+            if (MachineId > 0)
             {
-                Machine = existing;
+                var existing = await _unitOfWork.Machines.GetAsync(MachineId.Value);
+                if (existing != null)
+                {
+                    Machine = existing;
+                }
             }
+        }
+        catch (Exception ex)
+        {
+
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the LoadMachine() Method for MachineUpsert");
         }
     }
     private async Task UpsertMachine()
     {
-        isProcessing = true;
-
-        // Check if a category with the same name already exists
-        bool isDuplicate = await _unitOfWork.Machines
-            .ExistsByNameAsync("MachineName", Machine.MachineName, "MachineId", Machine.MachineId == 0 ? null : Machine.MachineId);
-
-        if (isDuplicate)
+        try
         {
-            await _JS.ToastrError("Machine name already exists.");
+            isProcessing = true;
+
+            // Check if a category with the same name already exists
+            bool isDuplicate = await _unitOfWork.Machines
+                .ExistsByNameAsync("MachineName", Machine.MachineName, "MachineId", Machine.MachineId == 0 ? null : Machine.MachineId);
+
+            if (isDuplicate)
+            {
+                await _JS.ToastrError("Machine name already exists.");
+                await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress,
+                screen: "Machine", action: $"User tried to create duplicate Machine. {Machine.MachineName}",
+                additionalInfo: $"MachineName: {Machine.MachineName}");
+                isProcessing = false;
+                return;
+            }
+
+            if (Machine.MachineId == 0)
+            {
+                Machine.CreatedBy = await _userService.GetUsernameAsync();
+                Machine.CreatedDate = DateTime.Now;
+                await _unitOfWork.Machines.CreateAsync(Machine);
+                await _unitOfWork.SaveAsync();
+                await _JS.ToastrSuccess("Machine Created Successfully");
+                await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress, 
+                screen: "Machine", action: $"User created new Machine. {Machine.MachineName}",
+                additionalInfo: $"MachineName: {Machine.MachineName}");
+            }
+            else
+            {
+                Machine.ModifiedBy = await _userService.GetUsernameAsync();
+                Machine.ModifiedDate = DateTime.Now;
+
+                await _unitOfWork.Machines.UpdateAsync(Machine);
+                await _unitOfWork.SaveAsync();
+                await _JS.ToastrSuccess("Machine Updated Successfully");
+                await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress,
+                screen: "Machine", action: $"User Modified an existing Machine. {Machine.MachineName}",
+                additionalInfo: $"MachineName: {Machine.MachineName}");
+            }
+
             isProcessing = false;
-            return;
+            _navigationManager.NavigateTo("/machineList");
         }
-
-        if (Machine.MachineId == 0)
+        catch (Exception ex)
         {
-            Machine.CreatedBy = await _userService.GetUsernameAsync();
-            Machine.CreatedDate = DateTime.Now;
-            await _unitOfWork.Machines.CreateAsync(Machine);
-            await _unitOfWork.SaveAsync();
-            await _JS.ToastrSuccess("Machine Created Successfully");
-        }
-        else
-        {
-            Machine.ModifiedBy = await _userService.GetUsernameAsync();
-            Machine.ModifiedDate = DateTime.Now;
 
-            await _unitOfWork.Machines.UpdateAsync(Machine);
-            await _unitOfWork.SaveAsync();
-            await _JS.ToastrSuccess("Machine Updated Successfully");
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the UpsertMachine() event for MachineUpsert");
         }
-
-        isProcessing = false;
-        _navigationManager.NavigateTo("/machineList");
     }
 }

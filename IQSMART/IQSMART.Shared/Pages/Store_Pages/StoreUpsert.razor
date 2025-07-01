@@ -2,7 +2,7 @@
 @page "/store/update/{StoreId:int}"
 
 @inherits BaseUserRightsComponent
-
+@inject ILoggingService LoggingService
 @inject CurrentUserService _userService
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
@@ -101,69 +101,105 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        await LoadRightsAsync(); // sets CanView, CanCreate, etc.
-
-        if (!CanView)
+        try
         {
-            _navigationManager.NavigateTo("/access-denied");
-            return;
-        }
+            await LoadRightsAsync(); // sets CanView, CanCreate, etc.
 
-        await LoadStores();
-        isProcessing = false;
+            if (!CanView)
+            {
+                _navigationManager.NavigateTo("/access-denied");
+                return;
+            }
+
+            await LoadStores();
+            isProcessing = false;
+        }
+        catch (Exception ex)
+        {
+
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the OnInitializedAsync() method for StoreUpsert");
+        }
     }
 
     private async Task LoadStores()
     {
-        if (StoreId > 0)
+        try
         {
-            var existing = await _unitOfWork.Stores.GetAsync(StoreId.Value);
-            if (existing != null)
+            if (StoreId > 0)
             {
-                stores = existing;
+                var existing = await _unitOfWork.Stores.GetAsync(StoreId.Value);
+                if (existing != null)
+                {
+                    stores = existing;
+                }
             }
+        }
+        catch (Exception ex)
+        {
+
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the LoadStores() method for StoreUpsert");
         }
     }
     private async Task UpsertStore()
     {
-        isProcessing = true;
-
-        if (stores.IsSystemDefined)
+        try
         {
-            await _JS.ToastrWarning("You cannot modify a system-defined Store.");
+            isProcessing = true;
+
+            if (stores.IsSystemDefined)
+            {
+                await _JS.ToastrWarning("You cannot modify a system-defined Store.");
+                await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress, 
+                screen: "Stores", action: $"User tried to Modify a system-defined Store. {stores.StoreName}",
+                additionalInfo: $"StoreName: {stores.StoreName}");
+                isProcessing = false;
+                return;
+            }
+
+            bool isDuplicate = await _unitOfWork.Stores
+                .ExistsByNameAsync("StoreName", stores.StoreName, "StoreId", stores.StoreId == 0 ? null : stores.StoreId);
+
+            if (isDuplicate)
+            {
+                await _JS.ToastrError("Store name already exists.");
+                await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress,
+                screen: "Stores", action: $"User tried to Create a Existing Store. {stores.StoreName}",
+                additionalInfo: $"StoreName: {stores.StoreName}");
+                isProcessing = false;
+                return;
+            }
+
+            if (stores.StoreId == 0)
+            {
+                stores.CreatedBy = await _userService.GetUsernameAsync();
+                stores.CreatedDate = DateTime.Now;
+                await _unitOfWork.Stores.CreateAsync(stores);
+                await _unitOfWork.SaveAsync();
+                await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress, 
+                screen: "Stores", action: $"User created a new Store. {stores.StoreName}",
+                additionalInfo: $"StoreName: {stores.StoreName}");
+                await _JS.ToastrSuccess("Store Created Successfully");
+            }
+            else
+            {
+                stores.ModifiedBy = await _userService.GetUsernameAsync();
+                stores.ModifiedDate = DateTime.Now;
+
+                await _unitOfWork.Stores.UpdateAsync(stores);
+                await _unitOfWork.SaveAsync();
+                await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress, 
+                screen: "Stores", action: $"User Modified a record for Store. {stores.StoreName}",
+                additionalInfo: $"StoreName: {stores.StoreName}");
+                await _JS.ToastrSuccess("Store Updated Successfully");
+            }
+
             isProcessing = false;
-            return;
+            _navigationManager.NavigateTo("/stores");
         }
-
-        bool isDuplicate = await _unitOfWork.Stores
-            .ExistsByNameAsync("StoreName", stores.StoreName, "StoreId", stores.StoreId == 0 ? null : stores.StoreId);
-
-        if (isDuplicate)
+        catch (Exception ex)
         {
-            await _JS.ToastrError("Store name already exists.");
-            isProcessing = false;
-            return;
-        }
 
-        if (stores.StoreId == 0)
-        {
-            stores.CreatedBy = await _userService.GetUsernameAsync();
-            stores.CreatedDate = DateTime.Now;
-            await _unitOfWork.Stores.CreateAsync(stores);
-            await _unitOfWork.SaveAsync();
-            await _JS.ToastrSuccess("Store Created Successfully");
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the UpsertStore() method for Stores");
         }
-        else
-        {
-            stores.ModifiedBy = await _userService.GetUsernameAsync();
-            stores.ModifiedDate = DateTime.Now;
-
-            await _unitOfWork.Stores.UpdateAsync(stores);
-            await _unitOfWork.SaveAsync();
-            await _JS.ToastrSuccess("Store Updated Successfully");
-        }
-
-        isProcessing = false;
-        _navigationManager.NavigateTo("/stores");
     }
 }

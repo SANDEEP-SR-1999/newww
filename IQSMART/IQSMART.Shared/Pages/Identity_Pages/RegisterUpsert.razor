@@ -4,6 +4,8 @@
 
 @inherits BaseUserRightsComponent
 
+@inject CurrentUserService currentUserService
+@inject ILoggingService LoggingService
 @inject IUserRepository _userRepository
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
@@ -144,48 +146,56 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        await LoadRightsAsync();
-
-        if (!CanView)
+        try
         {
-            _navigationManager.NavigateTo("/access-denied");
-            return;
-        }
+            await LoadRightsAsync();
 
-        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
-        var user = authState.User;
-
-        if (user.Identity?.IsAuthenticated == true)
-        {
-            var currentUserName = user.Identity.Name;
-            var currentUser = await _unitOfWork.Users.GetUserByUserNameAsync(currentUserName);
-            currentUserRole = currentUser?.Role ?? UserRole.User;
-        }
-
-        // Block user editing if not admin
-        if (currentUserRole != UserRole.Administrator)
-        {
-            isProcessing = false;
-            return;
-        }
-
-        // Load data for update
-        if (UserId.HasValue && UserId.Value > 0)
-        {
-            var userData = await _userRepository.GetAsync(UserId.Value);
-            RegisterModel = new RegisterModel
+            if (!CanView)
             {
-                UserId = userData.UserId,
-                UserName = userData.UserName,
-                Email_Id = userData.email_id,
-                PhoneNumber = userData.PhoneNumber,
-                Role = userData.Role,
-                UserPassword = "",
-                ConfirmPassword = ""
-            };
-        }
+                _navigationManager.NavigateTo("/access-denied");
+                return;
+            }
 
-        isProcessing = false;
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+
+            if (user.Identity?.IsAuthenticated == true)
+            {
+                var currentUserName = user.Identity.Name;
+                var currentUser = await _unitOfWork.Users.GetUserByUserNameAsync(currentUserName);
+                currentUserRole = currentUser?.Role ?? UserRole.User;
+            }
+
+            // Block user editing if not admin
+            if (currentUserRole != UserRole.Administrator)
+            {
+                isProcessing = false;
+                return;
+            }
+
+            // Load data for update
+            if (UserId.HasValue && UserId.Value > 0)
+            {
+                var userData = await _userRepository.GetAsync(UserId.Value);
+                RegisterModel = new RegisterModel
+                {
+                    UserId = userData.UserId,
+                    UserName = userData.UserName,
+                    Email_Id = userData.email_id,
+                    PhoneNumber = userData.PhoneNumber,
+                    Role = userData.Role,
+                    UserPassword = "",
+                    ConfirmPassword = ""
+                };
+            }
+
+            isProcessing = false;
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the OnInitializedAsync() Method for User");
+
+        }
 
     }
 
@@ -193,35 +203,53 @@ else
 
     private async Task UpsertUser()
     {
-        if (currentUserRole != UserRole.Administrator)
+        try
         {
-            await _JS.ToastrError("Access denied. Only Administrators can perform this action.");
-            return;
-        }
-
-        isProcessing = true;
-
-        if (RegisterModel.UserId == 0)
-        {
-            var existing = await _unitOfWork.Users.GetUserByUserNameAsync(RegisterModel.UserName);
-            if (existing != null)
+            if (currentUserRole != UserRole.Administrator)
             {
-                await _JS.ToastrError("User already exists.");
-                isProcessing = false;
+                await _JS.ToastrError("Access denied. Only Administrators can perform this action.");
                 return;
             }
 
-            await _unitOfWork.Users.RegisterUserAsync(RegisterModel);
-            await _JS.ToastrSuccess("User registered successfully.");
-        }
-        else
-        {
-            await _userRepository.UpdateFromRegisterModelAsync(RegisterModel);
-            await _JS.ToastrSuccess("User updated successfully.");
-        }
+            isProcessing = true;
 
-        await _unitOfWork.SaveAsync();
-        isProcessing = false;
-        _navigationManager.NavigateTo("/user");
+            if (RegisterModel.UserId == 0)
+            {
+                var existing = await _unitOfWork.Users.GetUserByUserNameAsync(RegisterModel.UserName);
+                if (existing != null)
+                {
+                    await _JS.ToastrError("User already exists.");
+                    await LoggingService.LogUserAction(UserName: await currentUserService.GetUsernameAsync(), Machine: currentUserService.MachineName, IP_Address: currentUserService.IpAddress,
+                    screen: "RegisterUpsert", action: $"User Tried to create duplicate user. {RegisterModel.UserName}",
+                    additionalInfo: $"UserName: {RegisterModel.UserName}");
+                    isProcessing = false;
+                    return;
+                }
+
+                await _unitOfWork.Users.RegisterUserAsync(RegisterModel);
+                await _JS.ToastrSuccess("User registered successfully.");
+                await LoggingService.LogUserAction(UserName: await currentUserService.GetUsernameAsync(), Machine: currentUserService.MachineName, IP_Address: currentUserService.IpAddress, 
+                screen: "RegisterUpsert", action: $"User created new user. {RegisterModel.UserName}",
+                 additionalInfo: $"UserName: {RegisterModel.UserName}");
+            }
+            else
+            {
+                await _userRepository.UpdateFromRegisterModelAsync(RegisterModel);
+                await LoggingService.LogUserAction(UserName: await currentUserService.GetUsernameAsync(), Machine: currentUserService.MachineName, IP_Address: currentUserService.IpAddress,
+                screen: "RegisterUpsert", action: $"User Tried to modify an existing user. {RegisterModel.UserName}",
+                additionalInfo: $"UserName: {RegisterModel.UserName}");
+                await _JS.ToastrSuccess("User updated successfully.");
+            }
+
+            await _unitOfWork.SaveAsync();
+            isProcessing = false;
+            _navigationManager.NavigateTo("/user");
+        }
+        catch (Exception ex)
+        {
+
+
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the UpsertUser() Method for User");
+        }
     }
 }

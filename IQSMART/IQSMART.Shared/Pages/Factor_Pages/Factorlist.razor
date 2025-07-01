@@ -2,6 +2,7 @@
 
 @inherits BaseUserRightsComponent
 
+@inject ILoggingService LoggingService
 @inject IUnitOfWork _unitOfWork
 @inject IJSRuntime _JS
 @inject NavigationManager _navigation
@@ -122,56 +123,89 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        await LoadRightsAsync();
-
-        if (!CanView)
+        try
         {
-            _navigation.NavigateTo("/access-denied");
-            return;
-        }
+             await LoadRightsAsync();
 
-        await loadFactors();
-        isProcessing = false;
+             if (!CanView)
+             {
+                 _navigation.NavigateTo("/access-denied");
+                 return;
+             }
+
+             await loadFactors();
+             isProcessing = false;
+
+        }
+        catch (Exception ex)
+        {
+     
+             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the OnInitializedAsync() method for FactorList");
+        }
     }
 
     private async Task loadFactors()
     {
-        var allFactors = await _unitOfWork.Factors.GetAllAsync();
+       try
+        {
+             var allFactors = await _unitOfWork.Factors.GetAllAsync();
 
-        if (string.IsNullOrWhiteSpace(factorNameFilter))
-        {
-            factors = allFactors;
+             if (string.IsNullOrWhiteSpace(factorNameFilter))
+             {
+                 factors = allFactors;
+             }
+             else
+             {
+                 string keyword = factorNameFilter.Trim().ToLower();
+                 factors = allFactors.Where(f =>
+                     (!string.IsNullOrEmpty(f.Factors) && f.Factors.ToLower().Contains(keyword)) 
+                 );
+             }
         }
-        else
+        catch (Exception ex)
         {
-            string keyword = factorNameFilter.Trim().ToLower();
-            factors = allFactors.Where(f =>
-                (!string.IsNullOrEmpty(f.Factors) && f.Factors.ToLower().Contains(keyword)) 
-            );
+     
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the loadFactors() method for FactorList");
         }
     }
 
-    private void OnSearchChanged(ChangeEventArgs e)
+    private async Task OnSearchChanged(ChangeEventArgs e)
     {
-        factorNameFilter = e.Value?.ToString();
-
-        debounceTimer?.Dispose();
-        debounceTimer = new Timer(async _ =>
+       try
         {
-            await InvokeAsync(async () =>
+            factorNameFilter = e.Value?.ToString();
+
+            debounceTimer?.Dispose();
+            debounceTimer = new Timer(async _ =>
             {
-                await loadFactors();
-                StateHasChanged();
-            });
-        }, null, 300, Timeout.Infinite); // 300ms debounce
+                await InvokeAsync(async () =>
+                {
+                    await loadFactors();
+                    StateHasChanged();
+                });
+            }, null, 300, Timeout.Infinite); // 300ms debounce
+        }
+        catch (Exception ex)
+        {
+    
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the OnSearchChanged() event for FactorList");
+        }
     }
 
     private async Task OnPageSizeChanged(ChangeEventArgs e)
     {
-        if (e.Value is not null)
+        try
         {
-            paginationState.ItemsPerPage = int.Parse((string)e.Value);
-            await loadFactors();
+            if (e.Value is not null)
+            {
+                paginationState.ItemsPerPage = int.Parse((string)e.Value);
+                await loadFactors();
+            }
+        }
+        catch (Exception ex)
+        {
+    
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the OnPageSizeChanged() event for FactorList");
         }
     }
 
@@ -186,28 +220,40 @@ else
 
     private async Task confirmDelete_Click(bool isConfirmed)
     {
-        await _JS.InvokeVoidAsync("HideConfirmationModal");
-
-        if (isConfirmed && DeleteFactorID != 0)
+        try
         {
-            isProcessing = true;
+            await _JS.InvokeVoidAsync("HideConfirmationModal");
 
-            var deleted = await _unitOfWork.Factors.DeleteAsync(DeleteFactorID);
-            if (deleted)
+            if (isConfirmed && DeleteFactorID != 0)
             {
-                await _unitOfWork.SaveAsync();
-                await _JS.ToastrSuccess("Factor deleted successfully.");
-            }
-            else
-            {
-                await _JS.ToastrError("Error encountered while deleting Factor.");
+                isProcessing = true;
+                var facts=await _unitOfWork.Factors.GetAsync(DeleteFactorID);
+
+
+                var deleted = await _unitOfWork.Factors.DeleteAsync(DeleteFactorID);
+                if (deleted)
+                {
+                    await _unitOfWork.SaveAsync();
+                    await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress, screen: "Stores", action: $"User deleted an existing Factor. {facts.Factors}",
+                    additionalInfo: $"FactorName: {facts.Factors}");
+                    await _JS.ToastrSuccess("Factor deleted successfully.");
+                }
+                else
+                {
+                    await _JS.ToastrError("Error encountered while deleting Factor.");
+                }
+
+                await loadFactors();
+                isProcessing = false;
             }
 
-            await loadFactors();
-            isProcessing = false;
+            DeleteFactorID = 0;
         }
-
-        DeleteFactorID = 0;
+        catch (Exception ex)
+        {
+    
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the confirmDelete_Click() Method for FactorList");
+        }
     }
 
     public void Dispose()

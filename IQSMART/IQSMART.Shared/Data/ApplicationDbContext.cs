@@ -83,11 +83,10 @@ namespace IQSMART.Shared.Data
                 new Screens { Id = 11, ScreenCode = 11, ScreenName = "Machine" },
                 new Screens { Id = 12, ScreenCode = 12, ScreenName = "Grouping" },
                 new Screens { Id = 13, ScreenCode = 13, ScreenName = "Item" },
-                new Screens { Id = 14,ScreenCode =14, ScreenName = "HSNMaster" },
+                new Screens { Id = 14, ScreenCode = 14, ScreenName = "HSNMaster" },
                 new Screens { Id = 15, ScreenCode = 15, ScreenName = "Customer" },
-                new Screens { Id = 16, ScreenCode = 16, ScreenName = "Expense" }
-
-
+                new Screens { Id = 16, ScreenCode = 16, ScreenName = "Expense" },
+                new Screens { Id = 17, ScreenCode = 17, ScreenName = "Screen Management" }
             );
 
             builder.Entity<UserRight>().HasData(
@@ -106,7 +105,8 @@ namespace IQSMART.Shared.Data
                 new UserRight { Id = 13, UserId = 1, ScreenCode = 13, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
                 new UserRight { Id = 14, UserId = 1, ScreenCode = 14, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
                 new UserRight { Id = 15, UserId = 1, ScreenCode = 15, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
-                new UserRight { Id = 16, UserId = 1, ScreenCode = 16, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true }
+                new UserRight { Id = 16, UserId = 1, ScreenCode = 16, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
+                new UserRight { Id = 17, UserId = 1, ScreenCode = 17, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true }
 
 
             );
@@ -140,15 +140,15 @@ namespace IQSMART.Shared.Data
 
             builder.Entity<Store>().ToTable("Stores");
             builder.Entity<Store>().HasData(
-            new Store{StoreId = 1,StoreName = "MAIN STORE",StoreDesc = "Central store for all incoming and outgoing materials.",CanIssue = true,CanAdd = true, IsSystemDefined = true },
-            new Store{StoreId = 2,StoreName = "PURCHASE STORE",StoreDesc = "Stores all materials received directly from vendors.",CanIssue = false,CanAdd = true, IsSystemDefined = true },
-            new Store{StoreId = 3,StoreName = "SUB-CONTRACT STORE",StoreDesc = "Used for storing items related to subcontract operations.",CanIssue = false,CanAdd = true, IsSystemDefined = true },
-            new Store{StoreId = 4,StoreName = "LABOUR STORE",StoreDesc = "Used for managing labour-related tools and materials.",CanIssue = false,CanAdd = true, IsSystemDefined = true },
-            new Store{StoreId = 5,StoreName = "PRODUCTION STORE",StoreDesc = "Holds raw materials and components for internal production use.",CanIssue = false,CanAdd = true, IsSystemDefined = true },
-            new Store{StoreId = 6,StoreName = "REJECTION STORE",StoreDesc = "Stores all rejected or defective materials after quality checks.",CanIssue = true,CanAdd = true, IsSystemDefined = true },
-            new Store{StoreId = 7,StoreName = "REWORK STORE",StoreDesc = "Stores items that need rework or correction before reuse.",CanIssue = true,CanAdd = true, IsSystemDefined = true },
-            new Store{StoreId = 8,StoreName = "FINISH GOODS (FG) STORE",StoreDesc = "Stores finished products ready for dispatch or delivery.",CanIssue = true,CanAdd = true, IsSystemDefined = true },
-            new Store{StoreId = 9,StoreName = "ROUTECARD STORE",StoreDesc = "Handles items tracked and moved via route cards in production.",CanIssue = true,CanAdd = true, IsSystemDefined = true }
+            new Store { StoreId = 1, StoreName = "MAIN STORE", StoreDesc = "Central store for all incoming and outgoing materials.", CanIssue = true, CanAdd = true, IsSystemDefined = true },
+            new Store { StoreId = 2, StoreName = "PURCHASE STORE", StoreDesc = "Stores all materials received directly from vendors.", CanIssue = false, CanAdd = true, IsSystemDefined = true },
+            new Store { StoreId = 3, StoreName = "SUB-CONTRACT STORE", StoreDesc = "Used for storing items related to subcontract operations.", CanIssue = false, CanAdd = true, IsSystemDefined = true },
+            new Store { StoreId = 4, StoreName = "LABOUR STORE", StoreDesc = "Used for managing labour-related tools and materials.", CanIssue = false, CanAdd = true, IsSystemDefined = true },
+            new Store { StoreId = 5, StoreName = "PRODUCTION STORE", StoreDesc = "Holds raw materials and components for internal production use.", CanIssue = false, CanAdd = true, IsSystemDefined = true },
+            new Store { StoreId = 6, StoreName = "REJECTION STORE", StoreDesc = "Stores all rejected or defective materials after quality checks.", CanIssue = true, CanAdd = true, IsSystemDefined = true },
+            new Store { StoreId = 7, StoreName = "REWORK STORE", StoreDesc = "Stores items that need rework or correction before reuse.", CanIssue = true, CanAdd = true, IsSystemDefined = true },
+            new Store { StoreId = 8, StoreName = "FINISH GOODS (FG) STORE", StoreDesc = "Stores finished products ready for dispatch or delivery.", CanIssue = true, CanAdd = true, IsSystemDefined = true },
+            new Store { StoreId = 9, StoreName = "ROUTECARD STORE", StoreDesc = "Handles items tracked and moved via route cards in production.", CanIssue = true, CanAdd = true, IsSystemDefined = true }
             );
 
             builder.Entity<UOM>().ToTable("UOM");
@@ -249,9 +249,9 @@ namespace IQSMART.Shared.Data
 
             builder.Entity<Currency>().ToTable("Currency");
             builder.Entity<Currency>().HasData(
-                new Currency {CurrId = 1,CurrName = "Rupees",CurrSub = "Paise",Symbol = "₹", IsSystemDefined = true },
-                new Currency {CurrId = 2,CurrName = "US Dollar",CurrSub = "Cent",Symbol = "$", IsSystemDefined = true },
-                new Currency {CurrId = 3,CurrName = "Euro",CurrSub = "Cent",Symbol = "€", IsSystemDefined = true }
+                new Currency { CurrId = 1, CurrName = "Rupees", CurrSub = "Paise", Symbol = "₹", IsSystemDefined = true },
+                new Currency { CurrId = 2, CurrName = "US Dollar", CurrSub = "Cent", Symbol = "$", IsSystemDefined = true },
+                new Currency { CurrId = 3, CurrName = "Euro", CurrSub = "Cent", Symbol = "€", IsSystemDefined = true }
             );
         }
 

@@ -2,7 +2,7 @@
 @page "/factor/update/{Id:int}"
 
 @inherits BaseUserRightsComponent
-
+@inject ILoggingService LoggingService
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
 @inject IJSRuntime _JS
@@ -90,18 +90,26 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        await LoadRightsAsync(); // sets CanView, CanCreate, etc.
-
-        if (!CanView)
+        try
         {
-            _navigationManager.NavigateTo("/access-denied");
-            return;
+            await LoadRightsAsync(); // sets CanView, CanCreate, etc.
+
+            if (!CanView)
+            {
+                _navigationManager.NavigateTo("/access-denied");
+                return;
+            }
+
+            await GetCurrentUser();
+            await loadfactors();
+
+            isProcessing = false;
         }
+        catch (Exception ex)
+        {
 
-        await GetCurrentUser();
-        await loadfactors();
-
-        isProcessing = false;
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the OnInitializedAsync() Method for Factors");
+        }
     }
 
     private async Task GetCurrentUser()
@@ -115,60 +123,86 @@ else
                 currentUser = user.Identity.Name;
             }
         }
-        catch
+        catch (Exception ex)
         {
             currentUser = "";
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the GetCurrentUser() Method for Factors");
         }
     }
 
     private async Task loadfactors()
     {
-        if (Id > 0)
+        try
         {
-            var existing = await _unitOfWork.Factors.GetAsync(Id.Value);
-            if (existing != null)
+            if (Id > 0)
             {
-                Factor = existing;
+                var existing = await _unitOfWork.Factors.GetAsync(Id.Value);
+                if (existing != null)
+                {
+                    Factor = existing;
+                }
             }
+        }
+        catch (Exception ex)
+        {
+
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the loadfactors() Method for Factors");
         }
     }
 
     private async Task UpsertFactor()
     {
-        isProcessing = true;
-
-        bool isDuplicate = await _unitOfWork.Factors.ExistsByNameAsync("Factors", Factor.Factors?.Trim(), "Id", Factor.Id == 0 ? null : Factor.Id);
-        if (isDuplicate)
+        try
         {
-            await _JS.ToastrError("Factor name already exists.");
+            isProcessing = true;
+
+            bool isDuplicate = await _unitOfWork.Factors.ExistsByNameAsync("Factors", Factor.Factors?.Trim(), "Id", Factor.Id == 0 ? null : Factor.Id);
+            if (isDuplicate)
+            {
+                await _JS.ToastrError("Factor name already exists.");
+                await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress,
+                screen: "Stores", action: $"User tried to create an existing  Factors. {Factor.Factors}",
+                additionalInfo: $"FactorName: {Factor.Factors}");
+                isProcessing = false;
+                return;
+            }
+
+            var now = DateTime.Now;
+
+            Factor.Factors = Factor.Factors?.Trim();
+
+            if (Factor.Id == 0)
+            {
+                Factor.CreatedBy = currentUser;
+                Factor.CreatedDate = now;
+
+                await _unitOfWork.Factors.CreateAsync(Factor);
+                await _unitOfWork.SaveAsync();
+                await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress, 
+                screen: "Stores", action: $"User Created a new record for Factors. {Factor.Factors}",
+                additionalInfo: $"FactorName: {Factor.Factors}");
+                await _JS.ToastrSuccess("Factor Created Successfully");
+            }
+            else
+            {
+                Factor.ModifiedBy = currentUser;
+                Factor.ModifiedDate = now;
+
+                await _unitOfWork.Factors.UpdateAsync(Factor);
+                await _unitOfWork.SaveAsync();
+                await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress, 
+                screen: "Stores", action: $"User Modified a record for Factors. {Factor.Factors}",
+                additionalInfo: $"FactorName: {Factor.Factors}");
+                await _JS.ToastrSuccess("Factor Updated Successfully");
+            }
+
             isProcessing = false;
-            return;
+            _navigationManager.NavigateTo("/factorlist");
         }
-
-        var now = DateTime.Now;
-
-        Factor.Factors = Factor.Factors?.Trim();
-
-        if (Factor.Id == 0)
+        catch (Exception ex)
         {
-            Factor.CreatedBy = currentUser;
-            Factor.CreatedDate = now;
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the UpsertFactor() Method for Factors");
 
-            await _unitOfWork.Factors.CreateAsync(Factor);
-            await _unitOfWork.SaveAsync();
-            await _JS.ToastrSuccess("Factor Created Successfully");
         }
-        else
-        {
-            Factor.ModifiedBy = currentUser;
-            Factor.ModifiedDate = now;
-
-            await _unitOfWork.Factors.UpdateAsync(Factor);
-            await _unitOfWork.SaveAsync();
-            await _JS.ToastrSuccess("Factor Updated Successfully");
-        }
-
-        isProcessing = false;
-        _navigationManager.NavigateTo("/factorlist");
     }
 }

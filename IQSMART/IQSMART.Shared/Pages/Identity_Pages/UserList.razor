@@ -2,6 +2,8 @@
 
 @inherits BaseUserRightsComponent
 
+@inject CurrentUserService currentUserService
+@inject ILoggingService LoggingService
 @inject IUnitOfWork _unitOfWork
 @inject IJSRuntime _JS
 @inject NavigationManager _navigation
@@ -116,116 +118,188 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        await LoadRightsAsync();
-
-        if (!CanView)
+        try
         {
-            _navigation.NavigateTo("/access-denied");
-            return;
-        }
+            await LoadRightsAsync();
 
-        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
-        var user = authState.User;
-
-        if (user.Identity?.IsAuthenticated == true)
-        {
-            var currentUser = await _unitOfWork.Users.GetUserByUserNameAsync(user.Identity.Name);
-            currentUserRole = currentUser?.Role ?? UserRole.User;
-        }
-
-        await LoadUsers();
-        isProcessing = false;
-    }
-
-    private async Task LoadUsers()
-    {
-        users = await _unitOfWork.Users.GetAllAsync();
-        ApplySearchFilter();
-    }
-
-    private void ApplySearchFilter()
-    {
-        if (string.IsNullOrWhiteSpace(searchTerm))
-        {
-            filteredUsers = users;
-        }
-        else
-        {
-            var term = searchTerm.Trim().ToLower();
-            filteredUsers = users.Where(u =>
-                (!string.IsNullOrWhiteSpace(u.UserName) && u.UserName.ToLower().Contains(term)) ||
-                (!string.IsNullOrWhiteSpace(u.email_id) && u.email_id.ToLower().Contains(term)) ||
-                (!string.IsNullOrWhiteSpace(u.Role?.ToString()) && u.Role.ToString().ToLower().Contains(term))
-            );
-        }
-    }
-
-    private void OnSearchChanged(ChangeEventArgs e)
-    {
-        searchTerm = e.Value?.ToString() ?? "";
-
-        debounceTimer?.Dispose();
-        debounceTimer = new Timer(async _ =>
-        {
-            await InvokeAsync(() =>
+            if (!CanView)
             {
-                ApplySearchFilter();
-                StateHasChanged();
-            });
-        }, null, 300, Timeout.Infinite);
-    }
-
-    private async Task OnPageSizeChanged(ChangeEventArgs e)
-    {
-        if (int.TryParse(e.Value?.ToString(), out var pageSize))
-        {
-            paginationState.ItemsPerPage = pageSize;
-        }
-    }
-
-   private async void HandleDelete(int userId)
-    {
-        if (userId == 1)
-        {
-            await _JS.ToastrError("Administrator or ERPAdmin cannot be deleted.");
-            return;
-        }
-
-        DeleteUserId = userId;
-        await _JS.InvokeVoidAsync("ShowConfirmationModal");
-    }
-
-
-    private async Task confirmDelete_Click(bool isConfirmed)
-    {
-        await _JS.InvokeVoidAsync("HideConfirmationModal");
-
-        if (isConfirmed && DeleteUserId != 0)
-        {
-            if (currentUserRole != UserRole.Administrator)
-            {
-                await _JS.ToastrError("Access denied. Only Administrators can delete users.");
+                _navigation.NavigateTo("/access-denied");
                 return;
             }
 
-            isProcessing = true;
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
 
-            var result = await _unitOfWork.Users.DeleteAsync(DeleteUserId);
-            if (result)
+            if (user.Identity?.IsAuthenticated == true)
             {
-                await _unitOfWork.SaveAsync();
-                await _JS.ToastrSuccess("User deleted successfully.");
-            }
-            else
-            {
-                await _JS.ToastrError("Error encountered while deleting the user.");
+                var currentUser = await _unitOfWork.Users.GetUserByUserNameAsync(user.Identity.Name);
+                currentUserRole = currentUser?.Role ?? UserRole.User;
             }
 
             await LoadUsers();
             isProcessing = false;
         }
+        catch (Exception ex)
+        {
+            
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the UserList OnInitializedAsync() Method");
+        }
+    }
 
-        DeleteUserId = 0;
+    private async Task LoadUsers()
+    {
+       try
+       {
+            users = await _unitOfWork.Users.GetAllAsync();
+            ApplySearchFilter();
+       }
+       catch (Exception ex)
+       {
+            
+           await LoggingService.LogDeveloperError(ex, "An error occurred while handling the UserList LoadUsers() Method");
+       }
+    }
+
+    private async Task ApplySearchFilter()
+    {
+       try
+       {
+            if (string.IsNullOrWhiteSpace(searchTerm))
+            {
+                filteredUsers = users;
+            }
+            else
+            {
+                var term = searchTerm.Trim().ToLower();
+                filteredUsers = users.Where(u =>
+                    (!string.IsNullOrWhiteSpace(u.UserName) && u.UserName.ToLower().Contains(term)) ||
+                    (!string.IsNullOrWhiteSpace(u.email_id) && u.email_id.ToLower().Contains(term)) ||
+                    (!string.IsNullOrWhiteSpace(u.Role?.ToString()) && u.Role.ToString().ToLower().Contains(term))
+                );
+            }
+               
+       }
+       catch (Exception ex)
+       {
+            
+           await LoggingService.LogDeveloperError(ex, "An error occurred while handling the UserList ApplySearchFilter() Method");
+       }
+    }
+
+    private async Task OnSearchChanged(ChangeEventArgs e)
+    {
+        try
+        {
+            searchTerm = e.Value?.ToString() ?? "";
+
+            debounceTimer?.Dispose();
+            debounceTimer = new Timer(async _ =>
+            {
+                await InvokeAsync(() =>
+                {
+                    ApplySearchFilter();
+                    StateHasChanged();
+                });
+            }, null, 300, Timeout.Infinite);
+        }
+        catch (Exception ex)
+        {
+            
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the UserList OnSearchChanged() Event");
+        }
+    }
+
+    private async Task OnPageSizeChanged(ChangeEventArgs e)
+    {
+        try
+        {
+            if (int.TryParse(e.Value?.ToString(), out var pageSize))
+            {
+                paginationState.ItemsPerPage = pageSize;
+            }
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the UserList OnPageSizeChanged() Event");
+        }
+    }
+
+   private async void HandleDelete(int userId)
+   {
+       try
+       {
+           var SelectedUser = await _unitOfWork.Users.GetUsernameByIdAsync(userId);
+            if (userId == 1)
+            {
+                await _JS.ToastrError("Administrator or ERPAdmin cannot be deleted.");
+                 await LoggingService.LogUserAction(UserName: await currentUserService.GetUsernameAsync(), Machine: currentUserService.MachineName, IP_Address: currentUserService.IpAddress, 
+                 screen: "UserList", action: $"User try to delete for {SelectedUser.UserName}",
+                 additionalInfo: $"UserName: {SelectedUser.UserName}");
+                return;
+            }
+
+            DeleteUserId = userId;
+            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+
+       }
+       catch (Exception ex)
+       {
+            
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the UserList HandleDelete() Method");
+       }
+   }
+
+
+    private async Task confirmDelete_Click(bool isConfirmed)
+    {
+        try
+        {
+            await _JS.InvokeVoidAsync("HideConfirmationModal");
+           
+            if (isConfirmed && DeleteUserId != 0)
+            {
+                var SelectedUser = await _unitOfWork.Users.GetUsernameByIdAsync(DeleteUserId);
+                if (currentUserRole != UserRole.Administrator)
+                {
+                    await _JS.ToastrError("Access denied. Only Administrators can delete users.");
+                    await LoggingService.LogUserAction(UserName: await currentUserService.GetUsernameAsync(), Machine: currentUserService.MachineName, IP_Address: currentUserService.IpAddress, 
+                    screen: "UserList", action: $"Access denied. Only Administrators can delete users to {SelectedUser.UserName}",
+                    additionalInfo: $"UserName: {SelectedUser.UserName}");
+                    return;
+                }
+               
+            
+                isProcessing = true;
+                
+
+                var result = await _unitOfWork.Users.DeleteAsync(DeleteUserId);
+                if (result)
+                {
+                    await LoggingService.LogUserAction(UserName: await currentUserService.GetUsernameAsync(), Machine: currentUserService.MachineName, IP_Address: currentUserService.IpAddress, 
+                    screen: "UserList", action: $"User deleted successfully to {SelectedUser.UserName}",
+                    additionalInfo: $"UserName: {SelectedUser.UserName}");
+
+                    await _unitOfWork.SaveAsync();
+                    await _JS.ToastrSuccess("User deleted successfully.");
+                }
+                else
+                {
+                    await _JS.ToastrError("Error encountered while deleting the user.");
+                }
+
+                await LoadUsers();
+                isProcessing = false;
+            }
+
+            DeleteUserId = 0;
+
+        }
+        catch (Exception ex)
+        {
+            
+           await LoggingService.LogDeveloperError(ex, "An error occurred while handling the UserList confirmDelete_Click() Method");
+        }
     }
 
     public void Dispose()
