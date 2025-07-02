@@ -2215,6 +2215,10 @@ namespace IQSMART.Shared.Migrations
                     b.Property<int?>("ProcessId")
                         .HasColumnType("int");
 
+                    b.Property<string>("Remarks")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("SlNo")
                         .HasColumnType("int");
 

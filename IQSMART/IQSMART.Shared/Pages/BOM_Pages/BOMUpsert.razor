@@ -13,10 +13,15 @@
 @inject IJSRuntime _JS
 @inject AuthenticationStateProvider AuthenticationStateProvider
 
+
+
 @if (isProcessing)
 {
-    <div class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-white z-3">
-        <img src="/_content/IQSMART.Shared/images/loading.gif" alt="loading.." style="max-width: 100px;" />
+    <div class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-white z-3 loading-overlay">
+        <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="ms-3 h5 text-primary">Processing...</p>
     </div>
 }
 else if (!CanView)
@@ -26,105 +31,190 @@ else if (!CanView)
 else
 {
     <div class="container my-4">
-        <div class="card shadow border-0">
-            <div class="card-header bg-dark text-white text-center py-3">
-                <h2>@(AssmblyID == 0 ? "Create" : "Update") BOM</h2>
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark text-white">
+                <h4 class="mb-0">Bill of Materials Management</h4>
             </div>
-
             <div class="card-body">
-                <EditForm Model="assmblyDef" OnValidSubmit="UpsertBOM">
-                    <DataAnnotationsValidator />
-                    <ValidationSummary />
+                <div class="accordion" id="bomAccordion">
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingAssembly">
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseAssembly" aria-expanded="true" aria-controls="collapseAssembly">
+                                <i class="bi bi-box-seam me-2"></i> Assembly Details
+                            </button>
+                        </h2>
+                        <div id="collapseAssembly" class="accordion-collapse collapse show" aria-labelledby="headingAssembly" data-bs-parent="#bomAccordion">
+                            <div class="accordion-body">
+                                <EditForm Model="assmblyDef" OnValidSubmit="UpsertBOM">
+                                    <DataAnnotationsValidator />
+                                    <ValidationSummary />
 
-                    <div class="mb-3">
-                        <label class="form-label fw-bold">Select Assembly Name</label>
-                        <select class="form-select" value="SelectedAssemblyId" @onchange="OnAssemblyChanged">
-                            <option value="0">-- Select Assembly --</option>
-                            @foreach (var item in assemblyItems)
-                            {
-                                <option value="@item.ItemId">@item.ItemCode - @item.ItemName</option>
-                            }
-                        </select>
-                    </div>
+                                    <div class="form-floating mb-3">
+                                        <select class="form-select" id="assemblySelect" value="@SelectedAssemblyId" @onchange="OnAssemblyChanged">
+                                            <option value="0">-- Select Assembly --</option>
+                                            @foreach (var item in assemblyItems)
+                                            {
+                                                <option value="@item.ItemId">@item.ItemCode - @item.ItemName</option>
+                                            }
+                                        </select>
+                                        <label for="assemblySelect">Select Assembly Name</label>
+                                    </div> 
 
-                    @if (SelectedAssemblyId > 0)
-                    {
-                        <table class="table table-bordered">
-                            <thead class="table-light">
-                                <tr>
-                                    <th>Item Code</th>
-                                    <th>Utility Qty</th>
-                                    <th>Action</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach (var row in bomRows)
-                                {
-                                    <tr>
-                                        <td>
-                                            @if (row.IsEditable)
-                                            {
-                                                <InputSelect class="form-control form-control-sm" @bind-Value="row.ItemId">
-                                                    <option value="0">-- Select Item --</option>
-                                                    @foreach (var item in componentItems)
-                                                    {
-                                                        var isDuplicate = bomRows.Any(r => r.ItemId == item.ItemId && r != row);
-                                                        <option value="@item.ItemId" disabled="@isDuplicate">@item.ItemCode - @item.ItemName</option>
-                                                    }
-                                                </InputSelect>
-                                            }
-                                            else
-                                            {
-                                                <span>@componentItems.FirstOrDefault(i => i.ItemId == row.ItemId)?.ItemCode</span>
-                                            }
-                                        </td>
-                                        <td>
-                                            @if (row.IsEditable)
-                                            {
-                                                <InputNumber class="form-control form-control-sm" @bind-Value="row.UtilQty" />
-                                            }
-                                            else
-                                            {
-                                                <span>@row.UtilQty</span>
-                                            }
-                                        </td>
-                                        <td>
-                                            @if (row.IsEditable)
-                                            {
-                                                <button type="button" class="btn btn-sm btn-success me-1" @onclick="() => FinalizeRow(row)"><i class="bi bi-check"></i></button>
-                                            }
-                                            else
-                                            {
-                                                <button type="button" class="btn btn-sm btn-primary me-1" @onclick="() => row.IsEditable = true"><i class="bi bi-pencil"></i></button>
-                                            }
-                                            <button type="button" class="btn btn-sm btn-danger" @onclick="() => DeleteRow(row)"><i class="bi bi-trash"></i></button>
-                                        </td>
-                                    </tr>
-                                }
-                            </tbody>
-                        </table>
+                                    @if (SelectedAssemblyId > 0)
+                                    {
+                                        <div class="accordion-item mt-3">
+                                            <h2 class="accordion-header" id="headingComponents">
+                                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                                        data-bs-target="#collapseComponents" aria-expanded="false" aria-controls="collapseComponents">
+                                                    <i class="bi bi-tools me-2"></i> Component Items
+                                                </button>
+                                            </h2>
 
-                        <button type="button" class="btn btn-outline-primary" @onclick="AddRow">
-                            <i class="bi bi-plus"></i> Add Row
-                        </button>
-                    }
+                                            <div id="collapseComponents" class="accordion-collapse collapse show"
+                                                 aria-labelledby="headingComponents" data-bs-parent="#bomAccordion">
+                                                <div class="accordion-body">
 
-                    <div class="mt-4 row g-2">
-                        @if (CanCreate || CanEdit)
-                        {
-                            <div class="col-md-3">
-                                <button type="submit" class="btn btn-primary w-100">
-                                    <i class="bi bi-save"></i> Save
-                                </button>
+                                                    <div class="table-responsive">
+                                                        <table class="table table-bordered table-sm align-middle text-center" style="table-layout: fixed; width: 100%;">
+                                                            <thead class="sticky-top">
+                                                                <tr class="text-nowrap">
+                                                                    <th class="freeze-first-col" style="width: 200px;">Item Code</th>
+                                                                    <th style="width: 200px;">Item Name</th>
+                                                                    <th style="width: 100px;">UOM</th>
+                                                                    <th style="width: 150px;">Category</th>
+                                                                    <th style="width: 150px;">Type</th>
+                                                                    <th style="width: 120px;">Utility Qty</th>
+                                                                    <th style="width: 200px;">Remarks</th>
+                                                                    <th style="width: 80px;">Stock</th>
+                                                                    <th style="width: 80px;">PR</th>
+                                                                    <th style="width: 100px;">SubCon PR</th>
+                                                                    <th style="width: 100px;">Balance Qty</th>
+                                                                    <th class="freeze-last-col" style="width: 100px;">Action</th>
+                                                                </tr>
+                                                            </thead>
+
+
+                                                            <tbody class="text-wrap">
+                                                                @foreach (var row in bomRows)
+                                                                {
+                                                                    <tr class="@(row.IsEditable ? "table-warning" : "")">
+                                                                        <td class="freeze-first-col">
+                                                                            @if (row.IsEditable)
+                                                                            {
+                                                                                <InputSelect class="form-control form-control-sm" id="@($"componentItemSelect-{row.Id}")" @bind-Value="row.ItemId">
+                                                                                    <option value="0">-- Select Item --</option>
+                                                                                    @foreach (var item in componentItems)
+                                                                                    {
+                                                                                        var isDuplicate = bomRows.Any(r => r.ItemId == item.ItemId && r != row);
+                                                                                        <option value="@item.ItemId" disabled="@isDuplicate">@item.ItemCode - @item.ItemName</option>
+                                                                                    }
+                                                                                </InputSelect>
+                                                                            }
+                                                                            else
+                                                                            {
+                                                                                <span>@row.PartItem?.ItemCode</span>
+                                                                            }
+                                                                        </td>
+                                                                        <td>@row.PartItem?.ItemName</td>
+                                                                        <td>@row.PartItem?.MeasureUnit</td>
+                                                                        <td>@row.PartItem?.CategoryNameDisplay</td>
+                                                                        <td>@row.PartItem?.BtOtorMfgDisplay</td>
+                                                                        <td>
+                                                                            @if (row.IsEditable)
+                                                                            {
+                                                                                <InputNumber @bind-Value="row.UtilQty" class="form-control form-control-sm" id="@($"utilQty-{row.Id}")" />
+                                                                            }
+                                                                            else
+                                                                            {
+                                                                                <span>@row.UtilQty</span>
+                                                                            }
+                                                                        </td>
+                                                                        <td>
+                                                                            @if (row.IsEditable)
+                                                                            {
+                                                                                <InputText @bind-Value="row.Remarks" class="form-control form-control-sm text-wrap" id="@($"remarks-{row.Id}")" />
+                                                                            }
+                                                                            else
+                                                                            {
+                                                                                <span class="text-wrap">@(string.IsNullOrEmpty(row.Remarks) ? "N/A" : row.Remarks)</span>
+                                                                            }
+                                                                        </td>
+                                                                        <td>
+                                                                            @if (row.IsEditable)
+                                                                            {
+                                                                                <InputCheckbox @bind-Value="row.Stock" id="@($"stock-{row.Id}")" />
+                                                                            }
+                                                                            else
+                                                                            {
+                                                                                <span>@(row.Stock ? "Yes" : "No")</span>
+                                                                            }
+                                                                        </td>
+                                                                        <td><span>@(row.PR ? "Yes" : "No")</span></td>
+                                                                        <td>
+                                                                            @if (row.IsEditable)
+                                                                            {
+                                                                                <InputCheckbox @bind-Value="row.SubConPR" id="@($"subconpr-{row.Id}")" />
+                                                                            }
+                                                                            else
+                                                                            {
+                                                                                <span>@(row.SubConPR ? "Yes" : "No")</span>
+                                                                            }
+                                                                        </td>
+                                                                        <td><span>@row.BalQty</span></td>
+                                                                        <td class="freeze-last-col">
+                                                                            @if (row.IsEditable)
+                                                                            {
+                                                                                <button type="button" class="btn btn-success btn-sm me-1" @onclick="() => ToggleEditMode(row)">
+                                                                                    <i class="bi bi-check-lg"></i>
+                                                                                </button>
+                                                                            }
+                                                                            else
+                                                                            {
+                                                                                <button type="button" class="btn btn-info btn-sm me-1" @onclick="() => ToggleEditMode(row)">
+                                                                                    <i class="bi bi-pencil-square"></i>
+                                                                                </button>
+                                                                            }
+                                                                            <button type="button" class="btn btn-danger btn-sm" @onclick="() => DeleteRow(row)">
+                                                                                <i class="bi bi-trash3"></i>
+                                                                            </button>
+                                                                        </td>
+                                                                    </tr>
+                                                                }
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+
+                                                    <div class="d-flex justify-content-end mt-3">
+                                                        <button type="button" class="btn btn-outline-primary" @onclick="AddRow">
+                                                            <i class="bi bi-plus-circle me-1"></i> Add Row
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+
+                                    <div class="mt-4 row g-2">
+                                        @if (CanCreate || CanEdit)
+                                        {
+                                            <div class="col-md-3">
+                                                <button type="submit" class="btn btn-primary w-100 btn-lg"
+                                                        disabled="@(!bomRows.Any() || bomRows.Any(r => r.ItemId == 0 || r.UtilQty <= 0 || r.IsEditable))">
+                                                    <i class="bi bi-save me-2"></i> @(isExistingAssembly ? "Update" : "Create")
+                                                </button>
+                                            </div>
+                                        }
+                                        <div class="col-md-3">
+                                            <a href="/bomList" class="btn btn-secondary w-100 btn-lg">
+                                                <i class="bi bi-arrow-left-circle me-2"></i> Back to List
+                                            </a>
+                                        </div>
+                                    </div>
+                                </EditForm>
                             </div>
-                        }
-                        <div class="col-md-3">
-                            <a href="/bomList" class="btn btn-secondary w-100">
-                                <i class="bi bi-arrow-left"></i> Back to List
-                            </a>
                         </div>
                     </div>
-                </EditForm>
+                </div>
             </div>
         </div>
     </div>
@@ -133,7 +223,6 @@ else
 @code {
     [Parameter] public int? AssmblyID { get; set; }
 
-    //User Rights
     protected override string ScreenName => "BOM";
 
     private AssmblyDef assmblyDef = new();
@@ -141,49 +230,99 @@ else
     private List<Item> assemblyItems = new();
     private List<Item> componentItems = new();
     private int SelectedAssemblyId;
-
     private string currentUser = string.Empty;
     private bool isProcessing = true;
+    private bool isExistingAssembly = false;
 
     protected override async Task OnInitializedAsync()
     {
         await LoadRightsAsync();
-        if (!CanView) _navigationManager.NavigateTo("/access-denied");
+        if (!CanView)
+        {
+            _navigationManager.NavigateTo("/access-denied");
+            return;
+        }
 
         var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
         currentUser = authState.User.Identity?.Name ?? "";
 
         var allItems = await _unitOfWork.ItemRepositories.GetAllAsync();
-        assemblyItems = allItems.Where(x => x.CategoryCode == 3 || x.CategoryCode == 7).ToList();
-        componentItems = allItems.Where(x => x.CategoryCode != 3 && x.CategoryCode != 1).ToList();
+        assemblyItems = allItems.Where(x => x.CategoryCode == 3 || x.CategoryCode == 7).ToList(); // Assuming 3 and 7 are assembly categories
+        componentItems = allItems.Where(x => x.CategoryCode != 3 && x.CategoryCode != 1).ToList(); // Assuming components are not 3 or 1
 
         if (AssmblyID > 0)
         {
             SelectedAssemblyId = AssmblyID.Value;
-            var rows = await _unitOfWork.AssmblyDefs.GetAllAsync(x => x.AssmblyID == SelectedAssemblyId);
-            bomRows = rows.ToList();
+            var rows = await _unitOfWork.AssmblyDefs.GetAllWithIncludeAsync("PartItem");
+            bomRows = rows.Where(x => x.AssmblyID == SelectedAssemblyId).ToList();
+            isExistingAssembly = bomRows.Any();
+
+            // Ensure existing rows are not editable by default when loaded
+            foreach (var row in bomRows)
+            {
+                row.IsEditable = false;
+            }
         }
 
         isProcessing = false;
     }
 
-    private void OnAssemblyChanged(ChangeEventArgs e)
+    private async Task OnAssemblyChanged(ChangeEventArgs e)
     {
         if (int.TryParse(e.Value?.ToString(), out var id))
         {
             SelectedAssemblyId = id;
-            bomRows.Clear();
-            bomRows.Add(new AssmblyDef { AssmblyID = id, IsEditable = true });
+
+            // Fetch BOM rows for the newly selected assembly
+            var rows = await _unitOfWork.AssmblyDefs.GetAllWithIncludeAsync("PartItem");
+            bomRows = rows.Where(x => x.AssmblyID == id).ToList();
+            isExistingAssembly = bomRows.Any();
+
+            // If a new assembly is selected and it has no existing BOM, add an empty row to start
+            if (id > 0 && !isExistingAssembly && !bomRows.Any())
+            {
+                bomRows.Add(new AssmblyDef { AssmblyID = id, IsEditable = true });
+            }
+            // Ensure all loaded rows are initially not in edit mode
+            foreach (var row in bomRows)
+            {
+                row.IsEditable = false;
+            }
+
+            StateHasChanged();
         }
     }
 
-    private void AddRow() => bomRows.Add(new AssmblyDef { AssmblyID = SelectedAssemblyId, IsEditable = true });
-    private void DeleteRow(AssmblyDef row) => bomRows.Remove(row);
-    private void FinalizeRow(AssmblyDef row)
+    private void AddRow()
     {
-        if (row.ItemId > 0 && row.UtilQty > 0)
+        // Add a new row and automatically set it to editable
+        bomRows.Add(new AssmblyDef { AssmblyID = SelectedAssemblyId, IsEditable = true });
+    }
+
+    private void DeleteRow(AssmblyDef row)
+    {
+        bomRows.Remove(row);
+    }
+
+    private async void ToggleEditMode(AssmblyDef row)
+    {
+        if (row.IsEditable)
         {
-            row.IsEditable = false;
+            // Currently in edit mode, attempting to finalize (save) the row
+            if (row.ItemId == 0 || row.UtilQty <= 0)
+            {
+                await _JS.ToastrWarning("Please select a valid item and utility quantity greater than zero for the current row.");
+                return;
+            }
+
+            // Update the PartItem details for the displayed row data
+            row.PartItem = componentItems.FirstOrDefault(i => i.ItemId == row.ItemId);
+            row.IsEditable = false; // Exit edit mode for this row
+        }
+        else
+        {
+            // Enter edit mode for this row
+            row.IsEditable = true;
         }
     }
 
@@ -194,49 +333,51 @@ else
             isProcessing = true;
             var now = DateTime.Now;
 
-            foreach (var row in bomRows)
+            // Critical check: Ensure no rows are in edit mode or invalid before saving the entire BOM
+            if (bomRows.Any(r => r.ItemId == 0 || r.UtilQty <= 0 || r.IsEditable))
             {
-                if (row.ItemId == 0 || row.UtilQty <= 0)
-                {
-                    await _JS.ToastrError("Invalid row: please complete all fields.");
-                    isProcessing = false;
-                    return;
-                }
+                await _JS.ToastrError("Please ensure all component items have been selected, have a valid quantity (greater than zero), and are finalized (not in edit mode) before saving.");
+                isProcessing = false;
+                return;
             }
 
-            var existingRows = await _unitOfWork.AssmblyDefs.GetAllAsync(x => x.AssmblyID == SelectedAssemblyId);
-            var existingIds = existingRows.Select(x => x.Id).ToHashSet();
+            var existingBomDetailsInDb = await _unitOfWork.AssmblyDefs.GetAllAsync(x => x.AssmblyID == SelectedAssemblyId);
+            var existingIdsInDb = existingBomDetailsInDb.Select(x => x.Id).ToHashSet();
+            var currentBomRowIds = bomRows.Select(x => x.Id).ToHashSet();
 
+            // Handle updates and creations
             foreach (var row in bomRows)
             {
-                if (row.Id > 0)
+                if (row.Id > 0 && existingIdsInDb.Contains(row.Id))
                 {
+                    // Existing row, update it
                     row.ModifiedBy = currentUser;
                     row.ModifiedDate = now;
                     await _unitOfWork.AssmblyDefs.UpdateAsync(row);
                 }
                 else
                 {
+                    // New row (Id is 0, or Id > 0 but not in existing DB records for this assembly)
                     row.CreatedBy = currentUser;
                     row.CreatedDate = now;
                     await _unitOfWork.AssmblyDefs.CreateAsync(row);
                 }
             }
 
-            var deletedRows = existingRows.Where(x => !bomRows.Any(b => b.Id == x.Id)).ToList();
-            foreach (var del in deletedRows)
+            // Handle deletions: Find rows in DB that are NOT in our current bomRows list
+            foreach (var oldDbRow in existingBomDetailsInDb.Where(dbRow => !currentBomRowIds.Contains(dbRow.Id)))
             {
-                await _unitOfWork.AssmblyDefs.DeleteAsync(del.Id);
+                await _unitOfWork.AssmblyDefs.DeleteAsync(oldDbRow.Id);
             }
 
             await _unitOfWork.SaveAsync();
-            await _JS.ToastrSuccess("BOM saved successfully.");
+            await _JS.ToastrSuccess("Bill of Materials saved successfully.");
             _navigationManager.NavigateTo("/bomList");
         }
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "BOM Save Error");
-            await _JS.ToastrError("Error saving BOM");
+            await _JS.ToastrError("An error occurred while saving the BOM. Please try again.");
         }
         finally
         {

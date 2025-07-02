@@ -29,6 +29,16 @@ namespace IQSMART.Shared.Repository.MasterRepository.Items
             _currentUserService = currentUserService;
         }
 
+        public override async Task<IEnumerable<AssmblyDef>> GetAllAsync()
+        {
+            return await _db.AssmblyDef
+                .AsNoTracking()
+                .Include(a => a.AssemblyItem)
+                .Include(a => a.PartItem)
+                .Include(a => a.Process)
+                .ToListAsync();
+        }
+
         public override async Task<AssmblyDef> UpdateAsync(AssmblyDef obj)
         {
             try

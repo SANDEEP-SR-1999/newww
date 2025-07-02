@@ -53,6 +53,8 @@ namespace IQSMART.Shared.Data.Master.Inventory_module
         public bool SubConPR { get; set; }
         public bool Completed { get; set; }
 
+        public string Remarks { get; set; }
+
         [StringLength(50)]
         public string? CreatedBy { get; set; }
 
@@ -68,18 +70,12 @@ namespace IQSMART.Shared.Data.Master.Inventory_module
         /// </summary>
         [NotMapped]
         public string AssemblyNameDisply =>
-            !string.IsNullOrWhiteSpace(AssemblyItem?.ItemCode) ? AssemblyItem.ItemCode : "N/A";
+        AssemblyItem?.ItemCode ?? "N/A";
 
-        /// <summary>
-        /// Returns the display-friendly ItemCode of the part item.
-        /// </summary>
         [NotMapped]
         public string ItemCodeDisply =>
-            !string.IsNullOrWhiteSpace(PartItem?.ItemCode) ? PartItem.ItemCode : "N/A";
+            PartItem?.ItemCode ?? "N/A";
 
-        /// <summary>
-        /// Indicates whether the row is editable in the UI (not stored in DB).
-        /// </summary>
         [NotMapped]
         public bool IsEditable { get; set; } = false;
 

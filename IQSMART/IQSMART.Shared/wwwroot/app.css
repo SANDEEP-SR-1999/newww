@@ -67,27 +67,3 @@ h1:focus {
     font-size: 12px !important;
 }
 
-/* Make the table scrollable horizontally */
-.table-responsive {
-    max-width: 100%;
-    overflow-x: auto;
-}
-
-/* Sticky column base class */
-.sticky-col {
-    position: sticky;
-    background-color: white;
-    z-index: 1;
-}
-
-    /* Freeze first column (Item Code) */
-    .sticky-col.left {
-        left: 0;
-        z-index: 2;
-    }
-
-    /* Freeze last column (Actions) */
-    .sticky-col.right {
-        right: 0;
-        z-index: 2;
-    }
