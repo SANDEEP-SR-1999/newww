@@ -2,6 +2,7 @@
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAdminRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IGeneralRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItemRepository;
+using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItems;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IMasterSettings;
 using System;
 using System.Collections.Generic;
@@ -13,14 +14,22 @@ namespace IQSMART.Shared.Repository.IRepository
 {
     public interface IUnitOfWork : IDisposable
     {
-        IUserRepository Users { get; }
+        //Screen management
+        IScreenManagementRepository ScreenManagements { get; }
+        IScreenRepository Screens { get; }
 
+
+        //Admin
+        IUserRepository Users { get; }
         IUserRightsRepository UserRights { get; }
+
+
+        //Inventory - Item
         ICategoryRepository Categories { get; }
         IUOMRepository UOMs { get; }
-        IStateRepository States { get; }
-        ICurrencyRepository Currencyis { get; }
-        IScreenRepository Screens { get; }
+        IItemRepository ItemRepositories { get; }
+        IHSNMasterRepository HSNMasters { get; }
+        IItemProductAssignRepository ItemProductAssigns { get; }
         IStoreRepository Stores { get; }
         IRawMaterialRepository RawMaterial { get; }
         IFactorRepository Factors { get; }
@@ -28,15 +37,21 @@ namespace IQSMART.Shared.Repository.IRepository
         IMachineRepository Machines { get; }
         IGroupingRepository Groupings { get; }
         IGroupingSubRepository GroupingSubs { get; }
-        IItemRepository ItemRepositories { get; }
-        IHSNMasterRepository HSNMasters { get; }
+        IAssemblyRepository AssmblyDefs { get; }
+
+
+        //General
+        IStateRepository States { get; }
+        IVendorRepository Vendors { get; }
         ICustomerRepository Customers { get; }
         ICustomerIndirectRepository CustomerIndirects { get; }
         IContactPersonRepository ContactPersons { get; }
-        IItemProductAssignRepository ItemProductAssigns { get; }
-        IScreenManagementRepository ScreenManagements { get; }
+
+
+        //Accounts
         IExpenseRepository Expenses { get; }
-        IVendorRepository Vendors { get; }
+        ICurrencyRepository Currencyis { get; }
+
         Task<int> SaveAsync();
     }
 

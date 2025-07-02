@@ -1,0 +1,282 @@
+﻿@page "/bomList"
+@using IQSMART.Shared.Data.Master.Inventory
+
+@inherits BaseUserRightsComponent
+
+@inject CurrentUserService CurrentUserService
+@inject ILoggingService LoggingService
+@inject IUnitOfWork _unitOfWork
+@inject IJSRuntime _JS
+@inject NavigationManager _navigation
+
+<BsModal OnModalConfirmation="confirmDelete_Click"
+         ButtonBootstrapStyle="btn-danger"
+         ButtonText="Delete"
+         Title="Are you sure you want to delete this Assembly?">
+</BsModal>
+
+@if (isProcessing)
+{
+    <div class="position-absolute w-75 h-75 d-flex flex-column align-items-center bg-white justify-content-center">
+        <img src="/_content/IQSMART.Shared/images/loading.gif" alt="loading.." />
+    </div>
+}
+else if (!CanView)
+{
+    <RedirectToLogin />
+    return;
+}
+else
+{
+    <div class="container-fluid px-2 px-md-5 mt-3">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-black bg-gradient py-3">
+                <h2 class="text-white text-center mb-0">BOM List</h2>
+            </div>
+
+            <div class="card-body">
+                <div class="row g-3 align-items-center mb-3">
+                    <div class="col-12 col-md-4">
+                        <input value="@AssyNameFilter"
+                               @oninput="OnSearchChanged"
+                               class="form-control form-control-sm"
+                               placeholder="Search by Category Name or Description..." />
+                    </div>
+
+                    <div class="col-6 col-md-2">
+                        <select class="form-select form-select-sm" @onchange="OnPageSizeChanged">
+                            <option value="5">5</option>
+                            <option value="10" selected>10</option>
+                            <option value="20">20</option>
+                            <option value="50">50</option>
+                        </select>
+                    </div>
+
+                    @if (CanCreate)
+                    {
+                        <div class="col-12 col-md-6 text-md-end">
+                            <a href="/bom/create" class="btn btn-success btn-sm d-block d-md-inline-block w-50 w-md-auto">
+                                <i class="bi bi-plus-square me-1"></i> Add New Category
+                            </a>
+                        </div>
+                    }
+                </div>
+
+                @if (assmblyDefs.Any())
+                {
+                    <div class="table-responsive">
+                        <QuickGrid class="table table-striped table-bordered align-middle text-wrap"
+                                   Items="assmblyDefs.AsQueryable()"
+                                   ItemKey="@(c => c.AssmblyID)"
+                                   Pagination="paginationState">
+
+                            <PropertyColumn Title="Category Name" Property="@(c => c.AssemblyNameDisply)" Sortable="true" />
+                            <PropertyColumn Title="Created By" Property="@(c => c.CreatedBy)" Sortable="true" />
+                            <PropertyColumn Title="Created Date" Property="@(c => c.CreatedDate)" Format="dd/MM/yyyy hh:mm tt" Sortable="true" />
+                            <PropertyColumn Title="Modified By" Property="@(c => c.ModifiedBy)" Sortable="true" />
+                            <PropertyColumn Title="Modified Date" Property="@(c => c.ModifiedDate)" Format="dd/MM/yyyy hh:mm tt" Sortable="true" />
+
+                            <TemplateColumn Title="Actions" Context="c">
+                                <div class="d-flex gap-2">
+                                    @if (CanEdit)
+                                    {
+                                        <a href="@($"bom/update/{c.AssmblyID}")" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </a>
+                                    }
+                                    @if (CanDelete)
+                                    {
+                                        <button class="btn btn-sm btn-outline-danger" @onclick="() => HandleDelete(c.AssmblyID)">
+                                            <i class="bi bi-trash3"></i>
+                                        </button>
+                                    }
+                                </div>
+                            </TemplateColumn>
+                        </QuickGrid>
+                    </div>
+
+                    <div class="card-footer bg-white border-0 mt-3">
+                        <Paginator State="paginationState" />
+                    </div>
+                }
+                else
+                {
+                    <p class="text-center mt-4 text-muted">No categories available.</p>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    protected override string ScreenName => "BOM";
+
+    private bool isProcessing = true;
+    private int DeleteAssmblyID = 0;
+    private AssmblyDef? AssemblyToDelete;
+    private IEnumerable<AssmblyDef> assmblyDefs = new List<AssmblyDef>();
+    private string AssyNameFilter = string.Empty;
+    private PaginationState paginationState = new() { ItemsPerPage = 10 };
+    private Timer? debounceTimer;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            await LoadRightsAsync();
+            if (!CanView)
+            {
+                _navigation.NavigateTo("/access-denied");
+                return;
+            }
+
+            await LoadAssembliesAsync();
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "Error in BOM List - OnInitializedAsync");
+            await _JS.ToastrError("An error occurred while loading the list. Please try again later.");
+        }
+        finally
+        {
+            isProcessing = false;
+        }
+    }
+
+    private async Task LoadAssembliesAsync()
+    {
+        try
+        {
+            var all = await _unitOfWork.AssmblyDefs.GetAllAsync();
+
+            if (!string.IsNullOrWhiteSpace(AssyNameFilter))
+            {
+                var keyword = AssyNameFilter.Trim().ToLower();
+                all = all.Where(c =>
+                    !string.IsNullOrWhiteSpace(c.AssemblyNameDisply) &&
+                    c.AssemblyNameDisply.ToLower().Contains(keyword)).ToList();
+            }
+
+            // Group to ensure only one row per AssmblyID
+            assmblyDefs = all
+                .GroupBy(x => x.AssmblyID)
+                .Select(g => g.First())
+                .ToList();
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "Error in BOM List - LoadAssembliesAsync");
+            await _JS.ToastrError("Error while loading assemblies.");
+        }
+    }
+
+    private async Task OnSearchChanged(ChangeEventArgs e)
+    {
+        AssyNameFilter = e.Value?.ToString() ?? string.Empty;
+
+        debounceTimer?.Dispose();
+        debounceTimer = new Timer(async _ =>
+        {
+            await InvokeAsync(async () =>
+            {
+                await LoadAssembliesAsync();
+                StateHasChanged();
+            });
+        }, null, 300, Timeout.Infinite);
+    }
+
+    private async Task OnPageSizeChanged(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var size))
+        {
+            paginationState.ItemsPerPage = size;
+            await LoadAssembliesAsync();
+        }
+    }
+
+    private async Task HandleDelete(int assyId)
+    {
+        try
+        {
+            DeleteAssmblyID = assyId;
+
+            var allAssemblyRows = await _unitOfWork.AssmblyDefs
+                .GetAllAsync(x => x.AssmblyID == assyId);
+
+            AssemblyToDelete = allAssemblyRows.FirstOrDefault(); // for display
+
+            if (AssemblyToDelete != null)
+            {
+                await _JS.InvokeVoidAsync("ShowConfirmationModal");
+            }
+            else
+            {
+                await _JS.ToastrError("Assembly not found.");
+            }
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "Error preparing deletion in BOM List");
+            await _JS.ToastrError("Error preparing deletion.");
+        }
+    }
+
+    private async Task confirmDelete_Click(bool isConfirmed)
+    {
+        try
+        {
+            await _JS.InvokeVoidAsync("HideConfirmationModal");
+
+            if (isConfirmed && DeleteAssmblyID != 0)
+            {
+                isProcessing = true;
+
+                var allAssemblyRows = await _unitOfWork.AssmblyDefs
+                    .GetAllAsync(x => x.AssmblyID == DeleteAssmblyID);
+
+                if (allAssemblyRows.Any())
+                {
+                    foreach (var row in allAssemblyRows)
+                    {
+                        await _unitOfWork.AssmblyDefs.DeleteAsync(row.Id); // use primary key Id
+                    }
+
+                    await _unitOfWork.SaveAsync();
+
+                    await LoggingService.LogUserAction(
+                        await CurrentUserService.GetUsernameAsync(),
+                        CurrentUserService.MachineName,
+                        CurrentUserService.IpAddress,
+                        "BOM List",
+                        $"Deleted assembly: {AssemblyToDelete?.AssemblyNameDisply}",
+                        $"AssemblyID: {DeleteAssmblyID}"
+                    );
+
+                    await _JS.ToastrSuccess("Assembly deleted successfully.");
+                }
+                else
+                {
+                    await _JS.ToastrError("No records found for deletion.");
+                }
+
+                await LoadAssembliesAsync();
+            }
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "Error confirming deletion in BOM List");
+            await _JS.ToastrError("Error occurred during deletion.");
+        }
+        finally
+        {
+            isProcessing = false;
+            DeleteAssmblyID = 0;
+            AssemblyToDelete = null;
+        }
+    }
+
+    public void Dispose()
+    {
+        debounceTimer?.Dispose();
+    }
+}

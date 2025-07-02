@@ -1,8 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Linq.Expressions;
-using System.Text;
 using System.Threading.Tasks;
 
 namespace IQSMART.Shared.Repository.IRepository
@@ -13,6 +11,10 @@ namespace IQSMART.Shared.Repository.IRepository
         Task<T?> GetAsync(Expression<Func<T, bool>> predicate);
         Task<IEnumerable<T>> GetAllAsync();
         Task<IEnumerable<T>> GetAllAsync(Expression<Func<T, bool>> predicate);
+
+        // Renamed to avoid method overload conflict
+        Task<IEnumerable<T>> GetAllWithIncludeAsync(string? includeProperties = null);
+
         Task<T> CreateAsync(T entity);
         Task<T> UpdateAsync(T entity);
         Task<bool> DeleteAsync(int id);

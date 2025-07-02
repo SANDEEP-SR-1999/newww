@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.EntityFrameworkCore;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -37,10 +38,13 @@ namespace IQSMART.Shared.Data.Master.General
         [StringLength(15)]
         public string? CustomerCode { get; set; }
 
+        [Precision(18,3)]
         [Range(0, double.MaxValue, ErrorMessage = "Open Balance must be non-negative")]
-        public decimal? OpenBal { get; set; }
+        public decimal OpenBal { get; set; }
+
+        [Precision(18, 3)]
         [Range(0, double.MaxValue, ErrorMessage = "Pending Balance must be non-negative")]
-        public decimal? OpenBalPndg { get; set; }
+        public decimal OpenBalPndg { get; set; }
 
         public DateTime? OpenBalDate { get; set; }
 

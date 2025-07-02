@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace IQSMART.Shared.Migrations
 {
     /// <inheritdoc />
-    public partial class CreateExistinfDatabase : Migration
+    public partial class Create_Existing_Database : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -40,7 +40,7 @@ namespace IQSMART.Shared.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     CurrName = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     CurrSub = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Symbol = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Symbol = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     IsSystemDefined = table.Column<bool>(type: "bit", nullable: false),
                     CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
@@ -393,6 +393,67 @@ namespace IQSMART.Shared.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Vendor",
+                columns: table => new
+                {
+                    VendorCode = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    VendorName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    VendorAddress = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: false),
+                    PANNo = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: true),
+                    ContactNo = table.Column<string>(type: "nvarchar(26)", maxLength: 26, nullable: true),
+                    Scope = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    GSTNo = table.Column<string>(type: "nvarchar(15)", maxLength: 15, nullable: false),
+                    CustomerCode = table.Column<string>(type: "nvarchar(15)", maxLength: 15, nullable: true),
+                    OpenBal = table.Column<decimal>(type: "decimal(18,3)", precision: 18, scale: 3, nullable: false),
+                    OpenBalPndg = table.Column<decimal>(type: "decimal(18,3)", precision: 18, scale: 3, nullable: false),
+                    OpenBalDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    Email = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    BusiType = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    Inactive = table.Column<bool>(type: "bit", nullable: false),
+                    SSI = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ModifiedBy = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    ModifiedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    BankName = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: true),
+                    BankAccountNo = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true),
+                    BankIFSCCode = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true),
+                    BankBranchName = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    StateName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    StateId = table.Column<int>(type: "int", nullable: false),
+                    StateCode = table.Column<int>(type: "int", nullable: false),
+                    City = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    PinCode = table.Column<string>(type: "nvarchar(6)", maxLength: 6, nullable: false),
+                    TDS = table.Column<float>(type: "real", nullable: true),
+                    TDSExmptdAmt = table.Column<float>(type: "real", nullable: true),
+                    TDSBillval = table.Column<float>(type: "real", nullable: true),
+                    TDSDeductper = table.Column<float>(type: "real", nullable: true),
+                    TdsDeduct = table.Column<bool>(type: "bit", nullable: false),
+                    IsitPurch = table.Column<bool>(type: "bit", nullable: false),
+                    IsitSubCon = table.Column<bool>(type: "bit", nullable: false),
+                    Remarks = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    TANNo = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    CINNo = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    Country = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    RejectionRetract = table.Column<bool>(type: "bit", nullable: false),
+                    RejectRetrackSCN = table.Column<bool>(type: "bit", nullable: false),
+                    Distance = table.Column<float>(type: "real", nullable: false),
+                    TaxValidate = table.Column<bool>(type: "bit", nullable: false),
+                    TermsAndCondition = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Vendor", x => x.VendorCode);
+                    table.ForeignKey(
+                        name: "FK_Vendor_State_StateId",
+                        column: x => x.StateId,
+                        principalTable: "State",
+                        principalColumn: "StateCode",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Item",
                 columns: table => new
                 {
@@ -561,6 +622,52 @@ namespace IQSMART.Shared.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "AssmblyDef",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    AssmblyID = table.Column<int>(type: "int", nullable: false),
+                    ItemId = table.Column<int>(type: "int", nullable: false),
+                    UtilQty = table.Column<decimal>(type: "decimal(18,3)", precision: 18, scale: 3, nullable: false),
+                    SlNo = table.Column<int>(type: "int", nullable: false),
+                    CostCentreID = table.Column<int>(type: "int", nullable: false),
+                    BalQty = table.Column<decimal>(type: "decimal(18,3)", precision: 18, scale: 3, nullable: false),
+                    Cancel = table.Column<bool>(type: "bit", nullable: false),
+                    ProcessId = table.Column<int>(type: "int", nullable: false),
+                    Stock = table.Column<bool>(type: "bit", nullable: false),
+                    PR = table.Column<bool>(type: "bit", nullable: false),
+                    SubConPR = table.Column<bool>(type: "bit", nullable: false),
+                    Completed = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ModifiedBy = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    ModifiedDate = table.Column<DateTime>(type: "datetime2", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AssmblyDef", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_AssmblyDef_Item_AssmblyID",
+                        column: x => x.AssmblyID,
+                        principalTable: "Item",
+                        principalColumn: "ItemId",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_AssmblyDef_Item_ItemId",
+                        column: x => x.ItemId,
+                        principalTable: "Item",
+                        principalColumn: "ItemId",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_AssmblyDef_Process_ProcessId",
+                        column: x => x.ProcessId,
+                        principalTable: "Process",
+                        principalColumn: "ProcessId",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "ItemProductAssign",
                 columns: table => new
                 {
@@ -617,19 +724,7 @@ namespace IQSMART.Shared.Migrations
             migrationBuilder.InsertData(
                 table: "ScreenManagements",
                 columns: new[] { "Id", "Description", "Display", "Required", "ScreenName", "Topic" },
-                values: new object[,]
-                {
-                    { 1, "Main dashboard screen", "Dashboard", true, "Dashboard", "Overview" },
-                    { 2, "Manage sales data", "Sales", true, "Sales", "Sales Management" },
-                    { 3, "Manage purchase entries", "Purchase", false, "Purchase", "Purchase Management" },
-                    { 4, "Manage inventory and stock levels", "Inventory", false, "Inventory", "Stock Control" },
-                    { 5, "System configuration and settings", "Settings", true, "Settings", "Configuration" },
-                    { 6, "Main dashboard screen", "Dashboard", true, "Dashboard Limited", "Overview" },
-                    { 7, "Manage sales data", "Sales", true, "Sales High", "Sales Management" },
-                    { 8, "Manage purchase entries", "Purchase", false, "Purchase Work", "Purchase Management" },
-                    { 9, "Manage inventory and stock levels", "Inventory", false, "Inventory Management", "Stock Control" },
-                    { 10, "System configuration and settings", "Settings", true, "Settings hook", "Configuration" }
-                });
+                values: new object[] { 1, "If enabled, the system will check whether the Material Weight is properly assigned for each component when saving an item.", "Material Weight", false, "Item", "Enable this option to validate component weight before saving the item." });
 
             migrationBuilder.InsertData(
                 table: "Screens",
@@ -651,7 +746,10 @@ namespace IQSMART.Shared.Migrations
                     { 13, 13, "Item" },
                     { 14, 14, "HSNMaster" },
                     { 15, 15, "Customer" },
-                    { 16, 16, "Expense" }
+                    { 16, 16, "Expense" },
+                    { 17, 17, "Screen Management" },
+                    { 18, 18, "Vendor" },
+                    { 19, 19, "BOM" }
                 });
 
             migrationBuilder.InsertData(
@@ -798,8 +896,27 @@ namespace IQSMART.Shared.Migrations
                     { 13, true, true, true, true, null, null, false, null, 13, null, null, 1 },
                     { 14, true, true, true, true, null, null, false, null, 14, null, null, 1 },
                     { 15, true, true, true, true, null, null, false, null, 15, null, null, 1 },
-                    { 16, true, true, true, true, null, null, false, null, 16, null, null, 1 }
+                    { 16, true, true, true, true, null, null, false, null, 16, null, null, 1 },
+                    { 17, true, true, true, true, null, null, false, null, 17, null, null, 1 },
+                    { 18, true, true, true, true, null, null, false, null, 18, null, null, 1 },
+                    { 19, true, true, true, true, null, null, false, null, 19, null, null, 1 }
                 });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AssmblyDef_AssmblyID_ItemId",
+                table: "AssmblyDef",
+                columns: new[] { "AssmblyID", "ItemId" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AssmblyDef_ItemId",
+                table: "AssmblyDef",
+                column: "ItemId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AssmblyDef_ProcessId",
+                table: "AssmblyDef",
+                column: "ProcessId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_ContactPerson_CustId",
@@ -870,11 +987,19 @@ namespace IQSMART.Shared.Migrations
                 name: "IX_UserRights_UserId",
                 table: "UserRights",
                 column: "UserId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Vendor_StateId",
+                table: "Vendor",
+                column: "StateId");
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropTable(
+                name: "AssmblyDef");
+
             migrationBuilder.DropTable(
                 name: "ContactPerson");
 
@@ -907,6 +1032,9 @@ namespace IQSMART.Shared.Migrations
 
             migrationBuilder.DropTable(
                 name: "UserRights");
+
+            migrationBuilder.DropTable(
+                name: "Vendor");
 
             migrationBuilder.DropTable(
                 name: "Factors");

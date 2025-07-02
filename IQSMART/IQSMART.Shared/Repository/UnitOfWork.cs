@@ -5,10 +5,12 @@ using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccountsRepositor
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAdminRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IGeneralRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItemRepository;
+using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItems;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IMasterSettings;
 using IQSMART.Shared.Repository.MasterRepository.AdminRepository;
 using IQSMART.Shared.Repository.MasterRepository.ExpenseRepository;
 using IQSMART.Shared.Repository.MasterRepository.GeneralRepository;
+using IQSMART.Shared.Repository.MasterRepository.Items;
 using IQSMART.Shared.Repository.MasterRepository.ItemsRepository;
 using IQSMART.Shared.Repository.MasterRepository.MasterSettings;
 using IQSMART.Shared.Services;
@@ -48,6 +50,7 @@ namespace IQSMART.Shared.Repository
         public IItemRepository ItemRepositories { get; private set; }
         public IHSNMasterRepository HSNMasters { get; private set; }
         public IItemProductAssignRepository ItemProductAssigns { get; private set; }
+        public IAssemblyRepository AssmblyDefs { get; private set; }
 
 
         // Genenral
@@ -57,8 +60,8 @@ namespace IQSMART.Shared.Repository
         public IContactPersonRepository ContactPersons { get; private set; }
         public IVendorRepository Vendors { get; private set; }
 
-        //Accounts
 
+        //Accounts
         public IExpenseRepository Expenses { get; private set; }
         public ICurrencyRepository Currencyis { get; private set; }
 
@@ -88,6 +91,7 @@ namespace IQSMART.Shared.Repository
             ScreenManagements = new ScreenManagementRepository(db);
             Expenses = new ExpenseRepository(db, loggingService, currentUserService);
             Vendors = new VendorRepository(db, loggingService, currentUserService);
+            AssmblyDefs = new AssemblyRepository(db, loggingService, currentUserService);
         }
 
         public async Task<int> SaveAsync()

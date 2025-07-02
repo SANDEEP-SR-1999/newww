@@ -1,0 +1,246 @@
+﻿@page "/bom/create"
+@page "/bom/update/{AssmblyID:int}"
+
+@using IQSMART.Shared.Data.Master.Inventory
+@using IQSMART.Shared.Data.Master.Inventory_module
+
+@inherits BaseUserRightsComponent
+
+@inject ILoggingService LoggingService
+@inject CurrentUserService CurrentUserService
+@inject IUnitOfWork _unitOfWork
+@inject NavigationManager _navigationManager
+@inject IJSRuntime _JS
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+@if (isProcessing)
+{
+    <div class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-white z-3">
+        <img src="/_content/IQSMART.Shared/images/loading.gif" alt="loading.." style="max-width: 100px;" />
+    </div>
+}
+else if (!CanView)
+{
+    <RedirectToLogin />
+}
+else
+{
+    <div class="container my-4">
+        <div class="card shadow border-0">
+            <div class="card-header bg-dark text-white text-center py-3">
+                <h2>@(AssmblyID == 0 ? "Create" : "Update") BOM</h2>
+            </div>
+
+            <div class="card-body">
+                <EditForm Model="assmblyDef" OnValidSubmit="UpsertBOM">
+                    <DataAnnotationsValidator />
+                    <ValidationSummary />
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Select Assembly Name</label>
+                        <select class="form-select" value="SelectedAssemblyId" @onchange="OnAssemblyChanged">
+                            <option value="0">-- Select Assembly --</option>
+                            @foreach (var item in assemblyItems)
+                            {
+                                <option value="@item.ItemId">@item.ItemCode - @item.ItemName</option>
+                            }
+                        </select>
+                    </div>
+
+                    @if (SelectedAssemblyId > 0)
+                    {
+                        <table class="table table-bordered">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Item Code</th>
+                                    <th>Utility Qty</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var row in bomRows)
+                                {
+                                    <tr>
+                                        <td>
+                                            @if (row.IsEditable)
+                                            {
+                                                <InputSelect class="form-control form-control-sm" @bind-Value="row.ItemId">
+                                                    <option value="0">-- Select Item --</option>
+                                                    @foreach (var item in componentItems)
+                                                    {
+                                                        var isDuplicate = bomRows.Any(r => r.ItemId == item.ItemId && r != row);
+                                                        <option value="@item.ItemId" disabled="@isDuplicate">@item.ItemCode - @item.ItemName</option>
+                                                    }
+                                                </InputSelect>
+                                            }
+                                            else
+                                            {
+                                                <span>@componentItems.FirstOrDefault(i => i.ItemId == row.ItemId)?.ItemCode</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (row.IsEditable)
+                                            {
+                                                <InputNumber class="form-control form-control-sm" @bind-Value="row.UtilQty" />
+                                            }
+                                            else
+                                            {
+                                                <span>@row.UtilQty</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (row.IsEditable)
+                                            {
+                                                <button type="button" class="btn btn-sm btn-success me-1" @onclick="() => FinalizeRow(row)"><i class="bi bi-check"></i></button>
+                                            }
+                                            else
+                                            {
+                                                <button type="button" class="btn btn-sm btn-primary me-1" @onclick="() => row.IsEditable = true"><i class="bi bi-pencil"></i></button>
+                                            }
+                                            <button type="button" class="btn btn-sm btn-danger" @onclick="() => DeleteRow(row)"><i class="bi bi-trash"></i></button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+
+                        <button type="button" class="btn btn-outline-primary" @onclick="AddRow">
+                            <i class="bi bi-plus"></i> Add Row
+                        </button>
+                    }
+
+                    <div class="mt-4 row g-2">
+                        @if (CanCreate || CanEdit)
+                        {
+                            <div class="col-md-3">
+                                <button type="submit" class="btn btn-primary w-100">
+                                    <i class="bi bi-save"></i> Save
+                                </button>
+                            </div>
+                        }
+                        <div class="col-md-3">
+                            <a href="/bomList" class="btn btn-secondary w-100">
+                                <i class="bi bi-arrow-left"></i> Back to List
+                            </a>
+                        </div>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public int? AssmblyID { get; set; }
+
+    //User Rights
+    protected override string ScreenName => "BOM";
+
+    private AssmblyDef assmblyDef = new();
+    private List<AssmblyDef> bomRows = new();
+    private List<Item> assemblyItems = new();
+    private List<Item> componentItems = new();
+    private int SelectedAssemblyId;
+
+    private string currentUser = string.Empty;
+    private bool isProcessing = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadRightsAsync();
+        if (!CanView) _navigationManager.NavigateTo("/access-denied");
+
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        currentUser = authState.User.Identity?.Name ?? "";
+
+        var allItems = await _unitOfWork.ItemRepositories.GetAllAsync();
+        assemblyItems = allItems.Where(x => x.CategoryCode == 3 || x.CategoryCode == 7).ToList();
+        componentItems = allItems.Where(x => x.CategoryCode != 3 && x.CategoryCode != 1).ToList();
+
+        if (AssmblyID > 0)
+        {
+            SelectedAssemblyId = AssmblyID.Value;
+            var rows = await _unitOfWork.AssmblyDefs.GetAllAsync(x => x.AssmblyID == SelectedAssemblyId);
+            bomRows = rows.ToList();
+        }
+
+        isProcessing = false;
+    }
+
+    private void OnAssemblyChanged(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var id))
+        {
+            SelectedAssemblyId = id;
+            bomRows.Clear();
+            bomRows.Add(new AssmblyDef { AssmblyID = id, IsEditable = true });
+        }
+    }
+
+    private void AddRow() => bomRows.Add(new AssmblyDef { AssmblyID = SelectedAssemblyId, IsEditable = true });
+    private void DeleteRow(AssmblyDef row) => bomRows.Remove(row);
+    private void FinalizeRow(AssmblyDef row)
+    {
+        if (row.ItemId > 0 && row.UtilQty > 0)
+        {
+            row.IsEditable = false;
+        }
+    }
+
+    private async Task UpsertBOM()
+    {
+        try
+        {
+            isProcessing = true;
+            var now = DateTime.Now;
+
+            foreach (var row in bomRows)
+            {
+                if (row.ItemId == 0 || row.UtilQty <= 0)
+                {
+                    await _JS.ToastrError("Invalid row: please complete all fields.");
+                    isProcessing = false;
+                    return;
+                }
+            }
+
+            var existingRows = await _unitOfWork.AssmblyDefs.GetAllAsync(x => x.AssmblyID == SelectedAssemblyId);
+            var existingIds = existingRows.Select(x => x.Id).ToHashSet();
+
+            foreach (var row in bomRows)
+            {
+                if (row.Id > 0)
+                {
+                    row.ModifiedBy = currentUser;
+                    row.ModifiedDate = now;
+                    await _unitOfWork.AssmblyDefs.UpdateAsync(row);
+                }
+                else
+                {
+                    row.CreatedBy = currentUser;
+                    row.CreatedDate = now;
+                    await _unitOfWork.AssmblyDefs.CreateAsync(row);
+                }
+            }
+
+            var deletedRows = existingRows.Where(x => !bomRows.Any(b => b.Id == x.Id)).ToList();
+            foreach (var del in deletedRows)
+            {
+                await _unitOfWork.AssmblyDefs.DeleteAsync(del.Id);
+            }
+
+            await _unitOfWork.SaveAsync();
+            await _JS.ToastrSuccess("BOM saved successfully.");
+            _navigationManager.NavigateTo("/bomList");
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "BOM Save Error");
+            await _JS.ToastrError("Error saving BOM");
+        }
+        finally
+        {
+            isProcessing = false;
+        }
+    }
+}

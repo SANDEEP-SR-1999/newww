@@ -5,7 +5,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
-using System.Text;
 using System.Threading.Tasks;
 
 namespace IQSMART.Shared.Repository
@@ -25,16 +24,35 @@ namespace IQSMART.Shared.Repository
 
         public virtual async Task<T?> GetAsync(Expression<Func<T, bool>> predicate)
         {
-            return await _db.Set<T>().FirstOrDefaultAsync(predicate);
+            return await _dbSet.FirstOrDefaultAsync(predicate);
         }
 
-
-        public virtual async Task<IEnumerable<T>> GetAllAsync() => await _dbSet.ToListAsync();
+        public virtual async Task<IEnumerable<T>> GetAllAsync()
+        {
+            return await _dbSet.ToListAsync();
+        }
 
         public virtual async Task<IEnumerable<T>> GetAllAsync(Expression<Func<T, bool>> predicate)
         {
             return await _dbSet.Where(predicate).ToListAsync();
         }
+
+        // Renamed to avoid overload conflict
+        public async Task<IEnumerable<T>> GetAllWithIncludeAsync(string? includeProperties = null)
+        {
+            IQueryable<T> query = _dbSet;
+
+            if (!string.IsNullOrWhiteSpace(includeProperties))
+            {
+                foreach (var includeProp in includeProperties.Split(',', StringSplitOptions.RemoveEmptyEntries))
+                {
+                    query = query.Include(includeProp.Trim());
+                }
+            }
+
+            return await query.ToListAsync();
+        }
+
         public virtual async Task<T> CreateAsync(T entity)
         {
             await _dbSet.AddAsync(entity);
@@ -51,6 +69,7 @@ namespace IQSMART.Shared.Repository
         {
             var entity = await _dbSet.FindAsync(id);
             if (entity == null) return false;
+
             _dbSet.Remove(entity);
             return true;
         }
@@ -87,5 +106,4 @@ namespace IQSMART.Shared.Repository
             return await _dbSet.AnyAsync(lambda);
         }
     }
-
 }

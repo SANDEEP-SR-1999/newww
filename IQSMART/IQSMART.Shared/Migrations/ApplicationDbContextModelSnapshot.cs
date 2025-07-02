@@ -427,6 +427,17 @@ namespace IQSMART.Shared.Migrations
                             IsHide = false,
                             ScreenCode = 18,
                             UserId = 1
+                        },
+                        new
+                        {
+                            Id = 19,
+                            CanCreate = true,
+                            CanDelete = true,
+                            CanEdit = true,
+                            CanView = true,
+                            IsHide = false,
+                            ScreenCode = 19,
+                            UserId = 1
                         });
                 });
 
@@ -1037,14 +1048,16 @@ namespace IQSMART.Shared.Migrations
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<decimal?>("OpenBal")
-                        .HasColumnType("decimal(18,2)");
+                    b.Property<decimal>("OpenBal")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
 
                     b.Property<DateTime?>("OpenBalDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<decimal?>("OpenBalPndg")
-                        .HasColumnType("decimal(18,2)");
+                    b.Property<decimal>("OpenBalPndg")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
 
                     b.Property<string>("PANNo")
                         .HasMaxLength(10)
@@ -2155,6 +2168,78 @@ namespace IQSMART.Shared.Migrations
                         });
                 });
 
+            modelBuilder.Entity("IQSMART.Shared.Data.Master.Inventory_module.AssmblyDef", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AssmblyID")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("BalQty")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<bool>("Cancel")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("Completed")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("CostCentreID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ItemId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("PR")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("ProcessId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SlNo")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Stock")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("SubConPR")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal>("UtilQty")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ItemId");
+
+                    b.HasIndex("ProcessId");
+
+                    b.HasIndex("AssmblyID", "ItemId")
+                        .IsUnique();
+
+                    b.ToTable("AssmblyDef");
+                });
+
             modelBuilder.Entity("IQSMART.Shared.Data.Master.MasterScreeenManagement.ScreenManagement", b =>
                 {
                     b.Property<int>("Id")
@@ -2323,6 +2408,12 @@ namespace IQSMART.Shared.Migrations
                             Id = 18,
                             ScreenCode = 18,
                             ScreenName = "Vendor"
+                        },
+                        new
+                        {
+                            Id = 19,
+                            ScreenCode = 19,
+                            ScreenName = "BOM"
                         });
                 });
 
@@ -2484,6 +2575,32 @@ namespace IQSMART.Shared.Migrations
                     b.Navigation("Customer");
 
                     b.Navigation("Item");
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.Master.Inventory_module.AssmblyDef", b =>
+                {
+                    b.HasOne("IQSMART.Shared.Data.Master.Inventory.Item", "AssemblyItem")
+                        .WithMany()
+                        .HasForeignKey("AssmblyID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("IQSMART.Shared.Data.Master.Inventory.Item", "PartItem")
+                        .WithMany()
+                        .HasForeignKey("ItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("IQSMART.Shared.Data.Master.Inventory.Process", "Process")
+                        .WithMany()
+                        .HasForeignKey("ProcessId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("AssemblyItem");
+
+                    b.Navigation("PartItem");
+
+                    b.Navigation("Process");
                 });
 
             modelBuilder.Entity("IQSMART.Shared.Data.Master.Admin.User", b =>

@@ -3,6 +3,7 @@ using IQSMART.Shared.Data.Master.Accounts;
 using IQSMART.Shared.Data.Master.Admin;
 using IQSMART.Shared.Data.Master.General;
 using IQSMART.Shared.Data.Master.Inventory;
+using IQSMART.Shared.Data.Master.Inventory_module;
 using IQSMART.Shared.Data.Master.MasterScreeenManagement;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -44,6 +45,7 @@ namespace IQSMART.Shared.Data
         public DbSet<HSNMaster> HSNMaster { get; set; }
         public DbSet<Item> Item { get; set; }
         public DbSet<ItemProductAssign> ItemProductAssign { get; set; }
+        public DbSet<AssmblyDef> AssmblyDef { get; set; }
 
 
         //General
@@ -60,6 +62,28 @@ namespace IQSMART.Shared.Data
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
+
+            builder.Entity<AssmblyDef>()
+               .HasIndex(x => new { x.AssmblyID, x.ItemId })
+               .IsUnique();
+
+            builder.Entity<AssmblyDef>()
+                .HasOne(x => x.AssemblyItem)
+                .WithMany()
+                .HasForeignKey(x => x.AssmblyID)
+                .OnDelete(DeleteBehavior.Restrict); // Avoid cascade here
+
+            builder.Entity<AssmblyDef>()
+                .HasOne(x => x.PartItem)
+                .WithMany()
+                .HasForeignKey(x => x.ItemId)
+                .OnDelete(DeleteBehavior.Restrict); // or .NoAction() if preferred
+
+            builder.Entity<AssmblyDef>()
+                .HasOne(x => x.Process)
+                .WithMany()
+                .HasForeignKey(x => x.ProcessId)
+                .OnDelete(DeleteBehavior.Cascade); // OK, no conflict here
 
             builder.Entity<User>().HasData(
                 new User
@@ -93,7 +117,8 @@ namespace IQSMART.Shared.Data
                 new Screens { Id = 15, ScreenCode = 15, ScreenName = "Customer" },
                 new Screens { Id = 16, ScreenCode = 16, ScreenName = "Expense" },
                 new Screens { Id = 17, ScreenCode = 17, ScreenName = "Screen Management" },
-                new Screens { Id = 18, ScreenCode = 18, ScreenName = "Vendor" }
+                new Screens { Id = 18, ScreenCode = 18, ScreenName = "Vendor" },
+                new Screens { Id =19, ScreenCode =19, ScreenName = "BOM" }
             );
 
             builder.Entity<UserRight>().HasData(
@@ -114,7 +139,8 @@ namespace IQSMART.Shared.Data
                 new UserRight { Id = 15, UserId = 1, ScreenCode = 15, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
                 new UserRight { Id = 16, UserId = 1, ScreenCode = 16, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
                 new UserRight { Id = 17, UserId = 1, ScreenCode = 17, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
-                new UserRight { Id = 18, UserId = 1, ScreenCode = 18, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true }
+                new UserRight { Id = 18, UserId = 1, ScreenCode = 18, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
+                new UserRight { Id = 19, UserId =1, ScreenCode =19, CanView = true, CanCreate = true, CanEdit = true, CanDelete= true}
 
 
             );
