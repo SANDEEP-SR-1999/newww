@@ -2216,7 +2216,6 @@ namespace IQSMART.Shared.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Remarks")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("SlNo")
@@ -2540,7 +2539,7 @@ namespace IQSMART.Shared.Migrations
             modelBuilder.Entity("IQSMART.Shared.Data.Master.Inventory.Item", b =>
                 {
                     b.HasOne("IQSMART.Shared.Data.Master.Inventory.Category", "Category")
-                        .WithMany()
+                        .WithMany("Items")
                         .HasForeignKey("CategoryCode")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -2610,6 +2609,11 @@ namespace IQSMART.Shared.Migrations
             modelBuilder.Entity("IQSMART.Shared.Data.Master.Admin.User", b =>
                 {
                     b.Navigation("UserRights");
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.Master.Inventory.Category", b =>
+                {
+                    b.Navigation("Items");
                 });
 
             modelBuilder.Entity("IQSMART.Shared.Data.Master.MasterScreeenManagement.Screens", b =>

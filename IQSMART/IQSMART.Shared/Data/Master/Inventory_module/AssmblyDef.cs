@@ -53,7 +53,7 @@ namespace IQSMART.Shared.Data.Master.Inventory_module
         public bool SubConPR { get; set; }
         public bool Completed { get; set; }
 
-        public string Remarks { get; set; }
+        public string? Remarks { get; set; }
 
         [StringLength(50)]
         public string? CreatedBy { get; set; }

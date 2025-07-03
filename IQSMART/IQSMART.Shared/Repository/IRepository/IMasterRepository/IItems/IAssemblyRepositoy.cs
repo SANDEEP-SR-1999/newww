@@ -9,5 +9,6 @@ namespace IQSMART.Shared.Repository.IRepository.IMasterRepository.IItems
 {
     public interface IAssemblyRepository : IRepository<AssmblyDef>
     {
+        Task<AssmblyDef?> GetByAssmblyIdAsync(int assmblyId);
     }
 }

@@ -7,15 +7,18 @@ using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccountsRepositor
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAdminRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IGeneralRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItemRepository;
+using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItems;
 using IQSMART.Shared.Repository.MasterRepository.AdminRepository;
 using IQSMART.Shared.Repository.MasterRepository.ExpenseRepository;
 using IQSMART.Shared.Repository.MasterRepository.GeneralRepository;
+using IQSMART.Shared.Repository.MasterRepository.Items;
 using IQSMART.Shared.Repository.MasterRepository.ItemsRepository;
 using IQSMART.Shared.Services;
 using IQSMART.Web.Components;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using MudBlazor.Services;
 using System;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -31,6 +34,8 @@ builder.Services.AddServerSideBlazor(options =>
 
 
 // Add device-specific services used by the IQSMART.Shared project
+builder.Services.AddMudServices();
+
 builder.Services.AddAuthorizationCore();
 builder.Services.AddScoped<AuthenticationStateProvider, CustomAuthStateProvider>();
 builder.Services.AddScoped<CurrentUserService>();
@@ -54,6 +59,10 @@ builder.Services.AddScoped<IGroupingRepository, GroupingRepository>();
 builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
 builder.Services.AddScoped<ICustomerIndirectRepository, CustomerIndirectRepository>();
 builder.Services.AddScoped<IContactPersonRepository, ContactPersonRepository>();
+
+builder.Services.AddScoped<IAssemblyRepository, AssemblyRepository>();
+
+
 
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>

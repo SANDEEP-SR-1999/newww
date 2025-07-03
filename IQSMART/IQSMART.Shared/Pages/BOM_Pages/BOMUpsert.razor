@@ -3,6 +3,9 @@
 
 @using IQSMART.Shared.Data.Master.Inventory
 @using IQSMART.Shared.Data.Master.Inventory_module
+@using MudBlazor
+@using System.Linq 
+@using System.Collections.Generic
 
 @inherits BaseUserRightsComponent
 
@@ -12,7 +15,6 @@
 @inject NavigationManager _navigationManager
 @inject IJSRuntime _JS
 @inject AuthenticationStateProvider AuthenticationStateProvider
-
 
 
 @if (isProcessing)
@@ -45,20 +47,24 @@ else
                         </h2>
                         <div id="collapseAssembly" class="accordion-collapse collapse show" aria-labelledby="headingAssembly" data-bs-parent="#bomAccordion">
                             <div class="accordion-body">
-                                <EditForm Model="assmblyDef" OnValidSubmit="UpsertBOM">
+                                <EditForm Model="assmblyDef" @onsubmit:preventDefault="true">
                                     <DataAnnotationsValidator />
                                     <ValidationSummary />
 
-                                    <div class="form-floating mb-3">
-                                        <select class="form-select" id="assemblySelect" value="@SelectedAssemblyId" @onchange="OnAssemblyChanged">
-                                            <option value="0">-- Select Assembly --</option>
-                                            @foreach (var item in assemblyItems)
-                                            {
-                                                <option value="@item.ItemId">@item.ItemCode - @item.ItemName</option>
-                                            }
-                                        </select>
-                                        <label for="assemblySelect">Select Assembly Name</label>
-                                    </div> 
+                                    <MudAutocomplete T="Item"
+                                                     Label="Select Assembly Name"
+                                                     SearchFunc="@SearchAssemblies"
+                                                     ToStringFunc="@(a => a != null ? $"{a.ItemCode} - {a.ItemName}" : string.Empty)"
+                                                     Value="SelectedAssembly"
+                                                     ValueChanged="OnAssemblyChanged"
+                                                     ValueExpression="@(() => SelectedAssembly)"
+                                                     Variant="Variant.Outlined"
+                                                     Clearable="true"
+                                                     Dense="true"
+                                                     ResetValueOnEmptyText="true"
+                                                     Required="true"
+                                                     RequiredError="Assembly selection is required!" />
+
 
                                     @if (SelectedAssemblyId > 0)
                                     {
@@ -81,18 +87,18 @@ else
                                                                     <th class="freeze-first-col" style="width: 200px;">Item Code</th>
                                                                     <th style="width: 200px;">Item Name</th>
                                                                     <th style="width: 100px;">UOM</th>
-                                                                    <th style="width: 150px;">Category</th>
-                                                                    <th style="width: 150px;">Type</th>
                                                                     <th style="width: 120px;">Utility Qty</th>
-                                                                    <th style="width: 200px;">Remarks</th>
+                                                                    <th style="width: 80px;">Cancel</th>
                                                                     <th style="width: 80px;">Stock</th>
                                                                     <th style="width: 80px;">PR</th>
                                                                     <th style="width: 100px;">SubCon PR</th>
                                                                     <th style="width: 100px;">Balance Qty</th>
+                                                                    <th style="width: 150px;">Category</th>
+                                                                    <th style="width: 150px;">Item Type</th>
+                                                                    <th style="width: 200px;">Remarks</th>
                                                                     <th class="freeze-last-col" style="width: 100px;">Action</th>
                                                                 </tr>
                                                             </thead>
-
 
                                                             <tbody class="text-wrap">
                                                                 @foreach (var row in bomRows)
@@ -115,10 +121,11 @@ else
                                                                                 <span>@row.PartItem?.ItemCode</span>
                                                                             }
                                                                         </td>
+
                                                                         <td>@row.PartItem?.ItemName</td>
+
                                                                         <td>@row.PartItem?.MeasureUnit</td>
-                                                                        <td>@row.PartItem?.CategoryNameDisplay</td>
-                                                                        <td>@row.PartItem?.BtOtorMfgDisplay</td>
+
                                                                         <td>
                                                                             @if (row.IsEditable)
                                                                             {
@@ -129,6 +136,38 @@ else
                                                                                 <span>@row.UtilQty</span>
                                                                             }
                                                                         </td>
+
+                                                                        <td>
+                                                                            <InputCheckbox @bind-Value="row.Cancel" id="@($"Cancel-{row.Id}")" />
+                                                                        </td>
+
+                                                                        <td>
+                                                                            <InputCheckbox @bind-Value="row.Stock" id="@($"stock-{row.Id}")" />
+                                                                        </td>
+
+                                                                        <td>
+                                                                            <InputCheckbox @bind-Value="row.PR" id="@($"PR-{row.Id}")" />
+                                                                        </td>
+
+                                                                        <td>
+                                                                            <InputCheckbox @bind-Value="row.SubConPR" id="@($"subconpr-{row.Id}")" />
+                                                                        </td>
+
+                                                                        <td>
+                                                                            @if (row.IsEditable)
+                                                                            {
+                                                                                <InputNumber @bind-Value="row.BalQty" class="form-control form-control-sm" id="@($"BalQty-{row.Id}")" />
+                                                                            }
+                                                                            else
+                                                                            {
+                                                                                <span>@row.BalQty</span>
+                                                                            }
+                                                                        </td>
+
+                                                                        <td>@row.PartItem?.CategoryNameDisplay</td>
+
+                                                                        <td>@row.PartItem?.BtOtorMfgDisplay</td>
+
                                                                         <td>
                                                                             @if (row.IsEditable)
                                                                             {
@@ -139,28 +178,7 @@ else
                                                                                 <span class="text-wrap">@(string.IsNullOrEmpty(row.Remarks) ? "N/A" : row.Remarks)</span>
                                                                             }
                                                                         </td>
-                                                                        <td>
-                                                                            @if (row.IsEditable)
-                                                                            {
-                                                                                <InputCheckbox @bind-Value="row.Stock" id="@($"stock-{row.Id}")" />
-                                                                            }
-                                                                            else
-                                                                            {
-                                                                                <span>@(row.Stock ? "Yes" : "No")</span>
-                                                                            }
-                                                                        </td>
-                                                                        <td><span>@(row.PR ? "Yes" : "No")</span></td>
-                                                                        <td>
-                                                                            @if (row.IsEditable)
-                                                                            {
-                                                                                <InputCheckbox @bind-Value="row.SubConPR" id="@($"subconpr-{row.Id}")" />
-                                                                            }
-                                                                            else
-                                                                            {
-                                                                                <span>@(row.SubConPR ? "Yes" : "No")</span>
-                                                                            }
-                                                                        </td>
-                                                                        <td><span>@row.BalQty</span></td>
+
                                                                         <td class="freeze-last-col">
                                                                             @if (row.IsEditable)
                                                                             {
@@ -174,6 +192,7 @@ else
                                                                                     <i class="bi bi-pencil-square"></i>
                                                                                 </button>
                                                                             }
+
                                                                             <button type="button" class="btn btn-danger btn-sm" @onclick="() => DeleteRow(row)">
                                                                                 <i class="bi bi-trash3"></i>
                                                                             </button>
@@ -198,8 +217,9 @@ else
                                         @if (CanCreate || CanEdit)
                                         {
                                             <div class="col-md-3">
-                                                <button type="submit" class="btn btn-primary w-100 btn-lg"
-                                                        disabled="@(!bomRows.Any() || bomRows.Any(r => r.ItemId == 0 || r.UtilQty <= 0 || r.IsEditable))">
+                                                <button type="button" class="btn btn-primary w-100 btn-lg"
+                                                        disabled="@(!bomRows.Any() || bomRows.Any(r => r.ItemId == 0 || r.UtilQty <= 0 || r.IsEditable))"
+                                                        @onclick="UpsertBOM">
                                                     <i class="bi bi-save me-2"></i> @(isExistingAssembly ? "Update" : "Create")
                                                 </button>
                                             </div>
@@ -234,8 +254,12 @@ else
     private bool isProcessing = true;
     private bool isExistingAssembly = false;
 
+    // This property holds the currently selected assembly for the MudAutocomplete.
+    private Item SelectedAssembly { get; set; }
+
     protected override async Task OnInitializedAsync()
     {
+        // 1. Load User Rights: Essential for access control.
         await LoadRightsAsync();
         if (!CanView)
         {
@@ -243,21 +267,25 @@ else
             return;
         }
 
-        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
-        currentUser = authState.User.Identity?.Name ?? "";
+        currentUser = await CurrentUserService.GetUsernameAsync();
+
 
         var allItems = await _unitOfWork.ItemRepositories.GetAllAsync();
-        assemblyItems = allItems.Where(x => x.CategoryCode == 3 || x.CategoryCode == 7).ToList(); // Assuming 3 and 7 are assembly categories
-        componentItems = allItems.Where(x => x.CategoryCode != 3 && x.CategoryCode != 1).ToList(); // Assuming components are not 3 or 1
+        assemblyItems = allItems.Where(x => x.CategoryCode == 3 || x.CategoryCode == 7).ToList();
+        componentItems = allItems.Where(x => x.CategoryCode != 3 && x.CategoryCode != 1).ToList();
 
         if (AssmblyID > 0)
         {
-            SelectedAssemblyId = AssmblyID.Value;
-            var rows = await _unitOfWork.AssmblyDefs.GetAllWithIncludeAsync("PartItem");
-            bomRows = rows.Where(x => x.AssmblyID == SelectedAssemblyId).ToList();
-            isExistingAssembly = bomRows.Any();
+            assmblyDef = await _unitOfWork.AssmblyDefs.GetByAssmblyIdAsync(AssmblyID.Value);
 
-            // Ensure existing rows are not editable by default when loaded
+            SelectedAssembly = assemblyItems.FirstOrDefault(x => x.ItemId == AssmblyID);
+            SelectedAssemblyId = AssmblyID.Value; 
+
+
+            var rows = await _unitOfWork.AssmblyDefs.GetAllWithIncludeAsync("PartItem,PartItem.Category");
+            bomRows = rows.Where(x => x.AssmblyID == assmblyDef.AssmblyID).ToList();
+            isExistingAssembly = bomRows.Any(); 
+
             foreach (var row in bomRows)
             {
                 row.IsEditable = false;
@@ -267,35 +295,60 @@ else
         isProcessing = false;
     }
 
-    private async Task OnAssemblyChanged(ChangeEventArgs e)
-    {
-        if (int.TryParse(e.Value?.ToString(), out var id))
-        {
-            SelectedAssemblyId = id;
 
-            // Fetch BOM rows for the newly selected assembly
-            var rows = await _unitOfWork.AssmblyDefs.GetAllWithIncludeAsync("PartItem");
-            bomRows = rows.Where(x => x.AssmblyID == id).ToList();
+    private Task<IEnumerable<Item>> SearchAssemblies(string value, CancellationToken token)
+    {
+        IEnumerable<Item> result;
+
+        if (string.IsNullOrWhiteSpace(value))
+            result = assemblyItems;
+        else
+            result = assemblyItems.Where(x =>
+                (!string.IsNullOrEmpty(x.ItemCode) && x.ItemCode.Contains(value, StringComparison.OrdinalIgnoreCase)) ||
+                (!string.IsNullOrEmpty(x.ItemName) && x.ItemName.Contains(value, StringComparison.OrdinalIgnoreCase)));
+
+        return Task.FromResult(result);
+    }
+
+    private async Task OnAssemblyChanged(Item selected)
+    {
+        SelectedAssembly = selected;
+        SelectedAssemblyId = selected?.ItemId ?? 0;
+
+        if (SelectedAssemblyId > 0)
+        {
+            var rows = await _unitOfWork.AssmblyDefs.GetAllWithIncludeAsync("PartItem,PartItem.Category");
+            bomRows = rows.Where(x => x.AssmblyID == SelectedAssemblyId).ToList();
             isExistingAssembly = bomRows.Any();
 
-            // If a new assembly is selected and it has no existing BOM, add an empty row to start
-            if (id > 0 && !isExistingAssembly && !bomRows.Any())
+            if (!isExistingAssembly)
             {
-                bomRows.Add(new AssmblyDef { AssmblyID = id, IsEditable = true });
+                bomRows.Add(new AssmblyDef
+                {
+                    AssmblyID = SelectedAssemblyId,
+                    IsEditable = true 
+                });
             }
-            // Ensure all loaded rows are initially not in edit mode
-            foreach (var row in bomRows)
+            else
             {
-                row.IsEditable = false;
+                foreach (var row in bomRows)
+                {
+                    row.IsEditable = false;
+                }
             }
-
+            StateHasChanged();
+        }
+        else
+        {
+            bomRows.Clear();
+            isExistingAssembly = false;
             StateHasChanged();
         }
     }
 
+
     private void AddRow()
     {
-        // Add a new row and automatically set it to editable
         bomRows.Add(new AssmblyDef { AssmblyID = SelectedAssemblyId, IsEditable = true });
     }
 
@@ -308,20 +361,17 @@ else
     {
         if (row.IsEditable)
         {
-            // Currently in edit mode, attempting to finalize (save) the row
             if (row.ItemId == 0 || row.UtilQty <= 0)
             {
                 await _JS.ToastrWarning("Please select a valid item and utility quantity greater than zero for the current row.");
                 return;
             }
 
-            // Update the PartItem details for the displayed row data
             row.PartItem = componentItems.FirstOrDefault(i => i.ItemId == row.ItemId);
-            row.IsEditable = false; // Exit edit mode for this row
+            row.IsEditable = false;
         }
         else
         {
-            // Enter edit mode for this row
             row.IsEditable = true;
         }
     }
@@ -333,11 +383,15 @@ else
             isProcessing = true;
             var now = DateTime.Now;
 
-            // Critical check: Ensure no rows are in edit mode or invalid before saving the entire BOM
+            if (SelectedAssemblyId == 0)
+            {
+                await _JS.ToastrError("Please select an Assembly Name before saving.");
+                return;
+            }
+
             if (bomRows.Any(r => r.ItemId == 0 || r.UtilQty <= 0 || r.IsEditable))
             {
                 await _JS.ToastrError("Please ensure all component items have been selected, have a valid quantity (greater than zero), and are finalized (not in edit mode) before saving.");
-                isProcessing = false;
                 return;
             }
 
@@ -345,32 +399,41 @@ else
             var existingIdsInDb = existingBomDetailsInDb.Select(x => x.Id).ToHashSet();
             var currentBomRowIds = bomRows.Select(x => x.Id).ToHashSet();
 
-            // Handle updates and creations
             foreach (var row in bomRows)
             {
+                // Ensure only FK is retained and navigation props are null to avoid tracking errors
+                if (row.PartItem != null)
+                {
+                    row.ItemId = row.PartItem.ItemId;
+                    row.PartItem.Category = null;
+                    row.PartItem = null;
+                }
+
                 if (row.Id > 0 && existingIdsInDb.Contains(row.Id))
                 {
-                    // Existing row, update it
                     row.ModifiedBy = currentUser;
                     row.ModifiedDate = now;
                     await _unitOfWork.AssmblyDefs.UpdateAsync(row);
                 }
                 else
                 {
-                    // New row (Id is 0, or Id > 0 but not in existing DB records for this assembly)
+                    row.AssmblyID = SelectedAssemblyId;
                     row.CreatedBy = currentUser;
                     row.CreatedDate = now;
+                    row.BalQty = row.UtilQty;
+
                     await _unitOfWork.AssmblyDefs.CreateAsync(row);
                 }
             }
 
-            // Handle deletions: Find rows in DB that are NOT in our current bomRows list
+            // Delete removed rows from DB
             foreach (var oldDbRow in existingBomDetailsInDb.Where(dbRow => !currentBomRowIds.Contains(dbRow.Id)))
             {
                 await _unitOfWork.AssmblyDefs.DeleteAsync(oldDbRow.Id);
             }
 
             await _unitOfWork.SaveAsync();
+
             await _JS.ToastrSuccess("Bill of Materials saved successfully.");
             _navigationManager.NavigateTo("/bomList");
         }
@@ -384,4 +447,6 @@ else
             isProcessing = false;
         }
     }
+
+
 }

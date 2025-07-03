@@ -1,4 +1,5 @@
-﻿using System;
+﻿using IQSMART.Shared.Data.Master.Admin;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
@@ -27,5 +28,7 @@ namespace IQSMART.Shared.Data.Master.Inventory
 
         public string? ModifiedBy { get; set; }
         public DateTime? ModifiedDate { get; set; }
+
+        public ICollection<Item> Items { get; set; }
     }
 }

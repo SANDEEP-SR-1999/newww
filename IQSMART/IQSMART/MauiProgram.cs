@@ -8,15 +8,18 @@ using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccountsRepositor
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAdminRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IGeneralRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItemRepository;
+using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItems;
 using IQSMART.Shared.Repository.MasterRepository.AdminRepository;
 using IQSMART.Shared.Repository.MasterRepository.ExpenseRepository;
 using IQSMART.Shared.Repository.MasterRepository.GeneralRepository;
+using IQSMART.Shared.Repository.MasterRepository.Items;
 using IQSMART.Shared.Repository.MasterRepository.ItemsRepository;
 using IQSMART.Shared.Services;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using MudBlazor.Services;
 
 namespace IQSMART
 {
@@ -38,6 +41,8 @@ namespace IQSMART
 
 
             // Add device-specific services used by the IQSMART.Shared project
+            builder.Services.AddMudServices();
+
             builder.Services.AddAuthorizationCore();
             builder.Services.AddScoped<AuthenticationStateProvider, CustomAuthStateProvider>();
             builder.Services.AddScoped<CurrentUserService>();
@@ -62,6 +67,7 @@ namespace IQSMART
             builder.Services.AddScoped<ICustomerIndirectRepository, CustomerIndirectRepository>();
             builder.Services.AddScoped<IContactPersonRepository, ContactPersonRepository>();
 
+            builder.Services.AddScoped<IAssemblyRepository, AssemblyRepository>();
 
             builder.Services.AddMauiBlazorWebView();
 

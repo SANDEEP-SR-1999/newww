@@ -39,6 +39,12 @@ namespace IQSMART.Shared.Repository.MasterRepository.Items
                 .ToListAsync();
         }
 
+        public async Task<AssmblyDef?> GetByAssmblyIdAsync(int assmblyId)
+        {
+            return await _db.AssmblyDef
+                .FirstOrDefaultAsync(x => x.AssmblyID == assmblyId);
+        }
+
         public override async Task<AssmblyDef> UpdateAsync(AssmblyDef obj)
         {
             try
