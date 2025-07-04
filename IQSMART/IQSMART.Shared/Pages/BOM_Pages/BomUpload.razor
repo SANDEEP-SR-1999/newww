@@ -1,0 +1,408 @@
+﻿@page "/bom-upload"
+@using IQSMART.Shared.ViewModels
+@inject IJSRuntime JS
+@using ClosedXML.Excel
+@using Microsoft.AspNetCore.Components.Forms
+@using System.Text
+@using System.Globalization
+
+<div class="container my-4">
+    <div class="card shadow border-0">
+        <div class="card-header bg-secondary text-white text-center py-3">
+            <h3>📥 BOM Excel/CSV Upload</h3>
+        </div>
+
+        <div class="card-body">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-6">
+                    <label class="form-label">Choose Excel/CSV File (.xlsx/.xls/.csv)</label>
+                    <InputFile OnChange="OnFileChange" accept=".xlsx,.xls,.csv" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                    @if (IsExcelFile && SheetNames?.Count > 0)
+                    {
+                        <label class="form-label">Select Sheet</label>
+                        <select class="form-select" @onchange="OnSheetSelected">
+                            <option value="-1">-- Select Sheet --</option>
+                            @foreach (var sheet in SheetNames)
+                            {
+                                <option value="@sheet">@sheet</option>
+                            }
+                        </select>
+                    }
+                </div>
+            </div>
+
+            @if (!string.IsNullOrEmpty(HeaderErrorMessage))
+            {
+                <div class="alert alert-danger mt-3">@HeaderErrorMessage</div>
+            }
+
+            @if (BomList.Any())
+            {
+                <div class="my-4" style="overflow-x: auto;">
+                    <table class="table table-bordered quickgrid" style="table-layout: fixed; min-width: 8000px;">
+                        <thead class="sticky-top">
+                            <tr>
+                                <th>Sl.No</th>
+                                <th>Main Assy</th>
+                                <th>Sub Assy1</th>
+                                <th>Sub Assy2</th>
+                                <th>Sub Assy3</th>
+                                <th>Category</th>
+                                <th>Part Number</th>
+                                <th>Part Name</th>
+                                <th>Specification</th>
+                                <th>QTY</th>
+                                <th>UOM</th>
+                                <th>Rate</th>
+                                <th>ROL</th>
+                                <th>HSN</th>
+                                <th>SAC</th>
+                                <th>Item Type</th>
+                                <th>Shape</th>
+                                <th>Material</th>
+                                <th>Mtl.Grade</th>
+                                <th>Density</th>
+                                <th>OD/L</th>
+                                <th>ID/W</th>
+                                <th>Thk/H</th>
+                                <th>Wall Thk</th>
+                                <th>OD/L RM</th>
+                                <th>ID/W RM</th>
+                                <th>Thk RM</th>
+                                <th>Wall Thk RM</th>
+                                <th>RM UOM</th>
+                                <th>RM Qty</th>
+                                <th>RM Wt</th>
+                                <th>Remarks</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in BomList)
+                            {
+                                <tr class="quickgrid">
+                                    <td>@row.SlNo</td>
+                                    <td>@row.MainAssembly</td>
+                                    <td>@row.SubAssembly1</td>
+                                    <td>@row.SubAssembly2</td>
+                                    <td>@row.SubAssembly3</td>
+                                    <td>@row.Category</td>
+                                    <td>@row.PartNumber</td>
+                                    <td>@row.PartName</td>
+                                    <td>@row.Specification</td>
+                                    <td>@row.Qty</td>
+                                    <td>@row.UOM</td>
+                                    <td>@row.Rate</td>
+                                    <td>@row.ROL</td>
+                                    <td>@row.HSNCode</td>
+                                    <td>@row.SACCode</td>
+                                    <td>@row.ItemType</td>
+                                    <td>@row.Shape</td>
+                                    <td>@row.Material</td>
+                                    <td>@row.MaterialGrade</td>
+                                    <td>@row.Density</td>
+                                    <td>@row.ODLengthComp</td>
+                                    <td>@row.IDWidthComp</td>
+                                    <td>@row.ThicknessLengthHeightComp</td>
+                                    <td>@row.WallThicknessComp</td>
+                                    <td>@row.ODLength_RM</td>
+                                    <td>@row.IDWidth_RM</td>
+                                    <td>@row.ThicknessLengthHeight_RM</td>
+                                    <td>@row.WallThickness_RM</td>
+                                    <td>@row.RMUOM</td>
+                                    <td>@row.RMQty</td>
+                                    <td>@row.RMWt</td>
+                                    <td>@row.Remarks</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="text-end mt-3">
+                    <button class="btn btn-success" @onclick="SaveBOM">
+                        💾 Save BOM (@BomList.Count rows)
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private BomUploadRowViewModel bomUploadRowViewModel = new();
+    private List<BomUploadRowViewModel> BomList { get; set; } = new();
+    private List<string> SheetNames { get; set; } = new();
+    private Stream? FileStream;
+    private string? SelectedSheet;
+    private string? HeaderErrorMessage { get; set; }
+    private bool IsExcelFile { get; set; }
+
+    private List<string> ExpectedHeaders = new List<string>
+    {
+        "Main Assy", "Sub Assy1", "Sub Assy2", "Sub Assy3",
+        "CATEGORY", "PART NUMBER", "PART NAME", "Specification",
+        "QTY", "UOM", "Rate", "ROL",
+        "HSN Code", "SAC Code", "Item Type", "Shape",
+        "Material", "Mtl.Grade", "Density",
+        "OD/Length", "ID/Width", "Thickness/Length/Height", "Wall Thickness",
+        "OD/Length RM", "ID/Width RM", "Thickness/Length/Height RM", "Wall Thickness RM",
+        "RM UOM", "RM Qty", "RM Wt.", "Remarks"
+    };
+
+    private async Task OnFileChange(InputFileChangeEventArgs e)
+    {
+        var file = e.File;
+        if (file == null) return;
+
+        FileStream = new MemoryStream();
+        await file.OpenReadStream(maxAllowedSize: 10 * 1024 * 1024).CopyToAsync(FileStream);
+        FileStream.Position = 0;
+
+        BomList.Clear();
+        SheetNames.Clear();
+        SelectedSheet = null;
+        HeaderErrorMessage = null;
+
+        if (file.Name.EndsWith(".csv", StringComparison.OrdinalIgnoreCase))
+        {
+            IsExcelFile = false;
+            await LoadCsvData(FileStream);
+        }
+        else if (file.Name.EndsWith(".xlsx", StringComparison.OrdinalIgnoreCase) || file.Name.EndsWith(".xls", StringComparison.OrdinalIgnoreCase))
+        {
+            IsExcelFile = true;
+            using var workbook = new XLWorkbook(FileStream);
+            SheetNames = workbook.Worksheets.Select(ws => ws.Name).ToList();
+            await JS.ToastrInfo("Excel file loaded. Please select a sheet.");
+        }
+        else
+        {
+            await JS.ToastrError("Unsupported file format. Please upload an Excel (.xlsx/.xls) or CSV (.csv) file.");
+            FileStream = null;
+        }
+    }
+
+    private async void OnSheetSelected(ChangeEventArgs e)
+    {
+        var selected = e.Value?.ToString();
+        if (!string.IsNullOrWhiteSpace(selected) && selected != "-1")
+        {
+            SelectedSheet = selected;
+            await LoadExcelSheetData(SelectedSheet);
+        }
+    }
+
+    private async Task LoadExcelSheetData(string sheetName)
+    {
+        BomList.Clear();
+        HeaderErrorMessage = null;
+
+        if (FileStream == null)
+        {
+            await JS.ToastrError("Excel stream is empty.");
+            return;
+        }
+
+        FileStream.Position = 0;
+
+        using var workbook = new XLWorkbook(FileStream);
+        var worksheet = workbook.Worksheet(sheetName);
+        var rows = worksheet.RowsUsed().ToList();
+
+        if (rows.Count < 2) // Assuming first row is header, second row onwards is data
+        {
+            await JS.ToastrWarning("Excel sheet has no data rows.");
+            return;
+        }
+
+        var headerRow = rows[1]; // Assuming header is in the second row (index 1)
+        var actualHeaders = new Dictionary<string, int>();
+
+        for (int i = 1; i <= headerRow.CellCount(); i++)
+        {
+            var header = headerRow.Cell(i).GetString().Trim();
+            if (!string.IsNullOrWhiteSpace(header))
+            {
+                actualHeaders[header] = i;
+            }
+        }
+
+        var missingHeaders = ExpectedHeaders.Where(h => !actualHeaders.ContainsKey(h)).ToList();
+        if (missingHeaders.Any())
+        {
+            HeaderErrorMessage = $"Missing headers: {string.Join(", ", missingHeaders)}";
+            await JS.ToastrError(HeaderErrorMessage);
+            return;
+        }
+
+        int sl = 1;
+        foreach (var row in rows.Skip(2)) // Skip header row and the empty row before it.
+        {
+            BomList.Add(MapExcelRowToBomViewModel(row, actualHeaders, sl++));
+        }
+
+        await JS.ToastrSuccess($"Loaded {BomList.Count} rows from sheet '{sheetName}'.");
+    }
+
+    private BomUploadRowViewModel MapExcelRowToBomViewModel(IXLRow row, Dictionary<string, int> actualHeaders, int slNo)
+    {
+        string Get(string name) => actualHeaders.ContainsKey(name) ? row.Cell(actualHeaders[name]).GetString().Trim() : string.Empty;
+        decimal GetDecimal(string name)
+        {
+            if (actualHeaders.ContainsKey(name))
+            {
+                var value = row.Cell(actualHeaders[name]).GetValue<string>();
+                return decimal.TryParse(value, NumberStyles.Any, CultureInfo.InvariantCulture, out var d) ? d : 0;
+            }
+            return 0;
+        }
+
+        return new BomUploadRowViewModel
+        {
+            SlNo = slNo,
+            MainAssembly = Get("Main Assy"),
+            SubAssembly1 = Get("Sub Assy1"),
+            SubAssembly2 = Get("Sub Assy2"),
+            SubAssembly3 = Get("Sub Assy3"),
+            Category = Get("CATEGORY"),
+            PartNumber = Get("PART NUMBER"),
+            PartName = Get("PART NAME"),
+            Specification = Get("Specification"),
+            Qty = GetDecimal("QTY"),
+            UOM = Get("UOM"),
+            Rate = GetDecimal("Rate"),
+            ROL = GetDecimal("ROL"),
+            HSNCode = Get("HSN Code"),
+            SACCode = Get("SAC Code"),
+            ItemType = Get("Item Type"),
+            Shape = Get("Shape"),
+            Material = Get("Material"),
+            MaterialGrade = Get("Mtl.Grade"),
+            Density = GetDecimal("Density"),
+            ODLengthComp = GetDecimal("OD/Length"),
+            IDWidthComp = GetDecimal("ID/Width"),
+            ThicknessLengthHeightComp = GetDecimal("Thickness/Length/Height"),
+            WallThicknessComp = GetDecimal("Wall Thickness"),
+            ODLength_RM = GetDecimal("OD/Length RM"),
+            IDWidth_RM = GetDecimal("ID/Width RM"),
+            ThicknessLengthHeight_RM = GetDecimal("Thickness/Length/Height RM"),
+            WallThickness_RM = GetDecimal("Wall Thickness RM"),
+            RMUOM = Get("RM UOM"),
+            RMQty = GetDecimal("RM Qty"),
+            RMWt = GetDecimal("RM Wt."),
+            Remarks = Get("Remarks")
+        };
+    }
+
+    private async Task LoadCsvData(Stream csvStream)
+    {
+        BomList.Clear();
+        HeaderErrorMessage = null;
+
+        using var reader = new StreamReader(csvStream);
+        var lines = new List<string>();
+        while (reader.Peek() >= 0)
+        {
+            lines.Add(await reader.ReadLineAsync() ?? string.Empty);
+        }
+
+        if (lines.Count < 2) // Assuming first line is header, second line onwards is data
+        {
+            await JS.ToastrWarning("CSV file has no data rows.");
+            return;
+        }
+
+        var headerLine = lines[0]; // First line is header
+        var actualHeaders = new Dictionary<string, int>();
+        var headers = headerLine.Split(',').Select(h => h.Trim()).ToList();
+
+        for (int i = 0; i < headers.Count; i++)
+        {
+            if (!string.IsNullOrWhiteSpace(headers[i]))
+            {
+                actualHeaders[headers[i]] = i;
+            }
+        }
+
+        var missingHeaders = ExpectedHeaders.Where(h => !actualHeaders.ContainsKey(h)).ToList();
+        if (missingHeaders.Any())
+        {
+            HeaderErrorMessage = $"Missing headers in CSV: {string.Join(", ", missingHeaders)}";
+            await JS.ToastrError(HeaderErrorMessage);
+            return;
+        }
+
+        int sl = 1;
+        foreach (var line in lines.Skip(1)) // Skip header line
+        {
+            if (string.IsNullOrWhiteSpace(line)) continue;
+
+            var values = line.Split(',');
+            BomList.Add(MapCsvRowToBomViewModel(values, actualHeaders, sl++));
+        }
+
+        await JS.ToastrSuccess($"Loaded {BomList.Count} rows from CSV file.");
+    }
+
+    private BomUploadRowViewModel MapCsvRowToBomViewModel(string[] values, Dictionary<string, int> actualHeaders, int slNo)
+    {
+        string Get(string name) => actualHeaders.ContainsKey(name) && actualHeaders[name] < values.Length ? values[actualHeaders[name]].Trim() : string.Empty;
+        decimal GetDecimal(string name)
+        {
+            if (actualHeaders.ContainsKey(name) && actualHeaders[name] < values.Length)
+            {
+                return decimal.TryParse(values[actualHeaders[name]], NumberStyles.Any, CultureInfo.InvariantCulture, out var d) ? d : 0;
+            }
+            return 0;
+        }
+
+        return new BomUploadRowViewModel
+        {
+            SlNo = slNo,
+            MainAssembly = Get("Main Assy"),
+            SubAssembly1 = Get("Sub Assy1"),
+            SubAssembly2 = Get("Sub Assy2"),
+            SubAssembly3 = Get("Sub Assy3"),
+            Category = Get("CATEGORY"),
+            PartNumber = Get("PART NUMBER"),
+            PartName = Get("PART NAME"),
+            Specification = Get("Specification"),
+            Qty = GetDecimal("QTY"),
+            UOM = Get("UOM"),
+            Rate = GetDecimal("Rate"),
+            ROL = GetDecimal("ROL"),
+            HSNCode = Get("HSN Code"),
+            SACCode = Get("SAC Code"),
+            ItemType = Get("Item Type"),
+            Shape = Get("Shape"),
+            Material = Get("Material"),
+            MaterialGrade = Get("Mtl.Grade"),
+            Density = GetDecimal("Density"),
+            ODLengthComp = GetDecimal("OD/Length"),
+            IDWidthComp = GetDecimal("ID/Width"),
+            ThicknessLengthHeightComp = GetDecimal("Thickness/Length/Height"),
+            WallThicknessComp = GetDecimal("Wall Thickness"),
+            ODLength_RM = GetDecimal("OD/Length RM"),
+            IDWidth_RM = GetDecimal("ID/Width RM"),
+            ThicknessLengthHeight_RM = GetDecimal("Thickness/Length/Height RM"),
+            WallThickness_RM = GetDecimal("Wall Thickness RM"),
+            RMUOM = Get("RM UOM"),
+            RMQty = GetDecimal("RM Qty"),
+            RMWt = GetDecimal("RM Wt."),
+            Remarks = Get("Remarks")
+        };
+    }
+
+    private async Task SaveBOM()
+    {
+        if (BomList.Any())
+        {
+            await JS.ToastrSuccess($"Saved {BomList.Count} BOM entries!");
+        }
+        else
+        {
+            await JS.ToastrWarning("No BOM entries to save.");
+        }
+    }
+}

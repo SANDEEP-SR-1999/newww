@@ -43,7 +43,7 @@ else
                                placeholder="Search by Category Name or Description..." />
                     </div>
 
-                    <div class="col-6 col-md-2">
+                    <div class="col-4 col-md-2">
                         <select class="form-select form-select-sm" @onchange="OnPageSizeChanged">
                             <option value="5">5</option>
                             <option value="10" selected>10</option>
@@ -52,9 +52,15 @@ else
                         </select>
                     </div>
 
+                    <div class="col-4 col-md-2">
+                        <a href="/bom-upload" class="btn btn-success btn-sm d-block d-md-inline-block w-50 w-md-auto">
+                                <i class="bi bi-upload"></i> Import
+                            </a>
+                    </div>
+
                     @if (CanCreate)
                     {
-                        <div class="col-12 col-md-6 text-md-end">
+                        <div class="col-4 col-md-4 text-md-end">
                             <a href="/bom/create" class="btn btn-success btn-sm d-block d-md-inline-block w-50 w-md-auto">
                                 <i class="bi bi-plus-square me-1"></i> Add New Category
                             </a>

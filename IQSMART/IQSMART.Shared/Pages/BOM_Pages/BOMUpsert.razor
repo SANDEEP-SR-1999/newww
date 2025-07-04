@@ -4,8 +4,9 @@
 @using IQSMART.Shared.Data.Master.Inventory
 @using IQSMART.Shared.Data.Master.Inventory_module
 @using MudBlazor
-@using System.Linq 
+@using System.Linq
 @using System.Collections.Generic
+@using System.Threading // Required for CancellationToken
 
 @inherits BaseUserRightsComponent
 
@@ -53,7 +54,7 @@ else
 
                                     <MudAutocomplete T="Item"
                                                      Label="Select Assembly Name"
-                                                     SearchFunc="@SearchAssemblies"
+                                                     SearchFunc="@(async (value, token) => await SearchAssemblies(value, token))"
                                                      ToStringFunc="@(a => a != null ? $"{a.ItemCode} - {a.ItemName}" : string.Empty)"
                                                      Value="SelectedAssembly"
                                                      ValueChanged="OnAssemblyChanged"
@@ -107,14 +108,19 @@ else
                                                                         <td class="freeze-first-col">
                                                                             @if (row.IsEditable)
                                                                             {
-                                                                                <InputSelect class="form-control form-control-sm" id="@($"componentItemSelect-{row.Id}")" @bind-Value="row.ItemId">
-                                                                                    <option value="0">-- Select Item --</option>
-                                                                                    @foreach (var item in componentItems)
-                                                                                    {
-                                                                                        var isDuplicate = bomRows.Any(r => r.ItemId == item.ItemId && r != row);
-                                                                                        <option value="@item.ItemId" disabled="@isDuplicate">@item.ItemCode - @item.ItemName</option>
-                                                                                    }
-                                                                                </InputSelect>
+                                                                                <MudAutocomplete T="Item"
+                                                                                                 Label="Select Component Item"
+                                                                                                 SearchFunc="@(async (value, token) => await SearchComponentItems(value, row, token))"
+                                                                                                 ToStringFunc="@(i => i != null ? $"{i.ItemCode} - {i.ItemName}" : string.Empty)"
+                                                                                                 Value="row.PartItem"
+                                                                                                 ValueChanged="@((Item selectedItem) => OnComponentItemChanged(row, selectedItem))"
+                                                                                                 ValueExpression="@(() => row.PartItem)"
+                                                                                                 Variant="Variant.Outlined"
+                                                                                                 Dense="true"
+                                                                                                 ResetValueOnEmptyText="true"
+                                                                                                 Clearable="true"
+                                                                                                 Required="true"
+                                                                                                 RequiredError="Component item selection is required!" />
                                                                             }
                                                                             else
                                                                             {
@@ -259,7 +265,6 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        // 1. Load User Rights: Essential for access control.
         await LoadRightsAsync();
         if (!CanView)
         {
@@ -269,33 +274,40 @@ else
 
         currentUser = await CurrentUserService.GetUsernameAsync();
 
-
         var allItems = await _unitOfWork.ItemRepositories.GetAllAsync();
         assemblyItems = allItems.Where(x => x.CategoryCode == 3 || x.CategoryCode == 7).ToList();
         componentItems = allItems.Where(x => x.CategoryCode != 3 && x.CategoryCode != 1).ToList();
 
         if (AssmblyID > 0)
         {
+            // When navigating directly to /bom/update/{AssmblyID}, this branch is hit.
+            // We fetch the assembly definition and its associated BOM rows.
             assmblyDef = await _unitOfWork.AssmblyDefs.GetByAssmblyIdAsync(AssmblyID.Value);
 
             SelectedAssembly = assemblyItems.FirstOrDefault(x => x.ItemId == AssmblyID);
-            SelectedAssemblyId = AssmblyID.Value; 
-
+            SelectedAssemblyId = AssmblyID.Value;
 
             var rows = await _unitOfWork.AssmblyDefs.GetAllWithIncludeAsync("PartItem,PartItem.Category");
             bomRows = rows.Where(x => x.AssmblyID == assmblyDef.AssmblyID).ToList();
-            isExistingAssembly = bomRows.Any(); 
+            isExistingAssembly = bomRows.Any(); // Set based on actual data
 
             foreach (var row in bomRows)
             {
-                row.IsEditable = false;
+                row.IsEditable = false; // Existing rows are initially not editable
             }
+        }
+        else
+        {
+            // For "/bom/create" route, no initial assembly is selected.
+            // Ensure isExistingAssembly is false and bomRows is empty.
+            isExistingAssembly = false;
+            bomRows.Clear();
         }
 
         isProcessing = false;
     }
 
-
+    // Updated SearchAssemblies to accept CancellationToken
     private Task<IEnumerable<Item>> SearchAssemblies(string value, CancellationToken token)
     {
         IEnumerable<Item> result;
@@ -307,6 +319,7 @@ else
                 (!string.IsNullOrEmpty(x.ItemCode) && x.ItemCode.Contains(value, StringComparison.OrdinalIgnoreCase)) ||
                 (!string.IsNullOrEmpty(x.ItemName) && x.ItemName.Contains(value, StringComparison.OrdinalIgnoreCase)));
 
+        // You can use 'token' here if you want to implement cancellation logic
         return Task.FromResult(result);
     }
 
@@ -317,39 +330,80 @@ else
 
         if (SelectedAssemblyId > 0)
         {
+            // When an assembly is selected from the autocomplete, fetch its BOM details.
             var rows = await _unitOfWork.AssmblyDefs.GetAllWithIncludeAsync("PartItem,PartItem.Category");
             bomRows = rows.Where(x => x.AssmblyID == SelectedAssemblyId).ToList();
             isExistingAssembly = bomRows.Any();
 
             if (!isExistingAssembly)
             {
+                // If no BOM exists for the selected assembly, add a new editable row.
+                // We'll also initialize PartItem here to avoid null reference issues in the MudAutocomplete if it's new.
                 bomRows.Add(new AssmblyDef
                 {
                     AssmblyID = SelectedAssemblyId,
-                    IsEditable = true 
+                    IsEditable = true,
+                    PartItem = new Item() // Initialize PartItem for MudAutocomplete
                 });
             }
             else
             {
+                // If BOM exists, ensure all rows are not editable initially.
                 foreach (var row in bomRows)
                 {
                     row.IsEditable = false;
                 }
             }
-            StateHasChanged();
         }
         else
         {
+            // If the assembly selection is cleared, clear BOM rows and reset state.
             bomRows.Clear();
             isExistingAssembly = false;
-            StateHasChanged();
         }
+        StateHasChanged();
+    }
+
+    // Updated SearchComponentItems to accept CancellationToken
+    private Task<IEnumerable<Item>> SearchComponentItems(string value, AssmblyDef currentRow, CancellationToken token)
+    {
+        IEnumerable<Item> filteredItems;
+
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            filteredItems = componentItems;
+        }
+        else
+        {
+            filteredItems = componentItems.Where(x =>
+                (!string.IsNullOrEmpty(x.ItemCode) && x.ItemCode.Contains(value, StringComparison.OrdinalIgnoreCase)) ||
+                (!string.IsNullOrEmpty(x.ItemName) && x.ItemName.Contains(value, StringComparison.OrdinalIgnoreCase)));
+        }
+
+        // Filter out items already selected in other rows
+        var selectedItemIdsInOtherRows = bomRows
+                                            .Where(r => r != currentRow && r.ItemId > 0)
+                                            .Select(r => r.ItemId)
+                                            .ToHashSet();
+
+        filteredItems = filteredItems.Where(item => !selectedItemIdsInOtherRows.Contains(item.ItemId)).ToList();
+
+        // You can use 'token' here if you want to implement cancellation logic
+        return Task.FromResult(filteredItems);
+    }
+
+    // ValueChanged handler for Component Items
+    private void OnComponentItemChanged(AssmblyDef row, Item selectedItem)
+    {
+        row.PartItem = selectedItem;
+        row.ItemId = selectedItem?.ItemId ?? 0; // Update ItemId from the selected Item
     }
 
 
     private void AddRow()
     {
-        bomRows.Add(new AssmblyDef { AssmblyID = SelectedAssemblyId, IsEditable = true });
+        // When adding a new row, initialize PartItem to avoid null reference issues with MudAutocomplete
+        bomRows.Add(new AssmblyDef { AssmblyID = SelectedAssemblyId, IsEditable = true, PartItem = new Item() });
     }
 
     private void DeleteRow(AssmblyDef row)
@@ -367,6 +421,9 @@ else
                 return;
             }
 
+            // Ensure PartItem navigation property is set when exiting edit mode
+            // This is important for displaying ItemCode, ItemName, UOM, CategoryNameDisplay, and BtOtorMfgDisplay
+            // We already ensure ItemId is set in OnComponentItemChanged, so this re-confirms PartItem for display.
             row.PartItem = componentItems.FirstOrDefault(i => i.ItemId == row.ItemId);
             row.IsEditable = false;
         }
@@ -395,38 +452,53 @@ else
                 return;
             }
 
+            // Fetch existing BOM from DB for comparison
             var existingBomDetailsInDb = await _unitOfWork.AssmblyDefs.GetAllAsync(x => x.AssmblyID == SelectedAssemblyId);
             var existingIdsInDb = existingBomDetailsInDb.Select(x => x.Id).ToHashSet();
             var currentBomRowIds = bomRows.Select(x => x.Id).ToHashSet();
 
+            // Insert or Update rows
             foreach (var row in bomRows)
             {
-                // Ensure only FK is retained and navigation props are null to avoid tracking errors
-                if (row.PartItem != null)
+                // ItemId should already be set from OnComponentItemChanged, but a final check won't hurt
+                if (row.ItemId == 0 && row.PartItem != null)
                 {
                     row.ItemId = row.PartItem.ItemId;
-                    row.PartItem.Category = null;
-                    row.PartItem = null;
                 }
+
+                if (row.ItemId == 0)
+                {
+                    await _JS.ToastrError($"A row has missing or invalid Item. Cannot continue.");
+                    return;
+                }
+
+                row.BalQty = row.UtilQty;
 
                 if (row.Id > 0 && existingIdsInDb.Contains(row.Id))
                 {
+                    // Update existing row
                     row.ModifiedBy = currentUser;
                     row.ModifiedDate = now;
+                    // Nullify navigation properties to prevent EF from trying to re-insert
+                    row.PartItem = null;
+                    row.AssemblyItem = null;
                     await _unitOfWork.AssmblyDefs.UpdateAsync(row);
                 }
                 else
                 {
+                    // Create new row
+                    // Nullify navigation properties to avoid EF tracking conflicts for new entities
+                    row.PartItem = null;
+                    row.AssemblyItem = null;
+
                     row.AssmblyID = SelectedAssemblyId;
                     row.CreatedBy = currentUser;
                     row.CreatedDate = now;
-                    row.BalQty = row.UtilQty;
-
                     await _unitOfWork.AssmblyDefs.CreateAsync(row);
                 }
             }
 
-            // Delete removed rows from DB
+            // Delete BOM rows that are no longer present in the `bomRows` list
             foreach (var oldDbRow in existingBomDetailsInDb.Where(dbRow => !currentBomRowIds.Contains(dbRow.Id)))
             {
                 await _unitOfWork.AssmblyDefs.DeleteAsync(oldDbRow.Id);
@@ -447,6 +519,4 @@ else
             isProcessing = false;
         }
     }
-
-
 }
