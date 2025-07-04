@@ -127,6 +127,45 @@ namespace IQSMART.Shared.Migrations
                     b.ToTable("Expense");
                 });
 
+            modelBuilder.Entity("IQSMART.Shared.Data.Master.Accounts_Module.Income", b =>
+                {
+                    b.Property<int>("IncomeCode")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IncomeCode"));
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("IncomeDesc")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("IncomeName")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<bool>("IsDirect")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("IncomeCode");
+
+                    b.ToTable("Income");
+                });
+
             modelBuilder.Entity("IQSMART.Shared.Data.Master.Admin.User", b =>
                 {
                     b.Property<int>("UserId")
@@ -437,6 +476,17 @@ namespace IQSMART.Shared.Migrations
                             CanView = true,
                             IsHide = false,
                             ScreenCode = 19,
+                            UserId = 1
+                        },
+                        new
+                        {
+                            Id = 20,
+                            CanCreate = true,
+                            CanDelete = true,
+                            CanEdit = true,
+                            CanView = true,
+                            IsHide = false,
+                            ScreenCode = 20,
                             UserId = 1
                         });
                 });
@@ -2417,6 +2467,12 @@ namespace IQSMART.Shared.Migrations
                             Id = 19,
                             ScreenCode = 19,
                             ScreenName = "BOM"
+                        },
+                        new
+                        {
+                            Id = 20,
+                            ScreenCode = 20,
+                            ScreenName = "Income"
                         });
                 });
 

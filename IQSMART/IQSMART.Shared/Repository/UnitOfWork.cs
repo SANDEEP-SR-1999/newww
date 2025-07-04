@@ -1,12 +1,14 @@
 ﻿using IQSMART.Shared.Data;
 using IQSMART.Shared.Data.Master.Admin;
 using IQSMART.Shared.Repository.IRepository;
+using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccounts;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccountsRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAdminRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IGeneralRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItemRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItems;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IMasterSettings;
+using IQSMART.Shared.Repository.MasterRepository.Accounts;
 using IQSMART.Shared.Repository.MasterRepository.AdminRepository;
 using IQSMART.Shared.Repository.MasterRepository.ExpenseRepository;
 using IQSMART.Shared.Repository.MasterRepository.GeneralRepository;
@@ -64,6 +66,7 @@ namespace IQSMART.Shared.Repository
         //Accounts
         public IExpenseRepository Expenses { get; private set; }
         public ICurrencyRepository Currencyis { get; private set; }
+        public IIncomeRepository Incomes { get; private set; }
 
         public UnitOfWork(ApplicationDbContext db, IPasswordHasher<User> passwordHasher, ILoggingService loggingService,CurrentUserService currentUserService)
         {
@@ -92,6 +95,7 @@ namespace IQSMART.Shared.Repository
             Expenses = new ExpenseRepository(db, loggingService, currentUserService);
             Vendors = new VendorRepository(db, loggingService, currentUserService);
             AssmblyDefs = new AssemblyRepository(db, loggingService, currentUserService);
+            Incomes = new IncomeRepository(db, loggingService, currentUserService);
         }
 
         public async Task<int> SaveAsync()

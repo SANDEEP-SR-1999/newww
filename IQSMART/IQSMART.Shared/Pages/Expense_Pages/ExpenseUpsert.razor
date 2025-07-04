@@ -4,10 +4,11 @@
 
 @inherits BaseUserRightsComponent
 
-@inject CurrentUserService _userService
+@inject CurrentUserService CurrentUserService
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
 @inject IJSRuntime _JS
+@inject ILoggingService loggingService
 
 @if (isProcessing)
 {
@@ -105,61 +106,88 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        await LoadRightsAsync();
-
-        if (!CanView)
+        try
         {
-            _navigationManager.NavigateTo("/access-denied");
-            return;
-        }
+            await LoadRightsAsync();
 
-        UserName = await _userService.GetUsernameAsync();
-        await LoadExpense();
-        isProcessing = false;
+            if (!CanView)
+            {
+                _navigationManager.NavigateTo("/access-denied");
+                return;
+            }
+
+            UserName = await CurrentUserService.GetUsernameAsync();
+            await LoadExpense();
+            isProcessing = false;
+        }
+        catch (Exception ex)
+        {
+            await loggingService.LogDeveloperError(ex, "An Error Occured while handling the Expense  OnInitializedAsync() Method");
+        }
     }
 
     private async Task LoadExpense()
     {
-        if (ExpenseCode > 0)
+        try
         {
-            var existing = await _unitOfWork.Expenses.GetAsync(ExpenseCode.Value);
-            if (existing != null)
+            if (ExpenseCode > 0)
             {
-                Expense = existing;
+                var existing = await _unitOfWork.Expenses.GetAsync(ExpenseCode.Value);
+                if (existing != null)
+                {
+                    Expense = existing;
+                }
             }
+        }
+        catch (Exception ex)
+        {
+            await loggingService.LogDeveloperError(ex, "An error Occured while handling the Expense LoadExpense() Method");
+
         }
     }
 
     private async Task UpsertExpense()
     {
-        isProcessing = true;
-        bool isDuplicate = await _unitOfWork.Expenses.ExistsByNameAsync("ExpenseName", Expense.ExpenseName?.Trim(), "ExpenseCode", Expense.ExpenseCode == 0 ? null : Expense.ExpenseCode);
-        if (isDuplicate)
+        try
         {
-            await _JS.ToastrError("Expense name already exists.");
+            isProcessing = true;
+            bool isDuplicate = await _unitOfWork.Expenses.ExistsByNameAsync("ExpenseName", Expense.ExpenseName?.Trim(), "ExpenseCode", Expense.ExpenseCode == 0 ? null : Expense.ExpenseCode);
+            if (isDuplicate)
+            {
+                await _JS.ToastrError("Expense name already exists.");
+                isProcessing = false;
+                return;
+            }
+
+            if (Expense.ExpenseCode == 0)
+            {
+                Expense.CreatedBy = UserName;
+                Expense.CreatedDate = DateTime.Now;
+                await _unitOfWork.Expenses.CreateAsync(Expense);
+                await _unitOfWork.SaveAsync();
+                await loggingService.LogUserAction(UserName: await CurrentUserService.GetUsernameAsync(), Machine: CurrentUserService.MachineName, IP_Address: CurrentUserService.IpAddress, screen: "Expense", action: $"Expense Created Successfully {Expense.ExpenseName}",
+                additionalInfo: $"ExpenseName: {Expense.ExpenseName}");
+                await _JS.ToastrSuccess("Expense created successfully.");
+            }
+            else
+            {
+                Expense.ModifiedBy = UserName;
+                Expense.ModifiedDate = DateTime.Now;
+                await _unitOfWork.Expenses.UpdateAsync(Expense);
+                await _unitOfWork.SaveAsync();
+                await loggingService.LogUserAction(UserName: await CurrentUserService.GetUsernameAsync(), Machine: CurrentUserService.MachineName, IP_Address: CurrentUserService.IpAddress, screen: "Expense", action: $"Expense Updated Successfully {Expense.ExpenseName}",
+                additionalInfo: $"ExpenseName: {Expense.ExpenseName}");
+                await _JS.ToastrSuccess("Expense updated successfully.");
+            }
+
             isProcessing = false;
-            return;
+            _navigationManager.NavigateTo("/expense");
         }
-
-        if (Expense.ExpenseCode == 0)
+        catch (Exception ex)
         {
-            Expense.CreatedBy = UserName;
-            Expense.CreatedDate = DateTime.Now;
-            await _unitOfWork.Expenses.CreateAsync(Expense);
-            await _unitOfWork.SaveAsync();
-            await _JS.ToastrSuccess("Expense created successfully.");
-        }
-        else
-        {
-            Expense.ModifiedBy = UserName;
-            Expense.ModifiedDate = DateTime.Now;
-            await _unitOfWork.Expenses.UpdateAsync(Expense);
-            await _unitOfWork.SaveAsync();
-            await _JS.ToastrSuccess("Expense updated successfully.");
-        }
+            await loggingService.LogDeveloperError(ex, "An Error occured while handling the Expense UpsertExpense() Method");
 
-        isProcessing = false;
-        _navigationManager.NavigateTo("/expense");
+        }
     }
 }
 
