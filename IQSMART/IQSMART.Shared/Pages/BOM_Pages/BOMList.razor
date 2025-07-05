@@ -35,37 +35,52 @@ else
             </div>
 
             <div class="card-body">
-                <div class="row g-3 align-items-center mb-3">
-                    <div class="col-12 col-md-4">
-                        <input value="@AssyNameFilter"
-                               @oninput="OnSearchChanged"
-                               class="form-control form-control-sm"
-                               placeholder="Search by Category Name or Description..." />
-                    </div>
 
-                    <div class="col-4 col-md-2">
-                        <select class="form-select form-select-sm" @onchange="OnPageSizeChanged">
-                            <option value="5">5</option>
-                            <option value="10" selected>10</option>
-                            <option value="20">20</option>
-                            <option value="50">50</option>
-                        </select>
-                    </div>
+                <div class="card p-3 mb-3 shadow-sm">
+                    <div class="row g-3 align-items-center">
+                        <div class="col-md-4">
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+                                <input value="@AssyNameFilter"
+                                       @oninput="OnSearchChanged"
+                                       class="form-control"
+                                       placeholder="Search by Assembly Name..." />
+                            </div>
+                        </div>
 
-                    <div class="col-4 col-md-2">
-                        <a href="/bom-upload" class="btn btn-success btn-sm d-block d-md-inline-block w-50 w-md-auto">
-                                <i class="bi bi-upload"></i> Import
-                            </a>
-                    </div>
+                        <div class="col-md-2">
+                            <select class="form-select form-select-sm" @onchange="OnPageSizeChanged">
+                                <option value="5">5</option>
+                                <option value="10" selected>10</option>
+                                <option value="20">20</option>
+                                <option value="50">50</option>
+                            </select>
+                        </div>
 
-                    @if (CanCreate)
-                    {
-                        <div class="col-4 col-md-4 text-md-end">
-                            <a href="/bom/create" class="btn btn-success btn-sm d-block d-md-inline-block w-50 w-md-auto">
-                                <i class="bi bi-plus-square me-1"></i> Add New Category
+                        <div class="col-md-2 text-md-start">
+                            <a href="/bom-upload" class="btn btn-sm btn-outline-dark rounded-pill px-3 w-100">
+                                <i class="bi bi-upload me-1"></i> Import
                             </a>
                         </div>
-                    }
+
+                    <div class="col-md-2 text-md-start">
+                      @*   <a href="/bom-upload"
+                           class="btn btn-sm btn-light shadow-sm border border-primary text-primary w-100">
+                            <i class="bi bi-filetype-csv me-1"></i> Export
+                        </a> *@
+                    </div>
+
+
+
+                        @if (CanCreate)
+                        {
+                            <div class="col-md-2 text-md-end text-end">
+                                <a href="/bom/create" class="btn btn-success btn-sm w-100 w-md-auto">
+                                    <i class="bi bi-plus-lg me-1"></i>  Create New BOM
+                                </a>
+                            </div>
+                        }
+                    </div>
                 </div>
 
                 @if (assmblyDefs.Any())
@@ -141,7 +156,6 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "Error in BOM List - OnInitializedAsync");
-            await _JS.ToastrError("An error occurred while loading the list. Please try again later.");
         }
         finally
         {

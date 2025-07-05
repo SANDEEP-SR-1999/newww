@@ -1222,7 +1222,7 @@ namespace IQSMART.Shared.Migrations
 
                     b.HasKey("CategoryCode");
 
-                    b.ToTable("Category", (string)null);
+                    b.ToTable("Category");
 
                     b.HasData(
                         new
@@ -1286,6 +1286,55 @@ namespace IQSMART.Shared.Migrations
                             CategoryCode = 9,
                             CategoryDesc = "Standard items purchased from vendors and used directly in production or assembly.",
                             CategoryName = "BOUGHTOUT ITEMS",
+                            IsSystemDefined = true
+                        },
+                        new
+                        {
+                            CategoryCode = 10,
+                            CategoryDesc = "Fluids used to reduce friction and wear between surfaces in contact.",
+                            CategoryName = "OIL AND LUBRICANTS",
+                            IsSystemDefined = true
+                        },
+                        new
+                        {
+                            CategoryCode = 11,
+                            CategoryDesc = "Completed products ready for sale or delivery.",
+                            CategoryName = "FINISHED GOODS",
+                            IsSystemDefined = true
+                        },
+                        new
+                        {
+                            CategoryCode = 12,
+                            CategoryDesc = "Replaceable cutting edges or tips used in machining operations.",
+                            CategoryName = "INSERTS",
+                            IsSystemDefined = true
+                        },
+                        new
+                        {
+                            CategoryCode = 13,
+                            CategoryDesc = "Physical assets used in production, such as machinery and equipment.",
+                            CategoryName = "CAPITAL GOODS",
+                            IsSystemDefined = true
+                        },
+                        new
+                        {
+                            CategoryCode = 14,
+                            CategoryDesc = "Mechanical components like screws, bolts, and nuts used to join objects together.",
+                            CategoryName = "FASTENERS",
+                            IsSystemDefined = true
+                        },
+                        new
+                        {
+                            CategoryCode = 15,
+                            CategoryDesc = "Standardized items used commonly across different processes or assemblies.",
+                            CategoryName = "STD ITEM",
+                            IsSystemDefined = true
+                        },
+                        new
+                        {
+                            CategoryCode = 16,
+                            CategoryDesc = "General tools and equipment used in manufacturing or maintenance.",
+                            CategoryName = "HARDWARE",
                             IsSystemDefined = true
                         });
                 });
@@ -1398,7 +1447,6 @@ namespace IQSMART.Shared.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Slno"));
 
                     b.Property<string>("HSNCategory")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("HSNCategoryCode")
@@ -1425,9 +1473,9 @@ namespace IQSMART.Shared.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ItemId"));
 
-                    b.Property<double>("AltRate")
+                    b.Property<decimal>("AltRate")
                         .HasPrecision(18, 3)
-                        .HasColumnType("float(18)");
+                        .HasColumnType("decimal(18,3)");
 
                     b.Property<string>("Barcode")
                         .HasColumnType("nvarchar(max)");
@@ -1439,9 +1487,9 @@ namespace IQSMART.Shared.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<double>("CGST")
+                    b.Property<decimal>("CGST")
                         .HasPrecision(5, 3)
-                        .HasColumnType("float(5)");
+                        .HasColumnType("decimal(5,3)");
 
                     b.Property<int>("CategoryCode")
                         .HasColumnType("int");
@@ -1455,9 +1503,9 @@ namespace IQSMART.Shared.Migrations
                     b.Property<DateTime?>("CreatedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<double>("Density")
+                    b.Property<decimal>("Density")
                         .HasPrecision(18, 3)
-                        .HasColumnType("float(18)");
+                        .HasColumnType("decimal(18,3)");
 
                     b.Property<string>("DrawingNo")
                         .HasMaxLength(50)
@@ -1467,23 +1515,23 @@ namespace IQSMART.Shared.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<double>("Height")
+                    b.Property<decimal>("Height")
                         .HasPrecision(18, 3)
-                        .HasColumnType("float(18)");
+                        .HasColumnType("decimal(18,3)");
 
                     b.Property<bool>("Hide")
                         .HasColumnType("bit");
 
-                    b.Property<double>("IGST")
+                    b.Property<decimal>("IGST")
                         .HasPrecision(5, 3)
-                        .HasColumnType("float(5)");
+                        .HasColumnType("decimal(5,3)");
 
                     b.Property<string>("ImagePath")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<double>("InnerDia")
+                    b.Property<decimal>("InnerDia")
                         .HasPrecision(18, 3)
-                        .HasColumnType("float(18)");
+                        .HasColumnType("decimal(18,3)");
 
                     b.Property<string>("IsServcL")
                         .HasColumnType("nvarchar(max)");
@@ -1501,13 +1549,13 @@ namespace IQSMART.Shared.Migrations
                         .HasMaxLength(250)
                         .HasColumnType("nvarchar(250)");
 
-                    b.Property<double>("Length")
+                    b.Property<decimal>("Length")
                         .HasPrecision(18, 3)
-                        .HasColumnType("float(18)");
+                        .HasColumnType("decimal(18,3)");
 
-                    b.Property<double?>("MOL")
+                    b.Property<decimal?>("MOL")
                         .HasPrecision(18, 3)
-                        .HasColumnType("float(18)");
+                        .HasColumnType("decimal(18,3)");
 
                     b.Property<string>("Make")
                         .HasColumnType("nvarchar(max)");
@@ -1522,12 +1570,13 @@ namespace IQSMART.Shared.Migrations
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<double>("OuterDia")
+                    b.Property<decimal>("OuterDia")
                         .HasPrecision(18, 3)
-                        .HasColumnType("float(18)");
+                        .HasColumnType("decimal(18,3)");
 
-                    b.Property<double>("PartWeight")
-                        .HasColumnType("float");
+                    b.Property<decimal>("PartWeight")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
 
                     b.Property<string>("PurchaseUnit")
                         .HasColumnType("nvarchar(max)");
@@ -1535,16 +1584,16 @@ namespace IQSMART.Shared.Migrations
                     b.Property<string>("QRCode")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<double?>("ROL")
+                    b.Property<decimal?>("ROL")
                         .HasPrecision(18, 3)
-                        .HasColumnType("float(18)");
+                        .HasColumnType("decimal(18,3)");
 
                     b.Property<string>("RackNo")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<double>("Rate")
+                    b.Property<decimal>("Rate")
                         .HasPrecision(18, 3)
-                        .HasColumnType("float(18)");
+                        .HasColumnType("decimal(18,3)");
 
                     b.Property<string>("Remarks")
                         .HasColumnType("nvarchar(max)");
@@ -1562,9 +1611,9 @@ namespace IQSMART.Shared.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<double>("SGST")
+                    b.Property<decimal>("SGST")
                         .HasPrecision(5, 3)
-                        .HasColumnType("float(5)");
+                        .HasColumnType("decimal(5,3)");
 
                     b.Property<string>("Shape")
                         .HasColumnType("nvarchar(max)");
@@ -1573,25 +1622,25 @@ namespace IQSMART.Shared.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
-                    b.Property<double>("Thickness")
+                    b.Property<decimal>("Thickness")
                         .HasPrecision(18, 3)
-                        .HasColumnType("float(18)");
+                        .HasColumnType("decimal(18,3)");
 
-                    b.Property<double?>("UnitConvert")
+                    b.Property<decimal?>("UnitConvert")
                         .HasPrecision(18, 4)
-                        .HasColumnType("float(18)");
+                        .HasColumnType("decimal(18,4)");
 
-                    b.Property<double>("WallThickness")
+                    b.Property<decimal>("WallThickness")
                         .HasPrecision(18, 3)
-                        .HasColumnType("float(18)");
+                        .HasColumnType("decimal(18,3)");
 
-                    b.Property<double>("Weight")
+                    b.Property<decimal>("Weight")
                         .HasPrecision(18, 3)
-                        .HasColumnType("float(18)");
+                        .HasColumnType("decimal(18,3)");
 
-                    b.Property<double>("Width")
+                    b.Property<decimal>("Width")
                         .HasPrecision(18, 3)
-                        .HasColumnType("float(18)");
+                        .HasColumnType("decimal(18,3)");
 
                     b.Property<int?>("leadTime")
                         .HasColumnType("int");
@@ -1751,7 +1800,8 @@ namespace IQSMART.Shared.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<decimal>("Density")
-                        .HasColumnType("decimal(10, 3)");
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
 
                     b.Property<string>("Grade")
                         .IsRequired()
@@ -2291,6 +2341,35 @@ namespace IQSMART.Shared.Migrations
                         .IsUnique();
 
                     b.ToTable("AssmblyDef");
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.Master.Inventory_module.CompMaster", b =>
+                {
+                    b.Property<int>("CompId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CompId"));
+
+                    b.Property<int?>("ItemId")
+                        .HasColumnType("int");
+
+                    b.Property<bool?>("LabWORM")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("OtherDet")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("RMId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Weight")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.HasKey("CompId");
+
+                    b.ToTable("CompMaster");
                 });
 
             modelBuilder.Entity("IQSMART.Shared.Data.Master.MasterScreeenManagement.ScreenManagement", b =>

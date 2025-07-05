@@ -21,11 +21,11 @@ namespace IQSMART.Shared.ViewModels
         public string? PartName { get; set; }
         public string? Specification { get; set; }
 
-        public decimal Qty { get; set; }
+        public decimal? Qty { get; set; }
         public string? UOM { get; set; }
 
-        public decimal Rate { get; set; }
-        public decimal ROL { get; set; }
+        public decimal? Rate { get; set; }
+        public decimal? ROL { get; set; }
 
         public string? HSNCode { get; set; }
         public string? SACCode { get; set; }
@@ -35,22 +35,22 @@ namespace IQSMART.Shared.ViewModels
         public string? Material { get; set; }
         public string? MaterialGrade { get; set; }
 
-        public decimal Density { get; set; }
+        public decimal? Density { get; set; }
 
         // Dimensional Fields
-        public decimal ODLengthComp { get; set; }
-        public decimal IDWidthComp { get; set; }
-        public decimal ThicknessLengthHeightComp { get; set; }
-        public decimal WallThicknessComp { get; set; }
+        public decimal? ODLengthComp { get; set; }
+        public decimal? IDWidthComp { get; set; }
+        public decimal? ThicknessLengthHeightComp { get; set; }
+        public decimal? WallThicknessComp { get; set; }
 
-        public decimal ODLength_RM { get; set; }
-        public decimal IDWidth_RM { get; set; }
-        public decimal ThicknessLengthHeight_RM { get; set; }
-        public decimal WallThickness_RM { get; set; }
+        public decimal? ODLength_RM { get; set; }
+        public decimal? IDWidth_RM { get; set; }
+        public decimal? ThicknessLengthHeight_RM { get; set; }
+        public decimal? WallThickness_RM { get; set; }
 
         public string? RMUOM { get; set; }
-        public decimal RMQty { get; set; }
-        public decimal RMWt { get; set; }
+        public decimal? RMQty { get; set; }
+        public decimal? RMWt { get; set; }
 
         public string? Remarks { get; set; }
 

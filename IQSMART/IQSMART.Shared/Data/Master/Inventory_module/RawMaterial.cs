@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.EntityFrameworkCore;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -26,7 +27,7 @@ namespace IQSMART.Shared.Data.Master.Inventory
         public string? Specification { get; set; }
 
         [Required(ErrorMessage = "Density is required")]
-        [Column(TypeName = "decimal(10, 3)")] 
+        [Precision(18,3)]
         [Range(0, 9999999.999, ErrorMessage = "Density must be a valid positive number")]
         public decimal Density { get; set; }
 

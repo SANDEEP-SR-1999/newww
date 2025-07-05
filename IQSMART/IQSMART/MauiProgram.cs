@@ -68,6 +68,7 @@ namespace IQSMART
             builder.Services.AddScoped<IContactPersonRepository, ContactPersonRepository>();
 
             builder.Services.AddScoped<IAssemblyRepository, AssemblyRepository>();
+            builder.Services.AddScoped<IItemRepository, ItemRepository>();
 
             builder.Services.AddMauiBlazorWebView();
 

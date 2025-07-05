@@ -53,7 +53,7 @@ namespace IQSMART.Shared.Repository
         public IHSNMasterRepository HSNMasters { get; private set; }
         public IItemProductAssignRepository ItemProductAssigns { get; private set; }
         public IAssemblyRepository AssmblyDefs { get; private set; }
-
+        public ICompMasterRepository CompMasters { get; private set; }
 
         // Genenral
         public IStateRepository States { get; private set; }
@@ -96,6 +96,7 @@ namespace IQSMART.Shared.Repository
             Vendors = new VendorRepository(db, loggingService, currentUserService);
             AssmblyDefs = new AssemblyRepository(db, loggingService, currentUserService);
             Incomes = new IncomeRepository(db, loggingService, currentUserService);
+            CompMasters = new CompMasterRepository(db, loggingService, currentUserService);
         }
 
         public async Task<int> SaveAsync()

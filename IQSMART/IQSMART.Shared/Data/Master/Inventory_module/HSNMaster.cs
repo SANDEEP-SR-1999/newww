@@ -20,6 +20,6 @@ namespace IQSMART.Shared.Data.Master.Inventory
 
         public bool Required { get; set; }
 
-        public string HSNCategory { get; set; }
+        public string? HSNCategory { get; set; }
     }
 }

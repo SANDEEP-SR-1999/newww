@@ -39,7 +39,7 @@ namespace IQSMART.Shared.Repository.IRepository
         IGroupingRepository Groupings { get; }
         IGroupingSubRepository GroupingSubs { get; }
         IAssemblyRepository AssmblyDefs { get; }
-
+        ICompMasterRepository CompMasters { get; }
 
         //General
         IStateRepository States { get; }

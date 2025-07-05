@@ -7,14 +7,15 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-               <button type="button" class="btn btn-lg btn-secondary" data-bs-dismiss="modal"
-                        @onclick="()=>ConfirmationClicked(false)" style="width:150px;">
-                    Close
-                </button>
                 <button type="button" class="btn btn-lg @ButtonBootstrapStyle"
                         @onclick="() => ConfirmationClicked(true)" style="width:150px;">
                     @ButtonText
                 </button>
+               <button type="button" class="btn btn-lg btn-secondary" data-bs-dismiss="modal"
+                        @onclick="()=>ConfirmationClicked(false)" style="width:150px;">
+                    Close
+                </button>
+               
             </div>
         </div>
     </div>

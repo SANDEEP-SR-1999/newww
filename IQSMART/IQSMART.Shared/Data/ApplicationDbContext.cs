@@ -27,11 +27,9 @@ namespace IQSMART.Shared.Data
         public DbSet<ScreenManagement> ScreenManagements { get; set; }
         public DbSet<Screens> Screens { get; set; }
 
-
         //Users
         public DbSet<User> Users { get; set; }
         public DbSet<UserRight> UserRights { get; set; }
-
 
         //Inventory
         public DbSet<Category> Category { get; set; }
@@ -47,7 +45,7 @@ namespace IQSMART.Shared.Data
         public DbSet<Item> Item { get; set; }
         public DbSet<ItemProductAssign> ItemProductAssign { get; set; }
         public DbSet<AssmblyDef> AssmblyDef { get; set; }
-
+        public DbSet<CompMaster> CompMaster { get; set; }
 
         //General
         public DbSet<State> State { get; set; }
@@ -56,11 +54,11 @@ namespace IQSMART.Shared.Data
         public DbSet<ContactPerson> ContactPerson { get; set; }
         public DbSet<Vendor> Vendor { get; set; }
 
-
         //Accounts
         public DbSet<Expense> Expense { get; set; }
         public DbSet<Income> Income { get; set; }
         public DbSet<Currency> Currency { get; set; }
+
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
@@ -162,18 +160,25 @@ namespace IQSMART.Shared.Data
 
             );
 
-            builder.Entity<Category>().ToTable("Category");
             builder.Entity<Category>().HasData(
-            new Category { CategoryCode = 1, CategoryName = "RAW MATERIAL", CategoryDesc = "Basic unprocessed materials used in the manufacturing of products.", IsSystemDefined = true },
-            new Category { CategoryCode = 2, CategoryName = "COMPONENT", CategoryDesc = "Individual parts or elements that make up a final product or assembly.", IsSystemDefined = true },
-            new Category { CategoryCode = 3, CategoryName = "ASSEMBLY", CategoryDesc = "A group of components put together to form a complete unit or system.", IsSystemDefined = true },
-            new Category { CategoryCode = 4, CategoryName = "CUTTING TOOLS", CategoryDesc = "Tools used to remove material from a workpiece through cutting operations.", IsSystemDefined = true },
-            new Category { CategoryCode = 5, CategoryName = "GAUGES & INSTRUMENTS", CategoryDesc = "Devices used for measuring, inspecting, or testing during production.", IsSystemDefined = true },
-            new Category { CategoryCode = 6, CategoryName = "FIXTURES", CategoryDesc = "Custom supports or holders used to securely position workpieces during manufacturing.", IsSystemDefined = true },
-            new Category { CategoryCode = 7, CategoryName = "SUB-ASSEMBLY", CategoryDesc = "An assembled unit that is part of a larger final assembly.", IsSystemDefined = true },
-            new Category { CategoryCode = 8, CategoryName = "SEMI-FINISHED GOODS", CategoryDesc = "Partially completed products that require further processing before becoming final goods.", IsSystemDefined = true },
-            new Category { CategoryCode = 9, CategoryName = "BOUGHTOUT ITEMS", CategoryDesc = "Standard items purchased from vendors and used directly in production or assembly.", IsSystemDefined = true }
+                new Category { CategoryCode = 1, CategoryName = "RAW MATERIAL", CategoryDesc = "Basic unprocessed materials used in the manufacturing of products.", IsSystemDefined = true },
+                new Category { CategoryCode = 2, CategoryName = "COMPONENT", CategoryDesc = "Individual parts or elements that make up a final product or assembly.", IsSystemDefined = true },
+                new Category { CategoryCode = 3, CategoryName = "ASSEMBLY", CategoryDesc = "A group of components put together to form a complete unit or system.", IsSystemDefined = true },
+                new Category { CategoryCode = 4, CategoryName = "CUTTING TOOLS", CategoryDesc = "Tools used to remove material from a workpiece through cutting operations.", IsSystemDefined = true },
+                new Category { CategoryCode = 5, CategoryName = "GAUGES & INSTRUMENTS", CategoryDesc = "Devices used for measuring, inspecting, or testing during production.", IsSystemDefined = true },
+                new Category { CategoryCode = 6, CategoryName = "FIXTURES", CategoryDesc = "Custom supports or holders used to securely position workpieces during manufacturing.", IsSystemDefined = true },
+                new Category { CategoryCode = 7, CategoryName = "SUB-ASSEMBLY", CategoryDesc = "An assembled unit that is part of a larger final assembly.", IsSystemDefined = true },
+                new Category { CategoryCode = 8, CategoryName = "SEMI-FINISHED GOODS", CategoryDesc = "Partially completed products that require further processing before becoming final goods.", IsSystemDefined = true },
+                new Category { CategoryCode = 9, CategoryName = "BOUGHTOUT ITEMS", CategoryDesc = "Standard items purchased from vendors and used directly in production or assembly.", IsSystemDefined = true },
+                new Category { CategoryCode = 10, CategoryName = "OIL AND LUBRICANTS", CategoryDesc = "Fluids used to reduce friction and wear between surfaces in contact.", IsSystemDefined = true },
+                new Category { CategoryCode = 11, CategoryName = "FINISHED GOODS", CategoryDesc = "Completed products ready for sale or delivery.", IsSystemDefined = true },
+                new Category { CategoryCode = 12, CategoryName = "INSERTS", CategoryDesc = "Replaceable cutting edges or tips used in machining operations.", IsSystemDefined = true },
+                new Category { CategoryCode = 13, CategoryName = "CAPITAL GOODS", CategoryDesc = "Physical assets used in production, such as machinery and equipment.", IsSystemDefined = true },
+                new Category { CategoryCode = 14, CategoryName = "FASTENERS", CategoryDesc = "Mechanical components like screws, bolts, and nuts used to join objects together.", IsSystemDefined = true },
+                new Category { CategoryCode = 15, CategoryName = "STD ITEM", CategoryDesc = "Standardized items used commonly across different processes or assemblies.", IsSystemDefined = true },
+                new Category { CategoryCode = 16, CategoryName = "HARDWARE", CategoryDesc = "General tools and equipment used in manufacturing or maintenance.", IsSystemDefined = true }
             );
+
 
             builder.Entity<Store>().ToTable("Stores");
             builder.Entity<Store>().HasData(

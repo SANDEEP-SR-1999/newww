@@ -1,4 +1,5 @@
-﻿using IQSMART.Shared.Data;
+﻿using DocumentFormat.OpenXml.InkML;
+using IQSMART.Shared.Data;
 using IQSMART.Shared.Data.Master.Inventory;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItemRepository;
 using IQSMART.Shared.Services;
@@ -19,6 +20,16 @@ namespace IQSMART.Shared.Repository.MasterRepository.ItemsRepository
             _db = db;
             _loggingService = loggingService;
             _currentUserService = currentUserService;
+        }
+
+        public async Task<int> GetItemIdByCodeAsync(string itemCode)
+        {
+            var item = await _db.Item
+                .Where(x => x.ItemCode == itemCode)
+                .Select(x => x.ItemId)
+                .FirstOrDefaultAsync();
+
+            return item;
         }
 
         public override async Task<IEnumerable<Item>> GetAllAsync()

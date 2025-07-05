@@ -1022,16 +1022,20 @@ else
         await LoaditemProductAssign();
         await LoadCustomers();
 
-        if (_uom.Any(u => u.UnitCode == "NOS"))
+        if (ItemId == 0)
         {
-            Items.MeasureUnit = "NOS";
-            Items.PurchaseUnit = "NOS";
-        }
+            if (_uom.Any(u => u.UnitCode == "NOS"))
+            {
+                Items.MeasureUnit = "NOS";
+                Items.PurchaseUnit = "NOS";
+            }
 
-        if (_categories.Any(c => c.CategoryCode == 2))
-        {
-            Items.CategoryCode = 2;
+            if (_categories.Any(c => c.CategoryCode == 2))
+            {
+                Items.CategoryCode = 2;
+            }
         }
+       
 
         isProcessing = false;
     }
@@ -1088,7 +1092,7 @@ else
 
     private void OnCgstChanged(ChangeEventArgs e)
     {
-        if (double.TryParse(e?.Value?.ToString(), out double cgst))
+        if (decimal.TryParse(e?.Value?.ToString(), out decimal cgst))
         {
             Items.CGST = cgst;
             Items.SGST = cgst;
@@ -1098,7 +1102,7 @@ else
 
     private void OnIgstChanged(ChangeEventArgs e)
     {
-        if (double.TryParse(e?.Value?.ToString(), out double igst))
+        if (decimal.TryParse(e?.Value?.ToString(), out decimal igst))
         {
             Items.IGST = igst;
             Items.CGST = 0;
@@ -1132,7 +1136,7 @@ else
             var selectedMaterial = _rawMaterial.FirstOrDefault(rm => rm.RMId == rmId);
             if (selectedMaterial != null)
             {
-                Items.Density = (double)selectedMaterial.Density;
+                Items.Density = selectedMaterial.Density;
             }
         }
     }
@@ -1144,80 +1148,84 @@ else
             if (string.IsNullOrWhiteSpace(Items.Shape) || Items.Density <= 0)
                 return;
 
-            double weight = 0;
-            double D = Items.Density; // g/cm³
-            double L = Items.Length;
-            double W = Items.Width;
-            double H = Items.Height;
-            double T = Items.Thickness;
-            double WT = Items.WallThickness;
-            double OD = Items.OuterDia;
-            double ID = Items.InnerDia;
+            decimal weight = 0;
+            decimal D = Items.Density; // g/cm³
+            decimal L = Items.Length;
+            decimal W = Items.Width;
+            decimal H = Items.Height;
+            decimal T = Items.Thickness;
+            decimal WT = Items.WallThickness;
+            decimal OD = Items.OuterDia;
+            decimal ID = Items.InnerDia;
+
+            const decimal PI = 3.1415926535897932384626433833M;
 
             switch (Items.Shape)
             {
                 case "Round":
-                    weight = (Math.PI * 0.25 * OD * OD * L * D) / 1_000_000;
+                    weight = (PI * 0.25M * OD * OD * L * D) / 1_000_000M;
                     break;
 
                 case "Square Plate":
-                    weight = (L * W * W * D) / 1_000_000;
+                    weight = (L * W * W * D) / 1_000_000M;
                     break;
 
                 case "Rectangle Plate":
                 case "Sheet":
-                    weight = (L * W * T * D) / 1_000_000;
+                    weight = (L * W * T * D) / 1_000_000M;
                     break;
 
                 case "Round Tube":
-                    double roundTubeInner = OD - 2 * WT;
-                    weight = (Math.PI * 0.25 * (OD * OD - roundTubeInner * roundTubeInner) * L * D) / 1_000_000;
+                    decimal roundTubeInner = OD - 2 * WT;
+                    weight = (PI * 0.25M * (OD * OD - roundTubeInner * roundTubeInner) * L * D) / 1_000_000M;
                     break;
 
                 case "Square Tube":
-                    double squareTubeInner = W - 2 * WT;
-                    weight = (L * (W * W - squareTubeInner * squareTubeInner) * D) / 1_000_000;
+                    decimal squareTubeInner = W - 2 * WT;
+                    weight = (L * (W * W - squareTubeInner * squareTubeInner) * D) / 1_000_000M;
                     break;
 
                 case "Rectangle Tube":
-                    double innerWidth = W - 2 * WT;
-                    double innerHeight = H - 2 * WT;
-                    weight = (L * ((W * H) - (innerWidth * innerHeight)) * D) / 1_000_000;
+                    decimal innerWidth = W - 2 * WT;
+                    decimal innerHeight = H - 2 * WT;
+                    weight = (L * ((W * H) - (innerWidth * innerHeight)) * D) / 1_000_000M;
                     break;
 
                 case "L Angle":
                 case "Tee":
                 case "Beam":
-                    weight = (L * ((W * WT) + ((T - WT) * WT)) * D) / 1_000_000;
+                    weight = (L * ((W * WT) + ((T - WT) * WT)) * D) / 1_000_000M;
                     break;
 
                 case "Ring":
-                    weight = (Math.PI * 0.25 * (OD * OD - ID * ID) * D * L) / 1_000_000;
+                    weight = (PI * 0.25M * (OD * OD - ID * ID) * D * L) / 1_000_000M;
                     break;
 
                 case "Hexagonal Plate":
-                    weight = (2.598 * OD * OD * L * D) / 1_000_000;
+                    weight = (2.598M * OD * OD * L * D) / 1_000_000M;
                     break;
 
                 case "Octagonal":
-                    weight = (2 * 2 * (1 + Math.Sqrt(2)) * OD * OD * L * D) / 1_000_000;
+                    decimal sqrt2 = 1.4142135623730950488M;
+                    weight = (2 * 2 * (1 + sqrt2) * OD * OD * L * D) / 1_000_000M;
                     break;
 
                 case "U or C Channel":
                 case "I or H Channel":
-                    double web = (W - 2 * WT) * WT;
-                    double flanges = 2 * (T * WT);
-                    weight = (L * (web + flanges) * D) / 1_000_000;
+                    decimal web = (W - 2 * WT) * WT;
+                    decimal flanges = 2 * (T * WT);
+                    weight = (L * (web + flanges) * D) / 1_000_000M;
                     break;
             }
 
-            Items.Weight = Math.Round(weight, 4); // Optional: round to 4 decimals
+            Items.Weight = Math.Round(weight, 3); // round to 3 decimals as per your DB precision
         }
         catch (Exception ex)
         {
             Console.WriteLine("Weight calculation error: " + ex.Message);
         }
     }
+
 
     private void ToggleBroughtOut(ChangeEventArgs e)
     {

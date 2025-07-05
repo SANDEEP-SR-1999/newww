@@ -1,4 +1,5 @@
-﻿using IQSMART.Shared.Data;
+﻿using DocumentFormat.OpenXml.InkML;
+using IQSMART.Shared.Data;
 using IQSMART.Shared.Data.Master.Inventory;
 using IQSMART.Shared.Data.Master.Inventory_module;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItemRepository;
@@ -28,6 +29,22 @@ namespace IQSMART.Shared.Repository.MasterRepository.Items
             _loggingService = loggingService;
             _currentUserService = currentUserService;
         }
+
+        public async Task<bool> ExistsAsync(int assemblyId, int itemId)
+        {
+            return await _db.AssmblyDef
+                .AnyAsync(x => x.AssmblyID == assemblyId && x.ItemId == itemId);
+        }
+
+        public async Task<int> GetNextSlNoAsync(int assemblyId)
+        {
+            int? maxSlNo = await _db.AssmblyDef
+                .Where(x => x.AssmblyID == assemblyId)
+                .MaxAsync(x => (int?)x.SlNo);
+
+            return (maxSlNo ?? 0) + 1;
+        }
+
 
         public override async Task<IEnumerable<AssmblyDef>> GetAllAsync()
         {
