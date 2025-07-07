@@ -46,7 +46,7 @@ namespace IQSMART.Shared.Repository.MasterRepository.Items
         }
 
 
-        public override async Task<IEnumerable<AssmblyDef>> GetAllAsync()
+        public override async Task<IEnumerable<AssmblyDef>> GetAllAsync(bool asNoTracking = false)
         {
             return await _db.AssmblyDef
                 .AsNoTracking()
@@ -55,6 +55,7 @@ namespace IQSMART.Shared.Repository.MasterRepository.Items
                 .Include(a => a.Process)
                 .ToListAsync();
         }
+
 
         public async Task<AssmblyDef?> GetByAssmblyIdAsync(int assmblyId)
         {

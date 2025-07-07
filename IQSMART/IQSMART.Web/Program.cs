@@ -1,3 +1,4 @@
+using Blazored.LocalStorage;
 using IQSMART.Shared.Authentication;
 using IQSMART.Shared.Data;
 using IQSMART.Shared.Data.Master.Admin;
@@ -36,6 +37,7 @@ builder.Services.AddServerSideBlazor(options =>
 // Add device-specific services used by the IQSMART.Shared project
 builder.Services.AddMudServices();
 
+builder.Services.AddBlazoredLocalStorage();
 builder.Services.AddAuthorizationCore();
 builder.Services.AddScoped<AuthenticationStateProvider, CustomAuthStateProvider>();
 builder.Services.AddScoped<CurrentUserService>();

@@ -32,7 +32,7 @@ namespace IQSMART.Shared.Repository.MasterRepository.ItemsRepository
             return item;
         }
 
-        public override async Task<IEnumerable<Item>> GetAllAsync()
+        public override async Task<IEnumerable<Item>> GetAllAsync(bool asNoTracking = false)
         {
             return await _db.Item
                 .AsNoTracking()

@@ -9,7 +9,8 @@ namespace IQSMART.Shared.Repository.IRepository
     {
         Task<T> GetAsync(int id);
         Task<T?> GetAsync(Expression<Func<T, bool>> predicate);
-        Task<IEnumerable<T>> GetAllAsync();
+        Task<IEnumerable<T>> GetAllAsync(bool asNoTracking = false);
+
         Task<IEnumerable<T>> GetAllAsync(Expression<Func<T, bool>> predicate);
 
         // Renamed to avoid method overload conflict

@@ -27,10 +27,16 @@ namespace IQSMART.Shared.Repository
             return await _dbSet.FirstOrDefaultAsync(predicate);
         }
 
-        public virtual async Task<IEnumerable<T>> GetAllAsync()
+        public virtual async Task<IEnumerable<T>> GetAllAsync(bool asNoTracking = false)
         {
-            return await _dbSet.ToListAsync();
+            IQueryable<T> query = _dbSet;
+
+            if (asNoTracking)
+                query = query.AsNoTracking();
+
+            return await query.ToListAsync();
         }
+
 
         public virtual async Task<IEnumerable<T>> GetAllAsync(Expression<Func<T, bool>> predicate)
         {
@@ -40,7 +46,7 @@ namespace IQSMART.Shared.Repository
         // Renamed to avoid overload conflict
         public async Task<IEnumerable<T>> GetAllWithIncludeAsync(string? includeProperties = null)
         {
-            IQueryable<T> query = _dbSet;
+            IQueryable<T> query = _dbSet.AsNoTracking();
 
             if (!string.IsNullOrWhiteSpace(includeProperties))
             {
