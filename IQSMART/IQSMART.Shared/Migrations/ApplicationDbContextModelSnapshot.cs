@@ -2318,6 +2318,10 @@ namespace IQSMART.Shared.Migrations
                     b.Property<string>("Remarks")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<decimal>("ReqQty")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
                     b.Property<int>("SlNo")
                         .HasColumnType("int");
 

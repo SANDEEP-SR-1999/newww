@@ -48,6 +48,10 @@ namespace IQSMART.Shared.Data.Master.Inventory_module
         [ForeignKey(nameof(ProcessId))]
         public Process? Process { get; set; }
 
+        [Precision(18, 3)]
+        [Range(0, 999999999999.999, ErrorMessage = "Required Qty. must be non-negative")]
+        public decimal ReqQty { get; set; }
+
         public bool Stock { get; set; }
         public bool PR { get; set; }
         public bool SubConPR { get; set; }

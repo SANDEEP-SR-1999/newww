@@ -17,6 +17,25 @@
 @inject IJSRuntime _JS
 @inject AuthenticationStateProvider AuthenticationStateProvider
 
+@if (isCancle && assmblyDef != null)
+{
+    <BsModal OnModalConfirmation="confirmCancle_Click"
+             ButtonBootstrapStyle="btn-danger"
+             ButtonText="@confirmationModalButtonText"
+             Title="@confirmationModalTitle">
+    </BsModal>
+}
+else if (isSubAssemblyView)
+{
+    <BsModal OnModalConfirmation="confirmDisplay_Click"
+             ButtonBootstrapStyle="btn-primary"
+             ButtonText="Yes, View"
+             Title="Are you sure you want to View this Sub-Assembly?">
+    </BsModal>
+}
+
+
+
 
 @if (isProcessing)
 {
@@ -48,7 +67,7 @@ else
                         </h2>
                         <div id="collapseAssembly" class="accordion-collapse collapse show" aria-labelledby="headingAssembly" data-bs-parent="#bomAccordion">
                             <div class="accordion-body">
-                                <EditForm Model="assmblyDef" @onsubmit:preventDefault="true">
+                                <EditForm Model="assmblyDef" OnValidSubmit="UpsertBOM">
                                     <DataAnnotationsValidator />
                                     <ValidationSummary />
 
@@ -90,6 +109,7 @@ else
                                                                     <th style="width: 100px;">UOM</th>
                                                                     <th style="width: 120px;">Utility Qty</th>
                                                                     <th style="width: 80px;">Cancel</th>
+                                                                    <th style="width: 130px;">Required Qty.</th>
                                                                     <th style="width: 80px;">Stock</th>
                                                                     <th style="width: 80px;">PR</th>
                                                                     <th style="width: 100px;">SubCon PR</th>
@@ -151,7 +171,23 @@ else
                                                                         </td>
 
                                                                         <td>
-                                                                            <InputCheckbox @bind-Value="row.Cancel" id="@($"Cancel-{row.Id}")" />
+                                                                            <input type="checkbox"
+                                                                                    checked="@row.Cancel"
+                                                                                    @onchange="(e) => OnCancelCheckboxChanged(e, row)"
+                                                                                    id="@($"Cancel-{row.Id}")"
+                                                                                    disabled="@isProcessing" />
+                                                                        </td>
+
+
+
+                                                                       <td style="background-color:#a7b75a">
+                                                                           <input type="text"
+                                                                                   class="form-control form-control-sm"
+                                                                                   id="@($"ReqQty-{row.Id}")"
+                                                                                   value="@row.ReqQty"
+                                                                                   onkeypress="return isNumericWithDot(event)"
+                                                                                   @oninput="(e) => OnReqQtyChanged(e, row)"
+                                                                                   @onfocus="@(() => SelectAll(row.Id))" />
                                                                         </td>
 
                                                                         <td>
@@ -218,24 +254,64 @@ else
                                             </div>
                                         </div>
                                     }
+<div class="mt-4">
+    <div class="row g-3">
 
-                                    <div class="mt-4 row g-2">
-                                        @if (CanCreate || CanEdit)
-                                        {
-                                            <div class="col-md-3">
-                                                <button type="button" class="btn btn-primary w-100 btn-lg"
-                                                        disabled="@(!bomRows.Any() || bomRows.Any(r => r.ItemId == 0 || r.UtilQty <= 0 || r.IsEditable))"
-                                                        @onclick="UpsertBOM">
-                                                    <i class="bi bi-save me-2"></i> @(isExistingAssembly ? "Update" : "Create")
-                                                </button>
-                                            </div>
-                                        }
-                                        <div class="col-md-3">
-                                            <a href="/bomList" class="btn btn-secondary w-100 btn-lg">
-                                                <i class="bi bi-arrow-left-circle me-2"></i> Back to List
-                                            </a>
-                                        </div>
-                                    </div>
+        <!-- Left Group (Button 1 & 2) -->
+        <div class="col-12 col-md-6 d-flex flex-column flex-md-row gap-3">
+            @if (CanCreate || CanEdit)
+            {
+                <button class="btn btn-primary btn-lg w-100 w-md-auto d-flex align-items-center justify-content-center px-4"
+                        style="min-width: 160px;"
+                        @onclick="UpsertBOM"
+                        disabled="@(!bomRows.Any() || bomRows.Any(r => r.ItemId == 0 || r.UtilQty <= 0 || r.IsEditable))">
+                    <i class="bi bi-save me-2"></i> @(isExistingAssembly ? "Update" : "Create")
+                </button>
+            }
+
+            <a href="/bomList"
+               class="btn btn-dark btn-lg w-100 w-md-auto d-flex align-items-center justify-content-center px-4"
+               style="min-width: 160px;">
+                <i class="bi bi-arrow-left me-2"></i> Back
+            </a>
+        </div>
+
+        <!-- Right Group (Button 3 & 4) -->
+        <div class="col-12 col-md-6 d-flex flex-column flex-md-row gap-3 justify-content-md-end">
+
+            <!-- Add space between Back (left) and Add Stock (right) on desktop using ms-md-5 -->
+            <a href="/bomList"
+               class="btn btn-success btn-lg w-100 w-md-auto d-flex align-items-center justify-content-center px-4 ms-md-5"
+               style="min-width: 160px;">
+                <i class="bi bi-box me-2"></i> Add Stock
+            </a>
+
+            <div class="dropdown w-100 w-md-auto">
+                <button class="btn btn-secondary btn-lg dropdown-toggle w-100 d-flex align-items-center justify-content-center px-4"
+                        style="min-width: 160px;" data-bs-toggle="dropdown">
+                    <i class="bi bi-diagram-3 me-2"></i> Create PR
+                </button>
+                <ul class="dropdown-menu w-100">
+                    <li><a class="dropdown-item" href="/bomList">Purchase PR</a></li>
+                    <li><a class="dropdown-item" href="/bomList">SubContract PR</a></li>
+                </ul>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
                                 </EditForm>
                             </div>
                         </div>
@@ -252,6 +328,7 @@ else
     protected override string ScreenName => "BOM";
 
     private AssmblyDef assmblyDef = new();
+
     private List<AssmblyDef> bomRows = new();
     private List<Item> assemblyItems = new();
     private List<Item> componentItems = new();
@@ -259,10 +336,20 @@ else
     private string currentUser = string.Empty;
     private bool isProcessing = true;
     private bool isExistingAssembly = false;
-
     public decimal TempUtilQty { get; set; }
     // This property holds the currently selected assembly for the MudAutocomplete.
     private Item SelectedAssembly { get; set; }
+
+    //BsModal-Message
+    private bool isCancle = false;
+    private bool isSubAssemblyView = false;
+    private string confirmationModalTitle = string.Empty;
+    private string confirmationModalButtonText = string.Empty;
+
+    private async Task SelectAll(int rowId)
+    {
+        await _JS.InvokeVoidAsync("selectInputText", $"ReqQty-{rowId}");
+    }
 
     protected override async Task OnInitializedAsync()
     {
@@ -500,18 +587,48 @@ else
 
     private async Task OnBomRowDoubleClick(AssmblyDef clickedRow)
     {
+
         if (clickedRow.PartItem != null && (clickedRow.PartItem.CategoryCode == 3 || clickedRow.PartItem.CategoryCode == 7))
         {
             SelectedAssembly = clickedRow.PartItem;
             SelectedAssemblyId = SelectedAssembly.ItemId;
-            await OnAssemblyChanged(SelectedAssembly);
-            await _JS.ToastrSuccess($"Assembly '{SelectedAssembly.ItemCode}' selected as primary.");
+            isSubAssemblyView = true;
         }
         else
         {
             await _JS.ToastrWarning("The selected component is not an Assembly / Sub-Assembly");
+            return;
         }
+        await Task.Yield(); 
+        await _JS.InvokeVoidAsync("ShowConfirmationModal");
+
     }
+
+    private async Task confirmDisplay_Click(bool isConfirmed)
+    {
+        try
+        {
+            await _JS.InvokeVoidAsync("HideConfirmationModal");
+            isSubAssemblyView = false;
+            if (isConfirmed &&  SelectedAssembly != null )
+            {
+                isProcessing = true;
+
+                await OnAssemblyChanged(SelectedAssembly);
+                await _JS.ToastrSuccess($"Assembly '{SelectedAssembly.ItemCode}' selected as primary.");
+                isProcessing = false;
+            }
+
+        }
+        catch (Exception ex)
+        {
+            isProcessing = false;
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the Sub-Assembly double-click");
+            await _JS.ToastrError($"An error occurred while displaying Sub-Assembly '{SelectedAssembly.ItemCode}'..");
+        }
+
+    }
+
 
     private async Task OnUtilQtyChanged(ChangeEventArgs e, AssmblyDef row)
     {
@@ -541,8 +658,84 @@ else
         StateHasChanged();
     }
 
+    private async Task OnReqQtyChanged(ChangeEventArgs e, AssmblyDef row)
+    {
+        if (decimal.TryParse(e.Value?.ToString(), out var newReqQty))
+        {
+            row.ReqQty = 0;
+            if (newReqQty > row.BalQty)
+            {
+                await _JS.ToastrError($"Required Qty cannot be more than Balance Qty ({row.BalQty}).");
+                row.ReqQty = row.BalQty;
+                StateHasChanged();
+            }
+            else
+            {
+                row.ReqQty = newReqQty;
+            }
+        }
+    }
 
+    // ------------------Cancelled Status-------------------
+    private async Task OnCancelCheckboxChanged(ChangeEventArgs e, AssmblyDef row)
+    {
+        bool isChecked = e.Value is bool b && b;
 
+        assmblyDef = row;
+        isCancle = true;
+
+        confirmationModalTitle = isChecked
+            ? $"Are you sure you want to mark '{row.PartItem?.ItemCode}' as cancelled?"
+            : $"Are you sure you want to reactivate '{row.PartItem?.ItemCode}'?";
+
+        confirmationModalButtonText = isChecked ? "Yes, Cancel" : "Yes, Reactivate";
+
+        await Task.Yield(); // optional if needed for rendering delay
+        await _JS.InvokeVoidAsync("ShowConfirmationModal");
+    }
+
+    private async Task confirmCancle_Click(bool isConfirmed)
+    {
+        try
+        {
+            await _JS.InvokeVoidAsync("HideConfirmationModal");
+            isCancle = false;
+
+            if (isConfirmed && assmblyDef != null)
+            {
+                if (assmblyDef.Id > 0)
+                {
+                    assmblyDef.Cancel = !assmblyDef.Cancel;
+                    assmblyDef.ModifiedBy = currentUser;
+                    assmblyDef.ModifiedDate = DateTime.Now;
+
+                    await _unitOfWork.AssmblyDefs.UpdateAsync(assmblyDef);
+                    await _unitOfWork.SaveAsync();
+
+                    await _JS.ToastrSuccess($"Item '{assmblyDef.PartItem?.ItemCode}' cancel status updated successfully.");
+                }
+                else
+                {
+                    bomRows.Remove(assmblyDef);
+                    await _JS.ToastrSuccess("New item row removed successfully.");
+                }
+            }
+            else
+            {
+                await _JS.ToastrInfo("Action was not confirmed.");
+            }
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "Error confirming BOM item cancellation");
+            await _JS.ToastrError("An error occurred during cancellation. Please try again.");
+        }
+        finally
+        {
+            StateHasChanged();
+        }
+    }
+    //-------------------------------------------------------
 
 
 }

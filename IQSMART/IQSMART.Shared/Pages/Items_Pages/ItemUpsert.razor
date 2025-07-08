@@ -557,9 +557,9 @@ else
                                         }
 
                                         <li class="nav-item">
-                                            <a class="nav-link @(activeTab == "assignProduct" ? "active fw-bold" : "")"
-                                               @onclick="@(() => SetTab("assignProduct"))">
-                                                <i class="bi bi-link me-1"></i> Assign Product
+                                            <a class="nav-link @(activeTab == "itemSubstitution" ? "active fw-bold" : "")"
+                                               @onclick="@(() => SetTab("itemSubstitution"))">
+                                                <i class="bi bi-link me-1"></i> Item Substitution
                                             </a>
                                         </li>
                                     }
@@ -791,12 +791,12 @@ else
                                            </div>
                                     </div>  -->
                                 }
-                                @if (activeTab == "assignProduct")
+                                @if (activeTab == "itemSubstitution")
                                 {
                                     <div class="container my-4">
                                         <div class="card shadow border-0">
                                             <div class="bg-secondary text-center py-2 card-header">
-                                                <h5 class="text-white">Assign Product Details</h5>
+                                                <h5 class="text-white">Item Substitution Details</h5>
                                             </div>
                                             <div class="card-body">
                                                 <div class="table-responsive">
