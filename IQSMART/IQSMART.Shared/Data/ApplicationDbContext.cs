@@ -64,7 +64,7 @@ namespace IQSMART.Shared.Data
         public DbSet<Income> Income { get; set; }
         public DbSet<Currency> Currency { get; set; }
         public DbSet<CurrencyToday> CurrencyToday { get; set; }
-
+        public DbSet<Banks> Bank { get; set; }
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
@@ -127,7 +127,8 @@ namespace IQSMART.Shared.Data
                 new Screens { Id = 18, ScreenCode = 18, ScreenName = "Vendor" },
                 new Screens { Id = 19, ScreenCode = 19, ScreenName = "BOM" },
                 new Screens { Id = 20, ScreenCode = 20, ScreenName = "Income" },
-                new Screens { Id = 21, ScreenCode = 21, ScreenName = "CurrencyToday" }
+                new Screens { Id = 21, ScreenCode = 21, ScreenName = "CurrencyToday" },
+                new Screens { Id = 22, ScreenCode = 22, ScreenName = "Bank" }
             );
 
             builder.Entity<UserRight>().HasData(
@@ -151,7 +152,8 @@ namespace IQSMART.Shared.Data
                 new UserRight { Id = 18, UserId = 1, ScreenCode = 18, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
                 new UserRight { Id = 19, UserId = 1, ScreenCode = 19, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
                 new UserRight { Id = 20, UserId = 1, ScreenCode = 20, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
-                new UserRight { Id = 21, UserId = 1, ScreenCode = 21, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true }
+                new UserRight { Id = 21, UserId = 1, ScreenCode = 21, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
+                new UserRight { Id = 22, UserId = 1, ScreenCode = 22, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true }
 
 
 

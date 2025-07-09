@@ -710,96 +710,248 @@ else
                                 }
                                 else if (activeTab == "moreDetails")
                                 {
-                                    <!--  <div class="container my-4">
-                                           <div class="card shadow border-0">
-                                               <div class="bg-secondary text-center py-2 card-header">
-                                                   <h5 class="text-white">Consignee Details</h5>
-                                               </div>
-                                               <div class="card-body">
-                                                   <div class="row g-3">
+                                    <div class="container my-4">
+                                        <div class="card shadow border-0">
+                                            <div class="bg-secondary text-center py-2 card-header">
+                                                <h5 class="text-white">More Details</h5>
+                                            </div>
+                                            <div class="card-body">
+                                                <div class="row g-3">
+                                                    <!-- Raw Material Dropdown -->
+                                                    <div class="col-12 col-md-3">
+                                                        <div class="form-floating">
+                                                            <InputSelect @bind-Value="compMaster.RMId" class="form-select" id="RawMaterial">
+                                                                <option value="">--Select Raw Material--</option>
+                                                                @foreach (var rm in _rawMaterial)
+                                                                {
+                                                                    <option value="@rm.RMId">@rm.Materials</option>
+                                                                }
+                                                            </InputSelect>
+                                                            <label for="RawMaterial">Raw Material</label>
+                                                            <ValidationMessage For="@(() => compMaster.RMId)" />
+                                                        </div>
+                                                    </div>
 
-                                                       <div class="table-responsive">
-                                                           <table class="table table-bordered table-sm align-middle text-center" style="table-layout: fixed; width: 100%;">
-                                                               <thead class="table-light">
-                                                                   <tr>
-                                                                       <th style="width: 160px;font-size: 12px;background-color: #1f7fb9; color: white;">Alternate Customer</th>
-                                                                       <th style="width: 180px;font-size: 12px;background-color: #1f7fb9; color: white;">Address</th>
-                                                                       <th style="width: 180px;font-size: 12px;background-color: #1f7fb9; color: white;">Address-2</th>
-                                                                       <th style="width: 100px;font-size: 12px;background-color: #1f7fb9; color: white;">PinCode</th>
-                                                                       <th style="width: 160px;font-size: 12px;background-color: #1f7fb9; color: white;">GSTNo</th>
-                                                                       <th style="width: 130px;font-size: 12px;background-color: #1f7fb9; color: white;">PANNo</th>
-                                                                       <th style="width: 200px;font-size: 12px;background-color: #1f7fb9; color: white;">Email</th>
-                                                                       <th style="width: 150px;font-size: 12px;background-color: #1f7fb9; color: white;">Contact Person</th>
-                                                                       <th style="width: 130px;font-size: 12px;background-color: #1f7fb9; color: white;">Contact No</th>
-                                                                       <th style="width: 150px;font-size: 12px;background-color: #1f7fb9; color: white;">State</th>
-                                                                       <th style="width: 120px;font-size: 12px;background-color: #1f7fb9; color: white;">City</th>
-                                                                       <th style="width: 120px;font-size: 12px;background-color: #1f7fb9; color: white;">Country</th>
-                                                                       <th style="width: 80px; font-size: 12px;background-color: #1f7fb9; color: white;">Actions</th>
-                                                                   </tr>
-                                                               </thead>
-                                                               <tbody>
-                                                                   @foreach (var CustInd in Indirect)
-                                                                   {
-                                                                                       <tr>
-                                                                                           <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.AltCustName" /></td>
-                                                                                           <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.AltCustAddr1" /></td>
-                                                                                           <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.AltCustAddr2" /></td>
-                                                                                           <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.Pincode" /></td>
-                                                                                           <td>
-                                                                                               <InputText class="form-control form-control-sm"
-                                                                                                          @bind-Value="CustInd.GSTNo"
-                                                                                                          @oninput="@(e => OnGstChanged(e, CustInd))" maxlength="15" />
-                                                                                           </td>
+                                                    <!-- Lab Work RM Checkbox -->
+                                                    <div class="col-12 col-md-3">
+                                                        <div class="border rounded p-3 d-flex align-items-center h-100">
+                                                            <div class="form-check form-switch">
+                                                                <InputCheckbox @bind-Value="compMaster.LabWORM" class="form-check-input" id="LabWORM" />
+                                                                <label class="form-check-label ms-2" for="LabWORM">Lab RM</label>
+                                                            </div>
+                                                        </div>
+                                                    </div>
 
-                                                                                           <td>
-                                                                                               <InputText class="form-control form-control-sm"
-                                                                                                          @bind-Value="CustInd.PANNo" />
-                                                                                           </td>
+                                                    <!-- RM Weight Input -->
+                                                    <div class="col-12 col-md-3">
+                                                        <div class="input-group">
+                                                            <div class="form-floating flex-grow-1">
+                                                                <InputNumber @bind-Value="compMaster.Weight" class="form-control" id="Weight" placeholder="Weight" />
+                                                                <label for="Weight">RM Weight</label>
+                                                            </div>
+                                                            <span class="input-group-text">mm</span>
+                                                        </div>
+                                                        <ValidationMessage For="@(() => compMaster.Weight)" />
+                                                    </div>
 
-                                                                                           <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.Email" /></td>
-                                                                                           <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.ContactPerson" /></td>
-                                                                                           <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.ContactNo" /></td>
+                                                    <!-- Grouping Checkbox -->
+                                                    <div class="col-12 col-md-3">
+                                                        <div class="border rounded p-3 d-flex align-items-center h-100">
+                                                            <div class="form-check form-switch">
+                                                                <InputCheckbox class="form-check-input"
+                                                                               id="Grouping"
+                                                                               Value="isGroupingEnabled"
+                                                                               ValueChanged="OnGroupingChanged"
+                                                                               ValueExpression="() => isGroupingEnabled" />
+                                                                <label class="form-check-label ms-2" for="Grouping">Grouping</label>
+                                                            </div>
+                                                        </div>
+                                                    </div>
 
-                                                                                           @* <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.State" /></td> *@
-                                                                                           <td>
+                                                    <!-- Other Details TextArea -->
+                                                    <div class="col-12">
+                                                        <div class="form-floating">
+                                                            <InputTextArea @bind-Value="compMaster.OtherDet"
+                                                                           class="form-control"
+                                                                           id="OtherDet"
+                                                                           placeholder="Other Details" />
+                                                            <label for="OtherDet">Other Details</label>
+                                                            <ValidationMessage For="@(() => compMaster.OtherDet)" />
+                                                        </div>
+                                                    </div>
+
+                                                    @if (isGroupingEnabled && Factors.Any())
+                                                    {
+                                                        <!-- Factor Autocomplete -->
+                                                        <div class="col-12 col-md-6">
+                                                            <MudAutocomplete T="Factor"
+                                                                             Label="Select Factor"
+                                                                             Value="selectedFactor"
+                                                                             ValueChanged="OnFactorChanged"
+                                                                             ToStringFunc="f => f?.Factors"
+                                                                             CoerceText="true"
+                                                                             Dense="true"
+                                                                             Variant="Variant.Outlined"
+                                                                             Clearable="true"
+                                                                             ResetValueOnEmptyText="true"
+                                                                             SearchFunc="SearchFactors"
+                                                                             Class="w-100" />
+                                                        </div>
+
+                                                        @if (frcNoList?.Any() == true)
+                                                        {
+                                                            <!-- FRC No Autocomplete -->
+                                                            <div class="col-12 col-md-6">
+                                                                <MudAutocomplete T="string"
+                                                                                 Label="Select FRC No"
+                                                                                 Value="selectedFrcNo"
+                                                                                 ValueChanged="OnFrcNoChanged"
+                                                                                 SearchFunc="SearchFrcNumbers"
+                                                                                 Dense="true"
+                                                                                 Variant="Variant.Outlined"
+                                                                                 Clearable="true"
+                                                                                 ResetValueOnEmptyText="true"
+                                                                                 Class="w-100" />
+                                                            </div>
+                                                        }
+                                                    }
+                                                </div>
 
 
-                                                                                               <select id="SateSelect" @bind="CustInd.State" class="form-select">
+                                               @*  <div class="table-responsive">
+                                                    <table class="table table-bordered table-sm align-middle text-center" style="table-layout: fixed; width: 100%;">
+                                                        <thead class="table-light">
+                                                            <tr>
+                                                                <th style="width: 160px;">Customer</th>
+                                                                <th style="width: 160px;">Product Name</th>
+                                                                <th style="width: 160px;">Description</th>
+                                                                <th style="width: 160px;">HSN Code</th>
+                                                                <th style="width: 80px;">Actions</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            @foreach (var assign in itemProductAssign)
+                                                            {
+                                                                <tr>
+                                                                    <td>
+                                                                        @if (assign.IsEditable)
+                                                                        {
+                                                                            <InputSelect class="form-control form-control-sm" @bind-Value="assign.CustId">
+                                                                                <option value="">-- Select Customer --</option>
+                                                                                @foreach (var cust in _customers)
+                                                                                {
+                                                                                    var isAlreadySelected = itemProductAssign.Any(x => x.CustId == cust.CustId && x != assign);
+                                                                                    <option value="@cust.CustId" disabled="@isAlreadySelected">@cust.CustName</option>
+                                                                                }
+                                                                            </InputSelect>
+                                                                            <ValidationMessage For="@(() => assign.CustId)" />
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <span>@_customers.FirstOrDefault(c => c.CustId == assign.CustId)?.CustName</span>
+                                                                        }
+                                                                    </td>
+                                                                    <td>
+                                                                        @if (assign.IsEditable)
+                                                                        {
+                                                                            <InputText class="form-control form-control-sm" @bind-Value="assign.ProuctName" />
+                                                                            <ValidationMessage For="@(() => assign.ProuctName)" />
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <span>@assign.ProuctName</span>
+                                                                        }
+                                                                    </td>
 
-                                                                                                   <option value="">Select State</option>
-                                                                                                   @foreach (var sta in state)
-                                                                                                   {
-                                                                                                                       <option value="@sta.StateCode">@sta.StateName</option>
+                                                                    <td>
+                                                                        @if (assign.IsEditable)
+                                                                        {
+                                                                            <InputText class="form-control form-control-sm" @bind-Value="assign.Description" />
+                                                                            <ValidationMessage For="@(() => assign.Description)" />
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <span>@assign.Description</span>
+                                                                        }
+                                                                    </td>
 
-                                                                                                   }
-                                                                                               </select>
-                                                                                           </td>
+                                                                    <td>
+                                                                        @if (assign.IsEditable)
+                                                                        {
+                                                                            <MudAutocomplete T="string"
+                                                                                             @bind-Value="assign.HSNCode"
+                                                                                             Dense="true"
+                                                                                             Placeholder="Select HSN Code"
+                                                                                             Variant="Variant.Text"
+                                                                                             SearchFunc="SearchHsnCodes"
+                                                                                             ToStringFunc="@(x => x)"
+                                                                                             Class="w-100"
+                                                                                             Clearable="true"
+                                                                                             DisableUnderLine="true" />
+                                                                            <ValidationMessage For="@(() => assign.HSNCode)" />
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <span>@assign.HSNCode</span>
+                                                                        }
+                                                                    </td>
 
-                                                                                           <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.City" /></td>
-                                                                                           <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.Country" /></td>
-                                                                                           <td>
-                                                                                               <button type="button" class="btn btn-danger btn-sm" @onclick="@(() => RemoveCustomerIndirect(CustInd))">
-                                                                                                   <i class="bi bi-trash"></i>
-                                                                                               </button>
-                                                                                           </td>
-                                                                                       </tr>
-                                                                   }
-                                                               </tbody>
-                                                           </table>
-                                                       </div>
+                                                                    <td>
+                                                                        @if (assign.IsEditable)
+                                                                        {
+                                                                            <button type="button" class="btn btn-sm btn-success me-1" @onclick="() => ValidateAndSaveRow(assign)">
+                                                                                <i class="bi bi-check-lg"></i>
+                                                                            </button>
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <button type="button" class="btn btn-sm btn-primary me-1" @onclick="() => EditRow(assign)">
+                                                                                <i class="bi bi-pencil-square"></i>
+                                                                            </button>
+                                                                        }
+                                                                        <button type="button" class="btn btn-sm btn-danger" @onclick="() => DeleteRow(assign)">
+                                                                            <i class="bi bi-trash"></i>
+                                                                        </button>
+                                                                    </td>
+                                                                </tr>
+                                                            }
+                                                        </tbody>
+                                                    </table>
+                                                </div>
 
-                                                       <div class="row mt-1">
-                                                           <div class="col-md-3 d-flex align-items-center " style="height: 50px;">
-                                                               <button type="button" class="btn" style="font-size: 12px; background-color:Purple;color:white" @onclick="AddCustomerIndirect">
-                                                                   <i class="bi bi-plus-circle"></i> Add Row
-                                                               </button>
-                                                           </div>
-                                                       </div>
-                                                   </div>
-                                               </div>
-                                           </div>
-                                    </div>  -->
+                                                <div class="col-md-6 text-end text-muted fst-italic small text-black">
+                                                    Total Rows: @itemProductAssign.Count
+                                                </div>
+
+                                                <div class="row mt-4 align-items-center">
+                                                    <div class="col-md-3 mb-2">
+                                                        <button type="button" class="btn btn-outline-dark w-100 d-flex align-items-center justify-content-center" @onclick="AssignProduct">
+                                                            <i class="bi bi-plus-circle me-2"></i> Add Row
+                                                        </button>
+                                                    </div>
+
+                                                    <div class="col-md-3 mb-2">
+                                                        <button type="button" class="btn btn-outline-success w-100 d-flex align-items-center justify-content-center"
+                                                                @onclick="AssignProductSave" disabled="@isProcessing">
+                                                            @if (isProcessing)
+                                                            {
+                                                                <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                                                                <span>Saving...</span>
+                                                            }
+                                                            else
+                                                            {
+                                                                <i class="bi bi-save me-2"></i>
+                                                                <span>Save Assign Products</span>
+                                                            }
+                                                        </button>
+                                                    </div>
+                                                </div> *@
+
+                                            </div>
+                                        </div>
+                                    </div>
                                 }
+
                                 @if (activeTab == "itemSubstitution")
                                 {
                                     <div class="container my-4">
@@ -944,120 +1096,162 @@ else
                                 {
                                     <div class="container my-4">
                                         <div class="card shadow border-0">
-                                            <div class="card-header bg-secondary text-center py-2">
-                                                <h5 class="text-white mb-0">Rate Assign To</h5>
+                                            <div class="bg-secondary text-center py-2 card-header">
+                                                <h5 class="text-white">Rate Assign To</h5>
                                             </div>
 
                                             <div class="card-body">
-                                                <EditForm Model="@currentSub" OnValidSubmit="@AddSubAsync" Context="editFormContext">
-                                                    <DataAnnotationsValidator />
-                                                    <ValidationSummary />
-
-                                                    <div class="row g-2 mb-3 align-items-end">
-                                                        <div class="col-6 col-md-2">
-                                                            <label class="form-label visually-hidden" for="slNoInput">Serial No</label>
-                                                            <InputNumber id="slNoInput" @bind-Value="currentSub.SlNo" class="form-control" readonly />
-                                                        </div>
-
-                                                        <div class="col-6 col-md-2">
-                                                            <label class="form-label visually-hidden" for="classTypeSelect">Class Type</label>
-                                                           <InputSelect id="classTypeSelect"
-                                                                         class="form-select"
-                                                                         @bind-Value="ClassId">
-                                                                <option value="0">-- Type --</option>
-                                                                <option value="1">Vendor</option>
-                                                                <option value="2">Customer</option>
-                                                            </InputSelect>
-
-                                                            <ValidationMessage For="@(() => currentSub.ClassId)" />
-
-                                                            <ValidationMessage For="@(() => currentSub.ClassId)" />
-
-                                                        </div>
-
-                                                        <div class="col-6 col-md-3">
-                                                            <label class="form-label visually-hidden" for="nameSelect">Name</label>
-                                                            <InputSelect id="nameSelect" @bind-Value="currentSubNameId" class="form-select">
-                                                                <option value="0">-- Select Vendor/Customer --</option>
-                                                                @foreach (var name in filteredNames)
-                                                                {
-                                                                    <option value="@name.Id">@name.Name</option>
-                                                                }
-                                                            </InputSelect>
-                                                            <ValidationMessage For="@(() => currentSubNameId)" />
-                                                        </div>
-
-                                                        <div class="col-6 col-md-2">
-                                                            <label class="form-label visually-hidden" for="rateInput">Rate</label>
-                                                            <InputNumber id="rateInput" @bind-Value="currentSub.Rate" class="form-control" placeholder="Rate" />
-                                                            <ValidationMessage For="@(() => currentSub.Rate)" />
-                                                        </div>
-
-                                                        <div class="col-6 col-md-2">
-                                                            <button type="submit" class="btn btn-success w-100 mt-md-0 mt-2">
-                                                                <i class="bi bi-plus-square me-1"></i> Add
-                                                            </button>
-                                                        </div>
-                                                    </div>
-                                                </EditForm>
-
-                                                @if (_itemSub.Any())
-                                                {
-                                                    <div class="table-responsive">
-                                                        <table class="table table-bordered table-striped table-sm text-center align-middle">
-                                                            <thead class="text-white" style="background-color: #1f7fb9;">
+                                                <div class="table-responsive">
+                                                    <table class="table table-bordered table-sm align-middle text-center" style="table-layout: fixed; width: 100%;">
+                                                        <thead class="table-light">
+                                                            <tr>
+                                                                <th style="width: 160px;">Category</th>
+                                                                <th style="width: 160px;">Customer/Vendor</th>
+                                                                <th style="width: 160px;">Rate</th>
+                                                                <th style="width: 80px;">Actions</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            @foreach (var sub in _itemSub)
+                                                            {
                                                                 <tr>
-                                                                    <th>Sl No</th>
-                                                                    <th>Class</th>
-                                                                    <th>Name</th>
-                                                                    <th>Rate</th>
-                                                                    <th>Action</th>
-                                                                </tr>
-                                                            </thead>
-                                                            <tbody>
-                                                                @foreach (var item in _itemSub)
-                                                                {
-                                                                    <tr>
-                                                                        <td>@item.SlNo</td>
-                                                                        <td>@(item.ClassId == 1 ? "Vendor" : "Customer")</td>
-                                                                        <td>
-                                                                            @(item.ClassId == 1
-                                                                                ? _vendors.FirstOrDefault(v => v.VendorCode == item.VendorId)?.VendorName
-                                                                                : _customers.FirstOrDefault(c => c.CustId == item.CustomerId)?.CustName)
-                                                                        </td>
-                                                                        <td>@item.Rate.ToString("F2")</td> 
-                                                                        <td>
-                                                                            <button type="button" class="btn btn-sm btn-danger" @onclick="() => RemoveItem(item)">
-                                                                                <i class="bi bi-trash"></i>
-                                                                            </button>
-                                                                        </td>
-                                                                    </tr>
-                                                                }
-                                                            </tbody>
-                                                        </table>
-                                                    </div>
-                                                }
-                                                else
-                                                {
-                                                    <div class="alert alert-info text-center mt-3">
-                                                        No rates assigned yet.
-                                                    </div>
-                                                }
+                                                                    <td>
+                                                                        @if (sub.IsEditable)
+                                                                        {
+                                                                            <InputSelect class="form-control form-control-sm" @bind-Value="sub.ClassId">
+                                                                                <option value="">-- Select Category --</option>
+                                                                                <option value="1">Customer</option>
+                                                                                <option value="2">Vendor</option>
+                                                                            </InputSelect>
+                                                                            <ValidationMessage For="@(() => sub.ClassId)" />
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <span>@(sub.ClassId == 1 ? "Customer" : sub.ClassId == 2 ? "Vendor" : "")</span>
+                                                                        }
+                                                                    </td>
 
-                                                <div class="text-end text-muted fst-italic small mt-2">
+                                                                    <td>
+                                                                        @if (sub.IsEditable)
+                                                                        {
+                                                                        <div class="mb-3">
+                                                                            @if (sub.ClassId == 1)
+                                                                            {
+                                                                                <!-- Customer Autocomplete -->
+                                                                                <MudAutocomplete T="int?"
+                                                                                                @bind-Value="sub.CustomerId"
+                                                                                                Label="Select Customer"
+                                                                                                Dense="true"
+                                                                                                Clearable="true"
+                                                                                                Placeholder="Type Customer Name"
+                                                                                                ToStringFunc="@(id => id.HasValue 
+                                                                                                    ? (_customers.FirstOrDefault(c => c.CustId == id.Value)?.CustName ?? string.Empty) 
+                                                                                                    : string.Empty)"
+                                                                                                SearchFunc="(val, ct) => SearchCustomerIdsByName(val, ct, sub)"
+                                                                                                Strict="true"
+                                                                                                Class="w-100" />
+
+                                                                                <ValidationMessage For="@(() => sub.CustomerId)" />
+                                                                            }
+                                                                            else if (sub.ClassId == 2)
+                                                                            {
+                                                                                <!-- Vendor Autocomplete -->
+                                                                                <MudAutocomplete T="int?"
+                                                                                                    @bind-Value="sub.VendorId"
+                                                                                                    Label="Select Vendor"
+                                                                                                    Dense="true"
+                                                                                                    Clearable="true"
+                                                                                                    Placeholder="Type Vendor Name"
+                                                                                                    ToStringFunc="@(id => id.HasValue 
+                                                                                                        ? (_vendors.FirstOrDefault(v => v.VendorCode == id.Value)?.VendorName ?? string.Empty) 
+                                                                                                        : string.Empty)"
+                                                                                                    SearchFunc="(val, ct) => SearchVendorIdsByName(val, ct, sub)"
+                                                                                                    Strict="true"
+                                                                                                    Class="w-100" />     
+                                                                                <ValidationMessage For="@(() => sub.VendorId)" />
+                                                                            }
+                                                                        </div>
+                                                                        }
+
+                                                                        else
+                                                                        {
+                                                                            <span>
+                                                                                @(sub.ClassId == 1
+                                                                                    ? _customers.FirstOrDefault(c => c.CustId == sub.CustomerId)?.CustName
+                                                                                    : _vendors.FirstOrDefault(v => v.VendorCode == sub.VendorId)?.VendorName)
+                                                                            </span>
+                                                                        }
+                                                                    </td>
+
+                                                                    <td>
+                                                                        @if (sub.IsEditable)
+                                                                        {
+                                                                            <InputNumber class="form-control form-control-sm" @bind-Value="sub.Rate" />
+                                                                            <ValidationMessage For="@(() => sub.Rate)" />
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <span>@sub.Rate</span>
+                                                                        }
+                                                                    </td>
+
+                                                                    <td>
+                                                                        @if (sub.IsEditable)
+                                                                        {
+                                                                            <button type="button" class="btn btn-sm btn-success me-1" @onclick="() => ValidateAndSaveRow(sub)">
+                                                                                <i class="bi bi-check-lg"></i>
+                                                                            </button>
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <button type="button" class="btn btn-sm btn-primary me-1" @onclick="() => EditRow(sub)">
+                                                                                <i class="bi bi-pencil-square"></i>
+                                                                            </button>
+                                                                        }
+
+                                                                        <button type="button" class="btn btn-sm btn-danger" @onclick="() => DeleteRow(sub)">
+                                                                            <i class="bi bi-trash"></i>
+                                                                        </button>
+                                                                    </td>
+                                                                </tr>
+                                                            }
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+
+                                                <div class="col-md-6 text-end text-muted fst-italic small text-black">
                                                     Total Rows: @_itemSub.Count
                                                 </div>
 
+                                                <div class="row mt-4 align-items-center">
+                                                    <div class="col-md-3 mb-2">
+                                                        <button type="button" class="btn btn-outline-dark w-100 d-flex align-items-center justify-content-center" @onclick="AssignTo">
+                                                            <i class="bi bi-plus-circle me-2"></i> Add Row
+                                                        </button>
+                                                    </div>
+
+                                                    <div class="col-md-3 mb-2">
+                                                        <button type="button" class="btn btn-outline-success w-100 d-flex align-items-center justify-content-center"
+                                                                @onclick="AssignToRateSave" disabled="@isProcessing">
+                                                            @if (isProcessing)
+                                                            {
+                                                                <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                                                                <span>Saving...</span>
+                                                            }
+                                                            else
+                                                            {
+                                                                <i class="bi bi-save me-2"></i>
+                                                                <span>Save Assign Products</span>
+                                                            }
+                                                        </button>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
                                 }
 
-
-
-
                             </div>
-
 
 
                             <!-- Row 4: Audit Fields -->
@@ -1127,12 +1321,6 @@ else
     private bool isProcessing = true;
     private Item Items { get; set; } = new Item();
 
-    private List<ItemProductAssign> itemProductAssign { get; set; } = new List<ItemProductAssign> { new ItemProductAssign() };
-
-    //Image Upload
-    private string? _directoryPath { get; set; }
-    // private bool _isImageLoading { get; set; } = false;
-
     private string activeTab = "";
     private void SetTab(string tab) => activeTab = tab;
     private bool IsNoTabActive => string.IsNullOrEmpty(activeTab);
@@ -1143,31 +1331,27 @@ else
     private IEnumerable<RawMaterial> _rawMaterial = new List<RawMaterial>();
     private IEnumerable<Customer> _customers = new List<Customer>();
     private IEnumerable<Vendor> _vendors = new List<Vendor>();
-    private List<ItemSub> _itemSub = new List<ItemSub>();
 
-    private ItemSub currentSub = new ItemSub();
-    private int currentSubNameId;
-    private List<dynamic> filteredNames = new List<dynamic>();
+    private List<ItemProductAssign> itemProductAssign { get; set; } = new List<ItemProductAssign> { new ItemProductAssign() };
+    private List<ItemSub> _itemSub { get; set; } = new List<ItemSub> { new ItemSub() };
+
+    private CompMaster compMaster { get; set; } = new CompMaster();
 
     private bool IsBroughtOut => Items.BtOtorMfg == "BtOt";
     private bool IsManufacturing => Items.BtOtorMfg == "Mfg";
     private string UnitConvertPlaceholder =>
     $"Enter how many {Items.MeasureUnit} in 1 {Items.PurchaseUnit}";
 
-    private int ClassId
-    {
-        get => currentSub.ClassId;
-        set
-        {
-            if (currentSub.ClassId != value)
-            {
-                currentSub.ClassId = value;
-                OnClassChanged(value);
-            }
-        }
-    }
-
-
+    //More details
+    private bool isGroupingEnabled { get; set; }
+    private IEnumerable<Factor> Factors = new List<Factor>();
+    private Factor selectedFactor;
+    private List<Factor> SelectedFactors = new(); // For manual selection
+    private int? selectedFactorId;
+    private List<GroupingSub> groupingSubs = new();
+    private List<Grouping> groupings = new();
+    private List<string> frcNoList = new();
+    private string selectedFrcNo;
 
     protected override async Task OnInitializedAsync()
     {
@@ -1186,9 +1370,9 @@ else
         await LoadRm();
         await LoadItemSub();
         await LoadVendors();
-
         await LoaditemProductAssign();
         await LoadCustomers();
+        await LoadGroupingAndSub();
 
         if (ItemId == 0)
         {
@@ -1203,11 +1387,6 @@ else
                 Items.CategoryCode = 2;
             }
         }
-       
-        //Related to assin Rate
-        currentSub.SlNo = GetNextSlNo();
-        currentSub.ClassId = 0;
-        currentSub.Rate = 0;
 
         isProcessing = false;
         StateHasChanged();
@@ -1231,9 +1410,24 @@ else
         _categories = await _unitOfWork.Categories.GetAllAsync();
     }
 
+    private async Task LoadGroupingAndSub()
+    {
+        groupings = (await _unitOfWork.Groupings.GetAllAsync()).ToList();
+        groupingSubs = (await _unitOfWork.GroupingSubs.GetAllAsync()).ToList();
+
+    }
+
     private async Task LoadItemSub()
     {
-        _itemSub = (await _unitOfWork.ItemSubs.GetAllAsync()).ToList();
+        if (Items.ItemId > 0)
+        {
+            var assignments = await _unitOfWork.ItemSubs.FindAsync(x => x.ItemId == Items.ItemId);
+            _itemSub = assignments?.ToList() ?? new List<ItemSub> { new ItemSub() };
+        }
+        else
+        {
+            _itemSub = new List<ItemSub> { new ItemSub() };
+        }
     }
 
     private async Task LoadRm()
@@ -1262,6 +1456,18 @@ else
     }
 
     private async Task LoadItems()
+    {
+        if (ItemId > 0)
+        {
+            var existing = await _unitOfWork.ItemRepositories.GetAsync(ItemId.Value);
+            if (existing != null)
+            {
+                Items = existing;
+            }
+        }
+    }
+
+    private async Task LoadFactors()
     {
         if (ItemId > 0)
         {
@@ -1409,7 +1615,6 @@ else
         }
     }
 
-
     private void ToggleBroughtOut(ChangeEventArgs e)
     {
         if ((bool)e.Value)
@@ -1494,6 +1699,8 @@ else
     }
 
 
+    /// <summary>
+    /// Item Susbstitution
 
     private async Task ValidateAndSaveRow(ItemProductAssign assign)
     {
@@ -1593,7 +1800,6 @@ else
         await _JS.ToastrSuccess("All Assign Products Saved Successfully");
     }
 
-
     private Task<IEnumerable<string>> SearchHsnCodes(string value, CancellationToken token)
     {
         if (string.IsNullOrWhiteSpace(value))
@@ -1605,133 +1811,244 @@ else
 
         return Task.FromResult(result.AsEnumerable());
     }
+    /// <summary>
 
 
-    private int GetNextSlNo()
+    /// <summary>
+    /// Assign To Rates to Vendors/Customers
+
+    private async Task ValidateAndSaveRow(ItemSub sub)
     {
-        return _itemSub.Any() ? _itemSub.Max(x => x.SlNo) + 1 : 1;
-    }
-
-   private void OnClassChanged(int classId)
-    {
-        filteredNames.Clear();
-        currentSubNameId = 0;
-
-        if (classId == 1)
+        if(sub.ClassId == 0 || (sub.ClassId == 1 && sub.CustomerId == null) || (sub.ClassId == 2 && sub.VendorId == null))
         {
-            filteredNames = _vendors
-                .Select(v => new { Id = v.VendorCode, Name = v.VendorName })
-                .ToList<dynamic>();
+            await _JS.ToastrError("Please select a valid Category and Customer/Vendor.");
+            return;
         }
-        else if (classId == 2)
+        if(sub.Rate <= 0)
         {
-            filteredNames = _customers
-                .Select(c => new { Id = c.CustId, Name = c.CustName })
-                .ToList<dynamic>();
-        }
-
-        currentSub.VendorId = null;
-        currentSub.CustomerId = null;
-
-        StateHasChanged();
-    }
-
-
-
-
-    private async Task AddSubAsync()
-    {
-        if (currentSub.ClassId == 0)
-        {
-            await _JS.ToastrInfo("Please select a Class Type (Vendor/Customer).");
+            await _JS.ToastrError("Rate must be greater than zero.");
             return;
         }
 
-        if (currentSubNameId == 0)
+        if (IsDuplicate(sub))
         {
-            await _JS.ToastrInfo("Please select a Vendor or Customer.");
+            string name = GetEntityName(sub);
+            await _JS.ToastrError($"{name} is already selected in another row.");
             return;
         }
 
-        if (currentSub.ClassId == 1) // Vendor
+        sub.IsEditable = false;
+    }
+
+    private void EditRow(ItemSub sub)
+    {
+        sub.IsEditable = true;
+    }
+
+    private async Task DeleteRow(ItemSub sub)
+    {
+        if (sub.Id > 0)
         {
-            currentSub.VendorId = currentSubNameId;
-            currentSub.CustomerId = null; 
-        }
-        else if (currentSub.ClassId == 2) // Customer
-        {
-            currentSub.CustomerId = currentSubNameId;
-            currentSub.VendorId = null;
+            await _unitOfWork.ItemSubs.DeleteAsync(sub.Id);
+            await _unitOfWork.SaveAsync();
+            await _JS.ToastrSuccess("Assigned Rate deleted successfully.");
         }
 
-        var newItem = new ItemSub
+        _itemSub.Remove(sub);
+    }
+
+    private async Task AssignTo()
+    {
+        if (_itemSub.Any(assign => assign.IsEditable))
+        {
+            await _JS.ToastrError("Please save or cancel the current row before adding a new one.");
+            return;
+        }
+
+        _itemSub.Add(new ItemSub
         {
             ItemId = Items.ItemId,
-            SlNo = GetNextSlNo(),
-            ClassId = currentSub.ClassId,
-            VendorId = currentSub.VendorId,
-            CustomerId = currentSub.CustomerId,
-            Rate = currentSub.Rate
-        };
-
-        try
-        {
-            await _unitOfWork.ItemSubs.CreateAsync(newItem);
-            await _unitOfWork.SaveAsync();
-
-            await LoadItemSub(); 
-
-            await _JS.ToastrSuccess("Item added successfully!");
-
-            currentSub = new ItemSub
-            {
-                SlNo = GetNextSlNo(),
-                ClassId = 0,
-                Rate = 0
-            };
-            currentSubNameId = 0;
-            filteredNames.Clear();
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Error adding item: {ex.Message}");
-            await _JS.ToastrError($"Error adding item: {ex.Message}");
-        }
-
-        StateHasChanged();
+            IsEditable = true
+        });
     }
 
-   private async Task RemoveItem(ItemSub itemToRemove)
+    private async Task AssignToRateSave()
     {
-        if (itemToRemove == null) return; 
-
-        try
+        foreach (var sub in _itemSub)
         {
+            var context = new ValidationContext(sub);
+            var validationResults = new List<ValidationResult>();
 
-            await _unitOfWork.ItemSubs.DeleteAsync(itemToRemove.Id); 
-            await _unitOfWork.SaveAsync(); 
-
-            _itemSub.Remove(itemToRemove);
-
-            // 3. Re-sequence SlNo for local display
-            for (int i = 0; i < _itemSub.Count; i++)
+            if (!Validator.TryValidateObject(sub, context, validationResults, true))
             {
-                _itemSub[i].SlNo = i + 1;
+                foreach (var result in validationResults)
+                    await _JS.ToastrError(result.ErrorMessage ?? "Validation error in one or more fields.");
+                return;
             }
 
-            // Optional: Show a success message
-            await _JS.ToastrSuccess("Item removed successfully!");
-        }
-        catch (Exception ex)
-        {
-            // Handle database deletion errors
-            Console.WriteLine($"Error deleting item: {ex.Message}");
-            await _JS.ToastrError($"Error removing item: {ex.Message}");
-            // You might want to re-load _itemSub from DB here if the deletion failed
+            if (IsDuplicate(sub))
+            {
+                string name = GetEntityName(sub);
+                await _JS.ToastrError($"{name} is already selected in another row.");
+                return;
+            }
         }
 
-        StateHasChanged(); // Force UI update
+        isProcessing = true;
+
+        foreach (var sub in _itemSub)
+        {
+            sub.ItemId = Items.ItemId;
+            sub.IsEditable = false;
+
+            if (sub.Id == 0)
+                await _unitOfWork.ItemSubs.CreateAsync(sub);
+            else
+                await _unitOfWork.ItemSubs.UpdateAsync(sub);
+        }
+
+        await _unitOfWork.SaveAsync();
+        isProcessing = false;
+
+        await _JS.ToastrSuccess("All rates assigned successfully.");
     }
+
+    private bool IsDuplicate(ItemSub sub)
+    {
+        if (sub.ClassId == 1)
+            return _itemSub.Any(x => x != sub && x.CustomerId == sub.CustomerId);
+        else if (sub.ClassId == 2)
+            return _itemSub.Any(x => x != sub && x.VendorId == sub.VendorId);
+
+        return false;
+    }
+
+    private string GetEntityName(ItemSub sub)
+    {
+        return sub.ClassId == 1
+            ? _customers.FirstOrDefault(c => c.CustId == sub.CustomerId)?.CustName ?? "This customer"
+            : _vendors.FirstOrDefault(v => v.VendorCode == sub.VendorId)?.VendorName ?? "This vendor";
+    }
+
+    private Task<IEnumerable<int?>> SearchCustomerIdsByName(string value, CancellationToken token, ItemSub sub)
+    {
+        var selectedCustomerIds = _itemSub
+            .Where(x => x != sub && x.CustomerId.HasValue)
+            .Select(x => x.CustomerId.Value)
+            .ToHashSet();
+
+        var result = _customers
+            .Where(c => !string.IsNullOrWhiteSpace(c.CustName) &&
+                        c.CustName.Contains(value, StringComparison.OrdinalIgnoreCase) &&
+                        (!selectedCustomerIds.Contains(c.CustId) || c.CustId == sub.CustomerId))
+            .Select(c => (int?)c.CustId)
+            .ToList();
+
+        return Task.FromResult<IEnumerable<int?>>(result);
+    }
+
+    private Task<IEnumerable<int?>> SearchVendorIdsByName(string value, CancellationToken token, ItemSub sub)
+    {
+        var selectedVendorIds = _itemSub
+            .Where(x => x != sub && x.VendorId.HasValue)
+            .Select(x => x.VendorId.Value)
+            .ToHashSet();
+
+        var result = _vendors
+            .Where(v => !string.IsNullOrWhiteSpace(v.VendorName) &&
+                        v.VendorName.Contains(value, StringComparison.OrdinalIgnoreCase) &&
+                        (!selectedVendorIds.Contains(v.VendorCode) || v.VendorCode == sub.VendorId))
+            .Select(v => (int?)v.VendorCode)
+            .ToList();
+
+        return Task.FromResult<IEnumerable<int?>>(result);
+    }
+
+    /// </summary>
+
+    /// <summary>
+    /// More details
+
+
+private async Task OnGroupingChanged(bool value)
+{
+    isGroupingEnabled = value;
+
+    if (value)
+        Factors = await _unitOfWork.Factors.GetAllAsync();
+    else
+    {
+        SelectedFactors.Clear();
+        Factors = new List<Factor>();
+    }
+}
+
+
+
+    private void ToggleFactorSelection(Factor factor)
+    {
+        if (SelectedFactors.Contains(factor))
+            SelectedFactors.Remove(factor);
+        else
+            SelectedFactors.Add(factor);
+    }
+
+   private Task<IEnumerable<Factor>> SearchFactors(string value, CancellationToken token)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return Task.FromResult(Factors.AsEnumerable());
+
+        var result = Factors
+            .Where(f => f.Factors.Contains(value, StringComparison.OrdinalIgnoreCase))
+            .AsEnumerable();
+
+        return Task.FromResult(result);
+    }
+
+    private async Task OnFactorChanged(Factor factor)
+    {
+        selectedFactor = factor;
+        selectedFactorId = factor?.Id;
+
+        if (selectedFactorId.HasValue)
+        {
+            var joinedData = (from gs in groupingSubs
+                              join g in groupings on gs.GroupingId equals g.ID
+                              where gs.Factors == selectedFactorId
+                              select g.FRCNo).Distinct().ToList();
+
+            frcNoList = joinedData;
+        }
+        else
+        {
+            frcNoList.Clear();
+        }
+    }
+
+    private Task OnFrcNoChanged(string value)
+    {
+        selectedFrcNo = value;
+        return Task.CompletedTask;
+    }
+
+    private Task<IEnumerable<string>> SearchFrcNumbers(string value, CancellationToken cancellationToken)
+    {
+        IEnumerable<string> filtered;
+
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            filtered = frcNoList;
+        }
+        else
+        {
+            filtered = frcNoList
+                .Where(frc => frc.Contains(value, StringComparison.OrdinalIgnoreCase));
+        }
+
+        return Task.FromResult(filtered);
+    }
+
+    /// </summary>
 }
 
 

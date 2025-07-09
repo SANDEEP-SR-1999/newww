@@ -10,11 +10,9 @@ using System.Threading.Tasks;
 
 namespace IQSMART.Shared.Data.Master.Inventory_module
 {
-    public class ItemSub
+    public class ItemSub : IValidatableObject
     {
         public int Id { get; set; }
-
-        public int SlNo { get; set; }
 
         public int? ItemId { get; set; }
 
@@ -29,12 +27,25 @@ namespace IQSMART.Shared.Data.Master.Inventory_module
         public Customer Customer { get; set; }
 
         [Precision(18, 2)]
-        [Required(ErrorMessage = "Please enter Item Rate")]
+        [Range(0.01, double.MaxValue, ErrorMessage = "Rate must be greater than 0.01")]
         public decimal Rate { get; set; }
 
         [Required(ErrorMessage = "Please Select Customer Or Vendor")]
-        public int ClassId { get; set; } // 1 = Vendor, 2 = Customer
+        public int ClassId { get; set; }
+
+        [NotMapped]
+        public bool IsEditable { get; set; } = false;
+
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+            if (ClassId == 1 && CustomerId == null)
+                yield return new ValidationResult("Please select a Customer.", new[] { nameof(VendorId) });
+
+            if (ClassId == 2 && VendorId == null)
+                yield return new ValidationResult("Please select a Vendor.", new[] { nameof(CustomerId) });
+        }
     }
+
 
 
 }

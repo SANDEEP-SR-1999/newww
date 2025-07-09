@@ -47,6 +47,15 @@ namespace IQSMART
             // Add device-specific services used by the IQSMART.Shared project
             builder.Services.AddMudServices();
 
+            // Registering HttpClient with a custom timeout
+            builder.Services.AddScoped<HttpClient>(sp =>
+            {
+                return new HttpClient
+                {
+                    Timeout = TimeSpan.FromSeconds(30)
+                };
+            });
+
             builder.Services.AddAuthorizationCore();
             builder.Services.AddScoped<AuthenticationStateProvider, CustomAuthStateProvider>();
             builder.Services.AddScoped<CurrentUserService>();

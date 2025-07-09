@@ -8,6 +8,24 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Include="wwwroot\app.css" />
+    <None Include="wwwroot\bootstrap\bootstrap.min.css" />
+    <None Include="wwwroot\bootstrap\bootstrap.min.css.map" />
+    <None Include="wwwroot\favicon.png" />
+    <None Include="wwwroot\images\authorize-denied.jpg" />
+    <None Include="wwwroot\images\BSPLLOGO.jpg" />
+    <None Include="wwwroot\images\BSPLLOGOANIMATED.gif" />
+    <None Include="wwwroot\images\loading.gif" />
+    <None Include="wwwroot\images\loginAvathar.jpg" />
+    <None Include="wwwroot\images\Logo.png" />
+    <None Include="wwwroot\images\logout.jpg" />
+    <None Include="wwwroot\js\autoSelect.js" />
+    <None Include="wwwroot\js\common.js" />
+    <None Include="wwwroot\js\isNumericWithDot.js" />
+    <None Include="wwwroot\js\notification.js" />
+  </ItemGroup>
+
+  <ItemGroup>
     <SupportedPlatform Include="browser" />
   </ItemGroup>
 

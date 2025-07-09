@@ -73,6 +73,7 @@ namespace IQSMART.Shared.Repository
         public ICurrencyRepository Currencyis { get; private set; }
         public IIncomeRepository Incomes { get; private set; }
         public ICurrencyTodayRepository CurrencyTodays { get; private set; }
+        public IBanksRepository Banks { get; private set; }
 
         public UnitOfWork(ApplicationDbContext db, IPasswordHasher<User> passwordHasher, ILoggingService loggingService,CurrentUserService currentUserService)
         {
@@ -107,6 +108,7 @@ namespace IQSMART.Shared.Repository
             VendorInDirects = new VendorInDirectRepository(db, loggingService, currentUserService);
             CurrencyTodays = new CurrencyTodayRepository(db, loggingService, currentUserService);
             ItemSubs = new ItemSubRepository(db, loggingService, currentUserService);
+            Banks = new BanksRepository(db, loggingService, currentUserService);
         }
 
         public async Task<int> SaveAsync()

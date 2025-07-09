@@ -41,6 +41,7 @@ builder.Services.AddServerSideBlazor(options =>
 // Add device-specific services used by the IQSMART.Shared project
 builder.Services.AddMudServices();
 
+builder.Services.AddHttpClient();
 builder.Services.AddAuthorizationCore();
 builder.Services.AddScoped<AuthenticationStateProvider, CustomAuthStateProvider>();
 builder.Services.AddScoped<CurrentUserService>();

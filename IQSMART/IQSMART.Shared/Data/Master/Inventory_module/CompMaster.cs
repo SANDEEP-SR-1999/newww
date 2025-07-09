@@ -18,10 +18,10 @@ namespace IQSMART.Shared.Data.Master.Inventory_module
         public int? RMId { get; set; }
 
         [Precision(18,3)]
-        [Required(ErrorMessage = "Please select Raw-Material")]
+        [Required(ErrorMessage = "Please Enter Raw-Material Weight")]
         public decimal Weight { get; set; }
         public string? OtherDet { get; set; }
-        public bool? LabWORM { get; set; }
-       
+        public bool LabWORM { get; set; } = false;
+
     }
 }

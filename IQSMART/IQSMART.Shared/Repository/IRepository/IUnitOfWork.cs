@@ -59,6 +59,7 @@ namespace IQSMART.Shared.Repository.IRepository
         ICurrencyRepository Currencyis { get; }
         IIncomeRepository Incomes { get; }
         ICurrencyTodayRepository CurrencyTodays { get; }
+        IBanksRepository Banks { get; }
         Task<int> SaveAsync();
     }
 

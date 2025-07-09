@@ -127,6 +127,74 @@ namespace IQSMART.Shared.Migrations
                     b.ToTable("Expense");
                 });
 
+            modelBuilder.Entity("IQSMART.Shared.Data.Master.Accounts_Module.Banks", b =>
+                {
+                    b.Property<int>("BankId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("BankId"));
+
+                    b.Property<string>("AccountNo")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("BankAddress")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("BankName")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<decimal>("BankOPBal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("BankState")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("BranchName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("CreditLimit")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("IFSCCode")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<bool>("IsDebit")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("BankId");
+
+                    b.ToTable("Bank");
+                });
+
             modelBuilder.Entity("IQSMART.Shared.Data.Master.Accounts_Module.CurrencyToday", b =>
                 {
                     b.Property<int>("Id")
@@ -537,6 +605,17 @@ namespace IQSMART.Shared.Migrations
                             CanView = true,
                             IsHide = false,
                             ScreenCode = 21,
+                            UserId = 1
+                        },
+                        new
+                        {
+                            Id = 22,
+                            CanCreate = true,
+                            CanDelete = true,
+                            CanEdit = true,
+                            CanView = true,
+                            IsHide = false,
+                            ScreenCode = 22,
                             UserId = 1
                         });
                 });
@@ -2565,7 +2644,7 @@ namespace IQSMART.Shared.Migrations
                     b.Property<int?>("ItemId")
                         .HasColumnType("int");
 
-                    b.Property<bool?>("LabWORM")
+                    b.Property<bool>("LabWORM")
                         .HasColumnType("bit");
 
                     b.Property<string>("OtherDet")
@@ -2603,9 +2682,6 @@ namespace IQSMART.Shared.Migrations
                     b.Property<decimal>("Rate")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
-
-                    b.Property<int>("SlNo")
-                        .HasColumnType("int");
 
                     b.Property<int?>("VendorId")
                         .HasColumnType("int");
@@ -2805,6 +2881,12 @@ namespace IQSMART.Shared.Migrations
                             Id = 21,
                             ScreenCode = 21,
                             ScreenName = "CurrencyToday"
+                        },
+                        new
+                        {
+                            Id = 22,
+                            ScreenCode = 22,
+                            ScreenName = "Bank"
                         });
                 });
 
