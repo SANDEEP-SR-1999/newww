@@ -48,6 +48,7 @@ namespace IQSMART.Shared.Data
         public DbSet<AssmblyDef> AssmblyDef { get; set; }
         public DbSet<CompMaster> CompMaster { get; set; }
         public DbSet<ItemSub> ItemSub { get; set; }
+        public DbSet<ProcessFlowChart> ProcessFlowChart { get; set; }
 
 
         //General

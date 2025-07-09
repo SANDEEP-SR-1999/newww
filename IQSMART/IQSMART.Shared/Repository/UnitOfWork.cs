@@ -57,6 +57,7 @@ namespace IQSMART.Shared.Repository
         public IAssemblyRepository AssmblyDefs { get; private set; }
         public ICompMasterRepository CompMasters { get; private set; }
         public IItemSubRepository ItemSubs { get; private set; }
+        public IProcessFlowChartRepository ProcessFlowCharts { get; private set; }
 
 
         // Genenral
@@ -109,6 +110,7 @@ namespace IQSMART.Shared.Repository
             CurrencyTodays = new CurrencyTodayRepository(db, loggingService, currentUserService);
             ItemSubs = new ItemSubRepository(db, loggingService, currentUserService);
             Banks = new BanksRepository(db, loggingService, currentUserService);
+            ProcessFlowCharts = new ProcessFlowChartRepository(db, loggingService, currentUserService);
         }
 
         public async Task<int> SaveAsync()

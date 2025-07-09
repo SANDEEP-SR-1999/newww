@@ -2695,6 +2695,91 @@ namespace IQSMART.Shared.Migrations
                     b.ToTable("ItemSub");
                 });
 
+            modelBuilder.Entity("IQSMART.Shared.Data.Master.Inventory_module.ProcessFlowChart", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("BOM")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal>("CompWt")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("CycleTime")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("FRCId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Inspection")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("ItemId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MachId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ProcId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("ProcessSkip")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Program")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("Rate")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Remarks")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("RmWt")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("ScrapEndBit")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("ScrapWt")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("SettingTime")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("SlNo")
+                        .HasColumnType("int");
+
+                    b.Property<int>("VendorCode")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FRCId");
+
+                    b.HasIndex("ItemId");
+
+                    b.HasIndex("MachId");
+
+                    b.HasIndex("ProcId");
+
+                    b.HasIndex("ScrapEndBit");
+
+                    b.HasIndex("VendorCode");
+
+                    b.ToTable("ProcessFlowChart");
+                });
+
             modelBuilder.Entity("IQSMART.Shared.Data.Master.MasterScreeenManagement.ScreenManagement", b =>
                 {
                     b.Property<int>("Id")
@@ -3116,6 +3201,55 @@ namespace IQSMART.Shared.Migrations
                         .HasForeignKey("VendorId");
 
                     b.Navigation("Customer");
+
+                    b.Navigation("Vendor");
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.Master.Inventory_module.ProcessFlowChart", b =>
+                {
+                    b.HasOne("IQSMART.Shared.Data.Master.Inventory.Grouping", "Grouping")
+                        .WithMany()
+                        .HasForeignKey("FRCId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("IQSMART.Shared.Data.Master.Inventory.Item", "Item")
+                        .WithMany()
+                        .HasForeignKey("ItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("IQSMART.Shared.Data.Master.Inventory.Machine", "Machine")
+                        .WithMany()
+                        .HasForeignKey("MachId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("IQSMART.Shared.Data.Master.Inventory.Process", "Process")
+                        .WithMany()
+                        .HasForeignKey("ProcId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("IQSMART.Shared.Data.Master.Inventory.RawMaterial", "RawMaterial")
+                        .WithMany()
+                        .HasForeignKey("ScrapEndBit");
+
+                    b.HasOne("IQSMART.Shared.Data.Master.General.Vendor", "Vendor")
+                        .WithMany()
+                        .HasForeignKey("VendorCode")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Grouping");
+
+                    b.Navigation("Item");
+
+                    b.Navigation("Machine");
+
+                    b.Navigation("Process");
+
+                    b.Navigation("RawMaterial");
 
                     b.Navigation("Vendor");
                 });
