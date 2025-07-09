@@ -1,17 +1,21 @@
-using Blazored.LocalStorage;
+
 using IQSMART.Shared.Authentication;
 using IQSMART.Shared.Data;
 using IQSMART.Shared.Data.Master.Admin;
 using IQSMART.Shared.Repository;
 using IQSMART.Shared.Repository.IRepository;
+using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccounts;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccountsRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAdminRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IGeneralRepository;
+using IQSMART.Shared.Repository.IRepository.IMasterRepository.IGenerals;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItemRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItems;
+using IQSMART.Shared.Repository.MasterRepository.Accounts;
 using IQSMART.Shared.Repository.MasterRepository.AdminRepository;
 using IQSMART.Shared.Repository.MasterRepository.ExpenseRepository;
 using IQSMART.Shared.Repository.MasterRepository.GeneralRepository;
+using IQSMART.Shared.Repository.MasterRepository.Generals;
 using IQSMART.Shared.Repository.MasterRepository.Items;
 using IQSMART.Shared.Repository.MasterRepository.ItemsRepository;
 using IQSMART.Shared.Services;
@@ -37,7 +41,6 @@ builder.Services.AddServerSideBlazor(options =>
 // Add device-specific services used by the IQSMART.Shared project
 builder.Services.AddMudServices();
 
-builder.Services.AddBlazoredLocalStorage();
 builder.Services.AddAuthorizationCore();
 builder.Services.AddScoped<AuthenticationStateProvider, CustomAuthStateProvider>();
 builder.Services.AddScoped<CurrentUserService>();
@@ -65,6 +68,10 @@ builder.Services.AddScoped<IContactPersonRepository, ContactPersonRepository>();
 builder.Services.AddScoped<IAssemblyRepository, AssemblyRepository>();
 builder .Services.AddScoped<IItemRepository, ItemRepository>();
 
+builder.Services.AddScoped<IVendorRepository, VendorRepository>();
+builder.Services.AddScoped<IVendorContactRepository, VendorContactRepository>();
+builder.Services.AddScoped<IVendorInDirectRepository, VendorInDirectRepository>();
+builder.Services.AddScoped<ICurrencyTodayRepository, CurrencyTodayRepository>();
 
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>

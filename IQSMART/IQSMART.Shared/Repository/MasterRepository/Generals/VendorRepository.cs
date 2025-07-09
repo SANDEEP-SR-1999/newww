@@ -107,8 +107,8 @@ namespace IQSMART.Shared.Repository.MasterRepository.GeneralRepository
                     LogIfChanged(nameof(existing.StateCode), existing.StateCode, obj.StateCode);
                     existing.StateCode = obj.StateCode;
 
-                    LogIfChanged(nameof(existing.City), existing.City, obj.City);
-                    existing.City = obj.City;
+                    LogIfChanged(nameof(existing.Location), existing.Location, obj.Location);
+                    existing.Location = obj.Location;
 
                     LogIfChanged(nameof(existing.PinCode), existing.PinCode, obj.PinCode);
                     existing.PinCode = obj.PinCode;
@@ -163,9 +163,53 @@ namespace IQSMART.Shared.Repository.MasterRepository.GeneralRepository
 
 
 
+                    LogIfChanged(nameof(existing.YearOfEstd), existing.YearOfEstd, obj.YearOfEstd);
+                    existing.YearOfEstd = obj.YearOfEstd;
+
+                    LogIfChanged(nameof(existing.PreviousYearTurnover), existing.PreviousYearTurnover, obj.PreviousYearTurnover);
+                    existing.PreviousYearTurnover = obj.PreviousYearTurnover;
+
+                    LogIfChanged(nameof(existing.NoofEmployee), existing.NoofEmployee, obj.NoofEmployee);
+                    existing.NoofEmployee = obj.NoofEmployee;
+
+                    LogIfChanged(nameof(existing.ProdMfg), existing.ProdMfg, obj.ProdMfg);
+                    existing.ProdMfg = obj.ProdMfg;
+
+                    LogIfChanged(nameof(existing.MajorCust), existing.MajorCust, obj.MajorCust);
+                    existing.MajorCust = obj.MajorCust;
+
+                    LogIfChanged(nameof(existing.MfgFacility), existing.MfgFacility, obj.MfgFacility);
+                    existing.MfgFacility = obj.MfgFacility;
+
+                    LogIfChanged(nameof(existing.InspectionFacility), existing.InspectionFacility, obj.InspectionFacility);
+                    existing.InspectionFacility = obj.InspectionFacility;
+
+                    LogIfChanged(nameof(existing.AnyQualSysFoll), existing.AnyQualSysFoll, obj.AnyQualSysFoll);
+                    existing.AnyQualSysFoll = obj.AnyQualSysFoll;
+
+                    LogIfChanged(nameof(existing.AnyProdApprvl), existing.AnyProdApprvl, obj.AnyProdApprvl);
+                    existing.AnyProdApprvl = obj.AnyProdApprvl;
+
+                    LogIfChanged(nameof(existing.CouldMeetQuantityReq), existing.CouldMeetQuantityReq, obj.CouldMeetQuantityReq);
+                    existing.CouldMeetQuantityReq = obj.CouldMeetQuantityReq;
+
+                    LogIfChanged(nameof(existing.CompnyType), existing.CompnyType, obj.CompnyType);
+                    existing.CompnyType = obj.CompnyType;
+
+                    LogIfChanged(nameof(existing.ManintngDocs), existing.ManintngDocs, obj.ManintngDocs);
+                    existing.ManintngDocs = obj.ManintngDocs;
+
+                    LogIfChanged(nameof(existing.FAIMaintained), existing.FAIMaintained, obj.FAIMaintained);
+                    existing.FAIMaintained = obj.FAIMaintained;
+
+                    LogIfChanged(nameof(existing.FODMaintained), existing.FODMaintained, obj.FODMaintained);
+                    existing.FODMaintained = obj.FODMaintained;
+
+
+
                     // Log user action with previous and new values
                     await _loggingService.LogUserAction(
-                        UserName: "Admin",
+                        UserName: await _currentUserService.GetUsernameAsync(),
                         Machine: _currentUserService.MachineName,
                         IP_Address: _currentUserService.IpAddress,
                         screen: "Vendor Master",

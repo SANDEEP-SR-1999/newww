@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 
 namespace IQSMART.Shared.Data.Master.Inventory
 {
+    using IQSMART.Shared.Data.Master.Inventory_module;
     using Microsoft.EntityFrameworkCore;
     using System;
     using System.ComponentModel.DataAnnotations;
@@ -162,6 +163,9 @@ namespace IQSMART.Shared.Data.Master.Inventory
         public DateTime? ModifiedDate { get; set; }
         public string? CreatedBy { get; set; }
         public string? ModifiedBy { get; set; }
+
+
+
 
         // UI Only
         [NotMapped]

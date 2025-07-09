@@ -3,9 +3,11 @@
 @using System.ComponentModel.DataAnnotations
 @using IQSMART.Shared.Data.Master.General
 @using IQSMART.Shared.Data.Master.Inventory
+@using MudBlazor
 
 @inherits BaseUserRightsComponent
 
+@inject ILoggingService _logger
 @inject CurrentUserService _userService
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
@@ -32,7 +34,8 @@ else
                 </div>
 
                 <div class="card-body">
-                    <EditForm Model="Items" OnValidSubmit="UpsertItem">
+@*                     <EditForm Model="Items" OnValidSubmit="UpsertItem"> *@
+                    <EditForm Model="Items">
                         <DataAnnotationsValidator />
                         <ValidationSummary />
 
@@ -516,7 +519,6 @@ else
                                             </div>
                                         </div>
                                     </div>
-
                                 }
 
                             </div>
@@ -560,6 +562,13 @@ else
                                             <a class="nav-link @(activeTab == "itemSubstitution" ? "active fw-bold" : "")"
                                                @onclick="@(() => SetTab("itemSubstitution"))">
                                                 <i class="bi bi-link me-1"></i> Item Substitution
+                                            </a>
+                                        </li>
+
+                                        <li class="nav-item">
+                                            <a class="nav-link @(activeTab == "assignTo" ? "active fw-bold" : "")"
+                                               @onclick="@(() => SetTab("assignTo"))">
+                                                <i class="bi-cash-coin"></i> Assign To...
                                             </a>
                                         </li>
                                     }
@@ -806,6 +815,7 @@ else
                                                                 <th style="width: 160px;">Customer</th>
                                                                 <th style="width: 160px;">Product Name</th>
                                                                 <th style="width: 160px;">Description</th>
+                                                                <th style="width: 160px;">HSN Code</th>
                                                                 <th style="width: 80px;">Actions</th>
                                                             </tr>
                                                         </thead>
@@ -842,6 +852,7 @@ else
                                                                             <span>@assign.ProuctName</span>
                                                                         }
                                                                     </td>
+
                                                                     <td>
                                                                         @if (assign.IsEditable)
                                                                         {
@@ -853,6 +864,28 @@ else
                                                                             <span>@assign.Description</span>
                                                                         }
                                                                     </td>
+
+                                                                    <td>
+                                                                        @if (assign.IsEditable)
+                                                                        {
+                                                                            <MudAutocomplete T="string"
+                                                                                             @bind-Value="assign.HSNCode"
+                                                                                             Dense="true"
+                                                                                             Placeholder="Select HSN Code"
+                                                                                             Variant="Variant.Text"
+                                                                                             SearchFunc="SearchHsnCodes"
+                                                                                             ToStringFunc="@(x => x)"
+                                                                                             Class="w-100"
+                                                                                             Clearable="true"
+                                                                                             DisableUnderLine="true" />
+                                                                            <ValidationMessage For="@(() => assign.HSNCode)" />
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <span>@assign.HSNCode</span>
+                                                                        }
+                                                                    </td>
+
                                                                     <td>
                                                                         @if (assign.IsEditable)
                                                                         {
@@ -875,7 +908,6 @@ else
                                                         </tbody>
                                                     </table>
                                                 </div>
-
                                                 <div class="col-md-6 text-end text-muted fst-italic small text-black">
                                                     Total Rows: @itemProductAssign.Count
                                                 </div>
@@ -908,6 +940,119 @@ else
                                         </div>
                                     </div>
                                 }
+                                @if (activeTab == "assignTo")
+                                {
+                                    <div class="container my-4">
+                                        <div class="card shadow border-0">
+                                            <div class="card-header bg-secondary text-center py-2">
+                                                <h5 class="text-white mb-0">Rate Assign To</h5>
+                                            </div>
+
+                                            <div class="card-body">
+                                                <EditForm Model="@currentSub" OnValidSubmit="@AddSubAsync" Context="editFormContext">
+                                                    <DataAnnotationsValidator />
+                                                    <ValidationSummary />
+
+                                                    <div class="row g-2 mb-3 align-items-end">
+                                                        <div class="col-6 col-md-2">
+                                                            <label class="form-label visually-hidden" for="slNoInput">Serial No</label>
+                                                            <InputNumber id="slNoInput" @bind-Value="currentSub.SlNo" class="form-control" readonly />
+                                                        </div>
+
+                                                        <div class="col-6 col-md-2">
+                                                            <label class="form-label visually-hidden" for="classTypeSelect">Class Type</label>
+                                                           <InputSelect id="classTypeSelect"
+                                                                         class="form-select"
+                                                                         @bind-Value="ClassId">
+                                                                <option value="0">-- Type --</option>
+                                                                <option value="1">Vendor</option>
+                                                                <option value="2">Customer</option>
+                                                            </InputSelect>
+
+                                                            <ValidationMessage For="@(() => currentSub.ClassId)" />
+
+                                                            <ValidationMessage For="@(() => currentSub.ClassId)" />
+
+                                                        </div>
+
+                                                        <div class="col-6 col-md-3">
+                                                            <label class="form-label visually-hidden" for="nameSelect">Name</label>
+                                                            <InputSelect id="nameSelect" @bind-Value="currentSubNameId" class="form-select">
+                                                                <option value="0">-- Select Vendor/Customer --</option>
+                                                                @foreach (var name in filteredNames)
+                                                                {
+                                                                    <option value="@name.Id">@name.Name</option>
+                                                                }
+                                                            </InputSelect>
+                                                            <ValidationMessage For="@(() => currentSubNameId)" />
+                                                        </div>
+
+                                                        <div class="col-6 col-md-2">
+                                                            <label class="form-label visually-hidden" for="rateInput">Rate</label>
+                                                            <InputNumber id="rateInput" @bind-Value="currentSub.Rate" class="form-control" placeholder="Rate" />
+                                                            <ValidationMessage For="@(() => currentSub.Rate)" />
+                                                        </div>
+
+                                                        <div class="col-6 col-md-2">
+                                                            <button type="submit" class="btn btn-success w-100 mt-md-0 mt-2">
+                                                                <i class="bi bi-plus-square me-1"></i> Add
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </EditForm>
+
+                                                @if (_itemSub.Any())
+                                                {
+                                                    <div class="table-responsive">
+                                                        <table class="table table-bordered table-striped table-sm text-center align-middle">
+                                                            <thead class="text-white" style="background-color: #1f7fb9;">
+                                                                <tr>
+                                                                    <th>Sl No</th>
+                                                                    <th>Class</th>
+                                                                    <th>Name</th>
+                                                                    <th>Rate</th>
+                                                                    <th>Action</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                @foreach (var item in _itemSub)
+                                                                {
+                                                                    <tr>
+                                                                        <td>@item.SlNo</td>
+                                                                        <td>@(item.ClassId == 1 ? "Vendor" : "Customer")</td>
+                                                                        <td>
+                                                                            @(item.ClassId == 1
+                                                                                ? _vendors.FirstOrDefault(v => v.VendorCode == item.VendorId)?.VendorName
+                                                                                : _customers.FirstOrDefault(c => c.CustId == item.CustomerId)?.CustName)
+                                                                        </td>
+                                                                        <td>@item.Rate.ToString("F2")</td> 
+                                                                        <td>
+                                                                            <button type="button" class="btn btn-sm btn-danger" @onclick="() => RemoveItem(item)">
+                                                                                <i class="bi bi-trash"></i>
+                                                                            </button>
+                                                                        </td>
+                                                                    </tr>
+                                                                }
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                }
+                                                else
+                                                {
+                                                    <div class="alert alert-info text-center mt-3">
+                                                        No rates assigned yet.
+                                                    </div>
+                                                }
+
+                                                <div class="text-end text-muted fst-italic small mt-2">
+                                                    Total Rows: @_itemSub.Count
+                                                </div>
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+
 
 
 
@@ -997,11 +1142,32 @@ else
     private IEnumerable<HSNMaster> _hsnMasters = new List<HSNMaster>();
     private IEnumerable<RawMaterial> _rawMaterial = new List<RawMaterial>();
     private IEnumerable<Customer> _customers = new List<Customer>();
+    private IEnumerable<Vendor> _vendors = new List<Vendor>();
+    private List<ItemSub> _itemSub = new List<ItemSub>();
+
+    private ItemSub currentSub = new ItemSub();
+    private int currentSubNameId;
+    private List<dynamic> filteredNames = new List<dynamic>();
 
     private bool IsBroughtOut => Items.BtOtorMfg == "BtOt";
     private bool IsManufacturing => Items.BtOtorMfg == "Mfg";
     private string UnitConvertPlaceholder =>
     $"Enter how many {Items.MeasureUnit} in 1 {Items.PurchaseUnit}";
+
+    private int ClassId
+    {
+        get => currentSub.ClassId;
+        set
+        {
+            if (currentSub.ClassId != value)
+            {
+                currentSub.ClassId = value;
+                OnClassChanged(value);
+            }
+        }
+    }
+
+
 
     protected override async Task OnInitializedAsync()
     {
@@ -1018,6 +1184,8 @@ else
         await LoadUOM();
         await LoaHSN();
         await LoadRm();
+        await LoadItemSub();
+        await LoadVendors();
 
         await LoaditemProductAssign();
         await LoadCustomers();
@@ -1036,8 +1204,13 @@ else
             }
         }
        
+        //Related to assin Rate
+        currentSub.SlNo = GetNextSlNo();
+        currentSub.ClassId = 0;
+        currentSub.Rate = 0;
 
         isProcessing = false;
+        StateHasChanged();
     }
 
     private async Task LoaditemProductAssign()
@@ -1058,6 +1231,11 @@ else
         _categories = await _unitOfWork.Categories.GetAllAsync();
     }
 
+    private async Task LoadItemSub()
+    {
+        _itemSub = (await _unitOfWork.ItemSubs.GetAllAsync()).ToList();
+    }
+
     private async Task LoadRm()
     {
         _rawMaterial = await _unitOfWork.RawMaterial.GetAllAsync();
@@ -1076,6 +1254,11 @@ else
     private async Task LoadCustomers()
     {
         _customers = await _unitOfWork.Customers.GetAllAsync(c => !c.Inactive);
+    }
+
+    private async Task LoadVendors()
+    {
+        _vendors = await _unitOfWork.Vendors.GetAllAsync(c => !c.Inactive);
     }
 
     private async Task LoadItems()
@@ -1411,6 +1594,144 @@ else
     }
 
 
+    private Task<IEnumerable<string>> SearchHsnCodes(string value, CancellationToken token)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return Task.FromResult(_hsnMasters.Select(h => h.HSNcode).AsEnumerable());
+
+        var result = _hsnMasters
+            .Where(h => h.HSNcode.Contains(value, StringComparison.OrdinalIgnoreCase))
+            .Select(h => h.HSNcode);
+
+        return Task.FromResult(result.AsEnumerable());
+    }
 
 
+    private int GetNextSlNo()
+    {
+        return _itemSub.Any() ? _itemSub.Max(x => x.SlNo) + 1 : 1;
+    }
+
+   private void OnClassChanged(int classId)
+    {
+        filteredNames.Clear();
+        currentSubNameId = 0;
+
+        if (classId == 1)
+        {
+            filteredNames = _vendors
+                .Select(v => new { Id = v.VendorCode, Name = v.VendorName })
+                .ToList<dynamic>();
+        }
+        else if (classId == 2)
+        {
+            filteredNames = _customers
+                .Select(c => new { Id = c.CustId, Name = c.CustName })
+                .ToList<dynamic>();
+        }
+
+        currentSub.VendorId = null;
+        currentSub.CustomerId = null;
+
+        StateHasChanged();
+    }
+
+
+
+
+    private async Task AddSubAsync()
+    {
+        if (currentSub.ClassId == 0)
+        {
+            await _JS.ToastrInfo("Please select a Class Type (Vendor/Customer).");
+            return;
+        }
+
+        if (currentSubNameId == 0)
+        {
+            await _JS.ToastrInfo("Please select a Vendor or Customer.");
+            return;
+        }
+
+        if (currentSub.ClassId == 1) // Vendor
+        {
+            currentSub.VendorId = currentSubNameId;
+            currentSub.CustomerId = null; 
+        }
+        else if (currentSub.ClassId == 2) // Customer
+        {
+            currentSub.CustomerId = currentSubNameId;
+            currentSub.VendorId = null;
+        }
+
+        var newItem = new ItemSub
+        {
+            ItemId = Items.ItemId,
+            SlNo = GetNextSlNo(),
+            ClassId = currentSub.ClassId,
+            VendorId = currentSub.VendorId,
+            CustomerId = currentSub.CustomerId,
+            Rate = currentSub.Rate
+        };
+
+        try
+        {
+            await _unitOfWork.ItemSubs.CreateAsync(newItem);
+            await _unitOfWork.SaveAsync();
+
+            await LoadItemSub(); 
+
+            await _JS.ToastrSuccess("Item added successfully!");
+
+            currentSub = new ItemSub
+            {
+                SlNo = GetNextSlNo(),
+                ClassId = 0,
+                Rate = 0
+            };
+            currentSubNameId = 0;
+            filteredNames.Clear();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error adding item: {ex.Message}");
+            await _JS.ToastrError($"Error adding item: {ex.Message}");
+        }
+
+        StateHasChanged();
+    }
+
+   private async Task RemoveItem(ItemSub itemToRemove)
+    {
+        if (itemToRemove == null) return; 
+
+        try
+        {
+
+            await _unitOfWork.ItemSubs.DeleteAsync(itemToRemove.Id); 
+            await _unitOfWork.SaveAsync(); 
+
+            _itemSub.Remove(itemToRemove);
+
+            // 3. Re-sequence SlNo for local display
+            for (int i = 0; i < _itemSub.Count; i++)
+            {
+                _itemSub[i].SlNo = i + 1;
+            }
+
+            // Optional: Show a success message
+            await _JS.ToastrSuccess("Item removed successfully!");
+        }
+        catch (Exception ex)
+        {
+            // Handle database deletion errors
+            Console.WriteLine($"Error deleting item: {ex.Message}");
+            await _JS.ToastrError($"Error removing item: {ex.Message}");
+            // You might want to re-load _itemSub from DB here if the deletion failed
+        }
+
+        StateHasChanged(); // Force UI update
+    }
 }
+
+

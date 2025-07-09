@@ -5,6 +5,7 @@ using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccounts;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccountsRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAdminRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IGeneralRepository;
+using IQSMART.Shared.Repository.IRepository.IMasterRepository.IGenerals;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItemRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItems;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IMasterSettings;
@@ -12,6 +13,7 @@ using IQSMART.Shared.Repository.MasterRepository.Accounts;
 using IQSMART.Shared.Repository.MasterRepository.AdminRepository;
 using IQSMART.Shared.Repository.MasterRepository.ExpenseRepository;
 using IQSMART.Shared.Repository.MasterRepository.GeneralRepository;
+using IQSMART.Shared.Repository.MasterRepository.Generals;
 using IQSMART.Shared.Repository.MasterRepository.Items;
 using IQSMART.Shared.Repository.MasterRepository.ItemsRepository;
 using IQSMART.Shared.Repository.MasterRepository.MasterSettings;
@@ -54,6 +56,8 @@ namespace IQSMART.Shared.Repository
         public IItemProductAssignRepository ItemProductAssigns { get; private set; }
         public IAssemblyRepository AssmblyDefs { get; private set; }
         public ICompMasterRepository CompMasters { get; private set; }
+        public IItemSubRepository ItemSubs { get; private set; }
+
 
         // Genenral
         public IStateRepository States { get; private set; }
@@ -61,12 +65,14 @@ namespace IQSMART.Shared.Repository
         public ICustomerIndirectRepository CustomerIndirects { get; private set; }
         public IContactPersonRepository ContactPersons { get; private set; }
         public IVendorRepository Vendors { get; private set; }
-
+        public IVendorContactRepository VendorContacts { get; private set; }
+        public IVendorInDirectRepository VendorInDirects { get; private set; }
 
         //Accounts
         public IExpenseRepository Expenses { get; private set; }
         public ICurrencyRepository Currencyis { get; private set; }
         public IIncomeRepository Incomes { get; private set; }
+        public ICurrencyTodayRepository CurrencyTodays { get; private set; }
 
         public UnitOfWork(ApplicationDbContext db, IPasswordHasher<User> passwordHasher, ILoggingService loggingService,CurrentUserService currentUserService)
         {
@@ -97,6 +103,10 @@ namespace IQSMART.Shared.Repository
             AssmblyDefs = new AssemblyRepository(db, loggingService, currentUserService);
             Incomes = new IncomeRepository(db, loggingService, currentUserService);
             CompMasters = new CompMasterRepository(db, loggingService, currentUserService);
+            VendorContacts = new VendorContactRepository(db, loggingService, currentUserService);
+            VendorInDirects = new VendorInDirectRepository(db, loggingService, currentUserService);
+            CurrencyTodays = new CurrencyTodayRepository(db, loggingService, currentUserService);
+            ItemSubs = new ItemSubRepository(db, loggingService, currentUserService);
         }
 
         public async Task<int> SaveAsync()

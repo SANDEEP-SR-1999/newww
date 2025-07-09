@@ -1,4 +1,6 @@
-﻿using System;
+﻿
+using IQSMART.Shared.Data.Master.Accounts_Module;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
@@ -29,5 +31,6 @@ namespace IQSMART.Shared.Data.Master.Accounts
 
         public string? ModifiedBy { get; set; }
         public DateTime? ModifiedDate { get; set; }
+        public ICollection<CurrencyToday> CurrencyRates { get; set; } = new List<CurrencyToday>();
     }
 }

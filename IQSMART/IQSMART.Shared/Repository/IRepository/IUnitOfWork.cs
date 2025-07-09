@@ -2,6 +2,7 @@
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccountsRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAdminRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IGeneralRepository;
+using IQSMART.Shared.Repository.IRepository.IMasterRepository.IGenerals;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItemRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItems;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IMasterSettings;
@@ -40,6 +41,8 @@ namespace IQSMART.Shared.Repository.IRepository
         IGroupingSubRepository GroupingSubs { get; }
         IAssemblyRepository AssmblyDefs { get; }
         ICompMasterRepository CompMasters { get; }
+        IItemSubRepository ItemSubs { get; }
+
 
         //General
         IStateRepository States { get; }
@@ -47,12 +50,15 @@ namespace IQSMART.Shared.Repository.IRepository
         ICustomerRepository Customers { get; }
         ICustomerIndirectRepository CustomerIndirects { get; }
         IContactPersonRepository ContactPersons { get; }
+        IVendorContactRepository VendorContacts { get; }
+        IVendorInDirectRepository VendorInDirects { get; }
 
 
         //Accounts
         IExpenseRepository Expenses { get; }
         ICurrencyRepository Currencyis { get; }
         IIncomeRepository Incomes { get; }
+        ICurrencyTodayRepository CurrencyTodays { get; }
         Task<int> SaveAsync();
     }
 

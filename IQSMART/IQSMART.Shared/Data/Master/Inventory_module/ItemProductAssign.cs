@@ -33,6 +33,9 @@ namespace IQSMART.Shared.Data.Master.Inventory
         [StringLength(500, ErrorMessage = "Description cannot exceed 500 characters.")]
         public string? Description { get; set; }
 
+        [RegularExpression(@"^\d{4,8}$", ErrorMessage = "HSN Code must be 4 to 8 digits.")]
+        public string? HSNCode { get; set; }
+
         // Local use only (not mapped to DB)
         [NotMapped]
         public bool IsEditable { get; set; } = false;

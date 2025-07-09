@@ -3,6 +3,7 @@ using IQSMART.Shared.Data.Master.Accounts;
 using IQSMART.Shared.Data.Master.Accounts_Module;
 using IQSMART.Shared.Data.Master.Admin;
 using IQSMART.Shared.Data.Master.General;
+using IQSMART.Shared.Data.Master.General_Module;
 using IQSMART.Shared.Data.Master.Inventory;
 using IQSMART.Shared.Data.Master.Inventory_module;
 using IQSMART.Shared.Data.Master.MasterScreeenManagement;
@@ -46,6 +47,8 @@ namespace IQSMART.Shared.Data
         public DbSet<ItemProductAssign> ItemProductAssign { get; set; }
         public DbSet<AssmblyDef> AssmblyDef { get; set; }
         public DbSet<CompMaster> CompMaster { get; set; }
+        public DbSet<ItemSub> ItemSub { get; set; }
+
 
         //General
         public DbSet<State> State { get; set; }
@@ -53,11 +56,14 @@ namespace IQSMART.Shared.Data
         public DbSet<CustomerIndirect> CustomerIndirect { get; set; }
         public DbSet<ContactPerson> ContactPerson { get; set; }
         public DbSet<Vendor> Vendor { get; set; }
+        public DbSet<VendorContact> VendorContact { get; set; }
+        public DbSet<VendorInDirect> VendorInDirect { get; set; }
 
         //Accounts
         public DbSet<Expense> Expense { get; set; }
         public DbSet<Income> Income { get; set; }
         public DbSet<Currency> Currency { get; set; }
+        public DbSet<CurrencyToday> CurrencyToday { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -84,6 +90,7 @@ namespace IQSMART.Shared.Data
                 .WithMany()
                 .HasForeignKey(x => x.ProcessId)
                 .OnDelete(DeleteBehavior.Cascade); // OK, no conflict here
+
 
             builder.Entity<User>().HasData(
                 new User
@@ -118,8 +125,9 @@ namespace IQSMART.Shared.Data
                 new Screens { Id = 16, ScreenCode = 16, ScreenName = "Expense" },
                 new Screens { Id = 17, ScreenCode = 17, ScreenName = "Screen Management" },
                 new Screens { Id = 18, ScreenCode = 18, ScreenName = "Vendor" },
-                new Screens { Id =19, ScreenCode =19, ScreenName = "BOM" },
-                new Screens { Id = 20, ScreenCode = 20, ScreenName = "Income" }
+                new Screens { Id = 19, ScreenCode = 19, ScreenName = "BOM" },
+                new Screens { Id = 20, ScreenCode = 20, ScreenName = "Income" },
+                new Screens { Id = 21, ScreenCode = 21, ScreenName = "CurrencyToday" }
             );
 
             builder.Entity<UserRight>().HasData(
@@ -141,24 +149,26 @@ namespace IQSMART.Shared.Data
                 new UserRight { Id = 16, UserId = 1, ScreenCode = 16, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
                 new UserRight { Id = 17, UserId = 1, ScreenCode = 17, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
                 new UserRight { Id = 18, UserId = 1, ScreenCode = 18, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
-                new UserRight { Id = 19, UserId =1, ScreenCode =19, CanView = true, CanCreate = true, CanEdit = true, CanDelete= true},
-                 new UserRight { Id = 20, UserId = 1, ScreenCode = 20, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true }
+                new UserRight { Id = 19, UserId = 1, ScreenCode = 19, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
+                new UserRight { Id = 20, UserId = 1, ScreenCode = 20, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
+                new UserRight { Id = 21, UserId = 1, ScreenCode = 21, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true }
 
 
-            );
-
-                builder.Entity<ScreenManagement>().HasData(
-                   new ScreenManagement
-                   {
-                       Id = 1,
-                       ScreenName = "Item",
-                       Display = "Material Weight",
-                       Topic = "Enable this option to validate component weight before saving the item.",
-                       Description = "If enabled, the system will check whether the Material Weight is properly assigned for each component when saving an item.",
-                       Required = false
-                   }
 
             );
+
+            builder.Entity<ScreenManagement>().HasData(
+               new ScreenManagement
+               {
+                   Id = 1,
+                   ScreenName = "Item",
+                   Display = "Material Weight",
+                   Topic = "Enable this option to validate component weight before saving the item.",
+                   Description = "If enabled, the system will check whether the Material Weight is properly assigned for each component when saving an item.",
+                   Required = false
+               }
+
+        );
 
             builder.Entity<Category>().HasData(
                 new Category { CategoryCode = 1, CategoryName = "RAW MATERIAL", CategoryDesc = "Basic unprocessed materials used in the manufacturing of products.", IsSystemDefined = true },

@@ -242,7 +242,7 @@ else
                                             <i class="bi bi-pencil-square"></i>
                                         </a>
                                     }
-                                     @if (CanDelete)
+                                    @if (CanDelete)
                                     {
                                         <button class="btn btn-sm btn-outline-danger" @onclick="() => HandleDelete(c.CustId)">
                                                 <i class="bi bi-trash3"></i>
@@ -272,12 +272,13 @@ else
 
     private bool isProcessing = true;
     private bool preferencesLoaded = false;
+    private string? UserName;
     private int DeleteCustID = 0;
     private string searchText = string.Empty;
     private IEnumerable<Customer> customer = new List<Customer>();
     private PaginationState pagination = new() { ItemsPerPage = 10 };
 
-    private string? UserName;
+    
 
     private string selectedStatus = "All";
     public List<GridColumn> Columns { get; set; }
@@ -288,41 +289,41 @@ else
         try
         {
             Columns = new List<GridColumn>
-        {
-            new() { Title = "Customer Code", Field = "CustId", IsVisible = false },
-            new() { Title = "Customer Name", Field = "CustName", IsVisible = false },
-            new() { Title = "Customer Address", Field = "CustAddr", IsVisible = false },
-            new() { Title = "State Name", Field = "StateName", IsVisible = false },
-            new() { Title = "Created By", Field = "CreatedBy", IsVisible = false },
-            new() { Title = "Created Date", Field = "CreatedDate", IsVisible = false },
-            new() { Title = "Modified By", Field = "ModifiedBy", IsVisible = false },
-            new() { Title = "Modified Date", Field = "ModifiedDate", IsVisible = false },
-            new() { Title = "Pin Code", Field = "PinCode", IsVisible = false },
-            new() { Title = "Distance", Field = "Distance", IsVisible = false },
-            new() { Title = "Location", Field = "Location", IsVisible = false },
-            new() { Title = "Business Type", Field = "BusiType", IsVisible = false },
-            new() { Title = "Vendor Code", Field = "VenderCode", IsVisible = false },
-            new() { Title = "State Code", Field = "StateId", IsVisible = false },
-            new() { Title = "Opening Balance", Field = "OpenBal", IsVisible = false },
-            new() { Title = "Opening Balance Pending", Field = "OpenBalPndg", IsVisible = false },
-            new() { Title = "Opening Balance Date", Field = "OpenBalDate", IsVisible = false },
-            new() { Title = "Inactive", Field = "Inactive", IsVisible = false },
-            new() { Title = "Remark", Field = "Remark", IsVisible = false },
-            new() { Title = "Scope", Field = "Scope", IsVisible = false },
-            new() { Title = "TAN No", Field = "TanNo", IsVisible = false },
-            new() { Title = "CIN No", Field = "CINNo", IsVisible = false },
-            new() { Title = "Rejection Retract", Field = "RejectRetrac", IsVisible = false },
-            new() { Title = "Currency Id", Field = "CurrId", IsVisible = false },
-            new() { Title = "TDS", Field = "TDS", IsVisible = false },
-            new() { Title = "Customer Type", Field = "SupTyp", IsVisible = false },
-            new() { Title = "TDS Exempted Amount", Field = "TDSExmptdAmt", IsVisible = false },
-            new() { Title = "TDS Bill Value", Field = "TDSBillval", IsVisible = false },
-            new() { Title = "TDS Deduct %", Field = "TDSDeductper", IsVisible = false },
-            new() { Title = "TDS Deduct", Field = "TdsDeduct", IsVisible = false },
-            new() { Title = "TDS Deduct in Sales", Field = "TdsDeductInSales", IsVisible = false },
-            new() { Title = "Line ID", Field = "LineId", IsVisible = false },
-            new() { Title = "Tax Validate", Field = "TaxValidate", IsVisible = false },
-        };
+            {
+                new() { Title = "Customer Code", Field = "CustId", IsVisible = false },
+                new() { Title = "Customer Name", Field = "CustName", IsVisible = false },
+                new() { Title = "Customer Address", Field = "CustAddr", IsVisible = false },
+                new() { Title = "State Name", Field = "StateName", IsVisible = false },
+                new() { Title = "Created By", Field = "CreatedBy", IsVisible = false },
+                new() { Title = "Created Date", Field = "CreatedDate", IsVisible = false },
+                new() { Title = "Modified By", Field = "ModifiedBy", IsVisible = false },
+                new() { Title = "Modified Date", Field = "ModifiedDate", IsVisible = false },
+                new() { Title = "Pin Code", Field = "PinCode", IsVisible = false },
+                new() { Title = "Distance", Field = "Distance", IsVisible = false },
+                new() { Title = "Location", Field = "Location", IsVisible = false },
+                new() { Title = "Business Type", Field = "BusiType", IsVisible = false },
+                new() { Title = "Vendor Code", Field = "VenderCode", IsVisible = false },
+                new() { Title = "State Code", Field = "StateId", IsVisible = false },
+                new() { Title = "Opening Balance", Field = "OpenBal", IsVisible = false },
+                new() { Title = "Opening Balance Pending", Field = "OpenBalPndg", IsVisible = false },
+                new() { Title = "Opening Balance Date", Field = "OpenBalDate", IsVisible = false },
+                new() { Title = "Inactive", Field = "Inactive", IsVisible = false },
+                new() { Title = "Remark", Field = "Remark", IsVisible = false },
+                new() { Title = "Scope", Field = "Scope", IsVisible = false },
+                new() { Title = "TAN No", Field = "TanNo", IsVisible = false },
+                new() { Title = "CIN No", Field = "CINNo", IsVisible = false },
+                new() { Title = "Rejection Retract", Field = "RejectRetrac", IsVisible = false },
+                new() { Title = "Currency Id", Field = "CurrId", IsVisible = false },
+                new() { Title = "TDS", Field = "TDS", IsVisible = false },
+                new() { Title = "Customer Type", Field = "SupTyp", IsVisible = false },
+                new() { Title = "TDS Exempted Amount", Field = "TDSExmptdAmt", IsVisible = false },
+                new() { Title = "TDS Bill Value", Field = "TDSBillval", IsVisible = false },
+                new() { Title = "TDS Deduct %", Field = "TDSDeductper", IsVisible = false },
+                new() { Title = "TDS Deduct", Field = "TdsDeduct", IsVisible = false },
+                new() { Title = "TDS Deduct in Sales", Field = "TdsDeductInSales", IsVisible = false },
+                new() { Title = "Line ID", Field = "LineId", IsVisible = false },
+                new() { Title = "Tax Validate", Field = "TaxValidate", IsVisible = false },
+            };
 
             if (!Hidden)
             {

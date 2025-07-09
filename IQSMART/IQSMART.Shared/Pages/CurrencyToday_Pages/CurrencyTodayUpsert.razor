@@ -1,0 +1,542 @@
+﻿@page "/currency_today"
+@using IQSMART.Shared.Data.Master.Accounts
+@using IQSMART.Shared.Data.Master.Accounts_Module
+
+@inherits BaseUserRightsComponent
+
+
+@inject CurrentUserService CurrentUserService
+@inject ILoggingService LoggingService
+@inject IUnitOfWork _unitOfWork
+@inject NavigationManager _navigationManager
+@inject IJSRuntime _JS
+
+@if (!IsCreate_Delete)
+{
+    <BsModal OnModalConfirmation="confirmUpsert_Click"
+             ButtonBootstrapStyle="btn-success"
+             ButtonText="@(!Isexist ? "Create" : "Update")"
+             Title="@($"Are you sure you want to {(!Isexist ? "create" : "modify")} this CurrencyToday?")">
+    </BsModal>
+}
+else if (IsCreate_Delete)
+{
+    <BsModal OnModalConfirmation="Confirm_Delete"
+             ButtonBootstrapStyle="btn-danger"
+             ButtonText="Delete"
+             Title="Are you sure you want to delete this CurrencyToday?">
+    </BsModal>
+}
+
+
+
+@if (isProcessing)
+{
+    <div class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-white z-3">
+        <img src="/_content/IQSMART.Shared/images/loading.gif" alt="loading.." style="max-width: 100px;" />
+    </div>
+}
+else
+{
+    @if (!CanView)
+    {
+        <RedirectToLogin />
+    }
+    else
+    {
+        <div class="container my-4">
+            <div class="card shadow border-0 mt-2">
+
+                <div class="card-header bg-dark text-white text-center bg-gradient ml-0 py-2">
+                    <h3>@(Id == 0 || Id == null ? "Create" : "Update") Currency Today</h3>
+                </div>
+
+                <div class="card-body">
+                    <EditForm Model="CurrencyToday">
+                        <DataAnnotationsValidator />
+
+                        <div class="row">
+                            <!-- Left Frame -->
+                            <div class="col-md-6">
+                                <div class="card border-info shadow-sm p-3 mb-4 h-100">
+                                    <div class="card-header bg-info text-white fw-bold text-center">
+                                        Currency Input
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="mb-3">
+                                            <label class="form-label">Select a Currency</label>
+                                            <select class="form-select" id="Currency" value="@CurrencyToday.CurrId" @onchange="OnCurrencyChanged">
+                                                <option value="">Select a Currency</option>
+                                                @foreach (var curr in Currency)
+                                                {
+                                                    <option value="@curr.CurrId">@curr.CurrName</option>
+                                                }
+                                            </select>
+                                            <ValidationMessage for="@(() => CurrencyToday.CurrId)" />
+                                        </div>
+                                        <p class="fw-bold mb-0">
+                                            PatCurrency Name:
+                                            <span style="color: green;">@CurrSub</span>
+                                        </p><br />
+
+                                        <div class="mb-3">
+                                            <label class="form-label">Today Rate One </label><span class="text-primary ms-2">@OneCurrencyText</span>
+                                            <div class="input-group">
+                                                <input type="text"
+                                                       class="form-control"
+                                                       @bind="CurrencyToday.CurrValueInRs"
+                                                       onkeypress="return isNumericWithDot(event)" />
+                                                <span class="input-group-text">₹</span>
+                                            </div>
+                                        </div>
+
+
+
+                                        <div class="mb-3 text-muted">
+                                            <small>Previous Rate: <strong>@PreviousRate</strong></small><br />
+                                            <small>On: <strong>@PreviousRateDateTime</strong></small>
+                                        </div>
+
+                                        @if (CanCreate || CanEdit || CanDelete)
+                                        {
+                                            <div class="row mt-3">
+                                                @if (CanCreate || CanEdit)
+                                                {
+                                                    <div class="col-6 col-md-3">
+                                                        <button type="submit"
+                                                                class="btn btn-primary w-100"
+                                                                @onclick="@(() => HandleUpsert(Isexist ? Id : null))"
+                                                                disabled="@(IsValidCurrency ? null : true)">
+                                                            <i class="bi bi-floppy2-fill me-1"></i> @(!Isexist ? "Create" : "Update")
+                                                        </button>
+                                                    </div>
+                                                }
+
+                                                @if (!History.Any() == false && CanDelete)
+                                                {
+                                                    <div class="col-6 col-md-3">
+                                                        <button class="btn btn-outline-danger w-100"
+                                                                @onclick="() => HandleDelete(CurrencyToday.Id)"
+                                                                disabled="@(IsValidCurrency ? null : true)">
+                                                            <i class="bi bi-trash3"></i><span class="ms-2">Delete</span>
+                                                        </button>
+                                                    </div>
+                                                }
+
+                                            </div>
+                                        }
+
+
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <!-- Right Frame -->
+                            <div class="col-md-6">
+                                <div class="card border-success shadow-sm p-3 mb-4 h-100">
+                                    <div class="card-header  bg-success text-white fw-bold text-center">
+                                        Display Currency Today Values
+                                    </div>
+                                    <div class="card-body table-responsive">
+                                        <table class="table table-bordered table-hover table-sm text-center">
+                                            <thead class="table-success">
+                                                <tr>
+                                                    <th>Date</th>
+                                                    <th>Current Value (INR)</th>
+                                                    <th>Created By</th>
+                                                    <th>Created Date</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @if (!History.Any())
+                                                {
+                                                    <tr>
+                                                        <td colspan="4" class="text-muted">No data available.</td>
+                                                    </tr>
+                                                }
+                                                else
+                                                {
+                                                    @foreach (var item in FilteredHistory)
+                                                    {
+                                                        <tr style="font-size: 12px;">
+                                                            <td>@item.CurrValueDate.ToShortDateString()</td>
+                                                            <td>@item.CurrValueInRs</td>
+                                                            <td>@item.CreatedBy</td>
+                                                            <td>@item.CreatedDate.ToString()</td>
+                                                        </tr>
+
+                                                    }
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                            </div>
+
+
+                        </div>
+
+
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+@code {
+    //User Rights
+    protected override string ScreenName => "CurrencyToday";
+
+
+    public int? Id { get; set; }
+    bool Isexist = false;
+    bool confirmed = false;
+    int selectedId;
+    bool IsCreate_Delete = false;
+    private string cmb_Currency = "";
+    private bool isProcessing = true;
+    private string CurrSub = string.Empty;
+    private string RateButtonLabel = "Save";
+    private string OneCurrencyText = "";
+    private decimal PreviousRate = 0;
+    private DateTime? PreviousRateDateTime = null;
+    private IEnumerable<CurrencyToday> History { get; set; } = new List<CurrencyToday>();
+    private List<CurrencyToday> FilteredHistory { get; set; } = new();
+
+    private CurrencyToday CurrencyToday { get; set; } = new CurrencyToday();
+    private List<Currency> Currency = new();
+
+    private bool IsValidCurrency =>
+    CurrencyToday?.CurrId >= 1 && CurrencyToday?.CurrValueInRs > 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            await LoadRightsAsync(); // sets CanView, CanCreate, etc.
+
+            if (!CanView)
+            {
+                _navigationManager.NavigateTo("/access-denied");
+                return;
+            }
+
+            await LoadCurrencyToday();
+            await LoadCurrency();
+            isProcessing = false;
+        }
+        catch (Exception ex)
+        {
+
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the Currency OnInitializedAsync() Method");
+        }
+    }
+
+
+
+    private async Task HandleUpsert(int? id)
+    {
+        IsCreate_Delete = false;
+
+        if (PreviousRate == CurrencyToday.CurrValueInRs)
+        {
+            await _JS.ToastrError("No need to save this Record, since the Previous Rate and today's Rate are same!");
+            isProcessing = false;
+            return;
+
+        }
+
+        if (id == null)
+        {
+            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+        }
+        else
+        {
+            Id = id;
+            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+        }
+    }
+
+    private async Task LoadCurrency()
+    {
+        try
+        {
+            var existing = await _unitOfWork.Currencyis.GetAllAsync(true);
+            if (existing != null)
+            {
+                Currency = existing.ToList();
+            }
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CurrencyToday LoadCurrency() method");
+        }
+    }
+
+    private async Task LoadCurrencyToday()
+    {
+        try
+        {
+
+            var allHistory = await _unitOfWork.CurrencyTodays.GetAllAsync(true);
+            History = allHistory;
+            await Display_Records(selectedId, History);
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CurrencyToday LoadCurrency() method");
+        }
+    }
+
+    private async Task confirmUpsert_Click(bool isConfirmed)
+    {
+        try
+        {
+            isProcessing = true;
+            await Task.Yield();
+            await _JS.InvokeVoidAsync("HideConfirmationModal");
+
+            if (isConfirmed)
+            {
+                if (CurrencyToday.Id == 0 && !Isexist)
+                {
+                    await Save();
+                }
+                else
+                {
+
+                    if (PreviousRateDateTime.HasValue && PreviousRateDateTime.Value.Date == DateTime.Now.Date)
+                    {
+
+                        CurrencyToday.ModifiedBy = await _userService.GetUsernameAsync();
+                        CurrencyToday.ModifiedDate = DateTime.Now;
+
+                        await _unitOfWork.CurrencyTodays.UpdateAsync(CurrencyToday);
+
+                        await LoggingService.LogUserAction(
+                            UserName: await _userService.GetUsernameAsync(),
+                            Machine: _userService.MachineName,
+                            IP_Address: _userService.IpAddress,
+                            screen: "Customer",
+                            action: "Currency Today Modified",
+                            additionalInfo: $"{CurrencyToday.Id}"
+                        );
+                        await LoadCurrencyToday();
+                        await _JS.ToastrSuccess("CurrencyToday Updated Successfully");
+
+                    }
+                    else
+                    {
+                        await Save(); // Assuming Save is a method that handles new insert logic
+                    }
+                }
+                CurrencyToday = new CurrencyToday
+                {
+                    CurrId = selectedId
+
+                };
+                await LoadCurrencyToday();
+                await OnCurrencyChanged(new ChangeEventArgs { Value = selectedId });
+                StateHasChanged();
+            }
+
+            isProcessing = false;
+            _navigationManager.NavigateTo("/currency_today");
+
+            await LoadCurrencyToday();
+
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CurrencyToday UpsertCurrency() method");
+
+        }
+    }
+    public async Task Save()
+    {
+        try
+        {
+
+            CurrencyToday.CreatedBy = await _userService.GetUsernameAsync();
+            CurrencyToday.CreatedDate = DateTime.Now;
+            await _unitOfWork.CurrencyTodays.CreateAsync(CurrencyToday);
+            await _unitOfWork.SaveAsync();
+
+            await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress, screen: "Customer", action: $"Currency Today Created ",
+            additionalInfo: $"{CurrencyToday.Id}");
+            await _JS.ToastrSuccess("CurrecyToday Created Successfully");
+            await LoadCurrencyToday();
+        }
+        catch (Exception ex)
+        {
+
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CurrencyToday Save() method");
+        }
+    }
+    private async Task OnCurrencyChanged(ChangeEventArgs e)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(e.Value?.ToString()))
+            {
+                await _JS.ToastrError("Please select a valid currency");
+                isProcessing = false;
+                return;
+            }
+
+            selectedId = Convert.ToInt32(e.Value);
+
+
+            var selectedCurrency = Currency.FirstOrDefault(x => x.CurrId == selectedId);
+            var selectedCurrencyTodayList = History
+                .Where(x => x.CurrId == selectedId)
+                .OrderByDescending(x => x.Id)
+                .ToList();
+
+            if (selectedCurrency == null)
+                return;
+
+            CurrencyToday.CurrId = selectedId;
+            OneCurrencyText = $"{selectedCurrency.CurrName} =";
+            CurrSub = selectedCurrency.CurrSub;
+            cmb_Currency = selectedCurrency.CurrName;
+            selectedId = selectedCurrency.CurrId;
+            var previous = selectedCurrencyTodayList.FirstOrDefault();
+
+            if (previous != null)
+            {
+                PreviousRate = previous.CurrValueInRs;
+                PreviousRateDateTime = previous.CurrValueDate;
+                CurrencyToday.Id = previous.Id;
+                Isexist = true;
+            }
+            else
+            {
+                PreviousRate = 0;
+                PreviousRateDateTime = null;
+                Isexist = false;
+                CurrencyToday.Id = 0;
+            }
+
+            if (previous != null && previous.CurrValueDate.Date == DateTime.Today)
+            {
+
+                CurrencyToday.CurrValueInRs = previous.CurrValueInRs;
+
+            }
+            else
+            {
+
+                CurrencyToday.CurrValueInRs = PreviousRate;
+
+            }
+
+            await Display_Records(selectedId, History);
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CurrencyToday OnCurrencyChanged() method");
+        }
+
+
+    }
+    private async Task Display_Records(int selectedId, IEnumerable<CurrencyToday> fullHistory)
+    {
+        try
+        {
+            //History = History.Where(x => x.CurrId == CurrId).ToList();
+            FilteredHistory.Clear();
+            FilteredHistory = fullHistory
+           .Where(x => x.CurrId == selectedId)
+           .OrderByDescending(x => x.CurrValueDate)
+           .ToList();
+
+        }
+        catch (Exception ex)
+        {
+
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CurrencyToday Display_Records() method");
+        }
+    }
+    private async Task Confirm_Delete(bool isConfirmed)
+    {
+        try
+        {
+            await _JS.InvokeVoidAsync("HideConfirmationModal");
+            IsCreate_Delete = false;
+
+            if (CurrencyToday.Id != 0)
+            {
+                var currency = await _unitOfWork.CurrencyTodays.GetAsync(CurrencyToday.Id);
+
+                var deleted = await _unitOfWork.CurrencyTodays.DeleteAsync(CurrencyToday.Id);
+                if (deleted)
+                {
+                    await _unitOfWork.SaveAsync();
+
+                    await LoggingService.LogUserAction(
+                        UserName: await _userService.GetUsernameAsync(),
+                        Machine: CurrentUserService.MachineName,
+                        IP_Address: CurrentUserService.IpAddress,
+                        screen: "CurrencyToday",
+                        action: "Deleted CurrencyToday",
+                        additionalInfo: ""
+                    );
+
+                    await _JS.ToastrSuccess("CurrencyToday deleted successfully.");
+
+                    CurrencyToday = new CurrencyToday
+                    {
+                        CurrId = selectedId
+
+                    };
+                    await LoadCurrencyToday();
+                    await OnCurrencyChanged(new ChangeEventArgs { Value = selectedId });
+
+                    StateHasChanged();
+                }
+                else
+                {
+                    await _JS.ToastrError("Error encountered while deleting CurrencyToday.");
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "An error occurred in Confirm_Delete() for CurrencyToday");
+        }
+    }
+
+
+
+    private async Task HandleDelete(int id)
+    {
+        // isProcessing = true;
+        IsCreate_Delete = true;
+        try
+        {
+            if (!IsValidCurrency)
+                return;
+
+            Id = id;
+            await Task.Yield(); // or await Task.Delay(50);
+            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "An error occurred in HandleDelete() for CurrencyToday");
+
+            await _JS.ToastrError("An unexpected error occurred during deletion.");
+        }
+        finally
+        {
+            //isProcessing = false;
+        }
+    }
+
+}

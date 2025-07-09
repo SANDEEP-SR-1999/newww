@@ -1,4 +1,5 @@
 ﻿using IQSMART.Shared.Data.Master.Accounts;
+using IQSMART.Shared.Data.Master.Inventory_module;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -134,6 +135,10 @@ namespace IQSMART.Shared.Data.Master.General
         public bool LineId { get; set; }
 
         public bool TaxValidate { get; set; }
+
+
+        // Relationships or Navigation Properties
+        public ICollection<ItemSub> ItemSubs { get; set; } = new List<ItemSub>();
 
     }
 }

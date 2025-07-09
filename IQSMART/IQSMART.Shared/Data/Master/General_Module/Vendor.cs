@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using IQSMART.Shared.Data.Master.Inventory_module;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -38,13 +39,13 @@ namespace IQSMART.Shared.Data.Master.General
         [StringLength(15)]
         public string? CustomerCode { get; set; }
 
-        [Precision(18,3)]
         [Range(0, double.MaxValue, ErrorMessage = "Open Balance must be non-negative")]
-        public decimal OpenBal { get; set; }
-
-        [Precision(18, 3)]
+        [Precision(18, 2)]
+        public decimal? OpenBal { get; set; }
         [Range(0, double.MaxValue, ErrorMessage = "Pending Balance must be non-negative")]
-        public decimal OpenBalPndg { get; set; }
+
+        [Precision(18, 2)]
+        public decimal? OpenBalPndg { get; set; }
 
         public DateTime? OpenBalDate { get; set; }
 
@@ -82,14 +83,14 @@ namespace IQSMART.Shared.Data.Master.General
         [Required(ErrorMessage = "State name is required")]
         [StringLength(100)]
         public string StateName { get; set; }
-        [ForeignKey("StateId")]
+        [ForeignKey("StateCode")]
         public State State { get; set; }
 
         [Required(ErrorMessage = "Please select State")]
         public int StateCode { get; set; }
 
         [StringLength(100)]
-        public string? City { get; set; }
+        public string? Location { get; set; }
 
         [Required]
         [RegularExpression(@"^[1-9][0-9]{5}$", ErrorMessage = "PIN code must be exactly 6 digits and cannot start with 0")]
@@ -102,8 +103,8 @@ namespace IQSMART.Shared.Data.Master.General
         public float? TDSDeductper { get; set; }
 
         public bool TdsDeduct { get; set; }
-        public bool IsitPurch { get; set; }
-        public bool IsitSubCon { get; set; }
+        public bool IsitPurch { get; set; } = true;
+        public bool IsitSubCon { get; set; } = true;
 
         [StringLength(500)]
         public string? Remarks { get; set; }
@@ -120,40 +121,50 @@ namespace IQSMART.Shared.Data.Master.General
         public bool RejectionRetract { get; set; }
 
         public bool RejectRetrackSCN { get; set; }
-        [Range(1, double.MaxValue, ErrorMessage = "Distance must be non-negative")]
+        [Range(0, double.MaxValue, ErrorMessage = "Distance must be non-negative")]
         public float Distance { get; set; }
         public bool TaxValidate { get; set; }
 
         public string? TermsAndCondition { get; set; } // varchar(MAX)
 
-        //[StringLength(50)]
-        //public string? YearOfEstd { get; set; }
+        [StringLength(50)]
+        public string? YearOfEstd { get; set; }
 
-        //[StringLength(50)]
-        //public string? PreviousYearTurnover { get; set; }
+        [StringLength(50)]
+        public string? PreviousYearTurnover { get; set; }
 
-        //[Range(1, double.MaxValue, ErrorMessage = "No of Employee must be non-negative")]
-        //[StringLength(10)]
-        //public string? NoofEmployee { get; set; }
+        [Range(0, double.MaxValue, ErrorMessage = "No of Employee must be non-negative")]
 
-        //[StringLength(50)]
-        //public string? ProdMfg { get; set; }
+        public int NoofEmployee { get; set; }
 
-        //public string? MajorCust { get; set; } // varchar(MAX)
-        //public string? MfgFacility { get; set; } // varchar(MAX)
-        //public string? InspectionFacility { get; set; } // varchar(MAX)
-        //public string? AnyQualSysFoll { get; set; } // varchar(MAX)
-        //public string? AnyProdApprvl { get; set; } // varchar(MAX)
+        [StringLength(50)]
+        public string? ProdMfg { get; set; }
+        [StringLength(50)]
+        public string? MajorCust { get; set; }
+        [StringLength(50)]
+        public string? MfgFacility { get; set; }
+        [StringLength(50)]
+        public string? InspectionFacility { get; set; }
+        [StringLength(50)]
+        public string? AnyQualSysFoll { get; set; }
+        [StringLength(50)]
+        public string? AnyProdApprvl { get; set; }
 
-        //public int CouldMeetQuantityReq { get; set; }
+        [StringLength(5)]
+        public string? CouldMeetQuantityReq { get; set; }
 
-        //[StringLength(50)]
-        //public string? CompnyType { get; set; }
+        [StringLength(50)]
+        public string? CompnyType { get; set; }
 
-        //public int ManintngDocs { get; set; }
-        //public int FAIMaintained { get; set; }
-        //public int FODMaintained { get; set; }
+        [StringLength(5)]
+        public string? ManintngDocs { get; set; }
+        [StringLength(5)]
+        public string? FAIMaintained { get; set; }
+        [StringLength(5)]
+        public string? FODMaintained { get; set; }
 
 
+        // Relationships or Navigation Properties
+        public ICollection<ItemSub> ItemSubs { get; set; } = new List<ItemSub>();
     }
 }
