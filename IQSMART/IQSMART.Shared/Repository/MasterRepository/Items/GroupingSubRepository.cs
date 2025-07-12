@@ -1,5 +1,6 @@
 ﻿using IQSMART.Shared.Data;
 using IQSMART.Shared.Data.Master.Inventory;
+using IQSMART.Shared.Data.Master.Inventory_module;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItemRepository;
 using IQSMART.Shared.Services;
 using Microsoft.EntityFrameworkCore;
@@ -84,5 +85,39 @@ namespace IQSMART.Shared.Repository.MasterRepository.ItemsRepository
                 return new GroupingSub();
             }
         }
+
+        public async Task<List<ProcessFlowChart>> GetProcessFlowChartsByGroupingId(int groupingId)
+        {
+            var result = await (from gs in _db.GroupingSub
+                                join p in _db.Process on gs.Processid equals p.ProcessId
+                                where gs.GroupingId == groupingId
+                                select new ProcessFlowChart
+                                {
+                                    ProcId = p.ProcessId,
+                                    RmWt = 0,
+                                    CompWt = 0,
+                                    ScrapWt = 0,
+                                    ScrapEndBit = null,
+                                    MachId = null,
+                                    VendorCode = null,
+                                    Rate = 0,
+                                    Program = string.Empty,
+                                    CycleTime = 0,
+                                    SettingTime = 0,
+                                    BOM = false,
+                                    Inspection = false,
+                                    ProcessSkip = false,
+                                    Remarks = string.Empty
+                                }).ToListAsync();
+
+            for (int i = 0; i < result.Count; i++)
+            {
+                result[i].SlNo = i + 1;
+            }
+
+            return result;
+        }
+
+
     }
 }

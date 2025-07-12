@@ -37,7 +37,6 @@ namespace IQSMART.Shared.Repository.MasterRepository.Items
                     .Include(c => c.RawMaterial)
                     .Include(c => c.Machine)
                     .Include(c => c.Vendor)
-                    .Include(c => c.Grouping)
                     .FirstOrDefaultAsync(c => c.Id == obj.Id);
 
                 if (existing == null)
@@ -70,7 +69,6 @@ namespace IQSMART.Shared.Repository.MasterRepository.Items
                 LogIfChanged("MachineName", existing.Machine?.MachineName, obj.Machine?.MachineName);
                 LogIfChanged("VendorName", existing.Vendor?.VendorName, obj.Vendor?.VendorName);
                 LogIfChanged(nameof(existing.ScrapEndBit), existing.ScrapEndBit, obj.ScrapEndBit);
-                LogIfChanged("FRCNo", existing.Grouping?.FRCNo, obj.Grouping?.FRCNo);
 
 
                 if (changes.Length == 0)
@@ -97,7 +95,6 @@ namespace IQSMART.Shared.Repository.MasterRepository.Items
                     tracked.BOM = obj.BOM;
                     tracked.Inspection = obj.Inspection;
                     tracked.ProcessSkip = obj.ProcessSkip;
-                    tracked.FRCId = obj.FRCId;
 
                     await _db.SaveChangesAsync();
 

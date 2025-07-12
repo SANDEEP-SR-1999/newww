@@ -20,14 +20,18 @@ namespace IQSMART.Shared.Data.Master.Inventory_module
         [ForeignKey (nameof(ItemId))]
         public Item? Item { get; set; }
 
+        public int CompId { get; set; }
+        [ForeignKey(nameof(CompId))]
+        public CompMaster CompMaster { get; set; }
+
         [Required]
         public int SlNo { get; set; }
 
-        [Required(ErrorMessage ="Please select the Process.")]
+        [Required(ErrorMessage = "Please select the Process.")]
+        [Range(1, int.MaxValue, ErrorMessage = "Please select a valid Process.")]
         public int ProcId { get; set; }
-
-        [ForeignKey(nameof(ProcId))]
-        public Process? Process { get; set; }
+        [ForeignKey("ProcId")]
+        public virtual Process? Process { get; set; }
 
         [Range(0, double.MaxValue, ErrorMessage = "RM Weight must be a non-negative number.")]
         [Precision(18, 2)]
@@ -46,11 +50,11 @@ namespace IQSMART.Shared.Data.Master.Inventory_module
         [ForeignKey(nameof(ScrapEndBit))]
         public RawMaterial? RawMaterial { get; set; }
 
-        public int MachId { get; set; }
+        public int? MachId { get; set; }
         [ForeignKey(nameof(MachId))]
         public Machine? Machine { get; set; }
 
-        public int VendorCode { get; set; }
+        public int? VendorCode { get; set; }
         [ForeignKey(nameof(VendorCode))]
         public Vendor? Vendor { get; set; }
 
@@ -62,6 +66,7 @@ namespace IQSMART.Shared.Data.Master.Inventory_module
 
         public string? Program { get; set; }
 
+        [Required(ErrorMessage = "Please Enter CycleTime")]
         [Range(0, 999999.99, ErrorMessage = "Cycle Time must be a non-negative number.")]
         [Precision(18, 2)]
         public decimal CycleTime { get; set; }
@@ -73,9 +78,11 @@ namespace IQSMART.Shared.Data.Master.Inventory_module
         public bool BOM { get; set; }=false;
         public bool Inspection { get; set; } = false;
         public bool ProcessSkip { get; set; } = false;
-        public int FRCId { get; set; }
-        [ForeignKey(nameof(FRCId))]
-        public Grouping? Grouping { get; set; }
+
+
+        // Local use only (not mapped to DB)
+        [NotMapped]
+        public bool IsEditable { get; set; } = false;
 
     }
 }

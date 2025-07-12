@@ -23,5 +23,9 @@ namespace IQSMART.Shared.Repository.IRepository
         Task<T?> FirstOrDefaultAsync(Expression<Func<T, bool>> predicate);
         Task<IEnumerable<T>> FindAsync(Expression<Func<T, bool>> predicate);
         Task<bool> ExistsByNameAsync(string propertyName, string value, string keyPropertyName = "Id", int? excludeId = null);
+        Task<TResult?> GetPropertyByIdAsync<TResult>(Expression<Func<T, bool>> predicate,Expression<Func<T, TResult>> selector);
+        Task<IEnumerable<TResult>> GetAllProjectedAsync<TResult>(Expression<Func<T, TResult>> selector);
+        Task<IEnumerable<TResult>> FindAllProjectedAsync<TResult>(Expression<Func<T, bool>> predicate,Expression<Func<T, TResult>> selector);
+
     }
 }

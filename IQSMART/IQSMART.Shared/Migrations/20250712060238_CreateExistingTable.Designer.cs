@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace IQSMART.Shared.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20250704111621_CreateCompMaster")]
-    partial class CreateCompMaster
+    [Migration("20250712060238_CreateExistingTable")]
+    partial class CreateExistingTable
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -128,6 +128,113 @@ namespace IQSMART.Shared.Migrations
                     b.HasKey("ExpenseCode");
 
                     b.ToTable("Expense");
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.Master.Accounts_Module.Banks", b =>
+                {
+                    b.Property<int>("BankId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("BankId"));
+
+                    b.Property<string>("AccountNo")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("BankAddress")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("BankName")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<decimal>("BankOPBal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("BankState")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("BranchName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("CreditLimit")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("IFSCCode")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<bool>("IsDebit")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("BankId");
+
+                    b.ToTable("Bank");
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.Master.Accounts_Module.CurrencyToday", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CurrId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CurrValueDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("CurrValueInRs")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CurrId");
+
+                    b.ToTable("CurrencyToday");
                 });
 
             modelBuilder.Entity("IQSMART.Shared.Data.Master.Accounts_Module.Income", b =>
@@ -491,6 +598,28 @@ namespace IQSMART.Shared.Migrations
                             IsHide = false,
                             ScreenCode = 20,
                             UserId = 1
+                        },
+                        new
+                        {
+                            Id = 21,
+                            CanCreate = true,
+                            CanDelete = true,
+                            CanEdit = true,
+                            CanView = true,
+                            IsHide = false,
+                            ScreenCode = 21,
+                            UserId = 1
+                        },
+                        new
+                        {
+                            Id = 22,
+                            CanCreate = true,
+                            CanDelete = true,
+                            CanEdit = true,
+                            CanView = true,
+                            IsHide = false,
+                            ScreenCode = 22,
+                            UserId = 1
                         });
                 });
 
@@ -676,7 +805,7 @@ namespace IQSMART.Shared.Migrations
                     b.Property<bool>("TdsDeductInSales")
                         .HasColumnType("bit");
 
-                    b.Property<string>("VenderCode")
+                    b.Property<string>("VendorCode")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
@@ -1025,6 +1154,14 @@ namespace IQSMART.Shared.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("VendorCode"));
 
+                    b.Property<string>("AnyProdApprvl")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("AnyQualSysFoll")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
                     b.Property<string>("BankAccountNo")
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
@@ -1050,13 +1187,17 @@ namespace IQSMART.Shared.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
-                    b.Property<string>("City")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                    b.Property<string>("CompnyType")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("ContactNo")
                         .HasMaxLength(26)
                         .HasColumnType("nvarchar(26)");
+
+                    b.Property<string>("CouldMeetQuantityReq")
+                        .HasMaxLength(5)
+                        .HasColumnType("nvarchar(5)");
 
                     b.Property<string>("Country")
                         .HasMaxLength(50)
@@ -1080,6 +1221,14 @@ namespace IQSMART.Shared.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("FAIMaintained")
+                        .HasMaxLength(5)
+                        .HasColumnType("nvarchar(5)");
+
+                    b.Property<string>("FODMaintained")
+                        .HasMaxLength(5)
+                        .HasColumnType("nvarchar(5)");
+
                     b.Property<string>("GSTNo")
                         .IsRequired()
                         .HasMaxLength(15)
@@ -1088,11 +1237,31 @@ namespace IQSMART.Shared.Migrations
                     b.Property<bool>("Inactive")
                         .HasColumnType("bit");
 
+                    b.Property<string>("InspectionFacility")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
                     b.Property<bool>("IsitPurch")
                         .HasColumnType("bit");
 
                     b.Property<bool>("IsitSubCon")
                         .HasColumnType("bit");
+
+                    b.Property<string>("Location")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("MajorCust")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("ManintngDocs")
+                        .HasMaxLength(5)
+                        .HasColumnType("nvarchar(5)");
+
+                    b.Property<string>("MfgFacility")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("ModifiedBy")
                         .HasMaxLength(50)
@@ -1101,16 +1270,19 @@ namespace IQSMART.Shared.Migrations
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<decimal>("OpenBal")
-                        .HasPrecision(18, 3)
-                        .HasColumnType("decimal(18,3)");
+                    b.Property<int>("NoofEmployee")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("OpenBal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<DateTime?>("OpenBalDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<decimal>("OpenBalPndg")
-                        .HasPrecision(18, 3)
-                        .HasColumnType("decimal(18,3)");
+                    b.Property<decimal?>("OpenBalPndg")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("PANNo")
                         .HasMaxLength(10)
@@ -1120,6 +1292,14 @@ namespace IQSMART.Shared.Migrations
                         .IsRequired()
                         .HasMaxLength(6)
                         .HasColumnType("nvarchar(6)");
+
+                    b.Property<string>("PreviousYearTurnover")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("ProdMfg")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<bool>("RejectRetrackSCN")
                         .HasColumnType("bit");
@@ -1139,9 +1319,6 @@ namespace IQSMART.Shared.Migrations
                         .HasColumnType("nvarchar(250)");
 
                     b.Property<int>("StateCode")
-                        .HasColumnType("int");
-
-                    b.Property<int>("StateId")
                         .HasColumnType("int");
 
                     b.Property<string>("StateName")
@@ -1184,11 +1361,117 @@ namespace IQSMART.Shared.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("YearOfEstd")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
                     b.HasKey("VendorCode");
 
-                    b.HasIndex("StateId");
+                    b.HasIndex("StateCode");
 
                     b.ToTable("Vendor");
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.Master.General_Module.VendorContact", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Category")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ContactNo")
+                        .HasMaxLength(26)
+                        .HasColumnType("nvarchar(26)");
+
+                    b.Property<string>("ContactPerson")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Designation")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int?>("VendorCode")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VendorCode");
+
+                    b.ToTable("VendorContact");
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.Master.General_Module.VendorInDirect", b =>
+                {
+                    b.Property<int>("AltVendorCode")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AltVendorCode"));
+
+                    b.Property<string>("AltVendorAddr1")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("AltVendorAddr2")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("AltVendorName")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("City")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("ContactNo")
+                        .HasMaxLength(26)
+                        .HasColumnType("nvarchar(26)");
+
+                    b.Property<string>("ContactPerson")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Country")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("GSTNo")
+                        .HasMaxLength(15)
+                        .HasColumnType("nvarchar(15)");
+
+                    b.Property<string>("PANNo")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("PinCode")
+                        .HasMaxLength(6)
+                        .HasColumnType("nvarchar(6)");
+
+                    b.Property<string>("StateName")
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<int?>("VendorCode")
+                        .HasColumnType("int");
+
+                    b.HasKey("AltVendorCode");
+
+                    b.HasIndex("VendorCode");
+
+                    b.ToTable("VendorInDirect");
                 });
 
             modelBuilder.Entity("IQSMART.Shared.Data.Master.Inventory.Category", b =>
@@ -1225,7 +1508,7 @@ namespace IQSMART.Shared.Migrations
 
                     b.HasKey("CategoryCode");
 
-                    b.ToTable("Category", (string)null);
+                    b.ToTable("Category");
 
                     b.HasData(
                         new
@@ -1289,6 +1572,55 @@ namespace IQSMART.Shared.Migrations
                             CategoryCode = 9,
                             CategoryDesc = "Standard items purchased from vendors and used directly in production or assembly.",
                             CategoryName = "BOUGHTOUT ITEMS",
+                            IsSystemDefined = true
+                        },
+                        new
+                        {
+                            CategoryCode = 10,
+                            CategoryDesc = "Fluids used to reduce friction and wear between surfaces in contact.",
+                            CategoryName = "OIL AND LUBRICANTS",
+                            IsSystemDefined = true
+                        },
+                        new
+                        {
+                            CategoryCode = 11,
+                            CategoryDesc = "Completed products ready for sale or delivery.",
+                            CategoryName = "FINISHED GOODS",
+                            IsSystemDefined = true
+                        },
+                        new
+                        {
+                            CategoryCode = 12,
+                            CategoryDesc = "Replaceable cutting edges or tips used in machining operations.",
+                            CategoryName = "INSERTS",
+                            IsSystemDefined = true
+                        },
+                        new
+                        {
+                            CategoryCode = 13,
+                            CategoryDesc = "Physical assets used in production, such as machinery and equipment.",
+                            CategoryName = "CAPITAL GOODS",
+                            IsSystemDefined = true
+                        },
+                        new
+                        {
+                            CategoryCode = 14,
+                            CategoryDesc = "Mechanical components like screws, bolts, and nuts used to join objects together.",
+                            CategoryName = "FASTENERS",
+                            IsSystemDefined = true
+                        },
+                        new
+                        {
+                            CategoryCode = 15,
+                            CategoryDesc = "Standardized items used commonly across different processes or assemblies.",
+                            CategoryName = "STD ITEM",
+                            IsSystemDefined = true
+                        },
+                        new
+                        {
+                            CategoryCode = 16,
+                            CategoryDesc = "General tools and equipment used in manufacturing or maintenance.",
+                            CategoryName = "HARDWARE",
                             IsSystemDefined = true
                         });
                 });
@@ -1401,7 +1733,6 @@ namespace IQSMART.Shared.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Slno"));
 
                     b.Property<string>("HSNCategory")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("HSNCategoryCode")
@@ -1428,9 +1759,9 @@ namespace IQSMART.Shared.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ItemId"));
 
-                    b.Property<double>("AltRate")
+                    b.Property<decimal>("AltRate")
                         .HasPrecision(18, 3)
-                        .HasColumnType("float(18)");
+                        .HasColumnType("decimal(18,3)");
 
                     b.Property<string>("Barcode")
                         .HasColumnType("nvarchar(max)");
@@ -1442,9 +1773,9 @@ namespace IQSMART.Shared.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<double>("CGST")
+                    b.Property<decimal>("CGST")
                         .HasPrecision(5, 3)
-                        .HasColumnType("float(5)");
+                        .HasColumnType("decimal(5,3)");
 
                     b.Property<int>("CategoryCode")
                         .HasColumnType("int");
@@ -1458,9 +1789,9 @@ namespace IQSMART.Shared.Migrations
                     b.Property<DateTime?>("CreatedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<double>("Density")
+                    b.Property<decimal>("Density")
                         .HasPrecision(18, 3)
-                        .HasColumnType("float(18)");
+                        .HasColumnType("decimal(18,3)");
 
                     b.Property<string>("DrawingNo")
                         .HasMaxLength(50)
@@ -1470,23 +1801,23 @@ namespace IQSMART.Shared.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<double>("Height")
+                    b.Property<decimal>("Height")
                         .HasPrecision(18, 3)
-                        .HasColumnType("float(18)");
+                        .HasColumnType("decimal(18,3)");
 
                     b.Property<bool>("Hide")
                         .HasColumnType("bit");
 
-                    b.Property<double>("IGST")
+                    b.Property<decimal>("IGST")
                         .HasPrecision(5, 3)
-                        .HasColumnType("float(5)");
+                        .HasColumnType("decimal(5,3)");
 
                     b.Property<string>("ImagePath")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<double>("InnerDia")
+                    b.Property<decimal>("InnerDia")
                         .HasPrecision(18, 3)
-                        .HasColumnType("float(18)");
+                        .HasColumnType("decimal(18,3)");
 
                     b.Property<string>("IsServcL")
                         .HasColumnType("nvarchar(max)");
@@ -1504,13 +1835,13 @@ namespace IQSMART.Shared.Migrations
                         .HasMaxLength(250)
                         .HasColumnType("nvarchar(250)");
 
-                    b.Property<double>("Length")
+                    b.Property<decimal>("Length")
                         .HasPrecision(18, 3)
-                        .HasColumnType("float(18)");
+                        .HasColumnType("decimal(18,3)");
 
-                    b.Property<double?>("MOL")
+                    b.Property<decimal?>("MOL")
                         .HasPrecision(18, 3)
-                        .HasColumnType("float(18)");
+                        .HasColumnType("decimal(18,3)");
 
                     b.Property<string>("Make")
                         .HasColumnType("nvarchar(max)");
@@ -1525,12 +1856,13 @@ namespace IQSMART.Shared.Migrations
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<double>("OuterDia")
+                    b.Property<decimal>("OuterDia")
                         .HasPrecision(18, 3)
-                        .HasColumnType("float(18)");
+                        .HasColumnType("decimal(18,3)");
 
-                    b.Property<double>("PartWeight")
-                        .HasColumnType("float");
+                    b.Property<decimal>("PartWeight")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
 
                     b.Property<string>("PurchaseUnit")
                         .HasColumnType("nvarchar(max)");
@@ -1538,16 +1870,16 @@ namespace IQSMART.Shared.Migrations
                     b.Property<string>("QRCode")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<double?>("ROL")
+                    b.Property<decimal?>("ROL")
                         .HasPrecision(18, 3)
-                        .HasColumnType("float(18)");
+                        .HasColumnType("decimal(18,3)");
 
                     b.Property<string>("RackNo")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<double>("Rate")
+                    b.Property<decimal>("Rate")
                         .HasPrecision(18, 3)
-                        .HasColumnType("float(18)");
+                        .HasColumnType("decimal(18,3)");
 
                     b.Property<string>("Remarks")
                         .HasColumnType("nvarchar(max)");
@@ -1565,9 +1897,9 @@ namespace IQSMART.Shared.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<double>("SGST")
+                    b.Property<decimal>("SGST")
                         .HasPrecision(5, 3)
-                        .HasColumnType("float(5)");
+                        .HasColumnType("decimal(5,3)");
 
                     b.Property<string>("Shape")
                         .HasColumnType("nvarchar(max)");
@@ -1576,25 +1908,25 @@ namespace IQSMART.Shared.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
-                    b.Property<double>("Thickness")
+                    b.Property<decimal>("Thickness")
                         .HasPrecision(18, 3)
-                        .HasColumnType("float(18)");
+                        .HasColumnType("decimal(18,3)");
 
-                    b.Property<double?>("UnitConvert")
+                    b.Property<decimal?>("UnitConvert")
                         .HasPrecision(18, 4)
-                        .HasColumnType("float(18)");
+                        .HasColumnType("decimal(18,4)");
 
-                    b.Property<double>("WallThickness")
+                    b.Property<decimal>("WallThickness")
                         .HasPrecision(18, 3)
-                        .HasColumnType("float(18)");
+                        .HasColumnType("decimal(18,3)");
 
-                    b.Property<double>("Weight")
+                    b.Property<decimal>("Weight")
                         .HasPrecision(18, 3)
-                        .HasColumnType("float(18)");
+                        .HasColumnType("decimal(18,3)");
 
-                    b.Property<double>("Width")
+                    b.Property<decimal>("Width")
                         .HasPrecision(18, 3)
-                        .HasColumnType("float(18)");
+                        .HasColumnType("decimal(18,3)");
 
                     b.Property<int?>("leadTime")
                         .HasColumnType("int");
@@ -1624,6 +1956,9 @@ namespace IQSMART.Shared.Migrations
                     b.Property<string>("Description")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("HSNCode")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("ItemId")
                         .HasColumnType("int");
@@ -1753,9 +2088,9 @@ namespace IQSMART.Shared.Migrations
                     b.Property<DateTime?>("CreatedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<double>("Density")
+                    b.Property<decimal>("Density")
                         .HasPrecision(18, 3)
-                        .HasColumnType("float(18)");
+                        .HasColumnType("decimal(18,3)");
 
                     b.Property<string>("Grade")
                         .IsRequired()
@@ -2272,6 +2607,10 @@ namespace IQSMART.Shared.Migrations
                     b.Property<string>("Remarks")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<decimal>("ReqQty")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
                     b.Property<int>("SlNo")
                         .HasColumnType("int");
 
@@ -2308,7 +2647,7 @@ namespace IQSMART.Shared.Migrations
                     b.Property<int?>("ItemId")
                         .HasColumnType("int");
 
-                    b.Property<bool?>("LabWORM")
+                    b.Property<bool>("LabWORM")
                         .HasColumnType("bit");
 
                     b.Property<string>("OtherDet")
@@ -2317,13 +2656,133 @@ namespace IQSMART.Shared.Migrations
                     b.Property<int>("RMId")
                         .HasColumnType("int");
 
-                    b.Property<double>("Weight")
+                    b.Property<decimal>("Weight")
                         .HasPrecision(18, 3)
-                        .HasColumnType("float(18)");
+                        .HasColumnType("decimal(18,3)");
 
                     b.HasKey("CompId");
 
+                    b.HasIndex("ItemId");
+
                     b.ToTable("CompMaster");
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.Master.Inventory_module.ItemSub", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ClassId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CustomerId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ItemId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Rate")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("VendorId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerId");
+
+                    b.HasIndex("VendorId");
+
+                    b.ToTable("ItemSub");
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.Master.Inventory_module.ProcessFlowChart", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("BOM")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("CompId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("CompWt")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("CycleTime")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<bool>("Inspection")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("ItemId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MachId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ProcId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("ProcessSkip")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Program")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("Rate")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Remarks")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("RmWt")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("ScrapEndBit")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("ScrapWt")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("SettingTime")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("SlNo")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("VendorCode")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompId");
+
+                    b.HasIndex("ItemId");
+
+                    b.HasIndex("MachId");
+
+                    b.HasIndex("ProcId");
+
+                    b.HasIndex("ScrapEndBit");
+
+                    b.HasIndex("VendorCode");
+
+                    b.ToTable("ProcessFlowChart");
                 });
 
             modelBuilder.Entity("IQSMART.Shared.Data.Master.MasterScreeenManagement.ScreenManagement", b =>
@@ -2506,6 +2965,18 @@ namespace IQSMART.Shared.Migrations
                             Id = 20,
                             ScreenCode = 20,
                             ScreenName = "Income"
+                        },
+                        new
+                        {
+                            Id = 21,
+                            ScreenCode = 21,
+                            ScreenName = "CurrencyToday"
+                        },
+                        new
+                        {
+                            Id = 22,
+                            ScreenCode = 22,
+                            ScreenName = "Bank"
                         });
                 });
 
@@ -2529,6 +3000,17 @@ namespace IQSMART.Shared.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("UserPreferences");
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.Master.Accounts_Module.CurrencyToday", b =>
+                {
+                    b.HasOne("IQSMART.Shared.Data.Master.Accounts.Currency", "Currency")
+                        .WithMany("CurrencyRates")
+                        .HasForeignKey("CurrId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Currency");
                 });
 
             modelBuilder.Entity("IQSMART.Shared.Data.Master.Admin.UserRight", b =>
@@ -2595,11 +3077,29 @@ namespace IQSMART.Shared.Migrations
                 {
                     b.HasOne("IQSMART.Shared.Data.Master.General.State", "State")
                         .WithMany()
-                        .HasForeignKey("StateId")
+                        .HasForeignKey("StateCode")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("State");
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.Master.General_Module.VendorContact", b =>
+                {
+                    b.HasOne("IQSMART.Shared.Data.Master.General.Vendor", "Vendor")
+                        .WithMany()
+                        .HasForeignKey("VendorCode");
+
+                    b.Navigation("Vendor");
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.Master.General_Module.VendorInDirect", b =>
+                {
+                    b.HasOne("IQSMART.Shared.Data.Master.General.Vendor", "Vendor")
+                        .WithMany()
+                        .HasForeignKey("VendorCode");
+
+                    b.Navigation("Vendor");
                 });
 
             modelBuilder.Entity("IQSMART.Shared.Data.Master.Inventory.GroupingSub", b =>
@@ -2695,9 +3195,93 @@ namespace IQSMART.Shared.Migrations
                     b.Navigation("Process");
                 });
 
+            modelBuilder.Entity("IQSMART.Shared.Data.Master.Inventory_module.CompMaster", b =>
+                {
+                    b.HasOne("IQSMART.Shared.Data.Master.Inventory.Item", "Item")
+                        .WithMany()
+                        .HasForeignKey("ItemId");
+
+                    b.Navigation("Item");
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.Master.Inventory_module.ItemSub", b =>
+                {
+                    b.HasOne("IQSMART.Shared.Data.Master.General.Customer", "Customer")
+                        .WithMany("ItemSubs")
+                        .HasForeignKey("CustomerId");
+
+                    b.HasOne("IQSMART.Shared.Data.Master.General.Vendor", "Vendor")
+                        .WithMany("ItemSubs")
+                        .HasForeignKey("VendorId");
+
+                    b.Navigation("Customer");
+
+                    b.Navigation("Vendor");
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.Master.Inventory_module.ProcessFlowChart", b =>
+                {
+                    b.HasOne("IQSMART.Shared.Data.Master.Inventory_module.CompMaster", "CompMaster")
+                        .WithMany()
+                        .HasForeignKey("CompId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("IQSMART.Shared.Data.Master.Inventory.Item", "Item")
+                        .WithMany()
+                        .HasForeignKey("ItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("IQSMART.Shared.Data.Master.Inventory.Machine", "Machine")
+                        .WithMany()
+                        .HasForeignKey("MachId");
+
+                    b.HasOne("IQSMART.Shared.Data.Master.Inventory.Process", "Process")
+                        .WithMany()
+                        .HasForeignKey("ProcId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("IQSMART.Shared.Data.Master.Inventory.RawMaterial", "RawMaterial")
+                        .WithMany()
+                        .HasForeignKey("ScrapEndBit");
+
+                    b.HasOne("IQSMART.Shared.Data.Master.General.Vendor", "Vendor")
+                        .WithMany()
+                        .HasForeignKey("VendorCode");
+
+                    b.Navigation("CompMaster");
+
+                    b.Navigation("Item");
+
+                    b.Navigation("Machine");
+
+                    b.Navigation("Process");
+
+                    b.Navigation("RawMaterial");
+
+                    b.Navigation("Vendor");
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.Master.Accounts.Currency", b =>
+                {
+                    b.Navigation("CurrencyRates");
+                });
+
             modelBuilder.Entity("IQSMART.Shared.Data.Master.Admin.User", b =>
                 {
                     b.Navigation("UserRights");
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.Master.General.Customer", b =>
+                {
+                    b.Navigation("ItemSubs");
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.Master.General.Vendor", b =>
+                {
+                    b.Navigation("ItemSubs");
                 });
 
             modelBuilder.Entity("IQSMART.Shared.Data.Master.Inventory.Category", b =>

@@ -13,6 +13,43 @@
 @inject NavigationManager _navigationManager
 @inject IJSRuntime _JS
 
+
+<BsModal OnModalConfirmation="@HandleModalConfirmation"
+         ButtonBootstrapStyle="@btnColour"
+         ButtonText="@buttontext"
+         Title=@ModalTitle>
+</BsModal>
+
+
+<style>
+    table thead th {
+        position: sticky;
+        top: 0;
+        background-color: seagreen !important;
+        color: white !important;
+        font-size: 14px;
+        z-index: 2;
+    }
+
+    table td{
+        font-size:12px;
+    }
+
+    table th:last-child,
+    table td:last-child {
+        position: sticky;
+        right: 0;
+        background-color: #fff;
+        z-index: 1;
+    }
+
+    table thead th:last-child {
+        z-index: 3;
+    }
+</style>
+
+
+
 @if (isProcessing)
 {
     <div class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-white z-3">
@@ -34,8 +71,7 @@ else
                 </div>
 
                 <div class="card-body">
-@*                     <EditForm Model="Items" OnValidSubmit="UpsertItem"> *@
-                    <EditForm Model="Items">
+                    <EditForm Model="Items" OnValidSubmit="UpsertItem">
                         <DataAnnotationsValidator />
                         <ValidationSummary />
 
@@ -710,248 +746,522 @@ else
                                 }
                                 else if (activeTab == "moreDetails")
                                 {
-                                    <div class="container my-4">
-                                        <div class="card shadow border-0">
-                                            <div class="bg-secondary text-center py-2 card-header">
-                                                <h5 class="text-white">More Details</h5>
-                                            </div>
-                                            <div class="card-body">
-                                                <div class="row g-3">
-                                                    <!-- Raw Material Dropdown -->
-                                                    <div class="col-12 col-md-3">
-                                                        <div class="form-floating">
-                                                            <InputSelect @bind-Value="compMaster.RMId" class="form-select" id="RawMaterial">
-                                                                <option value="">--Select Raw Material--</option>
-                                                                @foreach (var rm in _rawMaterial)
-                                                                {
-                                                                    <option value="@rm.RMId">@rm.Materials</option>
-                                                                }
-                                                            </InputSelect>
-                                                            <label for="RawMaterial">Raw Material</label>
-                                                            <ValidationMessage For="@(() => compMaster.RMId)" />
-                                                        </div>
-                                                    </div>
 
-                                                    <!-- Lab Work RM Checkbox -->
-                                                    <div class="col-12 col-md-3">
-                                                        <div class="border rounded p-3 d-flex align-items-center h-100">
-                                                            <div class="form-check form-switch">
-                                                                <InputCheckbox @bind-Value="compMaster.LabWORM" class="form-check-input" id="LabWORM" />
-                                                                <label class="form-check-label ms-2" for="LabWORM">Lab RM</label>
-                                                            </div>
-                                                        </div>
-                                                    </div>
+                                        <div class="container my-4">
+                                            <div class="card shadow border-0">
+                                                <div class="bg-secondary text-center py-2 card-header">
+                                                    <h5 class="text-white">More Details</h5>
+                                                </div>
+                                                <div class="card-body">
+                                                    <div class="row g-3">
 
-                                                    <!-- RM Weight Input -->
-                                                    <div class="col-12 col-md-3">
-                                                        <div class="input-group">
-                                                            <div class="form-floating flex-grow-1">
-                                                                <InputNumber @bind-Value="compMaster.Weight" class="form-control" id="Weight" placeholder="Weight" />
-                                                                <label for="Weight">RM Weight</label>
-                                                            </div>
-                                                            <span class="input-group-text">mm</span>
-                                                        </div>
-                                                        <ValidationMessage For="@(() => compMaster.Weight)" />
-                                                    </div>
-
-                                                    <!-- Grouping Checkbox -->
-                                                    <div class="col-12 col-md-3">
-                                                        <div class="border rounded p-3 d-flex align-items-center h-100">
-                                                            <div class="form-check form-switch">
-                                                                <InputCheckbox class="form-check-input"
-                                                                               id="Grouping"
-                                                                               Value="isGroupingEnabled"
-                                                                               ValueChanged="OnGroupingChanged"
-                                                                               ValueExpression="() => isGroupingEnabled" />
-                                                                <label class="form-check-label ms-2" for="Grouping">Grouping</label>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-
-                                                    <!-- Other Details TextArea -->
-                                                    <div class="col-12">
-                                                        <div class="form-floating">
-                                                            <InputTextArea @bind-Value="compMaster.OtherDet"
-                                                                           class="form-control"
-                                                                           id="OtherDet"
-                                                                           placeholder="Other Details" />
-                                                            <label for="OtherDet">Other Details</label>
-                                                            <ValidationMessage For="@(() => compMaster.OtherDet)" />
-                                                        </div>
-                                                    </div>
-
-                                                    @if (isGroupingEnabled && Factors.Any())
-                                                    {
-                                                        <!-- Factor Autocomplete -->
-                                                        <div class="col-12 col-md-6">
-                                                            <MudAutocomplete T="Factor"
-                                                                             Label="Select Factor"
-                                                                             Value="selectedFactor"
-                                                                             ValueChanged="OnFactorChanged"
-                                                                             ToStringFunc="f => f?.Factors"
-                                                                             CoerceText="true"
-                                                                             Dense="true"
-                                                                             Variant="Variant.Outlined"
-                                                                             Clearable="true"
-                                                                             ResetValueOnEmptyText="true"
-                                                                             SearchFunc="SearchFactors"
-                                                                             Class="w-100" />
-                                                        </div>
-
-                                                        @if (frcNoList?.Any() == true)
+                                                        @if (compMaster.LabWORM)
                                                         {
-                                                            <!-- FRC No Autocomplete -->
-                                                            <div class="col-12 col-md-6">
-                                                                <MudAutocomplete T="string"
-                                                                                 Label="Select FRC No"
-                                                                                 Value="selectedFrcNo"
-                                                                                 ValueChanged="OnFrcNoChanged"
-                                                                                 SearchFunc="SearchFrcNumbers"
+                                                            <div class="col-12 col-md-3 text-success text-sm-start">
+                                                                <span class="fw-bold">
+                                                                    <i class="bi bi-check-circle me-1"></i> Selected RM:
+                                                                </span> @Items.ItemCode - @Items.ItemName
+                                                            </div>
+                                                        }
+                                                        else
+                                                        {
+                                                            <div class="col-12 col-md-3">
+                                                                <MudAutocomplete T="ItemVM"
+                                                                                 Label="Raw Material"
+                                                                                 Value="selectedRawMaterial"
+                                                                                 ValueChanged="OnCompRawMaterialChanged"
+                                                                                 ToStringFunc="item => item?.ItemCode"
+                                                                                 SearchFunc="SearchCompRawMaterials"
+                                                                                 CoerceText="true"
                                                                                  Dense="true"
                                                                                  Variant="Variant.Outlined"
                                                                                  Clearable="true"
                                                                                  ResetValueOnEmptyText="true"
                                                                                  Class="w-100" />
+                                                                <ValidationMessage For="@(() => compMaster.RMId)" />
                                                             </div>
                                                         }
-                                                    }
-                                                </div>
 
 
+                                                        <div class="col-12 col-md-3">
+                                                            <div class="border rounded p-3 d-flex align-items-center h-100">
+                                                                <div class="form-check form-switch">
+                                                                    <input type="checkbox"
+                                                                           id="LabWORM"
+                                                                           class="form-check-input"
+                                                                           checked="@compMaster.LabWORM"
+                                                                           @onchange="OnLabWORMChanged" />
 
 
-                                               @*  <div class="table-responsive">
-                                                    <table class="table table-bordered table-sm align-middle text-center" style="table-layout: fixed; width: 100%;">
-                                                        <thead class="table-light">
-                                                            <tr>
-                                                                <th style="width: 160px;">Customer</th>
-                                                                <th style="width: 160px;">Product Name</th>
-                                                                <th style="width: 160px;">Description</th>
-                                                                <th style="width: 160px;">HSN Code</th>
-                                                                <th style="width: 80px;">Actions</th>
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody>
-                                                            @foreach (var assign in itemProductAssign)
+                                                                    <label class="form-check-label ms-2" for="LabWORM">Lab RM</label>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="col-12 col-md-3">
+                                                            <div class="input-group">
+                                                                <div class="form-floating flex-grow-1">
+                                                                    <InputNumber @bind-Value="compMaster.Weight" class="form-control" id="Weight" placeholder="Weight" />
+                                                                    <label for="Weight">RM Weight</label>
+                                                                </div>
+                                                                <span class="input-group-text">@selectedUnit</span>
+                                                            </div>
+                                                            <ValidationMessage For="@(() => compMaster.Weight)" />
+                                                        </div>
+
+                                                        <div class="col-12 col-md-3">
+                                                            <div class="border rounded p-3 d-flex align-items-center h-100">
+                                                                <div class="form-check form-switch">
+                                                                    <InputCheckbox class="form-check-input"
+                                                                                   id="Grouping"
+                                                                                   Value="isGroupingEnabled"
+                                                                                   ValueChanged="OnGroupingChanged"
+                                                                                   ValueExpression="() => isGroupingEnabled" />
+                                                                    <label class="form-check-label ms-2" for="Grouping">Grouping</label>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="col-12 col-md-6">
+                                                            <div class="form-floating">
+                                                                <InputTextArea @bind-Value="compMaster.OtherDet"
+                                                                               class="form-control"
+                                                                               id="OtherDet"
+                                                                               placeholder="Other Details" />
+                                                                <label for="OtherDet">Other Details</label>
+                                                                <ValidationMessage For="@(() => compMaster.OtherDet)" />
+                                                            </div>
+                                                        </div>
+
+                                                        @if (isGroupingEnabled && Factors.Any())
+                                                        {
+                                                            <div class="col-12 col-md-6">
+                                                                <MudAutocomplete T="Factor"
+                                                                                 Label="Select Factor"
+                                                                                 Value="selectedFactor"
+                                                                                 ValueChanged="OnFactorChanged"
+                                                                                 ToStringFunc="f => f?.Factors"
+                                                                                 CoerceText="true"
+                                                                                 Dense="true"
+                                                                                 Variant="Variant.Outlined"
+                                                                                 Clearable="true"
+                                                                                 ResetValueOnEmptyText="true"
+                                                                                 SearchFunc="SearchFactors"
+                                                                                 Class="w-100" />
+                                                            </div>
+
+                                                            @if (frcNoList?.Any() == true)
                                                             {
-                                                                <tr>
-                                                                    <td>
-                                                                        @if (assign.IsEditable)
-                                                                        {
-                                                                            <InputSelect class="form-control form-control-sm" @bind-Value="assign.CustId">
-                                                                                <option value="">-- Select Customer --</option>
-                                                                                @foreach (var cust in _customers)
+                                                                <div class="col-12 col-md-6">
+                                                                    <MudAutocomplete T="string"
+                                                                                     Label="Select FRC No"
+                                                                                     Value="selectedFrcNo"
+                                                                                     ValueChanged="OnFrcNoChanged"
+                                                                                     SearchFunc="SearchFrcNumbers"
+                                                                                     Dense="true"
+                                                                                     Variant="Variant.Outlined"
+                                                                                     Clearable="true"
+                                                                                     ResetValueOnEmptyText="true"
+                                                                                     Class="w-100" />
+                                                                </div>
+                                                            }
+                                                        }
+                                                    </div>
+
+
+                                                    <div class="my-4">
+                                                        <div class="table-responsive">
+                                                            <table class="table table-bordered table-sm align-middle text-center" style="table-layout: fixed; width: 100%;">
+                                                                <thead>
+                                                                    <tr>
+                                                                        <th style="width: 80px;">Sl No.</th>
+                                                                        <th style="width: 200px;">Process</th>
+                                                                        <th style="width: 130px;">RM Weight</th>
+                                                                        <th style="width: 130px;">Comp. Weight</th>
+                                                                        <th style="width: 130px;">Scrap Weight</th>
+                                                                        <th style="width: 170px;">Scrap/EndBit</th>
+                                                                        <th style="width: 170px;">Machine</th>
+                                                                        <th style="width: 190px;">Vendor</th>
+                                                                        <th style="width: 190px;">Rate</th>
+                                                                        <th style="width: 130px;">Program No.</th>
+                                                                        <th style="width: 110px;">Cycle Time</th>
+                                                                        <th style="width: 110px;">Setting Time</th>
+                                                                        <th style="width: 80px;">BOM</th>
+                                                                        <th style="width: 120px;">Inspection</th>
+                                                                        <th style="width: 120px;">ProcessSkip</th>
+                                                                        <th style="width: 300px;">Remarks</th>
+                                                                        <th style="width: 80px;">Actions</th>
+                                                                    </tr>
+                                                                </thead>
+
+                                                                <tbody>
+                                                                    @foreach (var processFlow in ProcessFlowCharts)
+                                                                    {
+                                                                        <tr>
+                                                                            @* slno *@
+                                                                            <td>
+                                                                                <span>@processFlow.SlNo</span>
+                                                                            </td>
+                                                                            @* process *@
+                                                                            <td>
+                                                                                @if (processFlow.IsEditable)
                                                                                 {
-                                                                                    var isAlreadySelected = itemProductAssign.Any(x => x.CustId == cust.CustId && x != assign);
-                                                                                    <option value="@cust.CustId" disabled="@isAlreadySelected">@cust.CustName</option>
+                                                                                    <select class="form-control form-control-sm"
+                                                                                            value="@processFlow.ProcId"
+                                                                                            @onchange="e => OnProcessChanged(e, processFlow)">
+                                                                                            <option value="0">-- Select Process --</option>
+                                                                                            @foreach (var process in _process)
+                                                                                            {
+                                                                                                bool isAlreadySelected = ProcessFlowCharts.Any(x => x.ProcId == process.ProcessId && x != processFlow);
+                                                                                                <option value="@process.ProcessId" disabled="@isAlreadySelected">@process.ProcessName</option>
+                                                                                            }
+                                                                                        </select>
+                                                                                        <ValidationMessage For="@(() => processFlow.ProcId)" />
+
                                                                                 }
-                                                                            </InputSelect>
-                                                                            <ValidationMessage For="@(() => assign.CustId)" />
-                                                                        }
-                                                                        else
-                                                                        {
-                                                                            <span>@_customers.FirstOrDefault(c => c.CustId == assign.CustId)?.CustName</span>
-                                                                        }
-                                                                    </td>
-                                                                    <td>
-                                                                        @if (assign.IsEditable)
-                                                                        {
-                                                                            <InputText class="form-control form-control-sm" @bind-Value="assign.ProuctName" />
-                                                                            <ValidationMessage For="@(() => assign.ProuctName)" />
-                                                                        }
-                                                                        else
-                                                                        {
-                                                                            <span>@assign.ProuctName</span>
-                                                                        }
-                                                                    </td>
+                                                                                else
+                                                                                {
+                                                                                    <span>
+                                                                                        @_process.FirstOrDefault(p => p.ProcessId == processFlow.ProcId)?.ProcessName
+                                                                                    </span>
+                                                                                }
+                                                                            </td>
 
-                                                                    <td>
-                                                                        @if (assign.IsEditable)
-                                                                        {
-                                                                            <InputText class="form-control form-control-sm" @bind-Value="assign.Description" />
-                                                                            <ValidationMessage For="@(() => assign.Description)" />
-                                                                        }
-                                                                        else
-                                                                        {
-                                                                            <span>@assign.Description</span>
-                                                                        }
-                                                                    </td>
+                                                                            @* RmWt *@
+                                                                            <td>
+                                                                                @if (processFlow.IsEditable)
+                                                                                {
+                                                                                    <InputNumber class="form-control form-control-sm" @bind-Value="processFlow.RmWt" />
+                                                                                    <ValidationMessage For="@(() => processFlow.RmWt)" />
+                                                                                }
+                                                                                else
+                                                                                {
+                                                                                    <span>@processFlow.RmWt</span>
+                                                                                }
+                                                                            </td>
+                                                                            @* CompWt *@
+                                                                            <td>
+                                                                                @if (processFlow.IsEditable)
+                                                                                {
+                                                                                    <InputNumber class="form-control form-control-sm" @bind-Value="processFlow.CompWt" />
+                                                                                    <ValidationMessage For="@(() => processFlow.CompWt)" />
+                                                                                }
+                                                                                else
+                                                                                {
+                                                                                    <span>@processFlow.CompWt</span>
+                                                                                }
+                                                                            </td>
+                                                                            @* ScrapWt *@
+                                                                            <td>
+                                                                                @if (processFlow.IsEditable)
+                                                                                {
+                                                                                    <InputNumber class="form-control form-control-sm" @bind-Value="processFlow.ScrapWt" />
+                                                                                    <ValidationMessage For="@(() => processFlow.ScrapWt)" />
+                                                                                }
+                                                                                else
+                                                                                {
+                                                                                    <span>@processFlow.ScrapWt</span>
+                                                                                }
+                                                                            </td>
+                                                                            @* Scrap/EndBit *@
+                                                                            <td>
+                                                                                @if (processFlow.IsEditable)
+                                                                                {
+                                                                                    <InputSelect class="form-control form-control-sm" @bind-Value="processFlow.ScrapEndBit">
+                                                                                        <option value="">-- Select Scrap/EndBit --</option>
+                                                                                        @foreach (var rm in _rawMaterial)
+                                                                                        {
+                                                                                            var isAlreadySelected = _rawMaterial.Any(x => x.RMId == rm.RMId && x != rm);
+                                                                                            <option value="@rm.RMId" disabled="@isAlreadySelected">@rm.Materials</option>
+                                                                                        }
+                                                                                    </InputSelect>
+                                                                                    <ValidationMessage For="@(() => processFlow.ScrapEndBit)" />
+                                                                                }
+                                                                                else
+                                                                                {
+                                                                                    <span>@_rawMaterial.FirstOrDefault(r => r.RMId == processFlow.ScrapEndBit)?.Materials</span>
+                                                                                }
+                                                                            </td>
+                                                                            @* Machine *@
+                                                                            <td>
+                                                                                @if (processFlow.IsEditable)
+                                                                                {
+                                                                                    <select class="form-control form-control-sm"
+                                                                                            value="@processFlow.MachId"
+                                                                                            @onchange="e => OnMachineChanged(e, processFlow)">
+                                                                                        <option value="">-- Select Machine --</option>
+                                                                                        @foreach (var machine in Machines)
+                                                                                        {
+                                                                                            var isAlreadySelected = ProcessFlowCharts.Any(x => x.MachId == machine.MachineId && x != processFlow);
+                                                                                            <option value="@machine.MachineId" disabled="@isAlreadySelected">@machine.MachineName</option>
+                                                                                        }
+                                                                                    </select>
+                                                                                }
+                                                                                else
+                                                                                {
+                                                                                    <span>@Machines.FirstOrDefault(m => m.MachineId == processFlow.MachId)?.MachineName</span>
+                                                                                }
+                                                                            </td>
+                                                                            @* Vendor *@
+                                                                            <td>
+                                                                                @if (processFlow.IsEditable)
+                                                                                {
+                                                                                    <select class="form-control form-control-sm"
+                                                                                            value="@processFlow.VendorCode"
+                                                                                            @onchange="e => OnVendorChanged(e, processFlow)">
+                                                                                        <option value="">-- Select Vendor --</option>
+                                                                                        @foreach (var vendor in _vendors)
+                                                                                        {
+                                                                                            var isAlreadySelected = ProcessFlowCharts.Any(x => x.VendorCode == vendor.VendorCode && x != processFlow);
+                                                                                            <option value="@vendor.VendorCode" disabled="@isAlreadySelected">@vendor.VendorName</option>
+                                                                                        }
+                                                                                    </select>
+                                                                                }
+                                                                                else
+                                                                                {
+                                                                                    <span>@_vendors.FirstOrDefault(v => v.VendorCode == processFlow.VendorCode)?.VendorName</span>
+                                                                                }
+                                                                            </td>
+                                                                            @* Rate *@
+                                                                            <td>
+                                                                                @if (processFlow.IsEditable)
+                                                                                {
+                                                                                    <InputNumber class="form-control form-control-sm" @bind-Value="processFlow.Rate" />
+                                                                                    <ValidationMessage For="@(() => processFlow.Rate)" />
+                                                                                }
+                                                                                else
+                                                                                {
+                                                                                    <span>@processFlow.Rate</span>
+                                                                                }
+                                                                            </td>
+                                                                            @* Program No *@
+                                                                            <td>
+                                                                                @if (processFlow.IsEditable)
+                                                                                {
+                                                                                    <InputText class="form-control form-control-sm" @bind-Value="processFlow.Program" />
+                                                                                    <ValidationMessage For="@(() => processFlow.Program)" />
+                                                                                }
+                                                                                else
+                                                                                {
+                                                                                    <span>@processFlow.Program</span>
+                                                                                }
+                                                                            </td>
+                                                                            @* Cycel Time *@
+                                                                            <td>
+                                                                                @if (processFlow.IsEditable)
+                                                                                {
+                                                                                    <InputNumber class="form-control form-control-sm" @bind-Value="processFlow.CycleTime" />
+                                                                                    <ValidationMessage For="@(() => processFlow.CycleTime)" />
+                                                                                }
+                                                                                else
+                                                                                {
+                                                                                    <span>@processFlow.CycleTime</span>
+                                                                                }
+                                                                            </td>
+                                                                            @* Setting Time *@
+                                                                            <td>
+                                                                                @if (processFlow.IsEditable)
+                                                                                {
+                                                                                    <InputNumber class="form-control form-control-sm" @bind-Value="processFlow.SettingTime" />
+                                                                                    <ValidationMessage For="@(() => processFlow.SettingTime)" />
+                                                                                }
+                                                                                else
+                                                                                {
+                                                                                    <span>@processFlow.SettingTime</span>
+                                                                                }
+                                                                            </td>
+                                                                            @* BOM *@
+                                                                            <td>
+                                                                                <InputCheckbox class="form-check-input"
+                                                                                               @bind-Value="processFlow.BOM"
+                                                                                               disabled="@(!processFlow.IsEditable)" />
+                                                                                @if (processFlow.IsEditable)
+                                                                                {
+                                                                                    <ValidationMessage For="@(() => processFlow.BOM)" />
+                                                                                }
+                                                                            </td>
+                                                                            @* Inspection *@
+                                                                            <td>
+                                                                                <InputCheckbox class="form-check-input"
+                                                                                               @bind-Value="processFlow.Inspection"
+                                                                                               disabled="@(!processFlow.IsEditable)" />
+                                                                                @if (processFlow.IsEditable)
+                                                                                {
+                                                                                    <ValidationMessage For="@(() => processFlow.Inspection)" />
+                                                                                }
+                                                                            </td>
+                                                                            @* Process Skip *@
+                                                                            <td>
+                                                                                <InputCheckbox class="form-check-input"
+                                                                                               @bind-Value="processFlow.ProcessSkip"
+                                                                                               disabled="@(!processFlow.IsEditable)" />
+                                                                                @if (processFlow.IsEditable)
+                                                                                {
+                                                                                    <ValidationMessage For="@(() => processFlow.ProcessSkip)" />
+                                                                                }
+                                                                            </td>
+                                                                            @* Remarks *@
+                                                                            <td>
+                                                                                @if (processFlow.IsEditable)
+                                                                                {
+                                                                                    <InputText class="form-control form-control-sm" @bind-Value="processFlow.Remarks" />
+                                                                                    <ValidationMessage For="@(() => processFlow.Remarks)" />
+                                                                                }
+                                                                                else
+                                                                                {
+                                                                                    <span>@processFlow.Remarks</span>
+                                                                                }
+                                                                            </td>
 
-                                                                    <td>
-                                                                        @if (assign.IsEditable)
-                                                                        {
-                                                                            <MudAutocomplete T="string"
-                                                                                             @bind-Value="assign.HSNCode"
-                                                                                             Dense="true"
-                                                                                             Placeholder="Select HSN Code"
-                                                                                             Variant="Variant.Text"
-                                                                                             SearchFunc="SearchHsnCodes"
-                                                                                             ToStringFunc="@(x => x)"
-                                                                                             Class="w-100"
-                                                                                             Clearable="true"
-                                                                                             DisableUnderLine="true" />
-                                                                            <ValidationMessage For="@(() => assign.HSNCode)" />
-                                                                        }
-                                                                        else
-                                                                        {
-                                                                            <span>@assign.HSNCode</span>
-                                                                        }
-                                                                    </td>
-
-                                                                    <td>
-                                                                        @if (assign.IsEditable)
-                                                                        {
-                                                                            <button type="button" class="btn btn-sm btn-success me-1" @onclick="() => ValidateAndSaveRow(assign)">
-                                                                                <i class="bi bi-check-lg"></i>
-                                                                            </button>
-                                                                        }
-                                                                        else
-                                                                        {
-                                                                            <button type="button" class="btn btn-sm btn-primary me-1" @onclick="() => EditRow(assign)">
-                                                                                <i class="bi bi-pencil-square"></i>
-                                                                            </button>
-                                                                        }
-                                                                        <button type="button" class="btn btn-sm btn-danger" @onclick="() => DeleteRow(assign)">
-                                                                            <i class="bi bi-trash"></i>
-                                                                        </button>
-                                                                    </td>
-                                                                </tr>
-                                                            }
-                                                        </tbody>
-                                                    </table>
-                                                </div>
-
-                                                <div class="col-md-6 text-end text-muted fst-italic small text-black">
-                                                    Total Rows: @itemProductAssign.Count
-                                                </div>
-
-                                                <div class="row mt-4 align-items-center">
-                                                    <div class="col-md-3 mb-2">
-                                                        <button type="button" class="btn btn-outline-dark w-100 d-flex align-items-center justify-content-center" @onclick="AssignProduct">
-                                                            <i class="bi bi-plus-circle me-2"></i> Add Row
-                                                        </button>
+                                                                            <td>
+                                                                                @if (processFlow.IsEditable)
+                                                                                {
+                                                                                    <button type="button" class="btn btn-sm btn-outline-success me-1" @onclick="() => ValidateAndSaveRow(processFlow)">
+                                                                                        <i class="bi bi-check-lg"></i>
+                                                                                    </button>
+                                                                                }
+                                                                                else
+                                                                                {
+                                                                                    <button type="button" class="btn btn-sm btn-outline-info me-1" @onclick="() => EditRow(processFlow)">
+                                                                                        <i class="bi bi-pencil-square"></i>
+                                                                                    </button>
+                                                                                }
+                                                                                <button type="button" class="btn btn-sm btn-outline-danger" @onclick="() => DeleteRow(processFlow)">
+                                                                                    <i class="bi bi-trash"></i>
+                                                                                </button>
+                                                                            </td>
+                                                                        </tr>
+                                                                    }
+                                                                </tbody>
+                                                            </table>
+                                                        </div>
                                                     </div>
 
-                                                    <div class="col-md-3 mb-2">
-                                                        <button type="button" class="btn btn-outline-success w-100 d-flex align-items-center justify-content-center"
-                                                                @onclick="AssignProductSave" disabled="@isProcessing">
-                                                            @if (isProcessing)
-                                                            {
-                                                                <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                                                                <span>Saving...</span>
-                                                            }
-                                                            else
-                                                            {
-                                                                <i class="bi bi-save me-2"></i>
-                                                                <span>Save Assign Products</span>
-                                                            }
-                                                        </button>
-                                                    </div>
-                                                </div> *@
+                                                    <!-- ================== Process Flow Header ================== -->
+                                                    <div class="card shadow-sm border-0 mb-3">
+                                                        <div class="card-body py-3">
+                                                            <div class="row align-items-center g-2">
+                                                                <!-- Add Row Button -->
+                                                                <div class="col-12 col-sm-4 col-md-3">
+                                                                    <button type="button"
+                                                                            class="btn btn-sm btn-dark w-100 d-flex align-items-center justify-content-center"
+                                                                            @onclick="ProcessFlowAdd"
+                                                                            disabled="@isProcessing"
+                                                                            title="Add a new row to the process flow">
+                                                                        <i class="bi bi-plus-circle me-2"></i>
+                                                                        <span>Add Row</span>
+                                                                    </button>
+                                                                </div>
 
+                                                                <!-- Total Rows -->
+                                                                <div class="col-12 col-sm-4 col-md-5 text-center text-muted small fst-italic">
+                                                                    <i class="bi bi-table me-1"></i>
+                                                                    Total Rows: <strong>@ProcessFlowCharts.Count</strong>
+                                                                </div>
+
+                                                                <!-- RM + Process Cost Summary -->
+                                                                <div class="col-12 col-sm-4 col-md-4 text-end">
+                                                                    <span class="badge bg-secondary p-2 fs-6">
+                                                                        <i class="bi bi-currency-rupee"></i>
+                                                                        Total Cost:
+                                                                        <strong>@(Math.Round(RMCost + ProcessCost, 2))</strong>
+                                                                    </span>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+
+                                                    <!-- ================== Action Buttons Section ================== -->
+                                                    <div class="card shadow-sm border-0 mb-3">
+                                                        <div class="card-body py-3">
+                                                            <div class="row g-3 align-items-center">
+
+                                                                <!-- Group 1: Main Actions -->
+                                                                <div class="col-6 col-sm-2">
+                                                                    <button type="button"
+                                                                            class="btn btn-sm btn-outline-primary w-100 d-flex align-items-center justify-content-center"
+                                                                            @onclick="MoreSettingsNew"
+                                                                            disabled="@isProcessing"
+                                                                            title="Create new component">
+                                                                        <i class="bi bi-file-earmark-plus me-2"></i>
+                                                                        <span>New</span>
+                                                                    </button>
+                                                                </div>
+
+                                                                <div class="col-6 col-sm-2">
+                                                                    <button type="button"
+                                                                            class="btn btn-sm btn-outline-success w-100 d-flex align-items-center justify-content-center"
+                                                                            @onclick="ProcessFlowSave"
+                                                                            disabled="@isProcessing"
+                                                                            title="Save or update data">
+                                                                        @if (isProcessing)
+                                                                        {
+                                                                            <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                                                                            <span>Saving...</span>
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <i class="bi bi-save me-2"></i>
+                                                                            <span>@((compMaster?.CompId ?? 0) > 0 ? "Update" : "Save")</span>
+                                                                        }
+                                                                    </button>
+                                                                </div>
+
+                                                                <div class="col-6 col-sm-2">
+                                                                    <button type="button"
+                                                                            class="btn btn-sm btn-outline-danger w-100 d-flex align-items-center justify-content-center"
+                                                                            @onclick="ConfirmDelete"
+                                                                            disabled="@isProcessing"
+                                                                            title="Delete current item">
+                                                                        @if (isProcessing)
+                                                                        {
+                                                                            <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                                                                            <span>Deleting...</span>
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <i class="bi bi-trash me-2"></i>
+                                                                            <span>Delete</span>
+                                                                        }
+                                                                    </button>
+                                                                </div>
+
+                                                                <!-- Spacer for Responsive Balance -->
+                                                                <div class="col-12 col-sm"></div>
+
+                                                                <!-- Group 2: Navigation -->
+                                                                <div class="col-6 col-sm-2">
+                                                                    <button type="button"
+                                                                            class="btn btn-sm btn-outline-secondary w-100 d-flex align-items-center justify-content-center"
+                                                                            @onclick="OnPrevious"
+                                                                            disabled="@(!compMasterList.Any() || currentIndex <= 0)"
+                                                                            title="Previous entry">
+                                                                        <i class="bi bi-chevron-left me-2"></i>
+                                                                        <span>Previous</span>
+                                                                    </button>
+                                                                </div>
+
+                                                                <div class="col-6 col-sm-2">
+                                                                    <button type="button"
+                                                                            class="btn btn-sm btn-outline-secondary w-100 d-flex align-items-center justify-content-center"
+                                                                            @onclick="OnNext"
+                                                                            disabled="@(!compMasterList.Any() || currentIndex >= compMasterList.Count - 1)"
+                                                                            title="Next entry">
+                                                                        <span>Next</span>
+                                                                        <i class="bi bi-chevron-right ms-2"></i>
+                                                                    </button>
+                                                                </div>
+
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                </div>
                                             </div>
-                                        </div>
-                                    </div>
+                                        </div> 
+                                    
+
                                 }
 
                                 @if (activeTab == "itemSubstitution")
@@ -1067,7 +1377,7 @@ else
                                                 </div>
 
                                                 <div class="row mt-4 align-items-center">
-                                                    <div class="col-md-3 mb-2">
+                                                    <div class="col col-md-3 mb-2">
                                                         <button type="button" class="btn btn-outline-dark w-100 d-flex align-items-center justify-content-center" @onclick="AssignProduct">
                                                             <i class="bi bi-plus-circle me-2"></i> Add Row
                                                         </button>
@@ -1322,6 +1632,10 @@ else
     public int? ItemId { get; set; }
     private bool isProcessing = true;
     private Item Items { get; set; } = new Item();
+    private string ModalTitle =string.Empty;
+    private string buttontext = string.Empty;
+    private string confirmation = string.Empty;
+    private string btnColour = string.Empty;
 
     private string activeTab = "";
     private void SetTab(string tab) => activeTab = tab;
@@ -1339,6 +1653,9 @@ else
 
     private CompMaster compMaster { get; set; } = new CompMaster();
 
+    private List<CompMaster> compMasterList = new();
+    private int currentIndex = -1;
+
     private bool IsBroughtOut => Items.BtOtorMfg == "BtOt";
     private bool IsManufacturing => Items.BtOtorMfg == "Mfg";
     private string UnitConvertPlaceholder =>
@@ -1354,11 +1671,21 @@ else
     private List<Grouping> groupings = new();
     private List<string> frcNoList = new();
     private string selectedFrcNo;
+    private List<ProcessFlowChart> ProcessFlowCharts { get; set; } = new List<ProcessFlowChart>();
+
+    private List<ItemVM> ItemList = new(); 
+    private IEnumerable<Process> _process = new List<Process>();
+    private IEnumerable<Machine> Machines = new List<Machine>();
+    private string? selectedUnit = "mm";
+    private ItemVM? selectedRawMaterial;
+
+    private decimal RmRate = 0;
+    private decimal RMCost => RmRate * (compMaster.Weight); 
+    private decimal ProcessCost => ProcessFlowCharts.Sum(p => p.Rate); 
 
     protected override async Task OnInitializedAsync()
     {
         await LoadRightsAsync(); // sets CanView, CanCreate, etc.
-
         if (!CanView)
         {
             _navigationManager.NavigateTo("/access-denied");
@@ -1375,6 +1702,12 @@ else
         await LoaditemProductAssign();
         await LoadCustomers();
         await LoadGroupingAndSub();
+
+        await LoadCompMaster();
+        await LoadProcessFlowChart();
+        await LoadProcesss();
+        await LoadMachines();
+        await LoadItemCodeAndId();
 
         if (ItemId == 0)
         {
@@ -1437,6 +1770,11 @@ else
         _rawMaterial = await _unitOfWork.RawMaterial.GetAllAsync();
     }
 
+    private async Task LoadMachines()
+    {
+        Machines = await _unitOfWork.Machines.GetAllAsync();
+    }
+
     private async Task LoadUOM()
     {
         _uom = await _unitOfWork.UOMs.GetAllAsync();
@@ -1455,6 +1793,11 @@ else
     private async Task LoadVendors()
     {
         _vendors = await _unitOfWork.Vendors.GetAllAsync(c => !c.Inactive);
+    }
+
+    private async Task LoadProcesss()
+    {
+        _process = await _unitOfWork.Processes.GetAllAsync();
     }
 
     private async Task LoadItems()
@@ -1478,6 +1821,82 @@ else
             {
                 Items = existing;
             }
+        }
+    }
+
+    private async Task LoadProcessFlowChart()
+    {
+        if (Items.ItemId > 0 && compMaster.CompId > 0)
+        {
+            ProcessFlowCharts = (await _unitOfWork.ProcessFlowCharts
+                .FindAsync(x => x.ItemId == Items.ItemId && x.CompId == compMaster.CompId)).ToList();
+        }
+        else
+        {
+            ProcessFlowCharts = new List<ProcessFlowChart>();
+        }
+    }
+
+    private async Task LoadCompMaster()
+    {
+        if (Items.ItemId <= 0)
+        {
+            compMaster = new CompMaster();
+            selectedRawMaterial = null;
+            selectedUnit = "mm";
+            compMaster.Weight = Items.Weight;
+            ProcessFlowCharts = new List<ProcessFlowChart>();
+            compMasterList = new List<CompMaster>();
+            currentIndex = -1;
+            return;
+        }
+
+        compMasterList = (await _unitOfWork.CompMasters
+            .FindAsync(x => x.ItemId == Items.ItemId))
+            .OrderBy(x => x.CompId)
+            .ToList();
+
+        if (compMasterList.Count > 0)
+        {
+            currentIndex = compMasterList.Count - 1; // Load last
+            compMaster = compMasterList[currentIndex];
+            await LoadRawMaterialAndUnit();
+            await LoadProcessFlowChart();
+        }
+        else
+        {
+            compMaster = new CompMaster();
+            selectedRawMaterial = null;
+            selectedUnit = "mm";
+            compMaster.Weight = Items.Weight;
+            ProcessFlowCharts = new List<ProcessFlowChart>();
+            currentIndex = -1;
+        }
+    }
+
+
+
+
+
+
+
+    private async Task LoadItemCodeAndId()
+    {
+        if (Items.ItemId > 0 && Items.CategoryCode == 2)
+        {
+            ItemList = (await _unitOfWork.ItemRepositories
+                .FindAllProjectedAsync(
+                    predicate: x => x.CategoryCode == 1,
+                    selector: x => new ItemVM
+                {
+                    ItemId = x.ItemId,
+                    ItemCode = x.ItemCode
+                }))
+                .ToList();
+        }
+        else
+        {
+            ItemList = new List<ItemVM>();
         }
     }
 
@@ -1972,20 +2391,17 @@ else
     /// More details
 
 
-private async Task OnGroupingChanged(bool value)
-{
-    isGroupingEnabled = value;
-
-    if (value)
-        Factors = await _unitOfWork.Factors.GetAllAsync();
-    else
+    private async Task OnGroupingChanged(bool value)
     {
-        SelectedFactors.Clear();
-        Factors = new List<Factor>();
+        isGroupingEnabled = value;
+        if (value)
+            Factors = await _unitOfWork.Factors.GetAllAsync();
+        else
+        {
+            SelectedFactors.Clear();
+            Factors = new List<Factor>();
+        }
     }
-}
-
-
 
     private void ToggleFactorSelection(Factor factor)
     {
@@ -1995,16 +2411,13 @@ private async Task OnGroupingChanged(bool value)
             SelectedFactors.Add(factor);
     }
 
-   private Task<IEnumerable<Factor>> SearchFactors(string value, CancellationToken token)
+    private Task<IEnumerable<Factor>> SearchFactors(string value, CancellationToken token)
     {
-        if (string.IsNullOrWhiteSpace(value))
-            return Task.FromResult(Factors.AsEnumerable());
+        var result = string.IsNullOrWhiteSpace(value)
+            ? Factors
+            : Factors.Where(f => f.Factors.Contains(value, StringComparison.OrdinalIgnoreCase));
 
-        var result = Factors
-            .Where(f => f.Factors.Contains(value, StringComparison.OrdinalIgnoreCase))
-            .AsEnumerable();
-
-        return Task.FromResult(result);
+        return Task.FromResult(result.AsEnumerable());
     }
 
     private async Task OnFactorChanged(Factor factor)
@@ -2014,12 +2427,10 @@ private async Task OnGroupingChanged(bool value)
 
         if (selectedFactorId.HasValue)
         {
-            var joinedData = (from gs in groupingSubs
-                              join g in groupings on gs.GroupingId equals g.ID
-                              where gs.Factors == selectedFactorId
-                              select g.FRCNo).Distinct().ToList();
-
-            frcNoList = joinedData;
+            frcNoList = (from gs in groupingSubs
+                         join g in groupings on gs.GroupingId equals g.ID
+                         where gs.Factors == selectedFactorId
+                         select g.FRCNo).Distinct().ToList();
         }
         else
         {
@@ -2027,28 +2438,495 @@ private async Task OnGroupingChanged(bool value)
         }
     }
 
-    private Task OnFrcNoChanged(string value)
+    private async Task OnFrcNoChanged(string value)
     {
         selectedFrcNo = value;
-        return Task.CompletedTask;
+
+        ProcessFlowCharts = new List<ProcessFlowChart>();
+
+        if (!string.IsNullOrWhiteSpace(selectedFrcNo))
+        {
+            var grouping = await _unitOfWork.Groupings
+                                            .FirstOrDefaultAsync(g => g.FRCNo == selectedFrcNo);
+
+            if (grouping != null)
+            {
+                ProcessFlowCharts = await _unitOfWork.GroupingSubs
+                                                     .GetProcessFlowChartsByGroupingId(grouping.ID);
+            }
+        }
     }
 
     private Task<IEnumerable<string>> SearchFrcNumbers(string value, CancellationToken cancellationToken)
     {
-        IEnumerable<string> filtered;
+        var result = string.IsNullOrWhiteSpace(value)
+            ? frcNoList
+            : frcNoList.Where(frc => frc.Contains(value, StringComparison.OrdinalIgnoreCase));
 
-        if (string.IsNullOrWhiteSpace(value))
+        return Task.FromResult(result);
+    }
+
+    private async Task ValidateAndSaveRow(ProcessFlowChart processFlow)
+    {
+        if (!IsValidProcessFlow(processFlow))
+            return;
+
+        if (IsDuplicateProcess(processFlow))
         {
-            filtered = frcNoList;
+            var processName = GetProcessName(processFlow.ProcId);
+            await _JS.ToastrError($"{processName} is already selected in another row.");
+            return;
+        }
+
+        processFlow.IsEditable = false;
+    }
+
+
+    private void EditRow(ProcessFlowChart processFlow)
+    {
+        processFlow.IsEditable = true;
+    }
+
+    private async Task DeleteRow(ProcessFlowChart processFlow)
+    {
+        if (processFlow.Id > 0)
+        {
+            await _unitOfWork.ProcessFlowCharts.DeleteAsync(processFlow.Id);
+            await _unitOfWork.SaveAsync();
+            await _JS.ToastrSuccess("Allocated Process Deleted Successfully");
+        }
+
+        ProcessFlowCharts.Remove(processFlow);
+        ReassignSlNo();
+    }
+
+    private async Task ProcessFlowAdd()
+    {
+
+        if (ProcessFlowCharts.Any(p => p.IsEditable))
+        {
+            await _JS.ToastrError("Please save or cancel the current row before adding a new one.");
+            return;
+        }
+
+        if (compMaster.RMId == 0 || compMaster == null)
+        {
+            await _JS.ToastrError("Please Assingn the RawMaterial Then Add Row");
+            return;
+        }
+
+        // Get next SlNo: either 1 or max + 1
+        int nextSlNo = ProcessFlowCharts.Any() 
+            ? ProcessFlowCharts.Max(p => p.SlNo) + 1 
+            : 1;
+
+        ProcessFlowCharts.Add(new ProcessFlowChart
+        {
+            ItemId = Items.ItemId,
+            SlNo = nextSlNo,
+            IsEditable = true
+        });
+        ReassignSlNo();
+    }
+
+    private async Task ProcessFlowSave()
+    {
+        if (compMaster.RMId == null || compMaster.RMId <= 0)
+        {
+            await _JS.ToastrError("Please select a valid Raw Material.");
+            return;
+        }
+
+        bool isNew = compMaster.CompId == 0;
+
+        foreach (var flow in ProcessFlowCharts)
+        {
+            if (!IsValidProcessFlow(flow))
+                return;
+
+            if (IsDuplicateProcess(flow))
+            {
+                var processName = GetProcessName(flow.ProcId);
+                await _JS.ToastrError($"{processName} is already selected in another row.");
+                return;
+            }
+        }
+
+        isProcessing = true;
+
+        try
+        {
+            if (isNew)
+            {
+                compMaster.ItemId = Items.ItemId;
+                await _unitOfWork.CompMasters.CreateAsync(compMaster);
+            }
+            else
+            {
+                await _unitOfWork.CompMasters.UpdateAsync(compMaster);
+            }
+
+            await _unitOfWork.SaveAsync();
+
+            foreach (var flow in ProcessFlowCharts)
+            {
+                flow.ItemId = Items.ItemId;
+                flow.CompId = compMaster.CompId;
+                flow.IsEditable = false;
+
+                if (flow.Id == 0)
+                    await _unitOfWork.ProcessFlowCharts.CreateAsync(flow);
+                else
+                    await _unitOfWork.ProcessFlowCharts.UpdateAsync(flow);
+            }
+
+            await _unitOfWork.SaveAsync();
+
+            compMasterList = (await _unitOfWork.CompMasters
+                .FindAsync(x => x.ItemId == Items.ItemId))
+                .OrderBy(x => x.CompId)
+                .ToList();
+
+            currentIndex = compMasterList.FindIndex(x => x.CompId == compMaster.CompId);
+
+            var message = isNew ? "Saved successfully." : "Updated successfully.";
+            await _JS.ToastrSuccess($"More Details {message}");
+        }
+        catch (Exception ex)
+        {
+            await _logger.LogDeveloperError(ex, "Error while saving Process Flow and CompMaster.");
+            await _JS.ToastrError("An error occurred while saving. Please try again.");
+        }
+        finally
+        {
+            isProcessing = false;
+        }
+    }
+
+
+
+
+    private bool IsValidProcessFlow(ProcessFlowChart flow)
+    {
+        var results = new List<ValidationResult>();
+        var context = new ValidationContext(flow);
+        bool isValid = Validator.TryValidateObject(flow, context, results, true);
+
+        if (flow.MachId != 0 || flow.VendorCode !=0)
+        {
+            bool hasMachine = flow.MachId > 0;
+            bool hasVendor = flow.VendorCode > 0;
+            if (hasMachine && hasVendor)
+            {
+                results.Add(new ValidationResult("Please select either a Machine or a Vendor."));
+                isValid = false;
+            }
+        }
+
+
+        foreach (var error in results)
+        {
+            _ = _JS.ToastrError(error.ErrorMessage ?? "Validation error in process step.");
+        }
+
+        return isValid;
+    }
+
+    private bool IsDuplicateProcess(ProcessFlowChart flow)
+    {
+        return ProcessFlowCharts.Any(p => p != flow && p.ProcId == flow.ProcId);
+    }
+
+    private string GetProcessName(int procId)
+    {
+        return _process.FirstOrDefault(p => p.ProcessId == procId)?.ProcessName ?? "Unknown Process";
+    }
+
+    private void ReassignSlNo()
+    {
+        for (int i = 0; i < ProcessFlowCharts.Count; i++)
+        {
+            ProcessFlowCharts[i].SlNo = i + 1;
+        }
+    }
+
+    private void OnMachineChanged(ChangeEventArgs e, ProcessFlowChart processFlow)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var selectedMachineId))
+        {
+            processFlow.MachId = selectedMachineId;
+            processFlow.VendorCode = null;
         }
         else
         {
-            filtered = frcNoList
-                .Where(frc => frc.Contains(value, StringComparison.OrdinalIgnoreCase));
+            processFlow.MachId = null;
         }
 
-        return Task.FromResult(filtered);
+        StateHasChanged();
     }
+
+    private void OnVendorChanged(ChangeEventArgs e, ProcessFlowChart processFlow)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var selectedVendorId))
+        {
+            processFlow.VendorCode = selectedVendorId;
+            processFlow.MachId = null;
+        }
+        else
+        {
+            processFlow.VendorCode = null;
+        }
+
+        StateHasChanged();
+    }
+
+    private void OnProcessChanged(ChangeEventArgs e, ProcessFlowChart processFlow)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var selectedProcId))
+        {
+            processFlow.ProcId = selectedProcId;
+
+            var previousRec = ProcessFlowCharts
+                .Where(x => x.CompId == processFlow.CompId && x.ItemId == ItemId)
+                .OrderByDescending(x => x.SlNo)
+                .Skip(1)
+                .FirstOrDefault();
+
+
+            if (previousRec != null)
+            {
+                processFlow.RmWt = previousRec.RmWt;
+                processFlow.CompWt = previousRec.CompWt;
+            }
+            else
+            {
+                if (Items != null)
+                {
+                    processFlow.RmWt = Items.Weight;
+                    processFlow.CompWt = Items.Weight;
+                }
+
+            }
+        }
+        else
+        {
+            processFlow.ProcId = 0;
+        }
+
+        StateHasChanged();
+    }
+
+    private Task<IEnumerable<ItemVM>> SearchCompRawMaterials(string value, CancellationToken token)
+    {
+        IEnumerable<ItemVM> result;
+
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            result = ItemList;
+        }
+        else
+        {
+            result = ItemList
+                .Where(x => !string.IsNullOrWhiteSpace(x.ItemCode) &&
+                            x.ItemCode.Contains(value, StringComparison.OrdinalIgnoreCase));
+        }
+
+        return Task.FromResult(result);
+    }
+
+    private async Task OnCompRawMaterialChanged(ItemVM? item)
+    {
+        selectedRawMaterial = item;
+
+        if (item != null)
+        {
+            compMaster.RMId = item.ItemId;
+
+            selectedUnit = await _unitOfWork.ItemRepositories
+                .GetPropertyByIdAsync(
+                    predicate: x => x.ItemId == item.ItemId,
+                    selector: x => x.MeasureUnit
+                ) ?? "mm";
+        }
+        else
+        {
+            compMaster.RMId = 0;
+            selectedUnit = "mm";
+        }
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task ConfirmDelete()
+    {
+        try
+        {
+            if (groupingSubs != null && groupingSubs.Count > 0)
+            {
+                ModalTitle = "Are you sure you want to delete this Grouping and its process allocations?";
+                btnColour = "btn-danger";
+                buttontext = "Yes! Delete";
+                confirmation = "DeleteProcessFlow";
+
+                await _JS.InvokeVoidAsync("ShowConfirmationModal");
+            }
+            else
+            {
+                await _JS.ToastrError("Please allocate the process to the respected factor before attempting delete.");
+            }
+        }
+        catch (Exception ex)
+        {
+            await _logger.LogDeveloperError(ex, "Error while preparing delete confirmation modal.");
+            await _JS.ToastrError("Something went wrong while preparing the delete action.");
+        }
+    }
+
+    private async Task HandleModalConfirmation()
+    {
+        await _JS.InvokeVoidAsync("HideConfirmationModal");
+
+        if (confirmation == "DeleteProcessFlow")
+        {
+            await DeleteProcessFlow();
+        }
+    }
+
+    private async Task DeleteProcessFlow()
+    {
+        if (compMaster == null || compMaster.CompId <= 0)
+        {
+            await _JS.ToastrError("No valid record to delete.");
+            return;
+        }
+
+        isProcessing = true;
+
+        try
+        {
+            var flows = await _unitOfWork.ProcessFlowCharts.FindAsync(f => f.CompId == compMaster.CompId);
+            foreach (var flow in flows)
+            {
+                await _unitOfWork.ProcessFlowCharts.DeleteAsync(flow.Id);
+            }
+
+            await _unitOfWork.CompMasters.DeleteAsync(compMaster.CompId);
+
+            await _unitOfWork.SaveAsync();
+
+            await _JS.ToastrSuccess("Process Flow and Raw Material deleted successfully.");
+
+            _navigationManager.NavigateTo("/itemList");
+        }
+        catch (Exception ex)
+        {
+            await _logger.LogDeveloperError(ex, "Error while deleting CompMaster and ProcessFlowCharts.");
+            await _JS.ToastrError("An error occurred while deleting. Please try again.");
+        }
+        finally
+        {
+            isProcessing = false;
+        }
+    }
+
+    private async Task OnLabWORMChanged(ChangeEventArgs e)
+    {
+        compMaster.LabWORM = (bool)e.Value;
+
+        if (compMaster.LabWORM)
+        {
+            compMaster.RMId = Items.ItemId;
+        }
+        else
+        {
+            compMaster.RMId = 0;
+            selectedRawMaterial = null;
+        }
+
+        StateHasChanged();
+    }
+
+    private Task MoreSettingsNew()
+    {
+        compMaster = new CompMaster();
+        selectedRawMaterial = null;
+        selectedUnit = "mm";
+        ProcessFlowCharts = new List<ProcessFlowChart>();
+
+        currentIndex = compMasterList.Count;
+
+        return Task.CompletedTask;
+    }
+
+
+
+    private async Task LoadRawMaterialAndUnit()
+    {
+        if (compMaster?.RMId > 0)
+        {
+            selectedRawMaterial = (await _unitOfWork.ItemRepositories
+                .FindAllProjectedAsync(
+                    predicate: x => x.ItemId == compMaster.RMId,
+                    selector: x => new ItemVM
+                    {
+                        ItemId = x.ItemId,
+                        ItemCode = x.ItemCode,
+                        Rate = x.Rate
+                    }
+                )).FirstOrDefault();
+
+            selectedUnit = await _unitOfWork.ItemRepositories
+                .GetPropertyByIdAsync(
+                    predicate: x => x.ItemId == compMaster.RMId,
+                    selector: x => x.MeasureUnit
+                ) ?? "mm";
+
+            RmRate = selectedRawMaterial?.Rate ?? 0;
+        }
+        else
+        {
+            selectedRawMaterial = null;
+            selectedUnit = "mm";
+            RmRate = 0;
+        }
+    }
+
+
+    private async Task OnPrevious()
+    {
+        if (currentIndex > 0)
+        {
+            currentIndex--;
+            compMaster = compMasterList[currentIndex];
+            await LoadRawMaterialAndUnit();
+            await LoadProcessFlowChart();
+        }
+        else if (currentIndex == compMasterList.Count)
+        {
+            // Go back to last saved item
+            currentIndex = compMasterList.Count - 1;
+            compMaster = compMasterList[currentIndex];
+            await LoadRawMaterialAndUnit();
+            await LoadProcessFlowChart();
+        }
+    }
+
+
+
+    private async Task OnNext()
+    {
+        if (currentIndex >= 0 && currentIndex < compMasterList.Count - 1)
+        {
+            currentIndex++;
+            compMaster = compMasterList[currentIndex];
+            await LoadRawMaterialAndUnit();
+            await LoadProcessFlowChart();
+        }
+    }
+
+
+
+
 
     /// </summary>
 }

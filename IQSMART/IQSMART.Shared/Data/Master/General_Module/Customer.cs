@@ -32,7 +32,7 @@ namespace IQSMART.Shared.Data.Master.General
         public string? PANNo { get; set; }
 
         [StringLength(50)]
-        public string? VenderCode { get; set; }
+        public string? VendorCode { get; set; }
 
         [Phone(ErrorMessage = "Enter a valid contact number")]
         [StringLength(26)]

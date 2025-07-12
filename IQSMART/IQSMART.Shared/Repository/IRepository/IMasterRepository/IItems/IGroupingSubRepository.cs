@@ -1,4 +1,5 @@
 ﻿using IQSMART.Shared.Data.Master.Inventory;
+using IQSMART.Shared.Data.Master.Inventory_module;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,5 +10,6 @@ namespace IQSMART.Shared.Repository.IRepository.IMasterRepository.IItemRepositor
 {
     public interface IGroupingSubRepository : IRepository<GroupingSub>
     {
+        Task<List<ProcessFlowChart>> GetProcessFlowChartsByGroupingId(int groupingId);
     }
 }

@@ -329,7 +329,7 @@ else
 
         try
         {
-            //Check for duplicate FRC No
+            // Check for duplicate FRC No
             bool isDuplicate = await _unitOfWork.Groupings.ExistsByNameAsync(
                 "FRCNo",
                 grouping.FRCNo?.Trim(),
@@ -340,9 +340,14 @@ else
             if (isDuplicate)
             {
                 await _JS.ToastrError("An entry already exists with the same FRC No. Try another.");
-                await LoggingService.LogUserAction(UserName: await currentUserService.GetUsernameAsync(), Machine: currentUserService.MachineName, IP_Address: currentUserService.IpAddress, 
-                screen: "Grouping", action: $"User tried to an enter already exists with the same FRC No.",
-                additionalInfo: $"");
+                await LoggingService.LogUserAction(
+                    UserName: await currentUserService.GetUsernameAsync(),
+                    Machine: currentUserService.MachineName,
+                    IP_Address: currentUserService.IpAddress,
+                    screen: "Grouping",
+                    action: $"User tried to enter a duplicate FRC No.",
+                    additionalInfo: $""
+                );
                 return;
             }
 
@@ -354,9 +359,14 @@ else
                 grouping.CreatedDate = now;
                 await _unitOfWork.Groupings.CreateAsync(grouping);
                 await _unitOfWork.SaveAsync(); // Needed to get generated ID
-                await LoggingService.LogUserAction(UserName: await currentUserService.GetUsernameAsync(), Machine: currentUserService.MachineName, IP_Address: currentUserService.IpAddress,
-                screen: "Grouping", action: $"User created a new grouping",
-                additionalInfo: $"");
+                await LoggingService.LogUserAction(
+                    UserName: await currentUserService.GetUsernameAsync(),
+                    Machine: currentUserService.MachineName,
+                    IP_Address: currentUserService.IpAddress,
+                    screen: "Grouping",
+                    action: $"User created a new grouping",
+                    additionalInfo: $""
+                );
             }
             else
             {
@@ -366,26 +376,42 @@ else
 
                 // Delete old sub records
                 var oldSubs = await _unitOfWork.GroupingSubs.FindAsync(s => s.GroupingId == grouping.ID);
-                await LoggingService.LogUserAction(UserName: await currentUserService.GetUsernameAsync(), Machine: currentUserService.MachineName, IP_Address: currentUserService.IpAddress,
-                screen: "Grouping", action: $"User Deleted a  grouping",
-                additionalInfo: $"Grouping: ");
                 foreach (var oldSub in oldSubs)
                 {
                     await _unitOfWork.GroupingSubs.DeleteAsync(oldSub.ID);
                 }
 
+                await LoggingService.LogUserAction(
+                    UserName: await currentUserService.GetUsernameAsync(),
+                    Machine: currentUserService.MachineName,
+                    IP_Address: currentUserService.IpAddress,
+                    screen: "Grouping",
+                    action: $"User deleted old sub-records for grouping",
+                    additionalInfo: $"Grouping ID: {grouping.ID}"
+                );
+
                 await _unitOfWork.SaveAsync();
             }
 
-            var validFactorExists = await _unitOfWork.Factors
-                .AnyAsync(f => groupingSubs.Select(g => g.Factors).Contains(f.Id));
+            var factorIds = groupingSubs
+                .Select(g => g.Factors)
+                .Where(id => id != null)
+                .Select(id => id.Value)
+                .Distinct()
+                .ToList();
 
-            if (!validFactorExists)
+            var existingFactors = await _unitOfWork.Factors.FindAsync(f => factorIds.Contains(f.Id));
+            var existingFactorIds = existingFactors.Select(f => f.Id).ToList();
+
+            var invalidFactors = factorIds.Except(existingFactorIds).ToList();
+            if (invalidFactors.Any())
             {
-                await _JS.ToastrError("At least one valid Factor must be selected. None found.");
+                await _JS.ToastrError("One or more selected Factors are invalid. Please check and try again.");
                 return;
             }
 
+
+            // Insert new sub-records
             int sl = 1;
             foreach (var sub in groupingSubs)
             {
@@ -404,13 +430,13 @@ else
         {
             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the UpsertGrouping() method for Grouping");
             await _JS.ToastrError("Error while saving the record.");
-
         }
         finally
         {
             isProcessing = false;
         }
     }
+
 
 
 

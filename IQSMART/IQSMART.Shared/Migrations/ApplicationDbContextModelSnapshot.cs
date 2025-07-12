@@ -802,7 +802,7 @@ namespace IQSMART.Shared.Migrations
                     b.Property<bool>("TdsDeductInSales")
                         .HasColumnType("bit");
 
-                    b.Property<string>("VenderCode")
+                    b.Property<string>("VendorCode")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
@@ -2659,6 +2659,8 @@ namespace IQSMART.Shared.Migrations
 
                     b.HasKey("CompId");
 
+                    b.HasIndex("ItemId");
+
                     b.ToTable("CompMaster");
                 });
 
@@ -2706,6 +2708,9 @@ namespace IQSMART.Shared.Migrations
                     b.Property<bool>("BOM")
                         .HasColumnType("bit");
 
+                    b.Property<int>("CompId")
+                        .HasColumnType("int");
+
                     b.Property<decimal>("CompWt")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
@@ -2714,16 +2719,13 @@ namespace IQSMART.Shared.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<int>("FRCId")
-                        .HasColumnType("int");
-
                     b.Property<bool>("Inspection")
                         .HasColumnType("bit");
 
                     b.Property<int>("ItemId")
                         .HasColumnType("int");
 
-                    b.Property<int>("MachId")
+                    b.Property<int?>("MachId")
                         .HasColumnType("int");
 
                     b.Property<int>("ProcId")
@@ -2760,12 +2762,12 @@ namespace IQSMART.Shared.Migrations
                     b.Property<int>("SlNo")
                         .HasColumnType("int");
 
-                    b.Property<int>("VendorCode")
+                    b.Property<int?>("VendorCode")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("FRCId");
+                    b.HasIndex("CompId");
 
                     b.HasIndex("ItemId");
 
@@ -3190,6 +3192,15 @@ namespace IQSMART.Shared.Migrations
                     b.Navigation("Process");
                 });
 
+            modelBuilder.Entity("IQSMART.Shared.Data.Master.Inventory_module.CompMaster", b =>
+                {
+                    b.HasOne("IQSMART.Shared.Data.Master.Inventory.Item", "Item")
+                        .WithMany()
+                        .HasForeignKey("ItemId");
+
+                    b.Navigation("Item");
+                });
+
             modelBuilder.Entity("IQSMART.Shared.Data.Master.Inventory_module.ItemSub", b =>
                 {
                     b.HasOne("IQSMART.Shared.Data.Master.General.Customer", "Customer")
@@ -3207,9 +3218,9 @@ namespace IQSMART.Shared.Migrations
 
             modelBuilder.Entity("IQSMART.Shared.Data.Master.Inventory_module.ProcessFlowChart", b =>
                 {
-                    b.HasOne("IQSMART.Shared.Data.Master.Inventory.Grouping", "Grouping")
+                    b.HasOne("IQSMART.Shared.Data.Master.Inventory_module.CompMaster", "CompMaster")
                         .WithMany()
-                        .HasForeignKey("FRCId")
+                        .HasForeignKey("CompId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -3221,9 +3232,7 @@ namespace IQSMART.Shared.Migrations
 
                     b.HasOne("IQSMART.Shared.Data.Master.Inventory.Machine", "Machine")
                         .WithMany()
-                        .HasForeignKey("MachId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("MachId");
 
                     b.HasOne("IQSMART.Shared.Data.Master.Inventory.Process", "Process")
                         .WithMany()
@@ -3237,11 +3246,9 @@ namespace IQSMART.Shared.Migrations
 
                     b.HasOne("IQSMART.Shared.Data.Master.General.Vendor", "Vendor")
                         .WithMany()
-                        .HasForeignKey("VendorCode")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("VendorCode");
 
-                    b.Navigation("Grouping");
+                    b.Navigation("CompMaster");
 
                     b.Navigation("Item");
 

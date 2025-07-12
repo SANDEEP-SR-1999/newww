@@ -1,4 +1,5 @@
-﻿using IQSMART.Shared.Data;
+﻿using DocumentFormat.OpenXml.InkML;
+using IQSMART.Shared.Data;
 using IQSMART.Shared.Repository.IRepository;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -95,7 +96,7 @@ namespace IQSMART.Shared.Repository
             return await _dbSet.Where(predicate).ToListAsync();
         }
 
-        public async Task<bool> ExistsByNameAsync(string propertyName, string value, string keyPropertyName = "Id", int? excludeId = null)
+        public virtual async Task<bool> ExistsByNameAsync(string propertyName, string value, string keyPropertyName = "Id", int? excludeId = null)
         {
             var parameter = Expression.Parameter(typeof(T), "x");
 
@@ -116,5 +117,55 @@ namespace IQSMART.Shared.Repository
             var lambda = Expression.Lambda<Func<T, bool>>(finalExpression, parameter);
             return await _dbSet.AnyAsync(lambda);
         }
+
+        public virtual async Task<TResult?> GetPropertyByIdAsync<TResult>(Expression<Func<T, bool>> predicate,Expression<Func<T, TResult>> selector)
+        {
+            return await _dbSet
+                .Where(predicate)
+                .Select(selector)
+                .FirstOrDefaultAsync();
+        }
+
+
+        /// <summary>
+        /// Retrieves all records of the specified entity type and projects only the specified fields.
+        /// This method does not apply any filtering (i.e., no WHERE clause).
+        /// Example use cases:
+        /// - Get only ItemId and ItemCode from Items
+        /// </summary>
+        /// <typeparam name="TResult">The type to project the results to (e.g., a DTO).</typeparam>
+        /// <param name="selector">Projection selector defining which fields to retrieve.</param>
+        /// <returns>List of projected records.</returns>
+        public virtual async Task<IEnumerable<TResult>> GetAllProjectedAsync<TResult>(Expression<Func<T, TResult>> selector)
+        {
+            return await _db.Set<T>()
+                .AsNoTracking()
+                .Select(selector)
+                .ToListAsync();
+        }
+
+        /// <summary>
+        /// Retrieves records of the specified entity type that satisfy the given condition (WHERE clause),
+        /// and projects only the specified fields.
+        /// Example use cases:
+        /// - Get ItemId and ItemCode where CategoryCode == 2
+        /// - Get Customer details where IsActive == true
+        /// </summary>
+        /// <typeparam name="TResult">The type to project the results to (e.g., a DTO).</typeparam>
+        /// <param name="predicate">Filtering condition (WHERE clause).</param>
+        /// <param name="selector">Projection selector defining which fields to retrieve.</param>
+        /// <returns>List of filtered and projected records.</returns>
+        public async Task<IEnumerable<TResult>> FindAllProjectedAsync<TResult>(
+            Expression<Func<T, bool>> predicate,
+            Expression<Func<T, TResult>> selector)
+        {
+            return await _db.Set<T>()
+                .Where(predicate)
+                .Select(selector)
+                .ToListAsync();
+        }
+
+
+
     }
 }

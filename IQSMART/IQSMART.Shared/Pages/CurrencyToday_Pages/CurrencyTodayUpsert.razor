@@ -320,7 +320,7 @@ else
                             UserName: await _userService.GetUsernameAsync(),
                             Machine: _userService.MachineName,
                             IP_Address: _userService.IpAddress,
-                            screen: "Customer",
+                            screen: "Currency Today",
                             action: "Currency Today Modified",
                             additionalInfo: $"{CurrencyToday.Id}"
                         );
@@ -365,7 +365,8 @@ else
             await _unitOfWork.CurrencyTodays.CreateAsync(CurrencyToday);
             await _unitOfWork.SaveAsync();
 
-            await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress, screen: "Customer", action: $"Currency Today Created ",
+            await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress, 
+            screen: "Currency Today", action: $"Currency Today Created ",
             additionalInfo: $"{CurrencyToday.Id}");
             await _JS.ToastrSuccess("CurrecyToday Created Successfully");
             await LoadCurrencyToday();

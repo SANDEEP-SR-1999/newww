@@ -1,4 +1,5 @@
 ﻿using IQSMART.Shared.Data.Master.General;
+using IQSMART.Shared.Data.Master.Inventory_module;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using System;
 using System.Collections.Generic;

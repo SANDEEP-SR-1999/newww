@@ -1,7 +1,9 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using IQSMART.Shared.Data.Master.Inventory;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -13,6 +15,8 @@ namespace IQSMART.Shared.Data.Master.Inventory_module
         [Key]
         public int CompId { get; set; }
         public int? ItemId { get; set; }
+        [ForeignKey(nameof(ItemId))]
+        public Item? Item { get; set; } 
 
         [Required(ErrorMessage ="Please select Raw-Material")]
         public int? RMId { get; set; }

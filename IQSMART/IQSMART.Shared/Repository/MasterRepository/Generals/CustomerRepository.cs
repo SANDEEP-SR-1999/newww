@@ -52,7 +52,7 @@ namespace IQSMART.Shared.Repository.MasterRepository.GeneralRepository
                 LogIfChanged(nameof(existing.CustAddr), existing.CustAddr, obj.CustAddr);
                 LogIfChanged(nameof(existing.GSTNo), existing.GSTNo, obj.GSTNo);
                 LogIfChanged(nameof(existing.PANNo), existing.PANNo, obj.PANNo);
-                LogIfChanged(nameof(existing.VenderCode), existing.VenderCode, obj.VenderCode);
+                LogIfChanged(nameof(existing.VendorCode), existing.VendorCode, obj.VendorCode);
                 LogIfChanged(nameof(existing.ContactNo), existing.ContactNo, obj.ContactNo);
                 LogIfChanged(nameof(existing.StateId), existing.StateId, obj.StateId);
                 LogIfChanged(nameof(existing.StateName), existing.StateName, obj.StateName);
@@ -93,7 +93,7 @@ namespace IQSMART.Shared.Repository.MasterRepository.GeneralRepository
                     tracked.CustAddr = obj.CustAddr;
                     tracked.GSTNo = obj.GSTNo;
                     tracked.PANNo = obj.PANNo;
-                    tracked.VenderCode = obj.VenderCode;
+                    tracked.VendorCode = obj.VendorCode;
                     tracked.ContactNo = obj.ContactNo;
                     tracked.StateId = obj.StateId;
                     tracked.StateName = obj.StateName;
