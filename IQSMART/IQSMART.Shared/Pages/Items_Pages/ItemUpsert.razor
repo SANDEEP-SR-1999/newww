@@ -801,7 +801,8 @@ else
                                                         <div class="col-12 col-md-3">
                                                             <div class="input-group">
                                                                 <div class="form-floating flex-grow-1">
-                                                                    <InputNumber @bind-Value="compMaster.Weight" class="form-control" id="Weight" placeholder="Weight" />
+                                                                    <InputNumber @bind-Value="compMaster.Weight" class="form-control" id="Weight" 
+                                                                    placeholder="Weight" onkeypress="return isNumericWithDot(event)"  />
                                                                     <label for="Weight">RM Weight</label>
                                                                 </div>
                                                                 <span class="input-group-text">@selectedUnit</span>
@@ -832,6 +833,40 @@ else
                                                                 <ValidationMessage For="@(() => compMaster.OtherDet)" />
                                                             </div>
                                                         </div>
+
+                                                        @if (isNewProcess && compMasterList?.Count > 0)
+                                                        {
+                                                            <div class="row g-2">
+                                                                <!-- Dropdown -->
+                                                                <div class="col-12 col-md-6">
+                                                                    <div class="form-floating">
+                                                                        <select @bind="selectedIndex"
+                                                                                class="form-control"
+                                                                                id="PrevProcess">
+                                                                            <option value="">-- Select Previous Entry --</option>
+                                                                            @for (int i = 0; i < compMasterList.Count; i++)
+                                                                            {
+                                                                                <option value="@i">#@i - @compMasterList[i].CompId</option>
+                                                                            }
+                                                                        </select>
+                                                                        <label for="PrevProcess">Select Previous Id</label>
+                                                                    </div>
+                                                                </div>
+
+                                                                <!-- Always show the button, disable if not selected -->
+                                                                <div class="col-12 col-md-3 align-self-end">
+                                                                    <button type="button"
+                                                                            class="btn btn-primary w-100"
+                                                                            @onclick="LoadSelectedCompMaster"
+                                                                            disabled="@(selectedIndex is null)">
+                                                                        Load Previous Process
+                                                                    </button>
+                                                                </div>
+                                                            </div>
+                                                        }
+
+
+
 
                                                         @if (isGroupingEnabled && Factors.Any())
                                                         {
@@ -971,8 +1006,7 @@ else
                                                                                         <option value="">-- Select Scrap/EndBit --</option>
                                                                                         @foreach (var rm in _rawMaterial)
                                                                                         {
-                                                                                            var isAlreadySelected = _rawMaterial.Any(x => x.RMId == rm.RMId && x != rm);
-                                                                                            <option value="@rm.RMId" disabled="@isAlreadySelected">@rm.Materials</option>
+                                                                                            <option value="@rm.RMId">@rm.Materials</option>
                                                                                         }
                                                                                     </InputSelect>
                                                                                     <ValidationMessage For="@(() => processFlow.ScrapEndBit)" />
@@ -992,8 +1026,9 @@ else
                                                                                         <option value="">-- Select Machine --</option>
                                                                                         @foreach (var machine in Machines)
                                                                                         {
-                                                                                            var isAlreadySelected = ProcessFlowCharts.Any(x => x.MachId == machine.MachineId && x != processFlow);
-                                                                                            <option value="@machine.MachineId" disabled="@isAlreadySelected">@machine.MachineName</option>
+@*                                                                                             var isAlreadySelected = ProcessFlowCharts.Any(x => x.MachId == machine.MachineId && x != processFlow); *@
+@*                                                                                             <option value="@machine.MachineId" disabled="@isAlreadySelected">@machine.MachineName</option> *@
+                                                                                            <option value="@machine.MachineId">@machine.MachineName</option>
                                                                                         }
                                                                                     </select>
                                                                                 }
@@ -1012,8 +1047,9 @@ else
                                                                                         <option value="">-- Select Vendor --</option>
                                                                                         @foreach (var vendor in _vendors)
                                                                                         {
-                                                                                            var isAlreadySelected = ProcessFlowCharts.Any(x => x.VendorCode == vendor.VendorCode && x != processFlow);
-                                                                                            <option value="@vendor.VendorCode" disabled="@isAlreadySelected">@vendor.VendorName</option>
+                                                                                            @* var isAlreadySelected = ProcessFlowCharts.Any(x => x.VendorCode == vendor.VendorCode && x != processFlow); *@
+                                                                                            @* <option value="@vendor.VendorCode" disabled="@isAlreadySelected">@vendor.VendorName</option> *@
+                                                                                            <option value="@vendor.VendorCode">@vendor.VendorName</option>
                                                                                         }
                                                                                     </select>
                                                                                 }
@@ -1208,24 +1244,28 @@ else
                                                                     </button>
                                                                 </div>
 
-                                                                <div class="col-6 col-sm-2">
-                                                                    <button type="button"
-                                                                            class="btn btn-sm btn-outline-danger w-100 d-flex align-items-center justify-content-center"
-                                                                            @onclick="ConfirmDelete"
-                                                                            disabled="@isProcessing"
-                                                                            title="Delete current item">
-                                                                        @if (isProcessing)
-                                                                        {
-                                                                            <span class="spinner-border spinner-border-sm me-2" role="status"></span>
-                                                                            <span>Deleting...</span>
-                                                                        }
-                                                                        else
-                                                                        {
-                                                                            <i class="bi bi-trash me-2"></i>
-                                                                            <span>Delete</span>
-                                                                        }
-                                                                    </button>
-                                                                </div>
+                                                                @if(compMaster.CompId > 0 )
+                                                                {
+                                                                    <div class="col-6 col-sm-2">
+                                                                        <button type="button"
+                                                                                class="btn btn-sm btn-outline-danger w-100 d-flex align-items-center justify-content-center"
+                                                                                @onclick="ConfirmDelete"
+                                                                                disabled="@isProcessing"
+                                                                                title="Delete current item">
+                                                                            @if (isProcessing)
+                                                                            {
+                                                                                <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                                                                                <span>Deleting...</span>
+                                                                            }
+                                                                            else
+                                                                            {
+                                                                                <i class="bi bi-trash me-2"></i>
+                                                                                <span>Delete</span>
+                                                                            }
+                                                                        </button>
+                                                                    </div>
+                                                                }
+                                                                
 
                                                                 <!-- Spacer for Responsive Balance -->
                                                                 <div class="col-12 col-sm"></div>
@@ -1682,6 +1722,8 @@ else
     private decimal RmRate = 0;
     private decimal RMCost => RmRate * (compMaster.Weight); 
     private decimal ProcessCost => ProcessFlowCharts.Sum(p => p.Rate); 
+
+    private bool isNewProcess = false;
 
     protected override async Task OnInitializedAsync()
     {
@@ -2217,7 +2259,7 @@ else
 
         await _unitOfWork.SaveAsync();
         isProcessing = false;
-
+        isNewProcess = false;
         await _JS.ToastrSuccess("All Assign Products Saved Successfully");
     }
 
@@ -2854,7 +2896,7 @@ else
         ProcessFlowCharts = new List<ProcessFlowChart>();
 
         currentIndex = compMasterList.Count;
-
+        isNewProcess = true;
         return Task.CompletedTask;
     }
 
@@ -2894,6 +2936,7 @@ else
 
     private async Task OnPrevious()
     {
+        isNewProcess = false; 
         if (currentIndex > 0)
         {
             currentIndex--;
@@ -2915,6 +2958,7 @@ else
 
     private async Task OnNext()
     {
+        isNewProcess = false; 
         if (currentIndex >= 0 && currentIndex < compMasterList.Count - 1)
         {
             currentIndex++;
@@ -2923,6 +2967,50 @@ else
             await LoadProcessFlowChart();
         }
     }
+
+    private int? selectedIndex = null;
+
+    private async Task LoadSelectedCompMaster()
+{
+    if (selectedIndex is not null && selectedIndex >= 0 && selectedIndex < compMasterList.Count)
+    {
+        currentIndex = selectedIndex.Value;
+        int compId = compMasterList[currentIndex].CompId;
+
+        if (Items.ItemId > 0 && compId > 0)
+        {
+            var flowList = await _unitOfWork.ProcessFlowCharts
+                .FindAsync(x => x.ItemId == Items.ItemId && x.CompId == compId);
+
+            // Clone new list instead of modifying EF-tracked objects
+            ProcessFlowCharts = flowList.Select(flow => new ProcessFlowChart
+            {
+                Id = 0, // new entry
+                ProcId = flow.ProcId,
+                ItemId=flow.ItemId,
+                RmWt = flow.RmWt,
+                CompWt = flow.CompWt,
+                ScrapWt = flow.ScrapWt,
+                ScrapEndBit = flow.ScrapEndBit,
+                MachId = flow.MachId,
+                VendorCode = flow.VendorCode,
+                Rate = flow.Rate,
+                Program = flow.Program,
+                CycleTime = flow.CycleTime,
+                SettingTime = flow.SettingTime,
+                BOM = flow.BOM,
+                Inspection = flow.Inspection,
+                ProcessSkip = flow.ProcessSkip,
+                Remarks = flow.Remarks
+            }).ToList();
+        }
+        else
+        {
+            ProcessFlowCharts = new List<ProcessFlowChart>();
+        }
+    }
+}
+
 
 
 
