@@ -648,8 +648,8 @@ namespace IQSMART.Shared.Migrations
                         .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("PhoneNo")
-                        .HasMaxLength(33)
-                        .HasColumnType("nvarchar(33)");
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
                     b.HasKey("Id");
 
@@ -840,8 +840,8 @@ namespace IQSMART.Shared.Migrations
                         .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("ContactNo")
-                        .HasMaxLength(26)
-                        .HasColumnType("nvarchar(26)");
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<string>("ContactPerson")
                         .HasMaxLength(100)
@@ -1152,28 +1152,26 @@ namespace IQSMART.Shared.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("VendorCode"));
 
                     b.Property<string>("AnyProdApprvl")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("AnyQualSysFoll")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("BankAccountNo")
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
                     b.Property<string>("BankBranchName")
-                        .HasMaxLength(250)
-                        .HasColumnType("nvarchar(250)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("BankIFSCCode")
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
+                        .HasMaxLength(11)
+                        .HasColumnType("nvarchar(11)");
 
                     b.Property<string>("BankName")
-                        .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("BusiType")
                         .IsRequired()
@@ -1189,16 +1187,16 @@ namespace IQSMART.Shared.Migrations
                         .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("ContactNo")
-                        .HasMaxLength(26)
-                        .HasColumnType("nvarchar(26)");
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<string>("CouldMeetQuantityReq")
                         .HasMaxLength(5)
                         .HasColumnType("nvarchar(5)");
 
                     b.Property<string>("Country")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("CreatedBy")
                         .HasMaxLength(50)
@@ -1235,8 +1233,7 @@ namespace IQSMART.Shared.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("InspectionFacility")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsitPurch")
                         .HasColumnType("bit");
@@ -1249,16 +1246,14 @@ namespace IQSMART.Shared.Migrations
                         .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("MajorCust")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("ManintngDocs")
                         .HasMaxLength(5)
                         .HasColumnType("nvarchar(5)");
 
                     b.Property<string>("MfgFacility")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("ModifiedBy")
                         .HasMaxLength(50)
@@ -1346,7 +1341,8 @@ namespace IQSMART.Shared.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("TermsAndCondition")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<string>("VendorAddress")
                         .IsRequired()
@@ -1381,8 +1377,8 @@ namespace IQSMART.Shared.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("ContactNo")
-                        .HasMaxLength(26)
-                        .HasColumnType("nvarchar(26)");
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<string>("ContactPerson")
                         .HasMaxLength(100)
@@ -1430,16 +1426,16 @@ namespace IQSMART.Shared.Migrations
                         .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("ContactNo")
-                        .HasMaxLength(26)
-                        .HasColumnType("nvarchar(26)");
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<string>("ContactPerson")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("Country")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("Email")
                         .HasMaxLength(100)

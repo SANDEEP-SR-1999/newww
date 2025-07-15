@@ -19,13 +19,13 @@ namespace IQSMART.Shared.Data.Master.General_Module
         [ForeignKey(nameof(VendorCode))]
         public Vendor? Vendor { get; set; }
 
-        [StringLength(100)]
+        [StringLength(100,ErrorMessage = "Contact Person Name should not be exceed 100 characters.")]
         public string? ContactPerson { get; set; }
 
-        [StringLength(26)]
+        [StringLength(10,ErrorMessage = "Contact No. should not be exceed 10 characters.")]
         public string? ContactNo { get; set; }
 
-        [StringLength(100)]
+        [StringLength(100,ErrorMessage ="Email address should not be exceed 100 characters.")]
         [EmailAddress(ErrorMessage = "Invalid Email Address")]
         public string? Email { get; set; }
 

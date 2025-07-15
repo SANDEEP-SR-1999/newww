@@ -18,20 +18,20 @@ namespace IQSMART.Shared.Data.Master.General
 
         public Customer Customer { get; set; }
 
-        [StringLength(50)]
+        [StringLength(50, ErrorMessage = "Contact person name cannot exceed 50 characters.")]
         public string? ContactPersonName { get; set; }
 
-        [StringLength(33)]
+        [StringLength(10, ErrorMessage = "PhoneNo cannot exceed 10 characters.")]
         public string? PhoneNo { get; set; }
 
-        [StringLength(50)]
+        [StringLength(50, ErrorMessage = "Email cannot exceed 50 characters.")]
 
         public string? Email { get; set; }
 
-        [StringLength(50)]
+        [StringLength(50, ErrorMessage = "Designation cannot exceed 50 characters.")]
         public string? Designation { get; set; }
 
-        [StringLength(50)]
+        [StringLength(50, ErrorMessage = "Category cannot exceed 50 characters.")]
         public string? Category { get; set; }
     }
 }

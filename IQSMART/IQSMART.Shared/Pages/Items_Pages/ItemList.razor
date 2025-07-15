@@ -336,11 +336,11 @@ else
 
     private async Task loadItems()
     {
-        var allItems = await _unitOfWork.ItemRepositories.GetAllAsync();
+        var allItems = await _unitOfWork.ItemRepositories
+                                         .GetAllAsync(x => !x.Hide);
 
-        //ColumnPreferenceService are checking to display based Grid Column
         var saved = await PreferenceService.LoadPreferencesAsync("Items", UserName);
-         if (saved?.Any() == true)
+        if (saved?.Any() == true)
         {
             foreach (var col in Columns)
             {
@@ -349,7 +349,6 @@ else
                     col.IsVisible = match.IsVisible;
             }
         }
-
 
         if (string.IsNullOrWhiteSpace(itemNameFilter))
         {
@@ -364,6 +363,7 @@ else
             );
         }
     }
+
 
 
     private async Task HandleColumnChange(List<GridColumn> updated)

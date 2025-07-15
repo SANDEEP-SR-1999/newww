@@ -19,24 +19,24 @@ namespace IQSMART.Shared.Data.Master.General_Module
         [ForeignKey(nameof(VendorCode))]
         public Vendor? Vendor { get; set; }
 
-        [StringLength(100)]
+        [StringLength(100,ErrorMessage ="Alternate vendor name should not be exceed 100 characters.")]
         public string? AltVendorName { get; set; }
-        [StringLength(250)]
+        [StringLength(250, ErrorMessage = "Alternate vendor address1 should not be exceed 250 characters.")]
         public string? AltVendorAddr1 { get; set; }
-        [StringLength(250)]
+        [StringLength(250, ErrorMessage = "Alternate vendor address2 should not be exceed 250 characters.")]
         public string? AltVendorAddr2 { get; set; }
 
-        [StringLength(50)]
+        [StringLength(50, ErrorMessage = "City should not be exceed 50 characters.")]
         public string? City { get; set; }
 
-        [StringLength(50)]
+        [StringLength(100, ErrorMessage = "Country should not be exceed 100 characters.")]
         public string? Country { get; set; }
 
-        [StringLength(100)]
+        [StringLength(100, ErrorMessage = "Email should not be exceed 100 characters.")]
         [EmailAddress(ErrorMessage = "Invalid Email Address")]
         public string? Email { get; set; }
 
-        [StringLength(15)]
+        [StringLength(15, ErrorMessage = "GST No. should not be exceed 15 characters.")]
         public string? GSTNo { get; set; }
 
         [StringLength(80)]
@@ -46,13 +46,13 @@ namespace IQSMART.Shared.Data.Master.General_Module
         [RegularExpression(@"^[1-9][0-9]{5}$", ErrorMessage = "PIN code must be exactly 6 digits and cannot start with 0")]
         public string? PinCode { get; set; }
 
-        [StringLength(10)]
+        [StringLength(10, ErrorMessage = "PAN No should not be exceed 10 characters.")]
         public string? PANNo { get; set; }
 
-        [StringLength(50)]
+        [StringLength(50, ErrorMessage = "Contact Person should not be exceed 50 characters.")]
         public string? ContactPerson { get; set; }
 
-        [StringLength(26)]
+        [StringLength(10,ErrorMessage ="Contact no. should not be exceed 10 characters. ")]
         public string? ContactNo { get; set; }
 
     }

@@ -71,7 +71,7 @@ else
                             </div>
                             <div class="col-md-6">
                                 <div class="form-floating">
-                                    <TrimmedInputText @bind-Value="Customer.CustAddr" id="Address" class="form-control" placeholder="Customer Address" CssClass="form-control" style="height: 50px;" />
+                                    <InputTextArea @bind-Value="Customer.CustAddr" id="Address" class="form-control" placeholder="Customer Address"  style="height: 50px;" />
                                     <label for="Address">Customer Address</label>
                                 </div>
                                 <ValidationMessage For="@(() => Customer.CustAddr)" />
@@ -199,7 +199,7 @@ else
                         <div class="row g-3 mt-2">
                             <div class="col-md-4">
                                 <div class="form-floating">
-                                    <InputNumber @bind-Value="Customer.Distance" id="Distance" class="form-control" placeholder="Distance" />
+                                    <InputNumber @bind-Value="Customer.Distance" id="Distance" class="form-control" placeholder="Distance" onkeypress="return isNumericWithDot(event)" />
                                     <label for="Distance">Distance</label>
                                 </div>
                                 <ValidationMessage For="@(() => Customer.Distance)" />
@@ -320,14 +320,15 @@ else
                                                             {
                                                                 <tr>
                                                                     <td>
-                                                                        <InputText class="form-control" @bind-Value="contact.ContactPersonName" />
+                                                                        <InputText class="form-control" @bind-Value="contact.ContactPersonName" maxlength="50"/>
                                                                         <ValidationMessage For="@(() => contact.ContactPersonName)" />
                                                                     </td>
                                                                     <td>
-                                                                        <InputText class="form-control" @bind-Value="contact.PhoneNo" />
+                                                                        <InputText class="form-control" @bind-Value="contact.PhoneNo" maxlength="10" />
+                                                                        <ValidationMessage For="@(() => contact.PhoneNo)" />
                                                                     </td>
                                                                     <td>
-                                                                        <InputText class="form-control" @bind-Value="contact.Email" />
+                                                                        <InputText class="form-control" @bind-Value="contact.Email" maxlength="50" />
                                                                         <ValidationMessage For="@(() => contact.Email)" />
                                                                     </td>
                                                                     <td>
@@ -386,24 +387,48 @@ else
                                                             @foreach (var CustInd in Indirect)
                                                             {
                                                                 <tr>
-                                                                    <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.AltCustName" /></td>
-                                                                    <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.AltCustAddr1" /></td>
-                                                                    <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.AltCustAddr2" /></td>
-                                                                    <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.Pincode" /></td>
+
+                                                                    <td>
+                                                                        <InputText class="form-control form-control-sm" @bind-Value="CustInd.AltCustName" maxlegth="150"/>
+                                                                        <ValidationMessage For="@(() => CustInd.AltCustName)" />
+                                                                    </td>
+                                                                    <td>
+                                                                        <InputText class="form-control form-control-sm" @bind-Value="CustInd.AltCustAddr1" maxlegth="250"/>
+                                                                        <ValidationMessage For="@(() => CustInd.AltCustAddr1)" />
+                                                                    </td>
+                                                                    <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.AltCustAddr2" maxlength="250" />
+                                                                        <ValidationMessage For="@(() => CustInd.AltCustAddr2)" />
+                                                                        </td>
+                                                                    <td>
+                                                                        <InputText class="form-control form-control-sm" @bind-Value="CustInd.Pincode" maxlength="6" />
+                                                                        <ValidationMessage For="@(() => CustInd.Pincode)" />
+                                                                    </td>
                                                                     <td>
                                                                         <InputText class="form-control form-control-sm"
                                                                                    @bind-Value="CustInd.GSTNo"
                                                                                    @oninput="@(e => OnGstChanged(e, CustInd))" maxlength="15" />
+                                                                        <ValidationMessage For="@(() => CustInd.GSTNo)" />
+
                                                                     </td>
 
                                                                     <td>
                                                                         <InputText class="form-control form-control-sm"
-                                                                                   @bind-Value="CustInd.PANNo" />
+                                                                                   @bind-Value="CustInd.PANNo" maxlength="10" />
+                                                                        <ValidationMessage For="@(() => CustInd.PANNo)"/>
+
                                                                     </td>
 
-                                                                    <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.Email" /></td>
-                                                                    <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.ContactPerson" /></td>
-                                                                    <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.ContactNo" /></td>
+                                                                    <td>
+                                                                        <InputText class="form-control form-control-sm" @bind-Value="CustInd.Email" maxlength="100" />
+                                                                        <ValidationMessage For="@(() => CustInd.Email)" />
+                                                                    </td>
+                                                                    <td>
+                                                                        <InputText class="form-control form-control-sm" @bind-Value="CustInd.ContactPerson" maxlength="100" />
+                                                                        <ValidationMessage For="@(() => CustInd.ContactPerson)" />
+                                                                    </td>
+                                                                    <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.ContactNo" />
+                                                                        <ValidationMessage For="@(() => CustInd.ContactNo)" />
+                                                                    </td>
 
                                                                     @* <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.State" /></td> *@
                                                                     <td>
@@ -418,10 +443,18 @@ else
 
                                                                             }
                                                                         </select>
+                                                                        <ValidationMessage For="@(() => CustInd.ContactNo)" />
+
                                                                     </td>
 
-                                                                    <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.City" /></td>
-                                                                    <td><InputText class="form-control form-control-sm" @bind-Value="CustInd.Country" /></td>
+                                                                    <td>
+                                                                        <InputText class="form-control form-control-sm" @bind-Value="CustInd.City" maxlength="100" />
+                                                                        <ValidationMessage For="@(() => CustInd.City)" />
+                                                                    </td>
+                                                                    <td>
+                                                                        <InputText class="form-control form-control-sm" @bind-Value="CustInd.Country" maxlength="100" />
+                                                                        <ValidationMessage For="@(() => CustInd.Country)" />
+                                                                    </td>
                                                                     <td>
                                                                         <button type="button" class="btn btn-danger btn-sm" @onclick="@(() => RemoveCustomerIndirect(CustInd))">
                                                                             <i class="bi bi-trash"></i>
@@ -457,21 +490,32 @@ else
                                             <div class="row g-3">
                                                 <div class="col-md-4">
                                                     <div class="form-floating">
-                                                        <InputNumber @bind-Value="Customer.TDSExmptdAmt" id="TDSExmptdAmt" class="form-control" placeholder="TDS Exempted Amount (Yearly)" />
+                                                        <InputNumber @bind-Value="Customer.TDSExmptdAmt" 
+                                                                    id="TDSExmptdAmt" 
+                                                                    class="form-control" 
+                                                                    placeholder="TDS Exempted Amount (Yearly)" 
+                                                                    onkeypress="return isNumericWithDot(event)" />
                                                         <label for="TDSExmptdAmt">TDS Exempted Amount (Yearly)</label>
                                                     </div>
                                                     <ValidationMessage For="@(() => Customer.TDSExmptdAmt)" />
                                                 </div>
                                                 <div class="col-md-4">
                                                     <div class="form-floating">
-                                                        <InputNumber @bind-Value="Customer.TDSDeductper" id="TDSDeductper" class="form-control" placeholder="TDS Deduction (%)" />
+                                                        <InputNumber @bind-Value="Customer.TDSDeductper" 
+                                                                    id="TDSDeductper" class="form-control" 
+                                                                    placeholder="TDS Deduction (%)" 
+                                                                    onkeypress="return isNumericWithDot(event)" />
                                                         <label for="TDSDeductper">TDS Deduction (%)</label>
                                                     </div>
                                                     <ValidationMessage For="@(() => Customer.TDSDeductper)" />
                                                 </div>
                                                 <div class="col-md-4">
                                                     <div class="form-floating">
-                                                        <InputNumber @bind-Value="Customer.TDSBillval" id="TDSBillval" class="form-control" placeholder="Maximum Amount per Single Invoice" />
+                                                        <InputNumber @bind-Value="Customer.TDSBillval" 
+                                                                    id="TDSBillval" 
+                                                                    class="form-control" 
+                                                                    placeholder="Maximum Amount per Single Invoice"
+                                                                    onkeypress="return isNumericWithDot(event)" />
                                                         <label for="TDSBillval">Maximum Amount per Single Invoice</label>
                                                     </div>
                                                     <ValidationMessage For="@(() => Customer.TDSBillval)" />
@@ -995,9 +1039,8 @@ else
                     Customer.PANNo = string.Empty;
                 }
             }
-            else
+            else if (string.IsNullOrEmpty(Customer.GSTNo) && Customer.GSTNo.Length<15)
             {
-                // Optional: Clear values for other types
                 Customer.GSTNo = string.Empty;
                 Customer.PANNo = string.Empty;
                 Customer.StateId = 0;
