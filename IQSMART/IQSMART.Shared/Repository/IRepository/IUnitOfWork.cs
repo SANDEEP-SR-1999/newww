@@ -19,7 +19,7 @@ namespace IQSMART.Shared.Repository.IRepository
         //Screen management
         IScreenManagementRepository ScreenManagements { get; }
         IScreenRepository Screens { get; }
-
+        ICorrespondanceRepository Correspondances { get; }
 
         //Admin
         IUserRepository Users { get; }

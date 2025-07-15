@@ -34,7 +34,7 @@ namespace IQSMART.Shared.Repository
         //Screen management
         public IScreenRepository Screens { get; private set; }
         public IScreenManagementRepository ScreenManagements { get; private set; }
-
+        public ICorrespondanceRepository Correspondances { get; private set; }
 
         //users
         public IUserRepository Users { get; private set; }
@@ -111,6 +111,7 @@ namespace IQSMART.Shared.Repository
             ItemSubs = new ItemSubRepository(db, loggingService, currentUserService);
             Banks = new BanksRepository(db, loggingService, currentUserService);
             ProcessFlowCharts = new ProcessFlowChartRepository(db, loggingService, currentUserService);
+            Correspondances= new CorrespondanceRepository(db, loggingService, currentUserService);
         }
 
         public async Task<int> SaveAsync()

@@ -1,0 +1,51 @@
+﻿@using System.IO
+@using IQSMART.Shared.Data.Master.MasterScreeenManagement_Module
+@inject IWebHostEnvironment Env
+@inject NavigationManager NavManager
+@inject IUnitOfWork _unitofwork
+@inject CurrentUserService _currentUserService
+
+
+<InputFile OnChange="HandleSelected" multiple />
+@if (uploadStatus != null)
+{
+    <p>@uploadStatus</p>
+}
+
+@code {
+    [Parameter] public string ReferenceType { get; set; } = "Item";
+    [Parameter] public int ReferenceId { get; set; }
+
+    private string uploadStatus;
+
+    private async Task HandleSelected(InputFileChangeEventArgs e)
+    {
+        foreach (var file in e.GetMultipleFiles())
+        {
+            var filePath = Path.Combine("Uploads", ReferenceType, ReferenceId.ToString(), file.Name);
+            var fullPath = Path.Combine(Env.WebRootPath, filePath);
+
+            Directory.CreateDirectory(Path.GetDirectoryName(fullPath));
+            using (var stream = File.Create(fullPath))
+            {
+                await file.OpenReadStream().CopyToAsync(stream);
+            }
+
+            var correspondence = new Correspondence
+            {
+                FileName = file.Name,
+                FilePath = filePath.Replace("\\", "/"),
+                FileType = file.ContentType,
+                UploadedOn = DateTime.Now,
+                UploadedBy = await _currentUserService.GetUsernameAsync(),
+                ReferenceType = ReferenceType,
+                ReferenceId = ReferenceId,
+                Remarks = ""
+            };
+
+            await _unitofwork.Correspondances.CreateAsync(correspondence);
+        }
+
+        uploadStatus = "Upload successful!";
+    }
+}

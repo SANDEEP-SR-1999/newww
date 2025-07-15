@@ -1,0 +1,28 @@
+﻿@inject IUnitOfWork _unitofwork
+
+<a @onclick="ToggleList" style="cursor: pointer;">Correspondence (@count / @total)</a>
+
+@if (showList)
+{
+    <CorrespondenceList ReferenceType="@ReferenceType" ReferenceId="@ReferenceId" />
+}
+
+@code {
+    [Parameter] public string ReferenceType { get; set; }
+    [Parameter] public int ReferenceId { get; set; }
+
+    private int count;
+    private int total;
+    private bool showList = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        count = await _unitofwork.Correspondances.GetCountByReferenceAsync(ReferenceType, ReferenceId);
+        total = await _unitofwork.Correspondances.GetTotalByTypeAsync(ReferenceType);
+    }
+
+    private void ToggleList()
+    {
+        showList = !showList;
+    }
+}

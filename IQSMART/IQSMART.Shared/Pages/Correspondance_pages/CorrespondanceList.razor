@@ -1,0 +1,42 @@
+﻿@using IQSMART.Shared.Data.Master.MasterScreeenManagement_Module
+@inject IUnitOfWork _unitofwork
+
+@if (files == null)
+{
+    <p>Loading...</p>
+}
+else if (files.Count == 0)
+{
+    <p>No correspondence files found.</p>
+}
+else
+{
+    <p>Correspondence (@files.Count)</p>
+    <ul>
+        @foreach (var file in files)
+        {
+            <li>
+                <a href="/@file.FilePath" target="_blank">@file.FileName</a>
+                <button @onclick="() => DeleteFile(file.Id)">Delete</button>
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    [Parameter] public string ReferenceType { get; set; }
+    [Parameter] public int ReferenceId { get; set; }
+
+    private List<Correspondence> files;
+
+    protected override async Task OnInitializedAsync()
+    {
+        files = await _unitofwork.Correspondances.GetByReferenceAsync(ReferenceType, ReferenceId);
+    }
+
+    private async Task DeleteFile(int id)
+    {
+        await _unitofwork.Correspondances.DeleteAsync(id);
+        files = await _unitofwork.Correspondances.GetByReferenceAsync(ReferenceType, ReferenceId);
+    }
+}

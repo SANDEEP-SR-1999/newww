@@ -11,6 +11,7 @@ using IQSMART.Shared.Repository.IRepository.IMasterRepository.IGeneralRepository
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IGenerals;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItemRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItems;
+using IQSMART.Shared.Repository.IRepository.IMasterRepository.IMasterSettings;
 using IQSMART.Shared.Repository.MasterRepository.Accounts;
 using IQSMART.Shared.Repository.MasterRepository.AdminRepository;
 using IQSMART.Shared.Repository.MasterRepository.ExpenseRepository;
@@ -18,6 +19,7 @@ using IQSMART.Shared.Repository.MasterRepository.GeneralRepository;
 using IQSMART.Shared.Repository.MasterRepository.Generals;
 using IQSMART.Shared.Repository.MasterRepository.Items;
 using IQSMART.Shared.Repository.MasterRepository.ItemsRepository;
+using IQSMART.Shared.Repository.MasterRepository.MasterSettings;
 using IQSMART.Shared.Services;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -61,6 +63,8 @@ namespace IQSMART
             builder.Services.AddScoped<CurrentUserService>();
             builder.Services.AddScoped<IColumnPreferenceService, ColumnPreferenceService>();
             builder.Services.AddScoped<ILoggingService, FileLoggingService>();
+            builder.Services.AddScoped<ICorrespondanceRepository, CorrespondanceRepository>();
+
 
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
             builder.Services.AddScoped<IUserRepository, UserRepository>();
