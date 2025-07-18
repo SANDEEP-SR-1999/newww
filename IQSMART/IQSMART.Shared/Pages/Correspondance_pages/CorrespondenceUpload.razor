@@ -1,6 +1,6 @@
 ﻿@using System.IO
 @using IQSMART.Shared.Data.Master.MasterScreeenManagement_Module
-@inject IWebHostEnvironment Env
+@* @inject IWebHostEnvironment Env *@
 @inject NavigationManager NavManager
 @inject IUnitOfWork _unitofwork
 @inject CurrentUserService _currentUserService
@@ -23,27 +23,27 @@
         foreach (var file in e.GetMultipleFiles())
         {
             var filePath = Path.Combine("Uploads", ReferenceType, ReferenceId.ToString(), file.Name);
-            var fullPath = Path.Combine(Env.WebRootPath, filePath);
+            // var fullPath = Path.Combine(Env.WebRootPath, filePath);
 
-            Directory.CreateDirectory(Path.GetDirectoryName(fullPath));
-            using (var stream = File.Create(fullPath))
-            {
-                await file.OpenReadStream().CopyToAsync(stream);
-            }
+            // Directory.CreateDirectory(Path.GetDirectoryName(fullPath));
+            // using (var stream = File.Create(fullPath))
+            // {
+            //     await file.OpenReadStream().CopyToAsync(stream);
+            // }
 
-            var correspondence = new Correspondence
-            {
-                FileName = file.Name,
-                FilePath = filePath.Replace("\\", "/"),
-                FileType = file.ContentType,
-                UploadedOn = DateTime.Now,
-                UploadedBy = await _currentUserService.GetUsernameAsync(),
-                ReferenceType = ReferenceType,
-                ReferenceId = ReferenceId,
-                Remarks = ""
-            };
+            // var correspondence = new Correspondence
+            // {
+            //     FileName = file.Name,
+            //     FilePath = filePath.Replace("\\", "/"),
+            //     FileType = file.ContentType,
+            //     UploadedOn = DateTime.Now,
+            //     UploadedBy = await _currentUserService.GetUsernameAsync(),
+            //     ReferenceType = ReferenceType,
+            //     ReferenceId = ReferenceId,
+            //     Remarks = ""
+            // };
 
-            await _unitofwork.Correspondances.CreateAsync(correspondence);
+            // await _unitofwork.Correspondances.CreateAsync(correspondence);
         }
 
         uploadStatus = "Upload successful!";

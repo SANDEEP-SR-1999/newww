@@ -1,0 +1,21 @@
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Design;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace IQSMART.Shared.Data.MigrationData
+{
+    public class MasterDbContextFactory : IDesignTimeDbContextFactory<MasterDbContext>
+    {
+        public MasterDbContext CreateDbContext(string[] args)
+        {
+            var optionsBuilder = new DbContextOptionsBuilder<MasterDbContext>();
+            optionsBuilder.UseSqlServer("Server=154.61.76.112,1533;Database=IQSmartDb_Master;User Id=bspl;Password=U^b1p7j61;TrustServerCertificate=True;MultipleActiveResultSets=true;");
+
+            return new MasterDbContext(optionsBuilder.Options);
+        }
+    }
+}

@@ -5,10 +5,10 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
 
-namespace IQSMART.Shared.Migrations
+namespace IQSMART.Shared.Migrations.ApplicationDb
 {
     /// <inheritdoc />
-    public partial class CreateExistingTable : Migration
+    public partial class InitialCreate : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -55,6 +55,26 @@ namespace IQSMART.Shared.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Category", x => x.CategoryCode);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Correspondences",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    FileName = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    FilePath = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    FileType = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    UploadedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UploadedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    ReferenceType = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    ReferenceId = table.Column<int>(type: "int", nullable: false),
+                    Remarks = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Correspondences", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -470,7 +490,7 @@ namespace IQSMART.Shared.Migrations
                     VendorName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     VendorAddress = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: false),
                     PANNo = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: true),
-                    ContactNo = table.Column<string>(type: "nvarchar(26)", maxLength: 26, nullable: true),
+                    ContactNo = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: true),
                     Scope = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
                     GSTNo = table.Column<string>(type: "nvarchar(15)", maxLength: 15, nullable: false),
                     CustomerCode = table.Column<string>(type: "nvarchar(15)", maxLength: 15, nullable: true),
@@ -485,10 +505,10 @@ namespace IQSMART.Shared.Migrations
                     CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
                     ModifiedBy = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
                     ModifiedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    BankName = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: true),
+                    BankName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                     BankAccountNo = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true),
-                    BankIFSCCode = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true),
-                    BankBranchName = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    BankIFSCCode = table.Column<string>(type: "nvarchar(11)", maxLength: 11, nullable: true),
+                    BankBranchName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                     StateName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     StateCode = table.Column<int>(type: "int", nullable: false),
                     Location = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
@@ -503,21 +523,21 @@ namespace IQSMART.Shared.Migrations
                     Remarks = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
                     TANNo = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
                     CINNo = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
-                    Country = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    Country = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                     RejectionRetract = table.Column<bool>(type: "bit", nullable: false),
                     RejectRetrackSCN = table.Column<bool>(type: "bit", nullable: false),
                     Distance = table.Column<float>(type: "real", nullable: false),
                     TaxValidate = table.Column<bool>(type: "bit", nullable: false),
-                    TermsAndCondition = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    TermsAndCondition = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
                     YearOfEstd = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
                     PreviousYearTurnover = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
                     NoofEmployee = table.Column<int>(type: "int", nullable: false),
                     ProdMfg = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
-                    MajorCust = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
-                    MfgFacility = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
-                    InspectionFacility = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
-                    AnyQualSysFoll = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
-                    AnyProdApprvl = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    MajorCust = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    MfgFacility = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    InspectionFacility = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    AnyQualSysFoll = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    AnyProdApprvl = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     CouldMeetQuantityReq = table.Column<string>(type: "nvarchar(5)", maxLength: 5, nullable: true),
                     CompnyType = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
                     ManintngDocs = table.Column<string>(type: "nvarchar(5)", maxLength: 5, nullable: true),
@@ -656,7 +676,7 @@ namespace IQSMART.Shared.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     CustId = table.Column<int>(type: "int", nullable: false),
                     ContactPersonName = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
-                    PhoneNo = table.Column<string>(type: "nvarchar(33)", maxLength: 33, nullable: true),
+                    PhoneNo = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: true),
                     Email = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
                     Designation = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
                     Category = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true)
@@ -689,7 +709,7 @@ namespace IQSMART.Shared.Migrations
                     State = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
                     Pincode = table.Column<string>(type: "nvarchar(6)", maxLength: 6, nullable: true),
                     ContactPerson = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    ContactNo = table.Column<string>(type: "nvarchar(26)", maxLength: 26, nullable: true),
+                    ContactNo = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: true),
                     PANNo = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: true)
                 },
                 constraints: table =>
@@ -738,7 +758,7 @@ namespace IQSMART.Shared.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     VendorCode = table.Column<int>(type: "int", nullable: true),
                     ContactPerson = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    ContactNo = table.Column<string>(type: "nvarchar(26)", maxLength: 26, nullable: true),
+                    ContactNo = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: true),
                     Email = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                     Designation = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     Category = table.Column<string>(type: "nvarchar(max)", nullable: true)
@@ -764,14 +784,14 @@ namespace IQSMART.Shared.Migrations
                     AltVendorAddr1 = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
                     AltVendorAddr2 = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
                     City = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
-                    Country = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    Country = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                     Email = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                     GSTNo = table.Column<string>(type: "nvarchar(15)", maxLength: 15, nullable: true),
                     StateName = table.Column<string>(type: "nvarchar(80)", maxLength: 80, nullable: true),
                     PinCode = table.Column<string>(type: "nvarchar(6)", maxLength: 6, nullable: true),
                     PANNo = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: true),
                     ContactPerson = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
-                    ContactNo = table.Column<string>(type: "nvarchar(26)", maxLength: 26, nullable: true)
+                    ContactNo = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: true)
                 },
                 constraints: table =>
                 {
@@ -1328,6 +1348,9 @@ namespace IQSMART.Shared.Migrations
 
             migrationBuilder.DropTable(
                 name: "ContactPerson");
+
+            migrationBuilder.DropTable(
+                name: "Correspondences");
 
             migrationBuilder.DropTable(
                 name: "CurrencyToday");

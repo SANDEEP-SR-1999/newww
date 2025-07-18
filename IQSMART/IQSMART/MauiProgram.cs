@@ -24,6 +24,7 @@ using IQSMART.Shared.Services;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using MudBlazor.Services;
 
@@ -42,9 +43,18 @@ namespace IQSMART
                 });
 
             // ✅ Register EF Core DbContext with SQL Server connection
-            builder.Services.AddDbContext<ApplicationDbContext>(options =>
-                options.UseSqlServer("Server=DESKTOP-47PUCC7;Database=IQSmartDb_2025-26;User Id=sa;Password=aDMIN@123;TrustServerCertificate=True;MultipleActiveResultSets=true;"));
 
+            builder.Services.AddScoped<ITenantProvider, TenantProvider>();
+            builder.Services.AddScoped<TenantDbContextFactory>();
+
+            builder.Services.AddScoped<ApplicationDbContext>(sp =>
+            {
+                var factory = sp.GetRequiredService<TenantDbContextFactory>();
+                return factory.CreateDbContext();
+            });
+
+            builder.Services.AddDbContext<MasterDbContext>(options =>
+                options.UseSqlServer(builder.Configuration.GetConnectionString("Server=154.61.76.112,1533;Database=IQSmartDb_Master;User Id=bspl;Password=U^b1p7j61;TrustServerCertificate=True;MultipleActiveResultSets=true;")));
 
             // Add device-specific services used by the IQSMART.Shared project
             builder.Services.AddMudServices();
