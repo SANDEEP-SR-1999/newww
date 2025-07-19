@@ -21,6 +21,7 @@ using IQSMART.Shared.Repository.MasterRepository.Items;
 using IQSMART.Shared.Repository.MasterRepository.ItemsRepository;
 using IQSMART.Shared.Repository.MasterRepository.MasterSettings;
 using IQSMART.Shared.Services;
+using IQSMART.Shared.Services.MultiCompanyService;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -43,18 +44,18 @@ namespace IQSMART
                 });
 
             // ✅ Register EF Core DbContext with SQL Server connection
-
             builder.Services.AddScoped<ITenantProvider, TenantProvider>();
             builder.Services.AddScoped<TenantDbContextFactory>();
-
             builder.Services.AddScoped<ApplicationDbContext>(sp =>
             {
                 var factory = sp.GetRequiredService<TenantDbContextFactory>();
                 return factory.CreateDbContext();
             });
 
+            //for Master Database in Cloud
             builder.Services.AddDbContext<MasterDbContext>(options =>
-                options.UseSqlServer(builder.Configuration.GetConnectionString("Server=154.61.76.112,1533;Database=IQSmartDb_Master;User Id=bspl;Password=U^b1p7j61;TrustServerCertificate=True;MultipleActiveResultSets=true;")));
+                options.UseSqlServer("Server=154.61.76.112,1533;Database=IQSmartDb_Master;User Id=bspl;Password=U^b1p7j61;TrustServerCertificate=True;MultipleActiveResultSets=true;"));
+
 
             // Add device-specific services used by the IQSMART.Shared project
             builder.Services.AddMudServices();

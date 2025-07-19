@@ -21,6 +21,7 @@ using IQSMART.Shared.Repository.MasterRepository.Items;
 using IQSMART.Shared.Repository.MasterRepository.ItemsRepository;
 using IQSMART.Shared.Repository.MasterRepository.MasterSettings;
 using IQSMART.Shared.Services;
+using IQSMART.Shared.Services.MultiCompanyService;
 using IQSMART.Web.Components;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -38,6 +39,23 @@ builder.Services.AddServerSideBlazor(options =>
 {
     options.DetailedErrors = true;
 });
+
+
+//builder.Services.AddDbContext<ApplicationDbContext>(options =>
+//    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ITenantProvider, TenantProvider>();
+builder.Services.AddScoped<TenantDbContextFactory>();
+
+builder.Services.AddScoped<ApplicationDbContext>(sp =>
+{
+    var factory = sp.GetRequiredService<TenantDbContextFactory>();
+    return factory.CreateDbContext();
+});
+
+builder.Services.AddDbContext<MasterDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("MasterDb")));
+
 
 
 // Add device-specific services used by the IQSMART.Shared project
@@ -79,20 +97,7 @@ builder.Services.AddScoped<IVendorInDirectRepository, VendorInDirectRepository>(
 builder.Services.AddScoped<ICurrencyTodayRepository, CurrencyTodayRepository>();
 
 
-//builder.Services.AddDbContext<ApplicationDbContext>(options =>
-//    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
-builder.Services.AddHttpContextAccessor();
-builder.Services.AddScoped<ITenantProvider, TenantProvider>();
-builder.Services.AddScoped<TenantDbContextFactory>();
 
-builder.Services.AddScoped<ApplicationDbContext>(sp =>
-{
-    var factory = sp.GetRequiredService<TenantDbContextFactory>();
-    return factory.CreateDbContext();
-});
-
-builder.Services.AddDbContext<MasterDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("MasterDb")));
 
 
 

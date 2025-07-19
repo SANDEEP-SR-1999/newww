@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace IQSMART.Shared.Services
+namespace IQSMART.Shared.Services.MultiCompanyService
 {
     public interface ITenantProvider
     {

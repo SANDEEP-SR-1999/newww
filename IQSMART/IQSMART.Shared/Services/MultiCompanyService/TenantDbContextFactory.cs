@@ -1,5 +1,5 @@
 ﻿using IQSMART.Shared.Data;
-using IQSMART.Shared.Services;
+using IQSMART.Shared.Services.MultiCompanyService;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
