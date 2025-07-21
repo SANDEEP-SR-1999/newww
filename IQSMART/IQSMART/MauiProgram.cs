@@ -43,7 +43,7 @@ namespace IQSMART
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                 });
 
-            // ✅ Register EF Core DbContext with SQL Server connection
+            // Register EF Core DbContext with SQL Server connection
             builder.Services.AddScoped<ITenantProvider, TenantProvider>();
             builder.Services.AddScoped<TenantDbContextFactory>();
             builder.Services.AddScoped<ApplicationDbContext>(sp =>
@@ -53,8 +53,10 @@ namespace IQSMART
             });
 
             //for Master Database in Cloud
+            //builder.Services.AddDbContext<MasterDbContext>(options =>
+            //    options.UseSqlServer("Server=154.61.76.112,1533;Database=IQSmartDb_Master;User Id=bspl;Password=U^b1p7j61;TrustServerCertificate=True;MultipleActiveResultSets=true;"));
             builder.Services.AddDbContext<MasterDbContext>(options =>
-                options.UseSqlServer("Server=154.61.76.112,1533;Database=IQSmartDb_Master;User Id=bspl;Password=U^b1p7j61;TrustServerCertificate=True;MultipleActiveResultSets=true;"));
+                options.UseSqlServer("\"Server=DESKTOP-47PUCC7;Database=IQSmartDb_Master;User Id=sa;Password=aDMIN@123;TrustServerCertificate=True;MultipleActiveResultSets=true;"));
 
 
             // Add device-specific services used by the IQSMART.Shared project

@@ -1,6 +1,7 @@
 ﻿using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccounts;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccountsRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAdminRepository;
+using IQSMART.Shared.Repository.IRepository.IMasterRepository.ICompany;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IGeneralRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IGenerals;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItemRepository;
@@ -62,6 +63,9 @@ namespace IQSMART.Shared.Repository.IRepository
         ICurrencyTodayRepository CurrencyTodays { get; }
         IBanksRepository Banks { get; }
         Task<int> SaveAsync();
+
+        //Company
+        ICompanyRepository Companies { get; }
     }
 
 

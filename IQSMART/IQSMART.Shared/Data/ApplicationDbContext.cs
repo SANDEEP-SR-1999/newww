@@ -2,6 +2,7 @@
 using IQSMART.Shared.Data.Master.Accounts;
 using IQSMART.Shared.Data.Master.Accounts_Module;
 using IQSMART.Shared.Data.Master.Admin;
+using IQSMART.Shared.Data.Master.Company_Module;
 using IQSMART.Shared.Data.Master.General;
 using IQSMART.Shared.Data.Master.General_Module;
 using IQSMART.Shared.Data.Master.Inventory;
@@ -68,6 +69,11 @@ namespace IQSMART.Shared.Data
         public DbSet<Currency> Currency { get; set; }
         public DbSet<CurrencyToday> CurrencyToday { get; set; }
         public DbSet<Banks> Bank { get; set; }
+
+        //Comapny Details
+        public DbSet<Companydetail> Company { get; set; }
+
+
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
@@ -131,7 +137,8 @@ namespace IQSMART.Shared.Data
                 new Screens { Id = 19, ScreenCode = 19, ScreenName = "BOM" },
                 new Screens { Id = 20, ScreenCode = 20, ScreenName = "Income" },
                 new Screens { Id = 21, ScreenCode = 21, ScreenName = "CurrencyToday" },
-                new Screens { Id = 22, ScreenCode = 22, ScreenName = "Bank" }
+                new Screens { Id = 22, ScreenCode = 22, ScreenName = "Bank" },
+                new Screens { Id = 23, ScreenCode = 23, ScreenName = "Company" }
             );
 
             builder.Entity<UserRight>().HasData(
@@ -156,7 +163,8 @@ namespace IQSMART.Shared.Data
                 new UserRight { Id = 19, UserId = 1, ScreenCode = 19, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
                 new UserRight { Id = 20, UserId = 1, ScreenCode = 20, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
                 new UserRight { Id = 21, UserId = 1, ScreenCode = 21, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
-                new UserRight { Id = 22, UserId = 1, ScreenCode = 22, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true }
+                new UserRight { Id = 22, UserId = 1, ScreenCode = 22, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
+                new UserRight { Id = 23, UserId = 1, ScreenCode = 23, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true }
 
 
 

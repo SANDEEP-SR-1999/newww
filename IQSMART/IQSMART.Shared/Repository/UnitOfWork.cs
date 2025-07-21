@@ -4,6 +4,7 @@ using IQSMART.Shared.Repository.IRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccounts;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccountsRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAdminRepository;
+using IQSMART.Shared.Repository.IRepository.IMasterRepository.ICompany;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IGeneralRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IGenerals;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItemRepository;
@@ -11,6 +12,7 @@ using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItems;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IMasterSettings;
 using IQSMART.Shared.Repository.MasterRepository.Accounts;
 using IQSMART.Shared.Repository.MasterRepository.AdminRepository;
+using IQSMART.Shared.Repository.MasterRepository.Company;
 using IQSMART.Shared.Repository.MasterRepository.ExpenseRepository;
 using IQSMART.Shared.Repository.MasterRepository.GeneralRepository;
 using IQSMART.Shared.Repository.MasterRepository.Generals;
@@ -76,6 +78,9 @@ namespace IQSMART.Shared.Repository
         public ICurrencyTodayRepository CurrencyTodays { get; private set; }
         public IBanksRepository Banks { get; private set; }
 
+        //Company
+        public ICompanyRepository Companies { get; private set; }
+
         public UnitOfWork(ApplicationDbContext db, IPasswordHasher<User> passwordHasher, ILoggingService loggingService,CurrentUserService currentUserService)
         {
             _db = db;
@@ -112,6 +117,7 @@ namespace IQSMART.Shared.Repository
             Banks = new BanksRepository(db, loggingService, currentUserService);
             ProcessFlowCharts = new ProcessFlowChartRepository(db, loggingService, currentUserService);
             Correspondances= new CorrespondanceRepository(db, loggingService, currentUserService);
+            Companies = new CompanyRepository(db, loggingService, currentUserService);
         }
 
         public async Task<int> SaveAsync()
