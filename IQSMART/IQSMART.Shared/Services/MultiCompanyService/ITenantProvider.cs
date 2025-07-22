@@ -11,5 +11,6 @@ namespace IQSMART.Shared.Services.MultiCompanyService
     {
         TenantInfo GetCurrentTenant();
         void SetTenant(string tenantNameOrHost); // for MAUI
+        string GetTenantLogoPath();
     }
 }

@@ -1,4 +1,5 @@
 ﻿
+using IQSMART.Services;
 using IQSMART.Shared.Authentication;
 using IQSMART.Shared.Data;
 using IQSMART.Shared.Data.Master.Admin;
@@ -56,7 +57,7 @@ namespace IQSMART
             //builder.Services.AddDbContext<MasterDbContext>(options =>
             //    options.UseSqlServer("Server=154.61.76.112,1533;Database=IQSmartDb_Master;User Id=bspl;Password=U^b1p7j61;TrustServerCertificate=True;MultipleActiveResultSets=true;"));
             builder.Services.AddDbContext<MasterDbContext>(options =>
-                options.UseSqlServer("\"Server=DESKTOP-47PUCC7;Database=IQSmartDb_Master;User Id=sa;Password=aDMIN@123;TrustServerCertificate=True;MultipleActiveResultSets=true;"));
+                options.UseSqlServer("Server=DESKTOP-47PUCC7;Database=IQSmartDb_Master;User Id=sa;Password=aDMIN@123;TrustServerCertificate=True;MultipleActiveResultSets=true;"));
 
 
             // Add device-specific services used by the IQSMART.Shared project
@@ -77,6 +78,7 @@ namespace IQSMART
             builder.Services.AddScoped<IColumnPreferenceService, ColumnPreferenceService>();
             builder.Services.AddScoped<ILoggingService, FileLoggingService>();
             builder.Services.AddScoped<ICorrespondanceRepository, CorrespondanceRepository>();
+            builder.Services.AddScoped<IFileUploadService, MauiFileUploadService>();
 
 
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();

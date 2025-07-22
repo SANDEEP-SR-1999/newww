@@ -1,4 +1,5 @@
 ﻿{
   "Tenant": "General",
-  "HostName": "localhost"
+  "HostName": "localhost",
+  "LogoPath": "\\\\BsplServer\\E\\STAFF FOLDER\\Tarak"
 }

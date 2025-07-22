@@ -119,10 +119,8 @@ namespace IQSMART.Shared.Data.Master.Company_Module
         [Required(ErrorMessage = "Opening Balance Date is required.")]
         public DateTime? OpeningBalanceDate { get; set; } = DateTime.Now;
 
-        public byte[]? LogoImage { get; set; }
-
-        [MaxLength(250, ErrorMessage = "Logo URL cannot exceed 250 characters.")]
         public string? LogoUrl { get; set; }
+        public string? IsoLogoUrl { get; set; }
 
         // Foreign key property
         [Required(ErrorMessage = "Please select Currency.")]

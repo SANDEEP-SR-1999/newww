@@ -1,5 +1,8 @@
 ﻿using IQSMART.Shared.Data;
+using IQSMART.Shared.Services.Extensions;
+using IQSMART.Shared.ViewModels;
 using Microsoft.AspNetCore.Http;
+using Microsoft.JSInterop;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,12 +12,14 @@ using System.Threading.Tasks;
 
 namespace IQSMART.Shared.Services.MultiCompanyService
 {
+
     public class TenantProvider : ITenantProvider
     {
         private readonly MasterDbContext _masterDb;
         private readonly IHttpContextAccessor? _httpContextAccessor;
         private TenantInfo _cached;
         private string _manualTenant = null;
+        private TenantConfig _cachedTenantConfig;
 
         public TenantProvider(MasterDbContext masterDb, IHttpContextAccessor? httpContextAccessor = null)
         {
@@ -29,7 +34,7 @@ namespace IQSMART.Shared.Services.MultiCompanyService
 
             try
             {
-                // ✅ 1. For Web (host-based)
+                // ✅ 1. Web mode (by Host)
                 var host = _httpContextAccessor?.HttpContext?.Request?.Host.Host;
                 if (!string.IsNullOrEmpty(host))
                 {
@@ -41,26 +46,26 @@ namespace IQSMART.Shared.Services.MultiCompanyService
                     }
                 }
 
-                // ✅ 2. For Desktop (tenant.json)
+                // ✅ 2. Desktop mode (tenant.json)
                 var config = LoadTenantConfigFromJson();
                 if (config != null)
                 {
                     _cached = _masterDb.Tenants.FirstOrDefault(t =>
-                        !string.IsNullOrWhiteSpace(config.Tenant) && t.Name == config.Tenant ||
-                        !string.IsNullOrWhiteSpace(config.HostName) && t.Hostname == config.HostName);
+                        (!string.IsNullOrWhiteSpace(config.Tenant) && t.Name == config.Tenant) ||
+                        (!string.IsNullOrWhiteSpace(config.HostName) && t.Hostname == config.HostName));
 
                     if (_cached != null)
                     {
-                        Console.WriteLine($"[TenantProvider] Resolved tenant from tenant.json: Name = {config.Tenant}, HostName = {config.HostName}");
+                        Console.WriteLine($"[TenantProvider] Resolved tenant from tenant.json: Name = {config.Tenant}, Host = {config.HostName}");
                         return _cached;
                     }
                 }
 
-                Console.WriteLine("[TenantProvider] Tenant could not be determined.");
+                Console.WriteLine("[TenantProvider] ❌ Unable to determine tenant.");
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"[TenantProvider] Error while resolving tenant: {ex.Message}");
+                Console.WriteLine($"[TenantProvider] Error in GetCurrentTenant: {ex.Message}");
             }
 
             return null;
@@ -72,8 +77,25 @@ namespace IQSMART.Shared.Services.MultiCompanyService
             _cached = null;
         }
 
+        public string GetTenantLogoPath()
+        {
+            try
+            {
+                var config = LoadTenantConfigFromJson();
+                return config?.LogoPath ?? string.Empty;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[TenantProvider] Error in GetTenantLogoPath: {ex.Message}");
+                return string.Empty;
+            }
+        }
+
         private TenantConfig LoadTenantConfigFromJson()
         {
+            if (_cachedTenantConfig != null)
+                return _cachedTenantConfig;
+
             try
             {
                 var basePath = AppContext.BaseDirectory;
@@ -86,20 +108,14 @@ namespace IQSMART.Shared.Services.MultiCompanyService
                 }
 
                 var json = File.ReadAllText(filePath);
-                var tenantConfig = JsonSerializer.Deserialize<TenantConfig>(json);
-                return tenantConfig;
+                _cachedTenantConfig = JsonSerializer.Deserialize<TenantConfig>(json);
+                return _cachedTenantConfig;
             }
             catch (Exception ex)
             {
                 Console.WriteLine($"[TenantProvider] Error reading tenant.json: {ex.Message}");
                 return null;
             }
-        }
-
-        private class TenantConfig
-        {
-            public string Tenant { get; set; }
-            public string HostName { get; set; }
         }
     }
 }

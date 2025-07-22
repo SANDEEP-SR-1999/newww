@@ -23,6 +23,7 @@ using IQSMART.Shared.Repository.MasterRepository.MasterSettings;
 using IQSMART.Shared.Services;
 using IQSMART.Shared.Services.MultiCompanyService;
 using IQSMART.Web.Components;
+using IQSMART.Web.Services;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -68,7 +69,7 @@ builder.Services.AddScoped<CurrentUserService>();
 builder.Services.AddScoped<IColumnPreferenceService, ColumnPreferenceService>();
 builder.Services.AddScoped<ILoggingService, FileLoggingService>();
 builder.Services.AddScoped<ICorrespondanceRepository, CorrespondanceRepository>();
-
+builder.Services.AddScoped<IFileUploadService, WebFileUploadService>();
 
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();

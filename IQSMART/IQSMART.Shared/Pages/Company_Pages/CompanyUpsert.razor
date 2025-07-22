@@ -1,8 +1,7 @@
 ﻿@page "/myCompany"
 @page "/myCompany/update/{CompanyId:int}"
- @using Microsoft.AspNetCore.Hosting;
 
-
+@inject IFileUploadService _fileUploadService
 
 @inherits BaseUserRightsComponent
 
@@ -10,7 +9,7 @@
 @inject CurrentUserService _userService
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 
 @if (isProcessing)
 {
@@ -641,37 +640,66 @@ else
                             @if (activeTab == "logos")
                             {
                                 <div class="card shadow-sm border-0">
-                                    <div class="card-header bg-secondary text-white text-center py-2 fs-5">
-                                        <i class="bi-file-earmark-text"></i> Logo'S
+                                    <div class="card-header bg-dark text-white text-center py-3 fs-5 rounded-top">
+                                        <i class="bi bi-images me-2"></i> Company Branding Logos
                                     </div>
-                                    <div class="card-body">
-                                        <div class="row g-4 mb-5">
 
-                                            @* <div class="form-floating py-3 col-12">
-                                                @if (Company.LogoUrl == null)
-                                                {
-                                                    <InputFile OnChange="LoadFiles" class="form-control  pb-3" id="customFile"
-                                                               accept="image/x-png,image/jpeg"></InputFile>
-                                                    <label for="customFile">Upload Image</label>
-                                                }
-                                                @if (Company.LogoUrl != null)
-                                                {
-                                                    <div class="row">
-                                                        <div class="col-3">
-                                                            <img src="@Company.LogoUrl" alt="..." class="img-thumbnail">
+                                    <div class="card-body p-4">
+                                        <div class="row gy-5">
+
+                                            <!-- Company Logo Section -->
+                                            <div class="col col-md-6">
+                                                <div class="border rounded p-3 bg-light shadow-sm">
+                                                    <h6 class="text-primary mb-3">
+                                                        <i class="bi bi-building me-2"></i> Company Logo <span class="text-muted small">(Max: 300×100px, 200KB)</span>
+                                                    </h6>
+
+                                                    @if (string.IsNullOrEmpty(Company.LogoUrl))
+                                                    {
+                                                        <InputFile OnChange="@(e => LoadFiles(e, "Logo"))" class="form-control" id="logoFile" accept="image/png,image/jpeg" />
+                                                    }
+                                                    else
+                                                    {
+                                                        <div class="d-flex align-items-center gap-4">
+                                                            <img src="@Company.LogoUrl" alt="Company Logo" class="img-thumbnail border border-2" style="max-height: 80px;" />
+                                                            <button type="button" class="btn btn-outline-danger btn-sm" @onclick='() => DeleteImage("Logo")'>
+                                                                <i class="bi bi-trash"></i> Remove Logo
+                                                            </button>
                                                         </div>
-                                                        <div class="col-md-9">
-                                                            <i class="bi bi-trash btn btn-outline-danger" @onclick="DeleteImage">Remove</i>
+                                                    }
+                                                </div>
+                                            </div>
+
+                                            <!-- ISO Logo Section -->
+                                            <div class="col col-md-6">
+                                                <div class="border rounded p-3 bg-light shadow-sm">
+                                                    <h6 class="text-success mb-3">
+                                                        <i class="bi bi-shield-check me-2"></i> ISO Logo <span class="text-muted small">(Max: 100×100px, 100KB)</span>
+                                                    </h6>
+
+                                                    @if (string.IsNullOrEmpty(Company.IsoLogoUrl))
+                                                    {
+                                                        <InputFile OnChange="@(e => LoadFiles(e, "Iso"))" class="form-control" id="isoFile" accept="image/png,image/jpeg" />
+                                                    }
+                                                    else
+                                                    {
+                                                        <div class="d-flex align-items-center gap-4">
+                                                            <img src="@Company.IsoLogoUrl" alt="ISO Logo" class="img-thumbnail border border-2" style="max-height: 80px;" />
+                                                            <button type="button" class="btn btn-outline-danger btn-sm" @onclick='() => DeleteImage("Iso")'>
+                                                                <i class="bi bi-trash"></i> Remove ISO
+                                                            </button>
                                                         </div>
-                                                    </div>
-                                                }
-                                            </div> *@
+                                                    }
+                                                </div>
+                                            </div>
 
                                         </div>
-
                                     </div>
                                 </div>
                             }
+
+
+
 
                         </div>
 
@@ -921,6 +949,61 @@ else
         }
     }
 
+    private async Task LoadFiles(InputFileChangeEventArgs e, string target)
+    {
+        try
+        {
+            var file = e.File;
+
+            long maxFileSize = target == "Logo" ? 200 * 1024 : 100 * 1024; // 200 KB or 100 KB
+
+            if (file.Size > maxFileSize)
+            {
+                await _js.ToastrError($"{target} image is too large. Max size is {maxFileSize / 1024} KB.");
+                return;
+            }
+
+            // Optional: check dimensions (e.g., using ImageSharp or SkiaSharp)
+
+            using var stream = file.OpenReadStream(maxAllowedSize: maxFileSize);
+            var url = await _fileUploadService.SaveFileAsync(file.Name, stream);
+
+            if (target == "Logo")
+                Company.LogoUrl = url;
+            else if (target == "Iso")
+                Company.IsoLogoUrl = url;
+        }
+        catch (Exception ex)
+        {
+            await _js.ToastrError("Image upload failed.");
+            Console.Error.WriteLine($"Upload error: {ex.Message}");
+        }
+    }
+
+
+    private async Task DeleteImage(string target)
+    {
+        try
+        {
+            if (target == "Logo" && !string.IsNullOrEmpty(Company.LogoUrl))
+            {
+                await _fileUploadService.DeleteFileAsync(Company.LogoUrl);
+                Company.LogoUrl = null;
+            }
+            else if (target == "Iso" && !string.IsNullOrEmpty(Company.IsoLogoUrl))
+            {
+                await _fileUploadService.DeleteFileAsync(Company.IsoLogoUrl);
+                Company.IsoLogoUrl = null;
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"Failed to delete image: {ex.Message}");
+        }
+    }
+
+
+
     private async Task PreDefinedValues()
     {
         try
@@ -1008,7 +1091,7 @@ else
 
             if (isDuplicate)
             {
-                await _JS.ToastrError("Company Name already exists.");
+                await _js.ToastrError("Company Name already exists.");
                 await loggingService.LogUserAction(
                     UserName: await _userService.GetUsernameAsync(),
                     Machine: _userService.MachineName,
@@ -1029,7 +1112,7 @@ else
                 await _unitOfWork.Companies.CreateAsync(Company);
                 await _unitOfWork.SaveAsync();
 
-                await _JS.ToastrSuccess("Company Created Successfully");
+                await _js.ToastrSuccess("Company Created Successfully");
                 await loggingService.LogUserAction(
                     UserName: await _userService.GetUsernameAsync(),
                     Machine: _userService.MachineName,
@@ -1046,7 +1129,7 @@ else
                 await _unitOfWork.Companies.UpdateAsync(Company);
                 await _unitOfWork.SaveAsync();
 
-                await _JS.ToastrSuccess("Company Updated Successfully");
+                await _js.ToastrSuccess("Company Updated Successfully");
                 await loggingService.LogUserAction(
                     UserName: await _userService.GetUsernameAsync(),
                     Machine: _userService.MachineName,
@@ -1057,7 +1140,7 @@ else
             }
 
             isProcessing = false;
-            _navigationManager.NavigateTo("/company");
+            _navigationManager.NavigateTo("/myCompany");
         }
         catch (Exception ex)
         {
