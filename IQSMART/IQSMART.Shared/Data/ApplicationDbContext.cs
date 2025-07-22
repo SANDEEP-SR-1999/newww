@@ -71,7 +71,7 @@ namespace IQSMART.Shared.Data
         public DbSet<Banks> Bank { get; set; }
 
         //Comapny Details
-        public DbSet<Companydetail> Company { get; set; }
+        public DbSet<Companydetails> Company { get; set; }
 
 
         protected override void OnModelCreating(ModelBuilder builder)

@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace IQSMART.Shared.Repository.IRepository.IMasterRepository.ICompany
 {
-    public interface ICompanyRepository : IRepository<Companydetail>
+    public interface ICompanyRepository : IRepository<Companydetails>
     {
     }
 }

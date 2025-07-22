@@ -15,7 +15,7 @@ using System.Threading.Tasks;
 
 namespace IQSMART.Shared.Repository.MasterRepository.Company
 {
-    public class CompanyRepository : Repository<Companydetail>, ICompanyRepository
+    public class CompanyRepository : Repository<Companydetails>, ICompanyRepository
     {
         private readonly ApplicationDbContext _db;
         private readonly ILoggingService _loggingService;
@@ -32,7 +32,7 @@ namespace IQSMART.Shared.Repository.MasterRepository.Company
             _currentUserService = currentUserService;
         }
 
-        public override async Task<Companydetail> UpdateAsync(Companydetail obj)
+        public override async Task<Companydetails> UpdateAsync(Companydetails obj)
         {
             try
             {
@@ -40,7 +40,7 @@ namespace IQSMART.Shared.Repository.MasterRepository.Company
                     .FirstOrDefaultAsync(c => c.CompanyId == obj.CompanyId);
 
                 if (existing == null)
-                    return new Companydetail();
+                    return new Companydetails();
 
                 var changes = new StringBuilder();
 
@@ -94,7 +94,7 @@ namespace IQSMART.Shared.Repository.MasterRepository.Company
                     return existing; // no changes to update
 
                 // Update entity
-                obj.ModifiedOn = DateTime.UtcNow;
+                obj.ModifiedDate = DateTime.UtcNow;
                 obj.ModifiedBy = await _currentUserService.GetUsernameAsync();
 
                 _db.Company.Update(obj);
@@ -114,7 +114,7 @@ namespace IQSMART.Shared.Repository.MasterRepository.Company
             catch (Exception ex)
             {
                 await _loggingService.LogDeveloperError(ex, "Error in CompanyRepository.UpdateAsync");
-                return new Companydetail(); // Return default fallback
+                return new Companydetails(); // Return default fallback
             }
         }
 

@@ -1,0 +1,1068 @@
+﻿@page "/myCompany"
+@page "/myCompany/update/{CompanyId:int}"
+ @using Microsoft.AspNetCore.Hosting;
+
+
+
+@inherits BaseUserRightsComponent
+
+@inject ILoggingService loggingService
+@inject CurrentUserService _userService
+@inject IUnitOfWork _unitOfWork
+@inject NavigationManager _navigationManager
+@inject IJSRuntime _JS
+
+@if (isProcessing)
+{
+    <div class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-white z-3">
+        <img src="/_content/IQSMART.Shared/images/loading.gif" alt="loading.." style="max-width: 100px;" />
+    </div>
+}
+else
+{
+    @if (!CanView)
+    {
+        <RedirectToLogin />
+    }
+    else
+    {
+        <div class="container-fluid my-5">
+            <div class="card border-0 shadow-lg rounded-4">
+                <div class="card-header bg-dark text-white text-center py-4 rounded-top">
+                    <h4 class="mb-0 fw-bold">Company Information</h4>
+                </div>
+
+                <div class="card-body px-5 py-5">
+                    <EditForm Model="Company" OnValidSubmit="UpsertCompany">
+                        <DataAnnotationsValidator />
+                        <ValidationSummary class="text-danger mb-4 alert alert-danger" role="alert" />
+
+                        <!--Basic Information/Business Details-->
+                        <h5 class="mb-4 text-primary border-bottom pb-2">Basic Information/Business Details</h5>
+                        <div class="row g-4 mb-5">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <TrimmedInputText @bind-Value="Company.CompanyName" id="CompanyName" placeholder="Company Name" class="form-control" CssClass="form-control" />
+                                    <label for="CompanyName">Company Name</label>
+                                    <ValidationMessage For="@(() => Company.CompanyName)" class="text-danger small" />
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <TrimmedInputText @bind-Value="Company.CompanyCode" id="CompanyCode" placeholder="Company Code" class="form-control" CssClass="form-control" />
+                                    <label for="CompanyCode">Company Code</label>
+                                    <ValidationMessage For="@(() => Company.CompanyCode)" class="text-danger small" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <InputSelect @bind-Value="Company.BusinessType" id="BusinessType" class="form-select" @onchange="OnBusinessTypeChanged">
+                                        <option value="">-- Select Business Type --</option>
+                                        @foreach (var type in BusinessTypes)
+                                        {
+                                            <option value="@type">@type</option>
+                                        }
+                                    </InputSelect>
+                                    <label for="BusinessType">Business Type</label>
+                                    <ValidationMessage For="@(() => Company.BusinessType)" class="text-danger small" />
+                                </div>
+                            </div>
+
+                            @if (Company.BusinessType == "Others")
+                            {
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <InputText @bind-Value="Company.CustomBusinessType" id="CustomBusinessType" class="form-control" placeholder="Enter Custom Business Type" />
+                                        <label for="CustomBusinessType">Enter Business Type</label>
+                                    </div>
+                                </div>
+                            }
+
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <InputSelect @bind-Value="Company.IndustryType" id="IndustryType" class="form-select" @onchange="OnIndustryTypeChanged">
+                                        <option value="">-- Select Industry Type --</option>
+                                        @foreach (var type in IndustryTypes)
+                                        {
+                                            <option value="@type">@type</option>
+                                        }
+                                    </InputSelect>
+                                    <label for="IndustryType">Industry Type</label>
+                                    <ValidationMessage For="@(() => Company.IndustryType)" class="text-danger small" />
+                                </div>
+                            </div>
+
+                            @if (Company.IndustryType == "Others")
+                            {
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <InputText @bind-Value="Company.CustomIndustryType" id="CustomIndustryType" class="form-control" placeholder="Enter Custom Industry Type" />
+                                        <label for="CustomIndustryType">Enter Industry Type</label>
+                                    </div>
+                                </div>
+                            }
+
+                        </div>
+
+                        <!--Address Details-->
+                        <h5 class="mb-4 text-primary border-bottom pb-2">Address Details</h5>
+                        <div class="row g-4 mb-5">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <InputTextArea @bind-Value="Company.RegisteredAddress" class="form-control" id="RegisteredAddress" placeholder="Registered Address" />
+                                    <label for="RegisteredAddress">Registered Address</label>
+                                    <ValidationMessage For="@(() => Company.RegisteredAddress)" class="text-danger small" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <InputTextArea @bind-Value="Company.BillingAddress" class="form-control" id="BillingAddress" placeholder="Billing Address" />
+                                    <label for="BillingAddress">Billing Address</label>
+                                    <ValidationMessage For="@(() => Company.BillingAddress)" class="text-danger small" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <InputTextArea @bind-Value="Company.ShippingAddress" class="form-control" id="ShippingAddress" placeholder="Shipping Address" />
+                                    <label for="ShippingAddress">Shipping Address</label>
+                                    <ValidationMessage For="@(() => Company.ShippingAddress)" class="text-danger small" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <div class="form-floating">
+                                    <TrimmedInputText @bind-Value="Company.ZipCode" class="form-control" id="ZipCode" placeholder="Zip Code" CssClass="form-control" />
+                                    <label for="ZipCode">Zip / Pin Code</label>
+                                    <ValidationMessage For="@(() => Company.ZipCode)" class="text-danger small" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <div class="form-floating">
+                                    <TrimmedInputText @bind-Value="Company.City" class="form-control" id="City" placeholder="City" CssClass="form-control" />
+                                    <label for="City">City</label>
+                                    <ValidationMessage For="@(() => Company.City)" class="text-danger small" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <div class="form-floating">
+
+                                    <select class="form-select"
+                                            value="@Company.StateCode"
+                                            @onchange="OnStateChanged">
+                                        <option value="">--Select State--</option>
+                                        @foreach (var sta in state)
+                                        {
+                                            <option value="@sta.StateCode">@sta.StateCode - @sta.StateName</option>
+                                        }
+                                    </select>
+                                    <label for="stateSelect">State</label>
+                                </div>
+                                <ValidationMessage For="@(() => Company.StateName)" />
+
+                            </div>
+
+                            <div class="col-md-3">
+                                <div class="form-floating">
+                                    <TrimmedInputText @bind-Value="Company.Country" class="form-control" id="Country" placeholder="Country" CssClass="form-control" />
+                                    <label for="Country">Country</label>
+                                    <ValidationMessage For="@(() => Company.Country)" class="text-danger small" />
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!--Contact Details-->
+                        <h5 class="mb-4 text-primary border-bottom pb-2">Contact Details</h5>
+                        <div class="row g-4 mb-5">
+
+                            <div class="col-md-4">
+                                <div class="form-floating">
+                                    <TrimmedInputText @bind-Value="Company.PhoneNumber" class="form-control" id="PhoneNumber" placeholder="Phone Number" CssClass="form-control" />
+                                    <label for="PhoneNumber">Phone Number</label>
+                                    <ValidationMessage For="@(() => Company.PhoneNumber)" class="text-danger small" />
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-floating">
+                                    <TrimmedInputText @bind-Value="Company.MobileNumber" class="form-control" id="MobileNumber" placeholder="Mobile Number" CssClass="form-control" />
+                                    <label for="MobileNumber">Mobile Number</label>
+                                    <ValidationMessage For="@(() => Company.MobileNumber)" class="text-danger small" />
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-floating">
+                                    <InputText @bind-Value="Company.ContactPersonName" class="form-control" id="ContactPersonName" placeholder="Contact Person Name" />
+                                    <label for="ContactPersonName">Contact Person Name</label>
+                                    <ValidationMessage For="@(() => Company.ContactPersonName)" class="text-danger small" />
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-floating">
+                                    <TrimmedInputText @bind-Value="Company.EmailId" class="form-control" id="EmailId" placeholder="Email Id" CssClass="form-control" />
+                                    <label for="EmailId">Email Id</label>
+                                    <ValidationMessage For="@(() => Company.EmailId)" class="text-danger small" />
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-floating">
+                                    <InputText @bind-Value="Company.AlternateEmail" class="form-control" id="AlternateEmail" placeholder="Alternate Email" />
+                                    <label for="AlternateEmail">Alternate Email</label>
+                                    <ValidationMessage For="@(() => Company.AlternateEmail)" class="text-danger small" />
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-floating">
+                                    <TrimmedInputText @bind-Value="Company.Website" class="form-control" id="Website" placeholder="Website" CssClass="form-control" />
+                                    <label for="Website">Website</label>
+                                    <ValidationMessage For="@(() => Company.Website)" class="text-danger small" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!--Tax Details-->
+                        <h5 class="mb-4 text-primary border-bottom pb-2">Tax Details</h5>
+                        <div class="row g-4 mb-5">
+                            <div class="col-md-3">
+                                <div class="form-floating">
+                                    <InputText class="form-control form-control-sm"
+                                               @bind-Value="Company.GSTIN"
+                                               @oninput="@(e => OnGstChanged(e))"
+                                               maxlength="15"
+                                               id="GSTIN"
+                                               placeholder="GSTIN" />
+                                    <label for="GSTIN">GSTIN</label>
+                                    <ValidationMessage For="@(() => Company.GSTIN)" class="text-danger small" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <div class="form-floating">
+                                    <TrimmedInputText @bind-Value="Company.PAN" class="form-control" id="PAN" placeholder="PAN" CssClass="form-control" readonly />
+                                    <label for="PAN">PAN</label>
+                                    <ValidationMessage For="@(() => Company.PAN)" class="text-danger small" />
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-floating">
+                                    <InputText @bind-Value="Company.CIN" class="form-control" id="CIN" placeholder="CIN" />
+                                    <label for="CIN">CIN</label>
+                                    <ValidationMessage For="@(() => Company.CIN)" class="text-danger small" />
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-floating">
+                                    <InputText @bind-Value="Company.TIN" class="form-control" id="TIN" placeholder="TIN" />
+                                    <label for="TIN">TIN</label>
+                                    <ValidationMessage For="@(() => Company.TIN)" class="text-danger small" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!--Tab index-->
+                        <div class="row g-3">
+                            <ul class="nav nav-tabs flex-wrap border-0 rounded bg-light-subtle shadow-sm px-2 py-2" id="tabNav" style="--bs-nav-tabs-border-color: transparent;">
+
+                                <li class="nav-item">
+                                    <a class="nav-link @(activeTab == "eou" ? "active text-white bg-primary fw-semibold" : "text-success bg-white") rounded px-3 py-2 me-2"
+                                       role="tab"
+                                       @onclick="@(() => SetTab("eou"))"
+                                       style="transition: background 0.3s;">
+                                        <i class="bi bi-globe2 me-1"></i> Export Oriented Units
+                                    </a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a class="nav-link @(activeTab == "finYear" ? "active text-white bg-primary fw-semibold" : "text-success bg-white") rounded px-3 py-2 me-2"
+                                       role="tab"
+                                       @onclick="@(() => SetTab("finYear"))"
+                                       style="transition: background 0.3s;">
+                                        <i class="bi bi-cash-stack me-1"></i> Financials & Statutory Compliance
+                                    </a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a class="nav-link @(activeTab == "bankDetails" ? "active text-white bg-primary fw-semibold" : "text-success bg-white") rounded px-3 py-2 me-2"
+                                       role="tab"
+                                       @onclick="@(() => SetTab("bankDetails"))"
+                                       style="transition: background 0.3s;">
+                                        <i class="bi bi-bank2 me-1"></i> Bank Details
+                                    </a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a class="nav-link @(activeTab == "legalGovt" ? "active text-white bg-primary fw-semibold" : "text-success bg-white") rounded px-3 py-2 me-2"
+                                       role="tab"
+                                       @onclick="@(() => SetTab("legalGovt"))"
+                                       style="transition: background 0.3s;">
+                                        <i class="bi bi-briefcase me-1"></i> Legal / Govt Registrations
+                                    </a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a class="nav-link @(activeTab == "logos" ? "active text-white bg-primary fw-semibold" : "text-success bg-white") rounded px-3 py-2 me-2"
+                                       role="tab"
+                                       @onclick="@(() => SetTab("logos"))"
+                                       style="transition: background 0.3s;">
+                                        <i class="bi bi-briefcase me-1"></i> Logo's
+                                    </a>
+                                </li>
+
+                            </ul>
+                        </div>
+
+
+                        <div class="tab-content mt-3">
+                            <!-- Export Oriented Units -->
+                            @if (activeTab == "eou")
+                            {
+                                <div class="card shadow-sm border-0">
+                                    <div class="card-header bg-secondary text-white text-center py-2 fs-5">
+                                        <i class="bi-globe-americas"></i> Export Oriented Units
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="row g-4 mb-5">
+                                            <div class="col-md-3">
+                                                <div class="form-floating">
+                                                    <InputText @bind-Value="Company.IECNumber" class="form-control" id="IECNumber" placeholder="IEC Number" />
+                                                    <label for="IECNumber">IEC Number</label>
+                                                    <ValidationMessage For="@(() => Company.IECNumber)" class="text-danger small" />
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3 d-flex align-items-center">
+                                                <div class="form-check">
+                                                    <InputCheckbox @bind-Value="Company.IsEOURegistered" class="form-check-input" id="IsEOURegistered" />
+                                                    <label for="IsEOURegistered" class="form-check-label">EOU Registered</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="form-floating">
+                                                    <InputText @bind-Value="Company.EOUType" class="form-control" id="EOUType" placeholder="EOU Type" />
+                                                    <label for="EOUType">EOU Type</label>
+                                                    <ValidationMessage For="@(() => Company.EOUType)" class="text-danger small" />
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="form-floating">
+                                                    <InputText @bind-Value="Company.LUTNumber" class="form-control" id="LUTNumber" placeholder="LUT Number" />
+                                                    <label for="LUTNumber">LUT Number</label>
+                                                    <ValidationMessage For="@(() => Company.LUTNumber)" class="text-danger small" />
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="form-floating">
+                                                    <InputText @bind-Value="Company.BankAuthorizedDealerCode" class="form-control" id="BankAuthorizedDealerCode" placeholder="Bank AD Code" />
+                                                    <label for="BankAuthorizedDealerCode">Bank AD Code</label>
+                                                    <ValidationMessage For="@(() => Company.BankAuthorizedDealerCode)" class="text-danger small" />
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="form-floating">
+                                                    <InputText @bind-Value="Company.EOURegistrationNo" class="form-control" id="EOURegistrationNo" placeholder="EOU Registration No." />
+                                                    <label for="EOURegistrationNo">EOU Registration No.</label>
+                                                    <ValidationMessage For="@(() => Company.EOURegistrationNo)" class="text-danger small" />
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="form-floating">
+                                                    <InputDate @bind-Value="Company.EOURegistrationDate" class="form-control" id="EOURegistrationDate" />
+                                                    <label for="EOURegistrationDate">EOU Registration Date</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="form-floating">
+                                                    <InputText @bind-Value="Company.EOUStatus" class="form-control" id="EOUStatus" placeholder="EOU Status" />
+                                                    <label for="EOUStatus">EOU Status</label>
+                                                    <ValidationMessage For="@(() => Company.EOUStatus)" class="text-danger small" />
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="form-floating">
+                                                    <InputDate @bind-Value="Company.EOUValidityTill" class="form-control" id="EOUValidityTill" />
+                                                    <label for="EOUValidityTill">EOU Validity Till</label>
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+                            <!-- Financials & Statutory Compliance -->
+                            @if (activeTab == "finYear")
+                            {
+                                <div class="card shadow-sm border-0">
+                                    <div class="card-header bg-secondary text-white text-center py-2 fs-5">
+                                        <i class="bi-receipt"></i> Financials & Statutory Compliance
+                                    </div>
+                                    <div class="card-body">
+
+                                        <div class="row g-4 mb-5">
+                                            <div class="col-md-4">
+                                                <div class="form-floating">
+                                                    <InputSelect @bind-Value="Company.FinancialYearType"
+                                                                 class="form-select"
+                                                                 id="FinancialYearType"
+                                                                 @onchange="OnFinancialYearTypeChanged">
+                                                        <option disabled value="">-- Select Financial Year Type --</option>
+                                                        @foreach (var type in FinancialYearTypes)
+                                                        {
+                                                            <option value="@type">@type</option>
+                                                        }
+                                                    </InputSelect>
+
+                                                    <label for="FinancialYearType">Financial Year Type</label>
+                                                    <ValidationMessage For="@(() => Company.FinancialYearType)" class="text-danger small" />
+                                                </div>
+                                            </div>
+
+                                            @if (Company.FinancialYearType == "Others")
+                                            {
+                                                <div class="col-md-4">
+                                                    <div class="form-floating">
+                                                        <InputText @bind-Value="Company.CustomFinancialYearType" class="form-control" id="CustomFinancialYear" placeholder="Enter Custom Financial Year" />
+                                                        <label for="CustomFinancialYear">Enter Custom Financial Year</label>
+                                                    </div>
+                                                </div>
+                                            }
+
+                                            <div class="col-md-4">
+                                                <div class="form-floating">
+                                                    <InputNumber @bind-Value="Company.OpeningBalance" class="form-control" id="OpeningBalance" placeholder="Opening Balance"
+                                                                 onkeypress="return isNumericWithDot(event)" />
+                                                    <label for="OpeningBalance">Opening Balance</label>
+                                                    <ValidationMessage For="@(() => Company.OpeningBalance)" class="text-danger small" />
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="form-floating">
+                                                    <InputDate @bind-Value="Company.OpeningBalanceDate" class="form-control" id="OpeningBalanceDate" />
+                                                    <label for="OpeningBalanceDate">Opening Balance Date</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="form-floating">
+                                                    <InputSelect id="currencySelect" class="form-select" @bind-value="Company.CurrencyCode">
+                                                        <option disabled value="">-- Select Currency --</option>
+                                                        @foreach (var curr in Currency)
+                                                        {
+                                                            <option value="@curr.CurrId">@curr.Symbol - @curr.CurrName</option>
+                                                        }
+                                                    </InputSelect>
+                                                    <label for="currencySelect">Currency</label>
+                                                    <ValidationMessage For="@(() => Company.CurrencyCode)" class="text-danger small" />
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-4">
+                                                <div class="form-floating">
+                                                    <InputText @bind-Value="Company.TimeZone" class="form-control" id="TimeZone" placeholder="Time Zone" readonly />
+                                                    <label for="TimeZone">Time Zone</label>
+                                                    <ValidationMessage For="@(() => Company.TimeZone)" class="text-danger small" />
+                                                </div>
+                                            </div>
+
+
+                                            @*                                             <div class="col-md-3 d-flex align-items-center">
+                                                <div class="form-check">
+                                                    <InputCheckbox @bind-Value="Company.IsActive" class="form-check-input" id="IsActive" />
+                                                    <label for="IsActive" class="form-check-label">Is Active</label>
+                                                </div>
+                                            </div> *@
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+                            <!-- Bank Details -->
+                            @if (activeTab == "bankDetails")
+                            {
+                                <div class="card shadow-sm border-0">
+                                    <div class="card-header bg-secondary text-white text-center py-2 fs-5">
+                                        <i class="bi-currency-rupee / bi-currency-dollar"></i> Bank Details
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="row g-4 mb-5">
+
+                                            <div class="col-md-6">
+                                                <div class="form-floating">
+                                                    <InputText @bind-Value="Company.BankAccountNumber" class="form-control" id="BankAccountNumber" placeholder="Account Number" />
+                                                    <label for="BankAccountNumber">Account Number</label>
+                                                    <ValidationMessage For="@(() => Company.BankAccountNumber)" class="text-danger small" />
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-floating">
+                                                    <InputText @bind-Value="Company.IFSCCode"
+                                                               class="form-control"
+                                                               id="IFSCCode"
+                                                               placeholder="IFSC Code"
+                                                               @onblur="FetchBankDetailsByIFSC" />
+                                                    <label for="IFSCCode">IFSC Code</label>
+                                                    <ValidationMessage For="@(() => Company.IFSCCode)" class="text-danger small" />
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-6">
+                                                <div class="form-floating">
+                                                    <InputText @bind-Value="Company.BankName" class="form-control" id="BankName" placeholder="Bank Name" />
+                                                    <label for="BankName">Bank Name</label>
+                                                    <ValidationMessage For="@(() => Company.BankName)" class="text-danger small" />
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-6">
+                                                <div class="form-floating">
+                                                    <InputText @bind-Value="Company.BankBranch" class="form-control" id="BankBranch" placeholder="Bank Branch" />
+                                                    <label for="BankBranch">Bank Branch</label>
+                                                    <ValidationMessage For="@(() => Company.BankBranch)" class="text-danger small" />
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-6">
+                                                <div class="form-floating">
+                                                    <InputTextArea @bind-Value="Company.BankAddress" class="form-control" id="BankAddress" placeholder="Bank Address" />
+                                                    <label for="BankAddress">Bank Address</label>
+                                                    <ValidationMessage For="@(() => Company.BankAddress)" class="text-danger small" />
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-6">
+                                                <div class="form-floating">
+                                                    <InputText @bind-Value="Company.BankCity" class="form-control" id="BankCity" placeholder="Bank City" />
+                                                    <label for="BankCity">Bank City</label>
+                                                    <ValidationMessage For="@(() => Company.BankCity)" class="text-danger small" />
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-6">
+                                                <div class="form-floating">
+                                                    <InputText @bind-Value="Company.BankState" class="form-control" id="BankState" placeholder="Bank State" />
+                                                    <label for="BankState">Bank State</label>
+                                                    <ValidationMessage For="@(() => Company.BankState)" class="text-danger small" />
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-6">
+                                                <div class="form-floating">
+                                                    <InputText @bind-Value="Company.AccountType" class="form-control" id="AccountType" placeholder="Account Type" />
+                                                    <label for="AccountType">Account Type</label>
+                                                    <ValidationMessage For="@(() => Company.AccountType)" class="text-danger small" />
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-6">
+                                                <div class="form-floating">
+                                                    <InputText @bind-Value="Company.MICRCode" class="form-control" id="MICRCode" placeholder="MICR Code" />
+                                                    <label for="MICRCode">MICR Code</label>
+                                                    <ValidationMessage For="@(() => Company.MICRCode)" class="text-danger small" />
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-floating">
+                                                    <InputText @bind-Value="Company.SWIFTCode" class="form-control" id="SWIFTCode" placeholder="SWIFT Code" />
+                                                    <label for="SWIFTCode">SWIFT Code</label>
+                                                    <ValidationMessage For="@(() => Company.SWIFTCode)" class="text-danger small" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+                            <!-- Legal / Government Registrations -->
+                            @if (activeTab == "legalGovt")
+                            {
+                                <div class="card shadow-sm border-0">
+                                    <div class="card-header bg-secondary text-white text-center py-2 fs-5">
+                                        <i class="bi-file-earmark-text"></i> Legal / Government Registrations
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="row g-4 mb-5">
+                                            <div class="col-md-6">
+                                                <div class="form-floating">
+                                                    <InputText @bind-Value="Company.UdyamNumber" class="form-control" id="UdyamNumber" placeholder="MSME / UDYAM Number" />
+                                                    <label for="UdyamNumber">MSME / UDYAM Number</label>
+                                                    <ValidationMessage For="@(() => Company.UdyamNumber)" class="text-danger small" />
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-floating">
+                                                    <InputText @bind-Value="Company.PFRegistrationNumber" class="form-control" id="PFRegistrationNumber" placeholder="PF Registration Number" />
+                                                    <label for="PFRegistrationNumber">PF Registration Number</label>
+                                                    <ValidationMessage For="@(() => Company.PFRegistrationNumber)" class="text-danger small" />
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-floating">
+                                                    <InputText @bind-Value="Company.ESIRegistrationNumber" class="form-control" id="ESIRegistrationNumber" placeholder="ESI Registration Number" />
+                                                    <label for="ESIRegistrationNumber">ESI Registration Number</label>
+                                                    <ValidationMessage For="@(() => Company.ESIRegistrationNumber)" class="text-danger small" />
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-floating">
+                                                    <InputText @bind-Value="Company.ShopEstablishmentNumber" class="form-control" id="ShopEstablishmentNumber" placeholder="Shops & Establishment Reg. Number" />
+                                                    <label for="ShopEstablishmentNumber">Shops & Establishment Reg. No.</label>
+                                                    <ValidationMessage For="@(() => Company.ShopEstablishmentNumber)" class="text-danger small" />
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-floating">
+                                                    <InputText @bind-Value="Company.ExciseRegistrationNumber" class="form-control" id="ExciseRegistrationNumber" placeholder="Excise Registration Number" />
+                                                    <label for="ExciseRegistrationNumber">Excise Registration Number</label>
+                                                    <ValidationMessage For="@(() => Company.ExciseRegistrationNumber)" class="text-danger small" />
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-floating">
+                                                    <InputText @bind-Value="Company.SEZRegistrationNumber" class="form-control" id="SEZRegistrationNumber" placeholder="SEZ Registration Number" />
+                                                    <label for="SEZRegistrationNumber">SEZ Registration Number</label>
+                                                    <ValidationMessage For="@(() => Company.SEZRegistrationNumber)" class="text-danger small" />
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-floating">
+                                                    <InputText @bind-Value="Company.CustomsRegistrationNumber" class="form-control" id="CustomsRegistrationNumber" placeholder="Customs Registration Number" />
+                                                    <label for="CustomsRegistrationNumber">Customs Registration Number</label>
+                                                    <ValidationMessage For="@(() => Company.CustomsRegistrationNumber)" class="text-danger small" />
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            }
+
+                            @if (activeTab == "logos")
+                            {
+                                <div class="card shadow-sm border-0">
+                                    <div class="card-header bg-secondary text-white text-center py-2 fs-5">
+                                        <i class="bi-file-earmark-text"></i> Logo'S
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="row g-4 mb-5">
+
+                                            @* <div class="form-floating py-3 col-12">
+                                                @if (Company.LogoUrl == null)
+                                                {
+                                                    <InputFile OnChange="LoadFiles" class="form-control  pb-3" id="customFile"
+                                                               accept="image/x-png,image/jpeg"></InputFile>
+                                                    <label for="customFile">Upload Image</label>
+                                                }
+                                                @if (Company.LogoUrl != null)
+                                                {
+                                                    <div class="row">
+                                                        <div class="col-3">
+                                                            <img src="@Company.LogoUrl" alt="..." class="img-thumbnail">
+                                                        </div>
+                                                        <div class="col-md-9">
+                                                            <i class="bi bi-trash btn btn-outline-danger" @onclick="DeleteImage">Remove</i>
+                                                        </div>
+                                                    </div>
+                                                }
+                                            </div> *@
+
+                                        </div>
+
+                                    </div>
+                                </div>
+                            }
+
+                        </div>
+
+                        <!--Audit Fields-->
+                        <div class="tab-content mt-4">
+                            <h5 class="mb-4 text-primary border-bottom pb-2">Audit Information</h5>
+                            <div class="row g-4 mb-4">
+                                <div class="col-md-3">
+                                    <div class="form-floating">
+                                        <InputText @bind-Value="Company.CreatedBy" id="CreatedBy" class="form-control" disabled />
+                                        <label for="CreatedBy">Created By</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-floating">
+                                        <input class="form-control" id="CreatedDate" value="@Company.CreatedDate?.ToString("dd/MM/yyyy hh:mm tt")" disabled />
+                                        <label for="CreatedDate">Created Date</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-floating">
+                                        <InputText @bind-Value="Company.ModifiedBy" id="ModifiedBy" class="form-control" disabled />
+                                        <label for="ModifiedBy">Modified By</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-floating">
+                                        <input class="form-control" id="ModifiedDate" value="@Company.ModifiedDate?.ToString("dd/MM/yyyy hh:mm tt")" disabled />
+                                        <label for="ModifiedDate">Modified Date</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mt-5 justify-content-start">
+                            @if (CanCreate || CanEdit)
+                            {
+                                <div class="col-auto">
+                                    <button type="submit" class="btn btn-success px-5 py-2 rounded-pill" disabled="@isProcessing">
+                                        <i class="bi bi-floppy2-fill me-2"></i> @(CompanyId == 0 || CompanyId == null ? "Create Company" : "Update Company")
+                                    </button>
+                                </div>
+                            }
+                            <div class="col-auto">
+                                <a href="/" class="btn btn-outline-secondary px-5 py-2 rounded-pill" disabled="@isProcessing">
+                                    <i class="bi bi-arrow-left-circle me-2"></i> Back to Company List
+                                </a>
+                            </div>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+
+
+@code {
+    protected override string ScreenName => "Company";
+
+    [Parameter]
+    public int? CompanyId { get; set; }
+
+    private bool isProcessing = true;
+    private Companydetails Company { get; set; } = new Companydetails();
+    private List<State> state = new();
+    private List<Currency> Currency = new();
+
+    private string activeTab = "";
+    private void SetTab(string tab) => activeTab = tab;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            await LoadRightsAsync();
+
+            if (!CanView)
+            {
+                _navigationManager.NavigateTo("/access-denied");
+                return;
+            }
+
+            await PreDefinedValues();
+            await LoadCompany();
+            await LoadStatesAsync();
+            await LoadCurrency();
+            isProcessing = false;
+        }
+        catch (Exception ex)
+        {
+            await loggingService.LogDeveloperError(ex, "An error occurred while loading Company Upsert screen.");
+        }
+    }
+
+
+
+    private List<string> BusinessTypes = new()
+    {
+        "Proprietorship",
+        "Partnership",
+        "Private Limited",
+        "Public Limited",
+        "LLP",
+        "NGO / Non-Profit",
+        "Joint Venture",
+        "Government Enterprise",
+        "Franchise",
+        "Others"
+    };
+
+    private List<string> IndustryTypes = new()
+    {
+        "Automobile & Auto Components",
+        "Pharmaceuticals",
+        "Food & Beverage",
+        "Textile & Garments",
+        "Chemical Manufacturing",
+        "CNC Machining",
+        "Heavy Engineering",
+        "Packaging",
+        "Medical Devices",
+        "Renewable Energy",
+        "Others"
+    };
+
+
+    private void OnBusinessTypeChanged(ChangeEventArgs e)
+    {
+        var value = e.Value?.ToString();
+        if (value != "Others")
+        {
+            Company.CustomBusinessType = null;
+        }
+    }
+
+    private void OnIndustryTypeChanged(ChangeEventArgs e)
+    {
+        var value = e.Value?.ToString();
+        if (value != "Others")
+        {
+            Company.CustomIndustryType = null;
+        }
+    }
+
+    private async Task OnGstChanged(ChangeEventArgs e)
+    {
+        try
+        {
+            var gst = e.Value?.ToString();
+            Company.GSTIN = gst.ToUpper().Trim();
+
+            if (!string.IsNullOrWhiteSpace(gst) && gst.Length == 15)
+            {
+                Company.PAN = gst.Substring(2, 10);
+            }
+
+
+        }
+        catch (Exception ex)
+        {
+            await loggingService.LogDeveloperError(ex, "An error occurred while handling the Customer Consignee GST Changed event");
+        }
+
+    }
+
+    private List<string> FinancialYearTypes = new()
+    {
+        "Apr-Mar",         // India, UK (individuals)
+        "Jan-Dec",         // Calendar year (USA, Europe, Gulf)
+        "Jul-Jun",         // Australia, Egypt
+        "Oct-Sep",         // Thailand, USA federal
+        "May-Apr",         // Nepal
+        "Jun-May",         // Bangladesh
+        "Sep-Aug",         // Pakistan (some sectors)
+        "Feb-Jan",         // Custom usage
+        "Nov-Oct",         // Agricultural companies
+        "Aug-Jul",         // Academic institutions
+        "Custom Period",   // Allows defining From / To Dates
+        "Others"
+    };
+
+
+
+    private async Task OnStateChanged(ChangeEventArgs e)
+    {
+        try
+        {
+            if (int.TryParse(e.Value?.ToString(), out int stateId))
+            {
+                var stateItem = state.FirstOrDefault(s => s.StateCode == stateId);
+                if (stateItem != null)
+                {
+                    Company.StateCode = stateItem.StateCode;
+                    Company.StateName = stateItem.StateName;
+                }
+            }
+            else
+            {
+                Company.StateCode = 0;
+                Company.StateName = "";
+            }
+        }
+        catch (Exception ex)
+        {
+            await loggingService.LogDeveloperError(ex, "An error occurred while handling the Company OnStateChanged event");
+        }
+    }
+
+
+    private async Task FetchBankDetailsByIFSC()
+    {
+        if (string.IsNullOrWhiteSpace(Company.IFSCCode))
+            return;
+
+        try
+        {
+            var httpClient = new HttpClient();
+            var response = await httpClient.GetAsync($"https://ifsc.razorpay.com/{Company.IFSCCode}");
+
+            if (response.IsSuccessStatusCode)
+            {
+                    var bankData = await response.Content.ReadFromJsonAsync<BankDetailsResponse>();
+
+                if (bankData != null)
+                {
+                    Company.BankName = bankData.BANK;
+                    Company.BankBranch = bankData.BRANCH;
+                    Company.BankAddress = bankData.ADDRESS;
+                    Company.BankCity = bankData.CITY;
+                    Company.BankState = bankData.STATE;
+                }
+            }
+            else
+            {
+                // Show error or clear fields if not found
+                Company.BankName = null;
+                Company.BankBranch = null;
+                Company.MICRCode = null;
+                Company.SWIFTCode = null;
+            }
+        }
+        catch (Exception ex)
+        {
+            await loggingService.LogDeveloperError(ex, "Failed to fetch bank details by IFSC.");
+        }
+    }
+
+    private async Task PreDefinedValues()
+    {
+        try
+        {
+            if (string.IsNullOrEmpty(Company.FinancialYearType))
+            {
+                Company.FinancialYearType = "Apr-Mar";
+            }
+            if (Company.CurrencyCode == 0 || Company.CurrencyCode == null)
+            {
+                Company.CurrencyCode = 1;
+            }
+            Company.TimeZone ??= "Asia/Kolkata (IST)";
+
+        }
+        catch (Exception ex)
+        {
+            await loggingService.LogDeveloperError(ex, "Error loading Company data.");
+        }
+    }
+
+    private async Task LoadCompany()
+    {
+        try
+        {
+            var existingCompany = (await _unitOfWork.Companies.GetAllAsync()).FirstOrDefault();
+
+            if (existingCompany != null)
+            {
+                Company = existingCompany;
+                CompanyId = Company.CompanyId;
+            }
+        }
+        catch (Exception ex)
+        {
+            await loggingService.LogDeveloperError(ex, "Error loading Company data.");
+        }
+    }
+
+
+    private async Task LoadStatesAsync()
+    {
+        try
+        {
+            state = (await _unitOfWork.States.GetAllAsync()).ToList();
+        }
+        catch (Exception ex)
+        {
+            await loggingService.LogDeveloperError(ex, "Error loading states for Company Upsert.");
+        }
+    }
+
+    private async Task LoadCurrency()
+    {
+        try
+        {
+            var existing = await _unitOfWork.Currencyis.GetAllAsync();
+            if (existing != null)
+                Currency = existing.ToList();
+        }
+        catch (Exception ex)
+        {
+            await loggingService.LogDeveloperError(ex, "An error occurred while handling the Customer LoadCurrency() Method");
+        }
+    }
+
+    private void OnFinancialYearTypeChanged(ChangeEventArgs e)
+    {
+        var selectedValue = e.Value?.ToString();
+        if (selectedValue == "Others" && !string.IsNullOrWhiteSpace(Company.CustomFinancialYearType))
+        {
+            Company.FinancialYearType = Company.CustomFinancialYearType;
+        }
+    }
+
+
+    private async Task UpsertCompany()
+    {
+        try
+        {
+            isProcessing = true;
+
+            bool isDuplicate = await _unitOfWork.Companies
+                .ExistsByNameAsync("CompanyName", Company.CompanyName, "CompanyId", Company.CompanyId == 0 ? null : Company.CompanyId);
+
+            if (isDuplicate)
+            {
+                await _JS.ToastrError("Company Name already exists.");
+                await loggingService.LogUserAction(
+                    UserName: await _userService.GetUsernameAsync(),
+                    Machine: _userService.MachineName,
+                    IP_Address: _userService.IpAddress,
+                    screen: "Company",
+                    action: $"Duplicate company attempted: {Company.CompanyName}",
+                    additionalInfo: $"CompanyName: {Company.CompanyName}"
+                );
+                isProcessing = false;
+                return;
+            }
+
+            if (Company.CompanyId == 0)
+            {
+                Company.CreatedBy = await _userService.GetUsernameAsync();
+                Company.CreatedDate = DateTime.Now;
+
+                await _unitOfWork.Companies.CreateAsync(Company);
+                await _unitOfWork.SaveAsync();
+
+                await _JS.ToastrSuccess("Company Created Successfully");
+                await loggingService.LogUserAction(
+                    UserName: await _userService.GetUsernameAsync(),
+                    Machine: _userService.MachineName,
+                    IP_Address: _userService.IpAddress,
+                    screen: "Company",
+                    action: $"Created new Company: {Company.CompanyName}"
+                );
+            }
+            else
+            {
+                Company.ModifiedBy = await _userService.GetUsernameAsync();
+                Company.ModifiedDate = DateTime.Now;
+
+                await _unitOfWork.Companies.UpdateAsync(Company);
+                await _unitOfWork.SaveAsync();
+
+                await _JS.ToastrSuccess("Company Updated Successfully");
+                await loggingService.LogUserAction(
+                    UserName: await _userService.GetUsernameAsync(),
+                    Machine: _userService.MachineName,
+                    IP_Address: _userService.IpAddress,
+                    screen: "Company",
+                    action: $"Updated Company: {Company.CompanyName}"
+                );
+            }
+
+            isProcessing = false;
+            _navigationManager.NavigateTo("/company");
+        }
+        catch (Exception ex)
+        {
+            await loggingService.LogDeveloperError(ex, "Error occurred during UpsertCompany.");
+            isProcessing = false;
+        }
+    }
+}

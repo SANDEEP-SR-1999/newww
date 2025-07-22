@@ -1,13 +1,16 @@
-﻿using System;
+﻿using IQSMART.Shared.Data.Master.Accounts;
+using IQSMART.Shared.Data.Master.General;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
 namespace IQSMART.Shared.Data.Master.Company_Module
 {
-    public class Companydetail
+    public class Companydetails
     {
         [Key]
         public int CompanyId { get; set; }
@@ -29,8 +32,9 @@ namespace IQSMART.Shared.Data.Master.Company_Module
         [MaxLength(300, ErrorMessage = "Registered Address cannot exceed 300 characters.")]
         public string RegisteredAddress { get; set; }
 
+        [Required(ErrorMessage = "Billing Address is required.")]
         [MaxLength(300, ErrorMessage = "Billing Address cannot exceed 300 characters.")]
-        public string? BillingAddress { get; set; }
+        public string BillingAddress { get; set; }
 
         [MaxLength(300, ErrorMessage = "Shipping Address cannot exceed 300 characters.")]
         public string? ShippingAddress { get; set; }
@@ -40,16 +44,21 @@ namespace IQSMART.Shared.Data.Master.Company_Module
 
         [Required(ErrorMessage = "State is required.")]
         [MaxLength(100, ErrorMessage = "State cannot exceed 100 characters.")]
-        public string State { get; set; }
+        public string StateName { get; set; }
+
+        [ForeignKey(nameof(StateCode))]
+        public State State { get; set; }
 
         public int StateCode { get; set; }
 
         [MaxLength(100, ErrorMessage = "Country cannot exceed 100 characters.")]
         public string? Country { get; set; }
 
-        [Required(ErrorMessage = "ZipCode/PinCode is required.")]
-        [MaxLength(20, ErrorMessage = "Zip Code cannot exceed 20 characters.")]
+        [Required(ErrorMessage = "Zip Code / Pin Code is required.")]
+        [StringLength(10, ErrorMessage = "Zip Code cannot exceed 10 characters.")]
+        [RegularExpression(@"^\d{4,10}$", ErrorMessage = "Zip Code must be numeric and between 4 to 10 digits.")]
         public string ZipCode { get; set; }
+
 
         [MaxLength(20, ErrorMessage = "Phone Number cannot exceed 20 characters.")]
         [RegularExpression(@"^\+?[0-9\- ]{7,20}$", ErrorMessage = "Phone Number must contain only digits, spaces, dashes or an optional '+' sign.")]
@@ -98,7 +107,7 @@ namespace IQSMART.Shared.Data.Master.Company_Module
         [MaxLength(20, ErrorMessage = "EOU Status cannot exceed 20 characters.")]
         public string? EOUStatus { get; set; }
 
-        public DateTime? EOUValidityTill { get; set; }
+        public DateTime? EOUValidityTill { get; set; } = DateTime.Now;
 
         [Required(ErrorMessage = "Select Financial Year Type.")]
         [MaxLength(20, ErrorMessage = "Financial Year Type cannot exceed 20 characters.")]
@@ -108,15 +117,20 @@ namespace IQSMART.Shared.Data.Master.Company_Module
         public decimal OpeningBalance { get; set; }
 
         [Required(ErrorMessage = "Opening Balance Date is required.")]
-        public DateTime? OpeningBalanceDate { get; set; }
+        public DateTime? OpeningBalanceDate { get; set; } = DateTime.Now;
 
         public byte[]? LogoImage { get; set; }
 
         [MaxLength(250, ErrorMessage = "Logo URL cannot exceed 250 characters.")]
         public string? LogoUrl { get; set; }
 
-        [MaxLength(5, ErrorMessage = "Currency code must be 3-5 characters.")]
-        public string? CurrencyCode { get; set; } // e.g., INR
+        // Foreign key property
+        [Required(ErrorMessage = "Please select Currency.")]
+        public int CurrencyCode { get; set; }
+
+        // Navigation property
+        [ForeignKey(nameof(CurrencyCode))]
+        public Currency? Currency { get; set; }
 
         [MaxLength(100, ErrorMessage = "TimeZone cannot exceed 100 characters.")]
         public string? TimeZone { get; set; } // e.g., Asia/Kolkata
@@ -127,16 +141,79 @@ namespace IQSMART.Shared.Data.Master.Company_Module
         [MaxLength(15, ErrorMessage = "TIN cannot exceed 15 characters.")]
         public string? TIN { get; set; }
 
+        // Bank Details
+
+        [MaxLength(100, ErrorMessage = "Bank Name cannot exceed 100 characters.")]
+        public string? BankName { get; set; }
+
+        [MaxLength(100, ErrorMessage = "Bank Branch cannot exceed 100 characters.")]
+        public string? BankBranch { get; set; }
+
+        [MaxLength(20, ErrorMessage = "Account Number cannot exceed 20 characters.")]
+        public string? BankAccountNumber { get; set; }
+
+        [MaxLength(20, ErrorMessage = "Account Type cannot exceed 20 characters.")]
+        public string? AccountType { get; set; }
+
+        [MaxLength(11, ErrorMessage = "IFSC Code must be 11 characters.")]
+        [RegularExpression(@"^[A-Z]{4}0[A-Z0-9]{6}$", ErrorMessage = "Invalid IFSC Code format.")]
+        public string? IFSCCode { get; set; }
+
+        [StringLength(300)]
+        public string? BankAddress  { get; set; }
+
+        public string? BankCity { get; set; }
+        public string? BankState { get; set; }
+
+        [MaxLength(9, ErrorMessage = "MICR Code cannot exceed 9 characters.")]
+        public string? MICRCode { get; set; }
+
+        [MaxLength(100, ErrorMessage = "SWIFT Code cannot exceed 100 characters.")]
+        public string? SWIFTCode { get; set; }
+
+        //. Legal / Government Registrations 
+        [MaxLength(30, ErrorMessage = "MSME/Udyam Number cannot exceed 30 characters.")]
+        public string? UdyamNumber { get; set; }
+
+        [MaxLength(25, ErrorMessage = "PF Registration Number cannot exceed 25 characters.")]
+        public string? PFRegistrationNumber { get; set; }
+
+        [MaxLength(25, ErrorMessage = "ESI Registration Number cannot exceed 25 characters.")]
+        public string? ESIRegistrationNumber { get; set; }
+
+        [MaxLength(30, ErrorMessage = "Shops & Establishment Reg. Number cannot exceed 30 characters.")]
+        public string? ShopEstablishmentNumber { get; set; }
+
+        [MaxLength(30, ErrorMessage = "Excise Registration Number cannot exceed 30 characters.")]
+        public string? ExciseRegistrationNumber { get; set; }
+
+        [MaxLength(30, ErrorMessage = "SEZ Registration Number cannot exceed 30 characters.")]
+        public string? SEZRegistrationNumber { get; set; }
+
+        [MaxLength(30, ErrorMessage = "Customs Registration Number cannot exceed 30 characters.")]
+        public string? CustomsRegistrationNumber { get; set; }
+
+        [MaxLength(100, ErrorMessage = "Alternate Email cannot exceed 100 characters.")]
+        [EmailAddress(ErrorMessage = "Invalid Alternate Email format.")]
+        public string? AlternateEmail { get; set; }
+
+        [MaxLength(100, ErrorMessage = "Contact Person Name cannot exceed 100 characters.")]
+        public string? ContactPersonName { get; set; }
+
+        public string? CustomFinancialYearType { get; set; }
+        public string? CustomBusinessType { get; set; }
+        public string? CustomIndustryType { get; set; }
+
         public bool IsActive { get; set; } = true;
 
         [MaxLength(100, ErrorMessage = "CreatedBy cannot exceed 100 characters.")]
         public string? CreatedBy { get; set; }
 
-        public DateTime? CreatedOn { get; set; } = DateTime.Now;
+        public DateTime? CreatedDate { get; set; } = DateTime.Now;
 
         [MaxLength(100, ErrorMessage = "ModifiedBy cannot exceed 100 characters.")]
         public string? ModifiedBy { get; set; }
 
-        public DateTime? ModifiedOn { get; set; }
+        public DateTime? ModifiedDate { get; set; }
     }
 }

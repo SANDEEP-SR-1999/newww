@@ -240,7 +240,7 @@ else
                             </div>
                             <div class="col-md-4">
                                 <div class="form-floating">
-                                    <InputNumber @bind-Value="Customer.OpenBal" id="OpenBal" class="form-control" placeholder="OpenBal" />
+                                    <InputNumber @bind-Value="Customer.OpenBal" id="OpenBal" class="form-control" placeholder="OpenBal" onkeypress="return isNumericWithDot(event)" />
                                     <label for="OpenBal">OpenBal</label>
                                 </div>
                                 <ValidationMessage For="@(() => Customer.OpenBal)" />
@@ -607,6 +607,7 @@ else
     private bool IsNoTabActive => string.IsNullOrEmpty(activeTab);
 
     private List<Currency> Currency = new();
+
     private List<State> state = new();
 
     private int SelectedBusinessType;
