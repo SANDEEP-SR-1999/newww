@@ -139,7 +139,8 @@ namespace IQSMART.Shared.Data
                 new Screens { Id = 21, ScreenCode = 21, ScreenName = "CurrencyToday" },
                 new Screens { Id = 22, ScreenCode = 22, ScreenName = "Bank" },
                 new Screens { Id = 23, ScreenCode = 23, ScreenName = "Company" },
-                new Screens { Id = 24, ScreenCode = 24, ScreenName = "Correspondences" }
+                new Screens { Id = 24, ScreenCode = 24, ScreenName = "Correspondences" },
+                new Screens { Id = 25, ScreenCode = 25, ScreenName = "MasterUpload" }
             );
 
             builder.Entity<UserRight>().HasData(
@@ -166,7 +167,9 @@ namespace IQSMART.Shared.Data
                 new UserRight { Id = 21, UserId = 1, ScreenCode = 21, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
                 new UserRight { Id = 22, UserId = 1, ScreenCode = 22, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
                 new UserRight { Id = 23, UserId = 1, ScreenCode = 23, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
-                new UserRight { Id = 24, UserId = 1, ScreenCode = 24, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true }
+                new UserRight { Id = 24, UserId = 1, ScreenCode = 24, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
+                new UserRight { Id = 25, UserId = 1, ScreenCode = 25, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true }
+
 
 
 

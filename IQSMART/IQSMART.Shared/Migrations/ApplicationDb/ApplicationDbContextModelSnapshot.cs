@@ -628,6 +628,28 @@ namespace IQSMART.Shared.Migrations.ApplicationDb
                             IsHide = false,
                             ScreenCode = 23,
                             UserId = 1
+                        },
+                        new
+                        {
+                            Id = 24,
+                            CanCreate = true,
+                            CanDelete = true,
+                            CanEdit = true,
+                            CanView = true,
+                            IsHide = false,
+                            ScreenCode = 24,
+                            UserId = 1
+                        },
+                        new
+                        {
+                            Id = 25,
+                            CanCreate = true,
+                            CanDelete = true,
+                            CanEdit = true,
+                            CanView = true,
+                            IsHide = false,
+                            ScreenCode = 25,
+                            UserId = 1
                         });
                 });
 
@@ -3253,6 +3275,18 @@ namespace IQSMART.Shared.Migrations.ApplicationDb
                             Id = 23,
                             ScreenCode = 23,
                             ScreenName = "Company"
+                        },
+                        new
+                        {
+                            Id = 24,
+                            ScreenCode = 24,
+                            ScreenName = "Correspondences"
+                        },
+                        new
+                        {
+                            Id = 25,
+                            ScreenCode = 25,
+                            ScreenName = "MasterUpload"
                         });
                 });
 
