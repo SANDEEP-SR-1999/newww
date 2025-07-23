@@ -120,7 +120,9 @@ namespace IQSMART.Shared.Data.Master.Company_Module
         public DateTime? OpeningBalanceDate { get; set; } = DateTime.Now;
 
         public string? LogoUrl { get; set; }
+        public string? LogoPath { get; set; }
         public string? IsoLogoUrl { get; set; }
+        public string? IsoLogoPath { get; set; }
 
         // Foreign key property
         [Required(ErrorMessage = "Please select Currency.")]

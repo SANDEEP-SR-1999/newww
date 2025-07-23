@@ -788,12 +788,18 @@ namespace IQSMART.Shared.Migrations.ApplicationDb
                     b.Property<bool>("IsEOURegistered")
                         .HasColumnType("bit");
 
+                    b.Property<string>("IsoLogoPath")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("IsoLogoUrl")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("LUTNumber")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("LogoPath")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("LogoUrl")
                         .HasColumnType("nvarchar(max)");

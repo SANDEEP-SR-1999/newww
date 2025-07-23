@@ -77,12 +77,22 @@ namespace IQSMART.Shared.Services.MultiCompanyService
             _cached = null;
         }
 
+        //Only For Desktop
         public string GetTenantLogoPath()
         {
             try
             {
                 var config = LoadTenantConfigFromJson();
-                return config?.LogoPath ?? string.Empty;
+
+                if (config == null || string.IsNullOrEmpty(config.LogoPath) || string.IsNullOrEmpty(config.CompanyName))
+                    return string.Empty;
+
+                var fullPath = Path.Combine(config.LogoPath, config.CompanyName, "CompanyLogos");
+
+                if (!Directory.Exists(fullPath))
+                    Directory.CreateDirectory(fullPath);
+
+                return fullPath;
             }
             catch (Exception ex)
             {

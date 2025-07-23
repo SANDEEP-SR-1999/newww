@@ -14,25 +14,22 @@ namespace IQSMART.Services
 {
     public class MauiFileUploadService : IFileUploadService
     {
-        private readonly ITenantProvider _tenantProvider;
         private readonly IJSRuntime _jsRuntime;
         private readonly ILoggingService _loggingService;
+        private readonly ITenantProvider _tenantProvider;
 
-        public MauiFileUploadService(
-            ITenantProvider tenantProvider,
-            IJSRuntime jsRuntime,
-            ILoggingService loggingService)
+        public MauiFileUploadService(IJSRuntime jsRuntime, ILoggingService loggingService, ITenantProvider tenantProvider)
         {
-            _tenantProvider = tenantProvider;
             _jsRuntime = jsRuntime;
             _loggingService = loggingService;
+            _tenantProvider = tenantProvider;
         }
 
         public async Task<string> SaveFileAsync(string fileName, Stream fileStream)
         {
             try
             {
-                var logoPath = _tenantProvider.GetTenantLogoPath();
+                var logoPath = _tenantProvider.GetTenantLogoPath(); 
 
                 if (string.IsNullOrEmpty(logoPath))
                 {
@@ -43,7 +40,7 @@ namespace IQSMART.Services
                 if (!Directory.Exists(logoPath))
                     Directory.CreateDirectory(logoPath);
 
-                var uniqueName = Guid.NewGuid().ToString() + Path.GetExtension(fileName);
+                var uniqueName = Guid.NewGuid() + Path.GetExtension(fileName);
                 var filePath = Path.Combine(logoPath, uniqueName);
 
                 using (var fs = new FileStream(filePath, FileMode.Create, FileAccess.Write))
@@ -54,7 +51,8 @@ namespace IQSMART.Services
                 var bytes = await File.ReadAllBytesAsync(filePath);
                 var ext = Path.GetExtension(filePath).TrimStart('.').ToLower();
 
-                return $"data:image/{ext};base64,{Convert.ToBase64String(bytes)}";
+                // Return base64 image (used for <img src=...>)
+                return $"data:image/{ext};base64,{Convert.ToBase64String(bytes)}|{filePath}";
             }
             catch (Exception ex)
             {
@@ -64,18 +62,12 @@ namespace IQSMART.Services
             }
         }
 
-        public async Task DeleteFileAsync(string fileUrl)
+        public async Task DeleteFileAsync(string filePath)
         {
             try
             {
-                if (fileUrl.StartsWith("data:image"))
-                    return;
-
-                var uri = new Uri(fileUrl);
-                var localPath = uri.LocalPath;
-
-                if (File.Exists(localPath))
-                    File.Delete(localPath);
+                if (!string.IsNullOrEmpty(filePath) && File.Exists(filePath))
+                    File.Delete(filePath);
             }
             catch (Exception ex)
             {
