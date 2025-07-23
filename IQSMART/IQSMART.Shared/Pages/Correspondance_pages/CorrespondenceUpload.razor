@@ -1,51 +1,230 @@
-﻿@using System.IO
-@using IQSMART.Shared.Data.Master.MasterScreeenManagement_Module
-@* @inject IWebHostEnvironment Env *@
-@inject NavigationManager NavManager
-@inject IUnitOfWork _unitofwork
-@inject CurrentUserService _currentUserService
+﻿@page "/correspondence/Upload"
 
+@using IQSMART.Shared.Data.Master.Inventory
 
-<InputFile OnChange="HandleSelected" multiple />
-@if (uploadStatus != null)
+@inherits BaseUserRightsComponent
+
+@inject ILoggingService LoggingService
+
+@inject CurrentUserService CurrentUserService
+@inject IUnitOfWork _unitOfWork
+@inject NavigationManager _navigationManager
+@inject IJSRuntime _JS
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+@if (isProcessing)
 {
-    <p>@uploadStatus</p>
+    <div class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-white z-3">
+        <img src="/_content/IQSMART.Shared/images/loading.gif" alt="loading.." style="max-width: 100px;" />
+    </div>
+}
+else
+{
+    @if (!CanView)
+    {
+        <RedirectToLogin />
+    }
+    else
+    {
+        <div class="container my-4">
+            <div class="card shadow border-0">
+                <div class="card-header bg-dark text-white text-center py-3">
+                    <h2>@(CategoryCode == 0 || CategoryCode == null ? "Create" : "Update") Category</h2>
+                </div>
+
+                <div class="card-body">
+                    <EditForm Model="Category" OnValidSubmit="UpsertCategory">
+                        <DataAnnotationsValidator />
+                        <ValidationSummary />
+
+                        <div class="row g-3">
+
+                            <div class="col-12">
+                                <div class="form-floating">
+                                    <TrimmedInputText @bind-Value="Category.CategoryName"
+                                                      Id="CategoryName"
+                                                      Placeholder="Category Name"
+                                                      CssClass="form-control" />
+                                    <label for="CategoryName">Category Name</label>
+                                    <ValidationMessage For="@(() => Category.CategoryName)" />
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="form-floating">
+                                    <TrimmedInputText @bind-Value="Category.CategoryDesc"
+                                                      Id="CategoryDesc"
+                                                      Placeholder="Category Description"
+                                                      CssClass="form-control" />
+                                    <label for="CategoryDesc">Category Description</label>
+                                    <ValidationMessage For="@(() => Category.CategoryDesc)" />
+                                </div>
+                            </div>
+
+                            @if (CanCreate || CanEdit)
+                            {
+                                <div class="col-6 col-md-3 mt-3">
+                                    <button type="submit" class="btn btn-primary w-100" disabled="@isProcessing">
+                                        <i class="bi bi-floppy2-fill me-1"></i> @(CategoryCode == 0 || CategoryCode == null ? "Create" : "Update")
+                                    </button>
+                                </div>
+                            }
+                            <div class="col-6 col-md-3 mt-3">
+                                <a href="/CorrespondenceList" class="btn btn-secondary w-100" disabled="@isProcessing">
+                                    <i class="bi bi-arrow-bar-left me-1"></i> Back To List
+                                </a>
+                            </div>
+                        </div>
+
+                        @if (CategoryCode > 0)
+                        {
+                            <div class="mt-4 small text-muted">
+                                <p><strong>Created By:</strong> @Category.CreatedBy</p>
+                                <p><strong>Created Date:</strong> @Category.CreatedDate?.ToString("g")</p>
+                                <p><strong>Modified By:</strong> @Category.ModifiedBy</p>
+                                <p><strong>Modified Date:</strong> @Category.ModifiedDate?.ToString("g")</p>
+                            </div>
+                        }
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    }
 }
 
+
 @code {
-    [Parameter] public string ReferenceType { get; set; } = "Item";
-    [Parameter] public int ReferenceId { get; set; }
+    //UserRights
+    protected override string ScreenName => "Category";
 
-    private string uploadStatus;
+    [Parameter]
+    public int? CategoryCode { get; set; }
 
-    private async Task HandleSelected(InputFileChangeEventArgs e)
+    private bool isProcessing = true;
+    private Category Category { get; set; } = new();
+    private string currentUser = "";
+
+    protected override async Task OnInitializedAsync()
     {
-        foreach (var file in e.GetMultipleFiles())
+        try
         {
-            var filePath = Path.Combine("Uploads", ReferenceType, ReferenceId.ToString(), file.Name);
-            // var fullPath = Path.Combine(Env.WebRootPath, filePath);
+            await LoadRightsAsync(); // sets CanView, CanCreate, etc.
 
-            // Directory.CreateDirectory(Path.GetDirectoryName(fullPath));
-            // using (var stream = File.Create(fullPath))
-            // {
-            //     await file.OpenReadStream().CopyToAsync(stream);
-            // }
+            if (!CanView)
+            {
+                _navigationManager.NavigateTo("/access-denied");
+                return;
+            }
 
-            // var correspondence = new Correspondence
-            // {
-            //     FileName = file.Name,
-            //     FilePath = filePath.Replace("\\", "/"),
-            //     FileType = file.ContentType,
-            //     UploadedOn = DateTime.Now,
-            //     UploadedBy = await _currentUserService.GetUsernameAsync(),
-            //     ReferenceType = ReferenceType,
-            //     ReferenceId = ReferenceId,
-            //     Remarks = ""
-            // };
+            await GetCurrentUser();
+            await LoadCategory();
 
-            // await _unitofwork.Correspondances.CreateAsync(correspondence);
+            isProcessing = false;
         }
+        catch (Exception ex)
+        {
+            isProcessing = false;
+            await LoggingService.LogDeveloperError(ex, "Error initializing CategoryUpsert page.");
+            await _JS.ToastrError("An error occurred while loading the page. Please try again later.");
+        }
+    }
 
-        uploadStatus = "Upload successful!";
+    private async Task GetCurrentUser()
+    {
+        try
+        {
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+            if (user.Identity?.IsAuthenticated == true)
+            {
+                currentUser = user.Identity.Name;
+            }
+        }
+        catch (Exception ex)
+        {
+            currentUser = "";
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the Category GetCurrentUser() Method");
+        }
+    }
+
+    private async Task LoadCategory()
+    {
+        try
+        {
+            if (CategoryCode > 0)
+            {
+                var existing = await _unitOfWork.Categories.GetAsync(CategoryCode.Value);
+                if (existing != null)
+                {
+                    Category = existing;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "An error occurred while loading the category.");
+            await _JS.ToastrError("An error occurred while loading the category. Please try again later.");
+        }
+    }
+
+    private async Task UpsertCategory()
+    {
+        try
+        {
+            isProcessing = true;
+
+            if (Category.IsSystemDefined)
+            {
+                await _JS.ToastrWarning("You cannot modify a system-defined category.");
+                isProcessing = false;
+                return;
+            }
+
+            bool isDuplicate = await _unitOfWork.Categories.ExistsByNameAsync("CategoryName", Category.CategoryName?.Trim(), "CategoryCode", Category.CategoryCode == 0 ? null : Category.CategoryCode);
+            if (isDuplicate)
+            {
+                await _JS.ToastrError("Category name already exists.");
+                await LoggingService.LogUserAction(UserName: await CurrentUserService.GetUsernameAsync(), Machine: CurrentUserService.MachineName, IP_Address: CurrentUserService.IpAddress,
+                screen: "Category", action: $"User attempted to modify this category. {Category.CategoryName}",
+                additionalInfo: $"CategoryName: {Category.CategoryName}");
+                isProcessing = false;
+                return;
+            }
+
+            var now = DateTime.Now;
+
+            Category.CategoryName = Category.CategoryName?.Trim();
+            Category.CategoryDesc = Category.CategoryDesc?.Trim();
+
+            if (Category.CategoryCode == 0)
+            {
+                Category.CreatedBy = currentUser;
+                Category.CreatedDate = now;
+
+                await _unitOfWork.Categories.CreateAsync(Category);
+                await _unitOfWork.SaveAsync();
+                await LoggingService.LogUserAction(UserName: await CurrentUserService.GetUsernameAsync(), Machine: CurrentUserService.MachineName, IP_Address: CurrentUserService.IpAddress,
+                screen: "Category", action: $"User has created a new category. {Category.CategoryName}",
+                additionalInfo: $"CategoryName: {Category.CategoryName}");
+            }
+            else
+            {
+                Category.ModifiedBy = currentUser;
+                Category.ModifiedDate = now;
+
+                await _unitOfWork.Categories.UpdateAsync(Category);
+                await _unitOfWork.SaveAsync();
+                await _JS.ToastrSuccess("Category Updated Successfully");
+            }
+
+            isProcessing = false;
+            _navigationManager.NavigateTo("/category");
+        }
+        catch (Exception ex)
+        {
+            isProcessing = false;
+            await LoggingService.LogDeveloperError(ex, "An error occurred while upserting the category.");
+            await _JS.ToastrError("An error occurred while saving the category. Please try again later.");
+        }
     }
 }

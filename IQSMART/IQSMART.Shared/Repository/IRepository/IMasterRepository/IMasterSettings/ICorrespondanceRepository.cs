@@ -9,8 +9,6 @@ namespace IQSMART.Shared.Repository.IRepository.IMasterRepository.IMasterSetting
 {
     public interface ICorrespondanceRepository: IRepository<Correspondence>
     {
-        Task<List<Correspondence>> GetByReferenceAsync(string type, int id);
-        Task<int> GetCountByReferenceAsync(string type, int id);
-        Task<int> GetTotalByTypeAsync(string type);
+      
     }
 }

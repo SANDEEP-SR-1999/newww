@@ -2,7 +2,6 @@
 using IQSMART.Shared.Data.Master.General;
 using IQSMART.Shared.Data.Master.MasterScreeenManagement_Module;
 using IQSMART.Shared.Repository;
-using IQSMART.Shared.Repository.IRepository.IMasterRepository.IGeneralRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IMasterSettings;
 using IQSMART.Shared.Services;
 using Microsoft.EntityFrameworkCore;
@@ -28,26 +27,7 @@ namespace IQSMART.Shared.Repository.MasterRepository.MasterSettings
             _currentUserService = currentUserService;
         }
 
-        public async Task<List<Correspondence>> GetByReferenceAsync(string type, int id)
-        {
-            return await _db.Correspondences
-                .Where(c => c.ReferenceType == type && c.ReferenceId == id)
-                .ToListAsync();
-        }
-
-        public async Task<int> GetCountByReferenceAsync(string type, int id)
-        {
-            return await _db.Correspondences
-                .Where(c => c.ReferenceType == type && c.ReferenceId == id)
-                .CountAsync();
-        }
-
-        public async Task<int> GetTotalByTypeAsync(string type)
-        {
-            return await _db.Correspondences
-                .Where(c => c.ReferenceType == type)
-                .CountAsync();
-        }
+        
     }
 
 

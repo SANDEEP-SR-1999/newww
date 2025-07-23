@@ -7,6 +7,7 @@ using IQSMART.Shared.Repository.IRepository.IMasterRepository.IGenerals;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItemRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItems;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IMasterSettings;
+using IQSMART.Shared.Services;
 using System;
 using System.Collections.Generic;
 using System.Linq;
