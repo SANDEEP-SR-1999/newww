@@ -4,6 +4,7 @@ using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAdminRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.ICompany;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IGeneralRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IGenerals;
+using IQSMART.Shared.Repository.IRepository.IMasterRepository.IHumanResource_Master;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItemRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItems;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IMasterSettings;
@@ -18,6 +19,8 @@ namespace IQSMART.Shared.Repository.IRepository
 {
     public interface IUnitOfWork : IDisposable
     {
+        Task<int> SaveAsync();
+
         //Screen management
         IScreenManagementRepository ScreenManagements { get; }
         IScreenRepository Screens { get; }
@@ -63,10 +66,14 @@ namespace IQSMART.Shared.Repository.IRepository
         IIncomeRepository Incomes { get; }
         ICurrencyTodayRepository CurrencyTodays { get; }
         IBanksRepository Banks { get; }
-        Task<int> SaveAsync();
+
+        //Human Resource
+        IHolidayListRepository HolidayLists { get; }
+
 
         //Company
         ICompanyRepository Companies { get; }
+
     }
 
 

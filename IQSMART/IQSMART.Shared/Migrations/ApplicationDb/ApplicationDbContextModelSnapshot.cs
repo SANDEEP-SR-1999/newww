@@ -650,6 +650,17 @@ namespace IQSMART.Shared.Migrations.ApplicationDb
                             IsHide = false,
                             ScreenCode = 25,
                             UserId = 1
+                        },
+                        new
+                        {
+                            Id = 26,
+                            CanCreate = true,
+                            CanDelete = true,
+                            CanEdit = true,
+                            CanView = true,
+                            IsHide = false,
+                            ScreenCode = 26,
+                            UserId = 1
                         });
                 });
 
@@ -1764,6 +1775,50 @@ namespace IQSMART.Shared.Migrations.ApplicationDb
                     b.HasIndex("VendorCode");
 
                     b.ToTable("VendorInDirect");
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.Master.HumanResourceMaster_Module.HolidayList", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime>("HolidayDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("HolidayDay")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("HolidayName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("HolidayList");
                 });
 
             modelBuilder.Entity("IQSMART.Shared.Data.Master.Inventory.Category", b =>
@@ -3287,6 +3342,12 @@ namespace IQSMART.Shared.Migrations.ApplicationDb
                             Id = 25,
                             ScreenCode = 25,
                             ScreenName = "MasterUpload"
+                        },
+                        new
+                        {
+                            Id = 26,
+                            ScreenCode = 26,
+                            ScreenName = "HolidayList"
                         });
                 });
 

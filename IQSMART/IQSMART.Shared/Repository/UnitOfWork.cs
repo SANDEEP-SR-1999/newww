@@ -7,6 +7,7 @@ using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAdminRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.ICompany;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IGeneralRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IGenerals;
+using IQSMART.Shared.Repository.IRepository.IMasterRepository.IHumanResource_Master;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItemRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItems;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IMasterSettings;
@@ -16,6 +17,7 @@ using IQSMART.Shared.Repository.MasterRepository.Company;
 using IQSMART.Shared.Repository.MasterRepository.ExpenseRepository;
 using IQSMART.Shared.Repository.MasterRepository.GeneralRepository;
 using IQSMART.Shared.Repository.MasterRepository.Generals;
+using IQSMART.Shared.Repository.MasterRepository.HumanResourceMaster;
 using IQSMART.Shared.Repository.MasterRepository.Items;
 using IQSMART.Shared.Repository.MasterRepository.ItemsRepository;
 using IQSMART.Shared.Repository.MasterRepository.MasterSettings;
@@ -62,7 +64,7 @@ namespace IQSMART.Shared.Repository
         public IProcessFlowChartRepository ProcessFlowCharts { get; private set; }
 
 
-        // Genenral
+        // General
         public IStateRepository States { get; private set; }
         public ICustomerRepository Customers { get; private set; }
         public ICustomerIndirectRepository CustomerIndirects { get; private set; }
@@ -77,6 +79,9 @@ namespace IQSMART.Shared.Repository
         public IIncomeRepository Incomes { get; private set; }
         public ICurrencyTodayRepository CurrencyTodays { get; private set; }
         public IBanksRepository Banks { get; private set; }
+
+        //Human Resource
+        public IHolidayListRepository HolidayLists { get; private set; }
 
         //Company
         public ICompanyRepository Companies { get; private set; }
@@ -118,6 +123,7 @@ namespace IQSMART.Shared.Repository
             ProcessFlowCharts = new ProcessFlowChartRepository(db, loggingService, currentUserService);
             Correspondances= new CorrespondanceRepository(db, loggingService, currentUserService);
             Companies = new CompanyRepository(db, loggingService, currentUserService);
+            HolidayLists = new HolidayListRepository(db, loggingService, currentUserService);
         }
 
         public async Task<int> SaveAsync()
