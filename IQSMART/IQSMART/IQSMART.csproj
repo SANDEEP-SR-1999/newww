@@ -71,5 +71,5 @@
   <ItemGroup>
     <ProjectReference Include="..\IQSMART.Shared\IQSMART.Shared.csproj" />
   </ItemGroup>
-
+	
 </Project>

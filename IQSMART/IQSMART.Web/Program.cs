@@ -70,6 +70,7 @@ builder.Services.AddScoped<IColumnPreferenceService, ColumnPreferenceService>();
 builder.Services.AddScoped<ILoggingService, FileLoggingService>();
 builder.Services.AddScoped<ICorrespondanceRepository, CorrespondanceRepository>();
 builder.Services.AddScoped<IFileUploadService, WebFileUploadService>();
+builder.Services.AddScoped<IFileOpener, WebFileOpener>();
 
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();

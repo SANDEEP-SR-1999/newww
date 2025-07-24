@@ -79,7 +79,7 @@ namespace IQSMART
             builder.Services.AddScoped<ILoggingService, FileLoggingService>();
             builder.Services.AddScoped<ICorrespondanceRepository, CorrespondanceRepository>();
             builder.Services.AddScoped<IFileUploadService, MauiFileUploadService>();
-
+            builder.Services.AddSingleton<IFileOpener, DesktopFileOpener>();
 
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
             builder.Services.AddScoped<IUserRepository, UserRepository>();

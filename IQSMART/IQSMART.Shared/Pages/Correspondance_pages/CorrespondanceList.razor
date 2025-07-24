@@ -7,16 +7,18 @@
 @inject IUnitOfWork _unitOfWork
 @inject IJSRuntime _JS
 @inject NavigationManager _navigation
+@inject IFileOpener fileOpener
+@inject IFileUploadService fileUpload
 
 <BsModal OnModalConfirmation="confirmDelete_Click"
          ButtonBootstrapStyle="btn-danger"
          ButtonText="Delete"
-         Title="Are you sure you want to delete this Category?">
+         Title="Are you sure you want to delete this Correspondence?">
 </BsModal>
 
 @if (isProcessing)
 {
-    <div class="position-absolute w-75 h-75 d-flex flex-column align-items-center bg-white justify-content-center">
+    <div class="position-absolute w-100 h-100 d-flex flex-column align-items-center bg-white justify-content-center">
         <img src="/_content/IQSMART.Shared/images/loading.gif" alt="loading.." />
     </div>
 }
@@ -30,16 +32,16 @@ else
     <div class="container-fluid px-2 px-md-5 mt-3">
         <div class="card shadow-sm border-0">
             <div class="card-header bg-black bg-gradient py-3">
-                <h2 class="text-white text-center mb-0">Category List</h2>
+                <h2 class="text-white text-center mb-0">Correspondence List</h2>
             </div>
 
             <div class="card-body">
                 <div class="row g-3 align-items-center mb-3">
                     <div class="col-12 col-md-4">
-                        <input value="@categoryNameFilter"
+                        <input value="@corresNameFilter"
                                @oninput="OnSearchChanged"
                                class="form-control form-control-sm"
-                               placeholder="Search by Category Name or Description..." />
+                               placeholder="Search by File Name or Screen Name..." />
                     </div>
 
                     <div class="col-6 col-md-2">
@@ -61,32 +63,41 @@ else
                     }
                 </div>
 
-                @if (categories.Any())
+                @if (correspondences.Any())
                 {
                     <div class="table-responsive">
                         <QuickGrid class="table table-striped table-bordered align-middle text-wrap"
-                                   Items="categories.AsQueryable()"
-                                   ItemKey="@(c => c.CategoryCode)"
+                                   Items="correspondences.AsQueryable()"
+                                   ItemKey="@(c => c.Id)"
                                    Pagination="paginationState">
 
-                            <PropertyColumn Title="Category Name" Property="@(c => c.CategoryName)" Sortable="true" />
-                            <PropertyColumn Title="Category Description" Property="@(c => c.CategoryDesc)" Sortable="true" />
-                            <PropertyColumn Title="Created By" Property="@(c => c.CreatedBy)" Sortable="true" />
-                            <PropertyColumn Title="Created Date" Property="@(c => c.CreatedDate)" Format="dd/MM/yyyy hh:mm tt" Sortable="true" />
-                            <PropertyColumn Title="Modified By" Property="@(c => c.ModifiedBy)" Sortable="true" />
-                            <PropertyColumn Title="Modified Date" Property="@(c => c.ModifiedDate)" Format="dd/MM/yyyy hh:mm tt" Sortable="true" />
+                            <PropertyColumn Title="File Name" Property="@(c => c.FileName)" Sortable="true" />
+                            <PropertyColumn Title="File Size" Property="@(c => c.FileSize)" Sortable="true" />
+                            <PropertyColumn Title="File Extension" Property="@(c => c.FileType)" Sortable="true" />
+                            <PropertyColumn Title="Screen Name" Property="@(c => c.ReferenceType)" Sortable="true" />
+                            <PropertyColumn Title="Remarks" Property="@(c => c.Remarks)" Sortable="true" />
+                            <PropertyColumn Title="Created By" Property="@(c => c.UploadedBy)" Sortable="true" />
+                            <PropertyColumn Title="Created Date" Property="@(c => c.UploadedOn)" Format="dd/MM/yyyy hh:mm tt" Sortable="true" />
 
                             <TemplateColumn Title="Actions" Context="c">
                                 <div class="d-flex gap-2">
                                     @if (CanEdit)
                                     {
-                                        <a href="@($"category/update/{c.CategoryCode}")" class="btn btn-sm btn-outline-primary">
+                                        <a href="@($"correspondence/update/{c.Id}")" class="btn btn-sm btn-outline-primary">
                                             <i class="bi bi-pencil-square"></i>
                                         </a>
                                     }
+                                    @if (!string.IsNullOrEmpty(c.FilePath))
+                                    {
+                                        <button class="btn btn-sm btn-outline-success"
+                                                @onclick="() => OpenFile(c.FilePath)"
+                                                title="Open File">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                    }
                                     @if (CanDelete)
                                     {
-                                        <button class="btn btn-sm btn-outline-danger" @onclick="() => HandleDelete(c.CategoryCode)">
+                                        <button class="btn btn-sm btn-outline-danger" @onclick="() => HandleDelete(c.Id)">
                                             <i class="bi bi-trash3"></i>
                                         </button>
                                     }
@@ -101,27 +112,29 @@ else
                 }
                 else
                 {
-                    <p class="text-center mt-4 text-muted">No categories available.</p>
+                    <p class="text-center mt-4 text-muted">No correspondences available.</p>
                 }
             </div>
         </div>
     </div>
 }
 
-
-
-
 @code {
-    // User Rights
-    protected override string ScreenName => "Category";
+    protected override string ScreenName => "Correspondences";
 
     private bool isProcessing = true;
-    private int DeleteCategoryID = 0;
-    private IEnumerable<Category> categories = new List<Category>();
-    private string? categoryNameFilter;
+    private int CorresId = 0;
+    private IEnumerable<Correspondence> correspondences = new List<Correspondence>();
+    private string? corresNameFilter;
     private PaginationState paginationState = new() { ItemsPerPage = 5 };
-
     private Timer? debounceTimer;
+
+    private bool _isRendered;
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        _isRendered = true;
+    }
 
     protected override async Task OnInitializedAsync()
     {
@@ -135,41 +148,40 @@ else
                 return;
             }
 
-            await loadCategories();
+            await loadCorrespondances();
             isProcessing = false;
         }
         catch (Exception ex)
         {
             isProcessing = false;
-            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CategoryList OnInitializedAsync() Method");
-            await _JS.ToastrError("An error occurred while loading categories. Please try again later.");
+            await LoggingService.LogDeveloperError(ex, "Error in OnInitializedAsync for Correspondence List");
+            await _JS.ToastrError("An error occurred while loading correspondences. Please try again later.");
         }
     }
 
-
-    private async Task loadCategories()
+    private async Task loadCorrespondances()
     {
         try
         {
-            var allCategories = await _unitOfWork.Categories.GetAllAsync();
+            var allCorres = await _unitOfWork.Correspondances.GetAllAsync();
 
-            if (string.IsNullOrWhiteSpace(categoryNameFilter))
+            if (string.IsNullOrWhiteSpace(corresNameFilter))
             {
-                categories = allCategories;
+                correspondences = allCorres;
             }
             else
             {
-                string keyword = categoryNameFilter.Trim().ToLower();
-                categories = allCategories.Where(c =>
-                    (!string.IsNullOrEmpty(c.CategoryName) && c.CategoryName.ToLower().Contains(keyword)) ||
-                    (!string.IsNullOrEmpty(c.CategoryDesc) && c.CategoryDesc.ToLower().Contains(keyword))
+                string keyword = corresNameFilter.Trim().ToLower();
+                correspondences = allCorres.Where(c =>
+                    (!string.IsNullOrEmpty(c.FileName) && c.FileName.ToLower().Contains(keyword)) ||
+                    (!string.IsNullOrEmpty(c.ReferenceType) && c.ReferenceType.ToLower().Contains(keyword))
                 );
             }
         }
         catch (Exception ex)
         {
-            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CategoryList loadCategories() Event");
-            await _JS.ToastrError("An error occurred while loading categories. Please try again later.");
+            await LoggingService.LogDeveloperError(ex, "Error in loadCorrespondances()");
+            await _JS.ToastrError("Failed to load correspondences.");
         }
     }
 
@@ -177,33 +189,31 @@ else
     {
         try
         {
-            categoryNameFilter = e.Value?.ToString();
+            corresNameFilter = e.Value?.ToString();
 
             debounceTimer?.Dispose();
             debounceTimer = new Timer(async _ =>
             {
                 await InvokeAsync(async () =>
                 {
-                    await loadCategories();
+                    await loadCorrespondances();
                     StateHasChanged();
                 });
-            }, null, 300, Timeout.Infinite); // 300ms debounce
+            }, null, 300, Timeout.Infinite);
         }
         catch (Exception ex)
         {
-            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CategoryList OnPageSizeChanged() Event");
-
-
-            await _JS.ToastrError("An error occurred while searching categories. Please try again later.");
+            await LoggingService.LogDeveloperError(ex, "Error in OnSearchChanged()");
+            await _JS.ToastrError("Search failed.");
         }
     }
 
     private async Task OnPageSizeChanged(ChangeEventArgs e)
     {
-        if (e.Value is not null)
+        if (e.Value is not null && int.TryParse(e.Value.ToString(), out int pageSize))
         {
-            paginationState.ItemsPerPage = int.Parse((string)e.Value);
-            await loadCategories();
+            paginationState.ItemsPerPage = pageSize;
+            await loadCorrespondances();
         }
     }
 
@@ -211,22 +221,13 @@ else
     {
         try
         {
-            DeleteCategoryID = id;
-
-            var category = await _unitOfWork.Categories.GetAsync(DeleteCategoryID);
-            if (category != null && category.IsSystemDefined)
-            {
-                await _JS.ToastrWarning("You cannot delete a system-defined category.");
-                DeleteCategoryID = 0;
-                return;
-            }
-
+            CorresId = id;
             await _JS.InvokeVoidAsync("ShowConfirmationModal");
         }
         catch (Exception ex)
         {
-            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CategoryList HandleDelete() Event");
-            await _JS.ToastrError("An error occurred while preparing to delete the category. Please try again later.");
+            await LoggingService.LogDeveloperError(ex, "Error in HandleDelete()");
+            await _JS.ToastrError("Error preparing to delete correspondence.");
         }
     }
 
@@ -236,39 +237,78 @@ else
         {
             await _JS.InvokeVoidAsync("HideConfirmationModal");
 
-            if (isConfirmed && DeleteCategoryID != 0)
+            if (!isConfirmed || CorresId == 0)
             {
-                isProcessing = true;
-
-                var deleted = await _unitOfWork.Categories.DeleteAsync(DeleteCategoryID);
-                var Cat=await _unitOfWork.Categories.GetAsync(DeleteCategoryID);
-
-                if (deleted)
-                {
-                    await _unitOfWork.SaveAsync();
-                    await LoggingService.LogUserAction(UserName: await CurrentUserService.GetUsernameAsync(), Machine: CurrentUserService.MachineName, IP_Address: CurrentUserService.IpAddress, 
-                    screen: "CategoryList", action: $"User tried to deleted an existing category. {Cat.CategoryName}",
-                    additionalInfo: $"CategoryName: {Cat.CategoryName}");
-                    await _JS.ToastrSuccess("Category deleted successfully.");
-                }
-                else
-                {
-                    await _JS.ToastrError("Error encountered while deleting category.");
-                }
-
-                await loadCategories();
-                isProcessing = false;
+                CorresId = 0;
+                return;
             }
 
-            DeleteCategoryID = 0;
+            isProcessing = true;
+
+            var corres = await _unitOfWork.Correspondances.GetAsync(CorresId);
+
+            if (corres == null)
+            {
+                await _JS.ToastrError("Correspondence not found.");
+                isProcessing = false;
+                CorresId = 0;
+                return;
+            }
+
+            string fileName = string.IsNullOrWhiteSpace(corres.FileName) ? "File" : corres.FileName;
+
+            if (!string.IsNullOrEmpty(corres.FilePath))
+            {
+                await fileUpload.DeleteFileAsync(corres.FilePath);
+            }
+
+            var deleted = await _unitOfWork.Correspondances.DeleteAsync(CorresId);
+
+            if (deleted)
+            {
+                await _unitOfWork.SaveAsync();
+
+                await LoggingService.LogUserAction(
+                    UserName: await CurrentUserService.GetUsernameAsync(),
+                    Machine: CurrentUserService.MachineName,
+                    IP_Address: CurrentUserService.IpAddress,
+                    screen: "Correspondence",
+                    action: $"Deleted correspondence: {fileName}",
+                    additionalInfo: $"Filename: {fileName}");
+
+                await _JS.ToastrSuccess($"'{fileName}' has been deleted successfully.");
+            }
+            else
+            {
+                await _JS.ToastrError($"Unable to delete '{fileName}'. Please try again.");
+            }
+
+            await loadCorrespondances();
         }
         catch (Exception ex)
         {
-            isProcessing = false;
-            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CategoryList confirmDelete_Click() Event");
-            await _JS.ToastrError("An error occurred while deleting the category. Please try again later.");
+            await LoggingService.LogDeveloperError(ex, "Error in confirmDelete_Click()");
+            await _JS.ToastrError("An error occurred while deleting the correspondence.");
         }
-    
+        finally
+        {
+            isProcessing = false;
+            CorresId = 0;
+        }
+    }
+
+
+    private async Task OpenFile(string filePath)
+    {
+        bool success = await fileOpener.OpenAsync(filePath);
+
+        if (_isRendered) // only allow JSInterop after render
+        {
+            if (success)
+                await _JS.ToastrSuccess("File opened successfully");
+            else
+                await _JS.ToastrError("Failed to open file");
+        }
     }
 
     public void Dispose()

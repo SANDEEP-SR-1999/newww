@@ -101,6 +101,31 @@ namespace IQSMART.Shared.Services.MultiCompanyService
             }
         }
 
+        public string GetTenantCorrespondenceUploadPath()
+        {
+            try
+            {
+                var config = LoadTenantConfigFromJson();
+
+                if (config == null || string.IsNullOrEmpty(config.LogoPath) || string.IsNullOrEmpty(config.CompanyName))
+                    return string.Empty;
+
+                var fullPath = Path.Combine(config.LogoPath, config.CompanyName, "Correspondences");
+
+                if (!Directory.Exists(fullPath))
+                    Directory.CreateDirectory(fullPath);
+
+                return fullPath;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[TenantProvider] Error in GetTenantLogoPath: {ex.Message}");
+                return string.Empty;
+            }
+        }
+
+
+
         private TenantConfig LoadTenantConfigFromJson()
         {
             if (_cachedTenantConfig != null)

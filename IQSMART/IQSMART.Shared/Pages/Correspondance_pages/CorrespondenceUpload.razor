@@ -1,21 +1,19 @@
-﻿@page "/correspondence/Upload"
-
-@using IQSMART.Shared.Data.Master.Inventory
+﻿@page "/correspondence/upload"
+@page "/correspondence/update/{CorresId:int?}"
 
 @inherits BaseUserRightsComponent
 
 @inject ILoggingService LoggingService
-
 @inject CurrentUserService CurrentUserService
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
 @inject IJSRuntime _JS
-@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IFileUploadService corresFile
 
 @if (isProcessing)
 {
     <div class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-white z-3">
-        <img src="/_content/IQSMART.Shared/images/loading.gif" alt="loading.." style="max-width: 100px;" />
+        <img src="/_content/IQSMART.Shared/images/loading.gif" alt="Loading..." style="max-width: 100px;" />
     </div>
 }
 else
@@ -26,89 +24,161 @@ else
     }
     else
     {
-        <div class="container my-4">
-            <div class="card shadow border-0">
-                <div class="card-header bg-dark text-white text-center py-3">
-                    <h2>@(CategoryCode == 0 || CategoryCode == null ? "Create" : "Update") Category</h2>
+
+        <div class="container-fluid my-5">
+            <div class="card shadow-sm border-0 rounded-4">
+                <!-- Header -->
+                <div class="card-header bg-dark text-white text-center py-4 rounded-top">
+                    <h4 class="mb-0 fw-bold">
+                        <i class="bi bi-clipboard-plus me-2"></i>
+                        @(Correspondence.Id == 0 ? "Upload New Correspondence" : "Update Correspondence")
+                    </h4>
                 </div>
 
-                <div class="card-body">
-                    <EditForm Model="Category" OnValidSubmit="UpsertCategory">
+                <!-- Body -->
+                <div class="card-body px-5 py-4">
+                    <EditForm Model="Correspondence" OnValidSubmit="UpsertCorrespondence">
                         <DataAnnotationsValidator />
-                        <ValidationSummary />
+                        <ValidationSummary class="mb-3 text-danger" />
 
-                        <div class="row g-3">
+                        <!-- SECTION 1: File Upload -->
+                        <div class="mb-5">
+                            <h6 class="text-uppercase text-muted mb-3 border-bottom pb-2">
+                                <i class="bi bi-upload me-2"></i>Upload File
+                            </h6>
 
-                            <div class="col-12">
-                                <div class="form-floating">
-                                    <TrimmedInputText @bind-Value="Category.CategoryName"
-                                                      Id="CategoryName"
-                                                      Placeholder="Category Name"
-                                                      CssClass="form-control" />
-                                    <label for="CategoryName">Category Name</label>
-                                    <ValidationMessage For="@(() => Category.CategoryName)" />
+                            <div class="row g-4">
+                                <!-- Upload Input -->
+                                <!-- Upload Input -->
+                                <div class="col-md-6">
+                                    <div class="border rounded p-3 shadow-sm bg-light">
+                                        <label class="form-label fw-semibold text-secondary">
+                                            <i class="bi bi-folder2-open me-1 text-primary"></i> Choose a file to upload
+                                        </label>
+                                        <InputFile OnChange="HandleFileUpload" class="form-control border-0 shadow-sm" />
+                                        <ValidationMessage For="@(() => Correspondence.FilePath)" class="text-danger mt-2" />
+                                    </div>
+                                </div>
+
+                                <!-- File Preview -->
+                                <div class="col-md-6">
+                                    @if (!string.IsNullOrWhiteSpace(Correspondence.FilePath))
+                                    {
+                                        <div class="d-flex gap-3 align-items-center bg-white border-start border-4 border-primary rounded shadow-sm p-3">
+                                            <div class="bg-primary bg-opacity-10 p-3 rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                                                <i class="bi bi-paperclip fs-4 text-primary"></i>
+                                            </div>
+                                            <div class="text-truncate">
+                                                <a href="@Correspondence.FilePath" target="_blank" class="fw-semibold text-decoration-none text-dark">
+                                                    @Correspondence.FileName
+                                                </a>
+                                                <div class="small text-muted">@Correspondence.FileSize • @Correspondence.FileType</div>
+                                            </div>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="text-muted fst-italic small">
+                                            <i class="bi bi-info-circle me-1"></i> No file selected yet
+                                        </div>
+                                    }
                                 </div>
                             </div>
+                        </div>
 
-                            <div class="col-12">
-                                <div class="form-floating">
-                                    <TrimmedInputText @bind-Value="Category.CategoryDesc"
-                                                      Id="CategoryDesc"
-                                                      Placeholder="Category Description"
-                                                      CssClass="form-control" />
-                                    <label for="CategoryDesc">Category Description</label>
-                                    <ValidationMessage For="@(() => Category.CategoryDesc)" />
+                        <!-- SECTION 2: Document Details -->
+                        <div class="mb-4 border-bottom pb-3">
+                            <h6 class="text-uppercase text-muted mb-3">Document Details</h6>
+                            <div class="row g-4">
+                                <!-- File Name -->
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <InputText @bind-Value="Correspondence.FileName" class="form-control" id="FileName" placeholder="File Name" />
+                                        <label for="FileName">File Name</label>
+                                        <ValidationMessage For="@(() => Correspondence.FileName)" />
+                                    </div>
+                                </div>
+
+                                <!-- Screen Name -->
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <InputText @bind-Value="Correspondence.ReferenceType" class="form-control" id="ReferenceType" placeholder="Screen Name" readonly />
+                                        <label for="ReferenceType">Reference Type</label>
+                                        <ValidationMessage For="@(() => Correspondence.ReferenceType)" />
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <InputText @bind-Value="Correspondence.ReferenceTypeName" class="form-control" id="ReferenceTypeName" placeholder="Reference Type Name" readonly />
+                                        <label for="ReferenceTypeName">Reference Type Name</label>
+                                        <ValidationMessage For="@(() => Correspondence.ReferenceTypeName)" />
+                                    </div>
+                                </div>
+
+                                <!-- Remarks -->
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <InputTextArea @bind-Value="Correspondence.Remarks" class="form-control" id="Remarks" />
+                                        <label for="Remarks">Remarks</label>
+                                        <ValidationMessage For="@(() => Correspondence.Remarks)" />
+                                    </div>
                                 </div>
                             </div>
+                        </div>
 
-                            @if (CanCreate || CanEdit)
-                            {
-                                <div class="col-6 col-md-3 mt-3">
+                        <!-- SECTION 3: Actions -->
+                        <div class="row mt-4 g-3">
+                            <div class="col-6 col-md-3">
+                                @if (CanCreate || CanEdit)
+                                {
                                     <button type="submit" class="btn btn-primary w-100" disabled="@isProcessing">
-                                        <i class="bi bi-floppy2-fill me-1"></i> @(CategoryCode == 0 || CategoryCode == null ? "Create" : "Update")
+                                        <i class="bi bi-save2-fill me-1"></i>
+                                        @(Correspondence.Id == 0 ? "Upload" : "Update")
                                     </button>
-                                </div>
-                            }
-                            <div class="col-6 col-md-3 mt-3">
-                                <a href="/CorrespondenceList" class="btn btn-secondary w-100" disabled="@isProcessing">
-                                    <i class="bi bi-arrow-bar-left me-1"></i> Back To List
+                                }
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <a href="/correspondenceList" class="btn btn-outline-secondary w-100" disabled="@isProcessing">
+                                    <i class="bi bi-arrow-left me-1"></i> Back
                                 </a>
                             </div>
                         </div>
 
-                        @if (CategoryCode > 0)
+                        <!-- SECTION 4: Metadata -->
+                        @if (Correspondence.Id > 0)
                         {
-                            <div class="mt-4 small text-muted">
-                                <p><strong>Created By:</strong> @Category.CreatedBy</p>
-                                <p><strong>Created Date:</strong> @Category.CreatedDate?.ToString("g")</p>
-                                <p><strong>Modified By:</strong> @Category.ModifiedBy</p>
-                                <p><strong>Modified Date:</strong> @Category.ModifiedDate?.ToString("g")</p>
+                            <hr class="mt-5" />
+                            <div class="row text-muted small">
+                                <div class="col-md-3"><strong>Uploaded By:</strong> @Correspondence.UploadedBy</div>
+                                <div class="col-md-3"><strong>Uploaded On:</strong> @Correspondence.UploadedOn?.ToString("g")</div>
+                                <div class="col-md-3"><strong>Modified By:</strong> @Correspondence.Modifiedby</div>
+                                <div class="col-md-3"><strong>Modified Date:</strong> @Correspondence.ModifiedDate?.ToString("g")</div>
                             </div>
                         }
                     </EditForm>
                 </div>
             </div>
         </div>
+
+
     }
 }
 
-
 @code {
-    //UserRights
-    protected override string ScreenName => "Category";
+    protected override string ScreenName => "Correspondences";
 
-    [Parameter]
-    public int? CategoryCode { get; set; }
+    [Parameter] public int? CorresId { get; set; }
 
+    private Correspondence Correspondence { get; set; } = new();
     private bool isProcessing = true;
-    private Category Category { get; set; } = new();
     private string currentUser = "";
 
     protected override async Task OnInitializedAsync()
     {
         try
         {
-            await LoadRightsAsync(); // sets CanView, CanCreate, etc.
+            await LoadRightsAsync();
 
             if (!CanView)
             {
@@ -116,115 +186,88 @@ else
                 return;
             }
 
-            await GetCurrentUser();
-            await LoadCategory();
+            currentUser = await CurrentUserService.GetUsernameAsync();
+            await LoadCorrespondence();
 
             isProcessing = false;
         }
         catch (Exception ex)
         {
             isProcessing = false;
-            await LoggingService.LogDeveloperError(ex, "Error initializing CategoryUpsert page.");
-            await _JS.ToastrError("An error occurred while loading the page. Please try again later.");
+            await LoggingService.LogDeveloperError(ex, "Error initializing Correspondence page.");
         }
     }
 
-    private async Task GetCurrentUser()
+    private async Task LoadCorrespondence()
+    {
+        if (CorresId > 0)
+        {
+            var existing = await _unitOfWork.Correspondances.GetAsync(CorresId.Value);
+            if (existing != null)
+                Correspondence = existing;
+        }
+    }
+
+    private async Task HandleFileUpload(InputFileChangeEventArgs e)
     {
         try
         {
-            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
-            var user = authState.User;
-            if (user.Identity?.IsAuthenticated == true)
-            {
-                currentUser = user.Identity.Name;
-            }
+            var file = e.File;
+
+            var savedPath = await corresFile.SaveFileAsync(file);
+
+            Correspondence.FilePath = savedPath;
+            Correspondence.FileName = file.Name;
+            Correspondence.FileSize = $"{file.Size / 1024.0:F2} KB";
+            Correspondence.FileType = file.ContentType;
+            Correspondence.UploadedOn = DateTime.UtcNow;
+            Correspondence.UploadedBy = await CurrentUserService.GetUsernameAsync();
         }
         catch (Exception ex)
         {
-            currentUser = "";
-            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the Category GetCurrentUser() Method");
+            Console.WriteLine($"Upload failed: {ex.Message}");
         }
     }
 
-    private async Task LoadCategory()
-    {
-        try
-        {
-            if (CategoryCode > 0)
-            {
-                var existing = await _unitOfWork.Categories.GetAsync(CategoryCode.Value);
-                if (existing != null)
-                {
-                    Category = existing;
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-            await LoggingService.LogDeveloperError(ex, "An error occurred while loading the category.");
-            await _JS.ToastrError("An error occurred while loading the category. Please try again later.");
-        }
-    }
-
-    private async Task UpsertCategory()
+    private async Task UpsertCorrespondence()
     {
         try
         {
             isProcessing = true;
 
-            if (Category.IsSystemDefined)
-            {
-                await _JS.ToastrWarning("You cannot modify a system-defined category.");
-                isProcessing = false;
-                return;
-            }
-
-            bool isDuplicate = await _unitOfWork.Categories.ExistsByNameAsync("CategoryName", Category.CategoryName?.Trim(), "CategoryCode", Category.CategoryCode == 0 ? null : Category.CategoryCode);
+            bool isDuplicate = await _unitOfWork.Correspondances.ExistsByNameAsync("FileName", Correspondence.FileName?.Trim(), "Id", Correspondence.Id == 0 ? null : Correspondence.Id);
             if (isDuplicate)
             {
-                await _JS.ToastrError("Category name already exists.");
-                await LoggingService.LogUserAction(UserName: await CurrentUserService.GetUsernameAsync(), Machine: CurrentUserService.MachineName, IP_Address: CurrentUserService.IpAddress,
-                screen: "Category", action: $"User attempted to modify this category. {Category.CategoryName}",
-                additionalInfo: $"CategoryName: {Category.CategoryName}");
+                await _JS.ToastrError("File name already exists.");
                 isProcessing = false;
                 return;
             }
 
-            var now = DateTime.Now;
-
-            Category.CategoryName = Category.CategoryName?.Trim();
-            Category.CategoryDesc = Category.CategoryDesc?.Trim();
-
-            if (Category.CategoryCode == 0)
+            if (Correspondence.Id == 0)
             {
-                Category.CreatedBy = currentUser;
-                Category.CreatedDate = now;
-
-                await _unitOfWork.Categories.CreateAsync(Category);
-                await _unitOfWork.SaveAsync();
-                await LoggingService.LogUserAction(UserName: await CurrentUserService.GetUsernameAsync(), Machine: CurrentUserService.MachineName, IP_Address: CurrentUserService.IpAddress,
-                screen: "Category", action: $"User has created a new category. {Category.CategoryName}",
-                additionalInfo: $"CategoryName: {Category.CategoryName}");
+                Correspondence.UploadedBy = currentUser;
+                Correspondence.UploadedOn = DateTime.UtcNow;
+                await _unitOfWork.Correspondances.CreateAsync(Correspondence);
             }
             else
             {
-                Category.ModifiedBy = currentUser;
-                Category.ModifiedDate = now;
-
-                await _unitOfWork.Categories.UpdateAsync(Category);
-                await _unitOfWork.SaveAsync();
-                await _JS.ToastrSuccess("Category Updated Successfully");
+                Correspondence.Modifiedby = currentUser;
+                Correspondence.ModifiedDate = DateTime.UtcNow;
+                await _unitOfWork.Correspondances.UpdateAsync(Correspondence);
             }
 
-            isProcessing = false;
-            _navigationManager.NavigateTo("/category");
+            await _unitOfWork.SaveAsync();
+            await _JS.ToastrSuccess("Correspondence saved successfully.");
+            _navigationManager.NavigateTo("/correspondenceList");
         }
         catch (Exception ex)
         {
+            await _JS.ToastrError("An error occurred while saving the correspondence.");
+            await LoggingService.LogDeveloperError(ex, "Error in UpsertCorrespondence.");
+        }
+        finally
+        {
             isProcessing = false;
-            await LoggingService.LogDeveloperError(ex, "An error occurred while upserting the category.");
-            await _JS.ToastrError("An error occurred while saving the category. Please try again later.");
         }
     }
 }
