@@ -2,6 +2,12 @@
 @using System.Data
 @using ExcelDataReader
 
+@using IQSMART.Shared.Data.Master.Accounts
+@using IQSMART.Shared.Data.Master.General
+@using IQSMART.Shared.Data.Master.Inventory
+@using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccountsRepository
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.VisualBasic
 @inherits BaseUserRightsComponent
 
 @inject CurrentUserService _currentUserService
@@ -51,242 +57,235 @@ else if (!CanView)
 }
 else
 {
-    <div class="container-fluid px-0 min-vh-100">
-        <div class="card border-1 rounded-0 h-100 w-100">
-            <div class="card-body overflow-auto" style="max-height: 100vh;">
+    <div class="container my-4">
+        <div class="card shadow border-0 rounded-4">
+            <div class="card-header bg-gradient bg-dark text-white fw-bold text-center fs-5">
+                Master Upload
+            </div>
 
-                <div class="card-header bg-gradient bg-dark text-white fw-bold text-center fs-5">
-                    Master Upload
-                </div>
-
-                <div class="card-body">
-                    <div class="row g-4">
-                        <div class="col-md-6">
-                            <div class="mb-2 fw-bold">Upload Type</div>
-                            <div class="d-flex flex-wrap gap-3">
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" name="uploadType" value="Item"
-                                           @onchange="@(() => OnUploadTypeChanged("Item"))"
-                                           checked="@(uploadType == "Item")" />
-                                    <label class="form-check-label text-success"><i class="bi bi-box me-1"></i>Item</label>
-                                </div>
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" name="uploadType" value="Customer"
-                                           @onchange="@(() => OnUploadTypeChanged("Customer"))"
-                                           checked="@(uploadType == "Customer")" />
-                                    <label class="form-check-label text-primary"><i class="bi bi-person me-1"></i>Customer</label>
-                                </div>
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" name="uploadType" value="Vendor"
-                                           @onchange="@(() => OnUploadTypeChanged("Vendor"))"
-                                           checked="@(uploadType == "Vendor")" />
-                                    <label class="form-check-label text-warning"><i class="bi bi-truck me-1"></i>Vendor</label>
-                                </div>
+            <div class="card-body">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="mb-2 fw-bold">Upload Type</div>
+                        <div class="d-flex flex-wrap gap-3">
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="uploadType" value="Item"
+                                       @onchange="@(() => OnUploadTypeChanged("Item"))"
+                                       checked="@(uploadType == "Item")" />
+                                <label class="form-check-label text-success"><i class="bi bi-box me-1"></i>Item</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="uploadType" value="Customer"
+                                       @onchange="@(() => OnUploadTypeChanged("Customer"))"
+                                       checked="@(uploadType == "Customer")" />
+                                <label class="form-check-label text-primary"><i class="bi bi-person me-1"></i>Customer</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="uploadType" value="Vendor"
+                                       @onchange="@(() => OnUploadTypeChanged("Vendor"))"
+                                       checked="@(uploadType == "Vendor")" />
+                                <label class="form-check-label text-warning"><i class="bi bi-truck me-1"></i>Vendor</label>
                             </div>
                         </div>
+                    </div>
 
 
-                        <div class="col-md-6">
-                            <div class="mb-2 fw-bold">Upload File</div>
-                            <div class="d-flex flex-wrap align-items-center gap-3">
-                                @if (!string.IsNullOrWhiteSpace(uploadType))
+                    <div class="col-md-6">
+                        <div class="mb-2 fw-bold">Upload File</div>
+                        <div class="d-flex flex-wrap align-items-center gap-3">
+                            @if (!string.IsNullOrWhiteSpace(uploadType))
+                            {
+                                <label class="btn btn-outline-success btn-sm">
+                                    <i class="bi bi-upload"></i> Choose File
+                                    <InputFile OnChange="HandleFileSelected" class="d-none" accept=".xlsx,.xls,.xlsm" />
+                                </label>
+                            }
+                            else
+                            {
+                                <button class="btn btn-outline-secondary btn-sm" disabled>
+                                    <i class="bi bi-upload me-2"></i> Choose File
+                                    <span class="text-muted small">(xlsx / xls/ xlsm)</span>
+                                </button>
+                                <span class="text-danger small">Please choose upload type first.</span>
+                            }
+
+                            <span class="text-muted small">@SelectedFileName</span>
+
+                            @if (SheetNames?.Count > 0)
+                            {
+                                <select class="form-select form-select-sm w-auto" @onchange="OnSelectedSheetChanged">
+                                    <option disabled value="">--Select Sheet--</option>
+                                    @foreach (var sheet in SheetNames)
+                                    {
+                                        <option value="@sheet" selected="@(sheet == SelectedSheet)">
+                                            @sheet
+                                        </option>
+                                    }
+                                </select>
+                            }
+                        </div>
+                    </div>
+
+                </div>
+                <hr />
+                <div class="text-muted mb-2">Selected Upload Type: <strong>@uploadType</strong></div>
+
+                @if (excelData.Count > 0)
+                {
+                    <div class="table-responsive" style="max-height: 400px;">
+                        <table class="table table-bordered table-striped table-sm text-center" style="table-layout: fixed; width: 100%;">
+                            <thead class="table-primary" style="position: sticky; top: 0; z-index: 1;">
+                                @switch (uploadType)
                                 {
-                                    <label class="btn btn-outline-success btn-sm">
-                                        <i class="bi bi-upload"></i> Choose File
-                                        <InputFile OnChange="HandleFileSelected" class="d-none" accept=".xlsx,.xls,.xlsm" />
-                                    </label>
+                                    case "Customer":
+
+                                        <tr>
+                                            <th style="width: 200px; font-size: 13px;">CustomerName</th>
+                                            <th style="width: 250px; font-size: 13px;">CustomerAddress</th>
+                                            <th style="width: 150px; font-size: 13px;">BusinessType</th>
+                                            <th style="width: 150px; font-size: 13px;">GST No.</th>
+                                            <th style="width: 150px; font-size: 13px;">StateName</th>
+                                            <th style="width: 100px; font-size: 13px;">PinCode</th>
+                                            <th style="width: 150px; font-size: 13px;">Currency Name</th>
+                                            <th style="width: 150px; font-size: 13px;">Location</th>
+                                            <th style="width: 100px; font-size: 13px;">Distance</th>
+                                            <th style="width: 180px; font-size: 13px;">Customer SupplyType</th>
+                                            <th style="width: 150px; font-size: 13px;">PAN No.</th>
+                                            <th style="width: 150px; font-size: 13px;">VenderCode</th>
+                                            <th style="width: 150px; font-size: 13px;">Contact No.</th>
+                                            <th style="width: 150px; font-size: 13px;">Opening Balance</th>
+                                            <th style="width: 180px; font-size: 13px;">Email</th>
+                                            <th style="width: 180px; font-size: 13px;">Remark</th>
+                                            <th style="width: 120px; font-size: 13px;">Scope</th>
+                                            <th style="width: 200px; font-size: 13px;">BankDetails</th>
+                                        </tr>
+                                        break;
+                                    case "Vendor":
+                                        <tr>
+                                            <th style="width: 200px; font-size: 13px;">VendorName/SupplierName</th>
+                                            <th style="width: 250px; font-size: 13px;">Vendor/Supplier Address</th>
+                                            <th style="width: 150px; font-size: 13px;">BusinessType</th>
+                                            <th style="width: 150px; font-size: 13px;">GST No.</th>
+                                            <th style="width: 150px; font-size: 13px;">StateName</th>
+                                            <th style="width: 100px; font-size: 13px;">PinCode</th>
+                                            <th style="width: 150px; font-size: 13px;">Location</th>
+                                            <th style="width: 100px; font-size: 13px;">Distance</th>
+                                            <th style="width: 150px; font-size: 13px;">PAN No.</th>
+                                            <th style="width: 150px; font-size: 13px;">Contact No.</th>
+                                            <th style="width: 150px; font-size: 13px;">Opening Balance</th>
+                                            <th style="width: 180px; font-size: 13px;">Email</th>
+                                            <th style="width: 150px; font-size: 13px;">Bank Name</th>
+                                            <th style="width: 180px; font-size: 13px;">Bank Account No.</th>
+                                            <th style="width: 180px; font-size: 13px;">Bank IFSC Code</th>
+                                            <th style="width: 180px; font-size: 13px;">Bank Branch Name</th>
+                                            <th style="width: 150px; font-size: 13px;">Remarks</th>
+                                            <th style="width: 150px; font-size: 13px;">Country</th>
+                                            <th style="width: 150px; font-size: 13px;">Tax Validatation</th>
+                                            <th style="width: 200px; font-size: 13px;">TermsAndCondition</th>
+                                        </tr>
+                                        break;
+                                    case "Item":
+                                        <tr>
+                                            <th style="width: 180px; font-size: 13px;">Item Code / Part No.</th>
+                                            <th style="width: 250px; font-size: 13px;">Item Descriptions</th>
+                                            <th style="width: 150px; font-size: 13px;">Type</th>
+                                            <th style="width: 150px; font-size: 13px;">Category</th>
+                                            <th style="width: 150px; font-size: 13px;">MeasureUnit</th>
+                                            <th style="width: 150px; font-size: 13px;">PurchaseUnit</th>
+                                            <th style="width: 150px; font-size: 13px;">HSN Code</th>
+                                            <th style="width: 120px; font-size: 13px;">Rate</th>
+                                            <th style="width: 150px; font-size: 13px;">Alternative Rate</th>
+                                            <th style="width: 150px; font-size: 13px;">SAC Code</th>
+                                            <th style="width: 150px; font-size: 13px;">Shapes</th>
+                                            <th style="width: 150px; font-size: 13px;">Material</th>
+                                            <th style="width: 150px; font-size: 13px;">Mtl.Grade</th>
+                                            <th style="width: 120px; font-size: 13px;">Density</th>
+                                            <th style="width: 120px; font-size: 13px;">Outer Dia</th>
+                                            <th style="width: 120px; font-size: 13px;">Length</th>
+                                            <th style="width: 120px; font-size: 13px;">Inner Dia</th>
+                                            <th style="width: 120px; font-size: 13px;">Width</th>
+                                            <th style="width: 120px; font-size: 13px;">Thickness</th>
+                                            <th style="width: 120px; font-size: 13px;">Height</th>
+                                            <th style="width: 150px; font-size: 13px;">WallThickness</th>
+                                            <th style="width: 120px; font-size: 13px;">RM Wt.</th>
+                                            <th style="width: 200px; font-size: 13px;">Specification</th>
+                                            <th style="width: 200px; font-size: 13px;">Remark</th>
+                                            <th style="width: 150px; font-size: 13px;">Make</th>
+                                        </tr>
+                                        break;
+                                }
+                            </thead>
+
+                            <tbody>
+                                @if (processedRows != null && processedRows.Any())
+                                {
+                                    foreach (var row in processedRows)
+                                    {
+                                        <tr>
+                                            @foreach (var key in row.Data.Keys)
+                                            {
+                                                var value = row.Data[key];
+                                                var error = row.Errors.FirstOrDefault(e =>
+                                                e.Contains(key, StringComparison.OrdinalIgnoreCase));
+
+                                                <td style="font-size: 13px;" class="@(error != null ? "table-danger" : "")">
+                                                    <div>@value</div>
+                                                    @if (error != null)
+                                                    {
+                                                        <div style="color: red; font-size: 11px;">@error</div>
+                                                    }
+                                                </td>
+                                            }
+                                        </tr>
+                                    }
                                 }
                                 else
                                 {
-                                    <button class="btn btn-outline-secondary btn-sm" disabled>
-                                        <i class="bi bi-upload me-2"></i> Choose File
-                                        <span class="text-muted small">(xlsx / xls/ xlsm)</span>
-                                    </button>
-                                    <span class="text-danger small">Please choose upload type first.</span>
+                                    <tr>
+                                        <td colspan="@headers.Count" class="text-center text-muted">
+                                            No data available.
+                                        </td>
+                                    </tr>
                                 }
+                            </tbody>
 
-                                <span class="text-muted small">@SelectedFileName</span>
 
-                                @if (SheetNames?.Count > 0)
-                                {
-                                    <select class="form-select form-select-sm w-auto" @onchange="OnSelectedSheetChanged">
-                                        <option disabled value="">--Select Sheet--</option>
-                                        @foreach (var sheet in SheetNames)
-                                        {
-                                            <option value="@sheet" selected="@(sheet == SelectedSheet)">
-                                                @sheet
-                                            </option>
-                                        }
-                                    </select>
-                                }
-                            </div>
-                        </div>
 
-                    </div>
-                    <hr />
-                    <div class="text-muted mb-2">Selected Upload Type: <strong>@uploadType</strong></div>
 
-                    <div class="d-flex justify-content-end mb-3">
-                        <div class="d-flex flex-column align-items-end">
-                            <label class="fw-bold mb-2">Download Sample Template</label>
-                            <a class="btn btn-outline-success btn-sm"
-                               href="_content/IQSMART.Shared/templates/MasterTemplate.xlsm"
-                               download="MasterTemplate.xlsm">
-                                <i class="bi bi-download"></i> Download Excel Template
-                            </a>
-                        </div>
-                    </div>
-                    <div class="alert alert-info shadow-sm mt-2 mb-3">
-                        <h5 class="fw-bold"><i class="bi bi-info-circle-fill text-primary me-2"></i>Master Upload Instructions</h5>
-                        <ul class="mb-0">
-                            <li>Download the correct <strong>template</strong> file before uploading.</li>
-                            <li>Only Excel files (<code>.xlsm</code>, <code>.xlsx</code>) are allowed.</li>
-                            <li>Do not change the column headers in the template.</li>
-                            <li>Fill in required data and save the file locally.</li>
-                            <li>First, select the <strong>Upload Type</strong>, (Customer / Item / Vendor).</li>
-                            <li>Choose the appropriate <strong>Excel file</strong> based on the selected <strong>Upload Type</strong> (Customer / Item / Vendor).</li>
-                            <li>Ensure all mandatory fields are filled. Rows with missing lookup values (e.g., Currency, Category) will be skipped.</li>
-                            <li>Check the preview and errors (if any) before final save.</li>
-                        </ul>
+                        </table>
                     </div>
 
-                    <button class="btn btn-sm btn-primary px-3 py-1 mt-3" @onclick="@(() => HandleUpsert())">
-                        <i class="bi bi-floppy2-fill me-1"></i> Save ( @excelData.Count record@(excelData.Count == 1 ? "" : "s") )
-                    </button>
-
-
-
-
-                    @if (excelData.Count > 0)
-                    {
-                        <div class="table-responsive" style="max-height: 400px;">
-                            <table class="table table-bordered table-striped table-sm text-center" style="table-layout: fixed; width: 100%;">
-                                <thead class="table-primary" style="position: sticky; top: 0; z-index: 1;">
-                                    @switch (uploadType)
-                                    {
-                                        case "Customer":
-
-                                            <tr>
-                                                <th style="width: 200px; font-size: 13px;">CustomerName</th>
-                                                <th style="width: 250px; font-size: 13px;">CustomerAddress</th>
-                                                <th style="width: 150px; font-size: 13px;">BusinessType</th>
-                                                <th style="width: 150px; font-size: 13px;">GST No.</th>
-                                                <th style="width: 150px; font-size: 13px;">StateName</th>
-                                                <th style="width: 100px; font-size: 13px;">PinCode</th>
-                                                <th style="width: 150px; font-size: 13px;">Currency Name</th>
-                                                <th style="width: 150px; font-size: 13px;">Location</th>
-                                                <th style="width: 100px; font-size: 13px;">Distance</th>
-                                                <th style="width: 180px; font-size: 13px;">Customer SupplyType</th>
-                                                <th style="width: 150px; font-size: 13px;">PAN No.</th>
-                                                <th style="width: 150px; font-size: 13px;">VenderCode</th>
-                                                <th style="width: 150px; font-size: 13px;">Contact No.</th>
-                                                <th style="width: 150px; font-size: 13px;">Opening Balance</th>
-                                                <th style="width: 180px; font-size: 13px;">Email</th>
-                                                <th style="width: 180px; font-size: 13px;">Remark</th>
-                                                <th style="width: 120px; font-size: 13px;">Scope</th>
-                                                <th style="width: 200px; font-size: 13px;">BankDetails</th>
-                                            </tr>
-                                            break;
-                                        case "Vendor":
-                                            <tr>
-                                                <th style="width: 200px; font-size: 13px;">VendorName/SupplierName</th>
-                                                <th style="width: 250px; font-size: 13px;">Vendor/Supplier Address</th>
-                                                <th style="width: 150px; font-size: 13px;">BusinessType</th>
-                                                <th style="width: 150px; font-size: 13px;">GST No.</th>
-                                                <th style="width: 150px; font-size: 13px;">StateName</th>
-                                                <th style="width: 100px; font-size: 13px;">PinCode</th>
-                                                <th style="width: 150px; font-size: 13px;">Location</th>
-                                                <th style="width: 100px; font-size: 13px;">Distance</th>
-                                                <th style="width: 150px; font-size: 13px;">PAN No.</th>
-                                                <th style="width: 150px; font-size: 13px;">Contact No.</th>
-                                                <th style="width: 150px; font-size: 13px;">Opening Balance</th>
-                                                <th style="width: 180px; font-size: 13px;">Email</th>
-                                                <th style="width: 150px; font-size: 13px;">Bank Name</th>
-                                                <th style="width: 180px; font-size: 13px;">Bank Account No.</th>
-                                                <th style="width: 180px; font-size: 13px;">Bank IFSC Code</th>
-                                                <th style="width: 180px; font-size: 13px;">Bank Branch Name</th>
-                                                <th style="width: 150px; font-size: 13px;">Remarks</th>
-                                                <th style="width: 150px; font-size: 13px;">Country</th>
-                                                <th style="width: 150px; font-size: 13px;">Tax Validatation</th>
-                                                <th style="width: 200px; font-size: 13px;">TermsAndCondition</th>
-                                            </tr>
-                                            break;
-                                        case "Item":
-                                            <tr>
-                                                <th style="width: 180px; font-size: 13px;">Item Code / Part No.</th>
-                                                <th style="width: 250px; font-size: 13px;">Item Descriptions</th>
-                                                <th style="width: 150px; font-size: 13px;">Type</th>
-                                                <th style="width: 150px; font-size: 13px;">Category</th>
-                                                <th style="width: 150px; font-size: 13px;">MeasureUnit</th>
-                                                <th style="width: 150px; font-size: 13px;">PurchaseUnit</th>
-                                                <th style="width: 150px; font-size: 13px;">HSN Code</th>
-                                                <th style="width: 120px; font-size: 13px;">Rate</th>
-                                                <th style="width: 150px; font-size: 13px;">Alternative Rate</th>
-                                                <th style="width: 150px; font-size: 13px;">SAC Code</th>
-                                                <th style="width: 150px; font-size: 13px;">Shapes</th>
-                                                <th style="width: 150px; font-size: 13px;">Material</th>
-                                                <th style="width: 150px; font-size: 13px;">Mtl.Grade</th>
-                                                <th style="width: 120px; font-size: 13px;">Density</th>
-                                                <th style="width: 120px; font-size: 13px;">Outer Dia</th>
-                                                <th style="width: 120px; font-size: 13px;">Length</th>
-                                                <th style="width: 120px; font-size: 13px;">Inner Dia</th>
-                                                <th style="width: 120px; font-size: 13px;">Width</th>
-                                                <th style="width: 120px; font-size: 13px;">Thickness</th>
-                                                <th style="width: 120px; font-size: 13px;">Height</th>
-                                                <th style="width: 150px; font-size: 13px;">WallThickness</th>
-                                                <th style="width: 120px; font-size: 13px;">RM Wt.</th>
-                                                <th style="width: 200px; font-size: 13px;">Specification</th>
-                                                <th style="width: 200px; font-size: 13px;">Remark</th>
-                                                <th style="width: 150px; font-size: 13px;">Make</th>
-                                            </tr>
-                                            break;
-                                    }
-                                </thead>
-
-                                <tbody>
-                                    @if (processedRows != null && processedRows.Any())
-                                    {
-                                        foreach (var row in processedRows)
-                                        {
-                                            <tr>
-                                                @foreach (var key in row.Data.Keys)
-                                                {
-                                                    var value = row.Data[key];
-                                                    var error = row.Errors.FirstOrDefault(e =>
-                                                    e.Contains(key, StringComparison.OrdinalIgnoreCase));
-
-                                                    <td style="font-size: 13px;" class="@(error != null ? "table-danger" : "")">
-                                                        <div>@value</div>
-                                                        @if (error != null)
-                                                        {
-                                                            <div style="color: red; font-size: 11px;">@error</div>
-                                                        }
-                                                    </td>
-                                                }
-                                            </tr>
-                                        }
-                                    }
-                                    else
-                                    {
-                                        <tr>
-                                            <td colspan="@headers.Count" class="text-center text-muted">
-                                                No data available.
-                                            </td>
-                                        </tr>
-                                    }
-                                </tbody>
-
-
-
-
-                            </table>
-                        </div>
-
-                    }
-
+                }
+                <div class="d-flex justify-content-end mb-3">
+                    <div class="d-flex flex-column align-items-end">
+                        <label class="fw-bold mb-2">Download Sample Template</label>
+                        <a class="btn btn-outline-success btn-sm"
+                           href="_content/IQSMART.Shared/templates/MasterTemplate.xlsm"
+                           download="MasterTemplate.xlsm">
+                            <i class="bi bi-download"></i> Download Excel Template
+                        </a>
+                    </div>
+                </div>
+                <div class="alert alert-info shadow-sm mt-2 mb-3">
+                    <h5 class="fw-bold"><i class="bi bi-info-circle-fill text-primary me-2"></i>Master Upload Instructions</h5>
+                    <ul class="mb-0">
+                        <li>Download the correct <strong>template</strong> file before uploading.</li>
+                        <li>Only Excel files (<code>.xlsm</code>, <code>.xlsx</code>) are allowed.</li>
+                        <li>Do not change the column headers in the template.</li>
+                        <li>Fill in required data and save the file locally.</li>
+                        <li>First, select the <strong>Upload Type</strong>, (Customer / Item / Vendor).</li>
+                        <li>Choose the appropriate <strong>Excel file</strong> based on the selected <strong>Upload Type</strong> (Customer / Item / Vendor).</li>
+                        <li>Ensure all mandatory fields are filled. Rows with missing lookup values (e.g., Currency, Category) will be skipped.</li>
+                        <li>Check the preview and errors (if any) before final save.</li>
+                    </ul>
                 </div>
 
+                <button class="btn btn-sm btn-primary px-3 py-1 mt-3" @onclick="@(() => HandleUpsert())">
+                    <i class="bi bi-floppy2-fill me-1"></i> Save ( @excelData.Count record@(excelData.Count == 1 ? "" : "s") )
+                </button>
+
             </div>
+
         </div>
     </div>
 }

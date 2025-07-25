@@ -19,7 +19,7 @@ namespace IQSMART.Shared.Data.Master.HumanResourceMaster_Module
 
         [Required(ErrorMessage="Please Select Holiday Date")]
         [DataType(DataType.Date, ErrorMessage = "Invalid date format.")]
-        public DateTime HolidayDate { get; set; } = DateTime.UtcNow;
+        public DateTime HolidayDate { get; set; } = DateTime.Now;
 
         [Required(ErrorMessage = "Holiday Day is required.")]
         [StringLength(20, ErrorMessage = "Holiday Day cannot exceed 20 characters.")]
@@ -30,7 +30,7 @@ namespace IQSMART.Shared.Data.Master.HumanResourceMaster_Module
 
         [StringLength (100, ErrorMessage = "CreatedBy cannot exceed 100 characters.")]
         public string CreatedBy { get; set; } = string.Empty;
-        public DateTime CreatedDate { get; set; } = DateTime.UtcNow;
+        public DateTime CreatedDate { get; set; } = DateTime.Now;
         public string? ModifiedBy { get; set; } = null;
         public DateTime? ModifiedDate { get; set; } = null;
 
