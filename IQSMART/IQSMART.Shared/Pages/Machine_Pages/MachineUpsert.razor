@@ -34,9 +34,18 @@ else
                     <EditForm Model="Machine" OnValidSubmit="UpsertMachine">
                         <DataAnnotationsValidator />
 
-                        <div class="row g-3">
+                        <div class="row g-3 text-end">
                             @* Use col-12 for mobile and col-md-6 for larger screens *@
 
+                            @* //Correspondence Screen Link *@
+                            @if (Machine != null && Machine.MachineId > 0 && !string.IsNullOrWhiteSpace(Machine.MachineName))
+                            {
+                                <CorrespondenceStatus ReferenceType="Machine"
+                                                      ReferenceId="@Machine.MachineId"
+                                                      ReferenceTypeName="@Machine.MachineName" />
+                            }
+                        </div>
+                        <div class="row g-3 mt-2">
                             <div class="col-12 col-md-6">
                                 <div class="form-floating">
                                     <TrimmedInputText @bind-Value="Machine.MachineName" class="form-control" id="MachineName" placeholder="Machine Name" CssClass="form-control" />
@@ -162,9 +171,9 @@ else
                                 </a>
                             </div>
                         </div>
-                    </EditForm>
-                </div>
-            </div>
+        </EditForm>
+        </div>
+        </div>
         </div>
 
     }
@@ -249,7 +258,7 @@ else
                 await _unitOfWork.Machines.CreateAsync(Machine);
                 await _unitOfWork.SaveAsync();
                 await _JS.ToastrSuccess("Machine Created Successfully");
-                await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress, 
+                await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress,
                 screen: "Machine", action: $"User created new Machine. {Machine.MachineName}",
                 additionalInfo: $"MachineName: {Machine.MachineName}");
             }

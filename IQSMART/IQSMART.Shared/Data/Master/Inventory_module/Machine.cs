@@ -9,6 +9,7 @@ namespace IQSMART.Shared.Data.Master.Inventory
     using Microsoft.EntityFrameworkCore;
     using System;
     using System.ComponentModel.DataAnnotations;
+    using System.Data;
 
     public class Machine
     {
@@ -31,13 +32,19 @@ namespace IQSMART.Shared.Data.Master.Inventory
         [StringLength(50, ErrorMessage = "Location cannot exceed 50 characters.")]
         public string Location { get; set; }  // e.g., "Floor 1", "Bay A"
 
+        [StringLength(50, ErrorMessage = "Make cannot exceed 50 characters.")]
         public string? Make { get; set; }  // e.g., "Siemens", "Bosch"
 
+        [StringLength(50, ErrorMessage = "MachineCapacity cannot exceed 50 characters.")]
         public string? MachineCapacity { get; set; }  // Example: "100 Tons", "5 kW"
+
+        [StringLength(50, ErrorMessage = "MachineModel cannot exceed 50 characters.")]
         public string? MachineModel { get; set; }  // Example: "MX-4500"
 
+        [StringLength(50, ErrorMessage = "MachineAccuracy cannot exceed 50 characters.")]
         public string? MachineAccuracy { get; set; }  // Example: "±0.01 mm"
 
+        [StringLength(500, ErrorMessage = "OtherDetails cannot exceed 500 characters.")]
         public string? OtherDetails { get; set; }
 
         [Precision(18, 3)]
@@ -45,9 +52,7 @@ namespace IQSMART.Shared.Data.Master.Inventory
         public decimal MachineHrRate { get; set; }
 
         public string? CreatedBy { get; set; }
-
-        public DateTime? CreatedDate { get; set; }
-
+        public DateTime? CreatedDate { get; set; } = DateTime.Now;
         public string? ModifiedBy { get; set; }
         public DateTime? ModifiedDate { get; set; }
 

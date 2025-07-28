@@ -157,23 +157,28 @@ else
 
             if (string.IsNullOrWhiteSpace(machineNameFilter))
             {
-                Machines = allMachines;
+                Machines = allMachines
+                    .OrderByDescending(c => c.CreatedDate)
+                    .ToList();
             }
             else
             {
                 string keyword = machineNameFilter.Trim().ToLower();
-                Machines = allMachines.Where(c =>
-                    (!string.IsNullOrEmpty(c.MachineName) && c.MachineName.ToLower().Contains(keyword)) ||
-                    (!string.IsNullOrEmpty(c.SerialNo) && c.SerialNo.ToLower().Contains(keyword))
-                );
+                Machines = allMachines
+                    .Where(c =>
+                        (!string.IsNullOrEmpty(c.MachineName) && c.MachineName.ToLower().Contains(keyword)) ||
+                        (!string.IsNullOrEmpty(c.SerialNo) && c.SerialNo.ToLower().Contains(keyword))
+                    )
+                    .OrderByDescending(c => c.CreatedDate)
+                    .ToList();
             }
         }
         catch (Exception ex)
         {
-            
-           await LoggingService.LogDeveloperError(ex, "An error occurred while handling the loadMachines() method for MachineList");
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the loadMachines() method for MachineList");
         }
     }
+
 
     private async Task OnSearchChanged(ChangeEventArgs e)
     {
