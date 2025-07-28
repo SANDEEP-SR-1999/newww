@@ -77,10 +77,17 @@ else
                         <ValidationSummary />
 
                         <div class="row g-3">
+                            @* Correspondence Link Re-Usable Component *@
+                            @if (Items != null && Items.ItemId > 0 && !string.IsNullOrWhiteSpace(Items.ItemCode))
+                            {
+                                <CorrespondenceStatus ReferenceType="Item"
+                                                      ReferenceId="@Items.ItemId"
+                                                      ReferenceTypeName="@Items.ItemName" />
+                            }
 
                             <!-- Row 1: Category + 3 Checkboxes -->
 
-                            <div class="row g-3 mt-3">
+                            <div class="row g-3 mt-2">
 
                                 <!-- Category Dropdown -->
                                 <div class="col-12 col-md-3">
