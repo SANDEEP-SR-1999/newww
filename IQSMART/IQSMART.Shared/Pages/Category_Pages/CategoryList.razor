@@ -1,5 +1,4 @@
 ﻿@page "/category"
-@using IQSMART.Shared.Data.Master.Inventory
 
 @inherits BaseUserRightsComponent
 
@@ -45,7 +44,7 @@ else
 
                     <div class="col-6 col-md-2">
                         <select class="form-select form-select-sm" @onchange="OnPageSizeChanged">
-                            <option value="5" selected>5</option>
+                            <option value="10" selected>5</option>
                             <option value="10">10</option>
                             <option value="20">20</option>
                             <option value="50">50</option>
@@ -70,6 +69,7 @@ else
                                    ItemKey="@(c => c.CategoryCode)"
                                    Pagination="paginationState">
 
+
                             <PropertyColumn Title="Category Name" Property="@(c => c.CategoryName)" Sortable="true" />
                             <PropertyColumn Title="Category Description" Property="@(c => c.CategoryDesc)" Sortable="true" />
                             <PropertyColumn Title="Created By" Property="@(c => c.CreatedBy)" Sortable="true" />
@@ -79,18 +79,31 @@ else
 
                             <TemplateColumn Title="Actions" Context="c">
                                 <div class="d-flex gap-2">
-                                    @if (CanEdit)
-                                    {
-                                        <a href="@($"category/update/{c.CategoryCode}")" class="btn btn-sm btn-outline-primary">
-                                            <i class="bi bi-pencil-square"></i>
-                                        </a>
-                                    }
-                                    @if (CanDelete)
-                                    {
-                                        <button class="btn btn-sm btn-outline-danger" @onclick="() => HandleDelete(c.CategoryCode)">
-                                            <i class="bi bi-trash3"></i>
-                                        </button>
-                                    }
+                                        @if (CanEdit)
+                                        {
+                                            <a href="@($"category/update/{c.CategoryCode}")" class="btn btn-sm btn-outline-primary" title="Edit Category">
+                                                <i class="bi bi-pencil-square"></i>
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <span class="btn btn-sm btn-outline-secondary invisible">
+                                                <i class="bi bi-pencil-square"></i>
+                                            </span>
+                                        }
+
+                                        @if (CanDelete)
+                                        {
+                                            <button class="btn btn-sm btn-outline-danger" @onclick="() => HandleDelete(c.CategoryCode)" title="Delete Category">
+                                                <i class="bi bi-trash3"></i>
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <span class="btn btn-sm btn-outline-secondary invisible">
+                                                <i class="bi bi-trash3"></i>
+                                            </span>
+                                        }
                                 </div>
                             </TemplateColumn>
                         </QuickGrid>
@@ -118,7 +131,7 @@ else
     private Category? categoryToDelete;
     private IEnumerable<Category> categories = new List<Category>();
     private string? categoryNameFilter;
-    private PaginationState paginationState = new() { ItemsPerPage = 5 };
+    private PaginationState paginationState = new() { ItemsPerPage = 10 };
 
     private Timer? debounceTimer;
 
@@ -153,24 +166,26 @@ else
         {
             var allCategories = await _unitOfWork.Categories.GetAllAsync();
 
-            if (string.IsNullOrWhiteSpace(categoryNameFilter))
-            {
-                categories = allCategories;
-            }
-            else
+            if (!string.IsNullOrWhiteSpace(categoryNameFilter))
             {
                 string keyword = categoryNameFilter.Trim().ToLower();
-                categories = allCategories.Where(c =>
+
+                allCategories = allCategories.Where(c =>
                     (!string.IsNullOrEmpty(c.CategoryName) && c.CategoryName.ToLower().Contains(keyword)) ||
                     (!string.IsNullOrEmpty(c.CategoryDesc) && c.CategoryDesc.ToLower().Contains(keyword))
                 );
             }
+
+            categories = allCategories
+                .OrderByDescending(c => c.CreatedDate)
+                .ToList();
         }
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "Error in loadCategories()");
         }
     }
+
 
     private async Task OnSearchChanged(ChangeEventArgs e)
     {

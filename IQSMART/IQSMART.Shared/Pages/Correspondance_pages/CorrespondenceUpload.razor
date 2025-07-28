@@ -202,7 +202,7 @@ else
 
     private static readonly string[] AllowedExtensions = new[]
     {
-        ".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".txt", ".csv",".rpt","xlsm",
+        ".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".txt", ".csv",".rpt",".xlsm",
         ".jpg", ".jpeg", ".png", ".bmp", ".gif", ".tiff",
         ".zip", ".rar",
         ".eml", ".msg",".txt",
@@ -326,13 +326,13 @@ else
             await _unitOfWork.SaveAsync();
             await _JS.ToastrSuccess("Correspondence saved successfully.");
 
-            if (Correspondence.ReferenceType == "Category")
+            if (Correspondence.ReferenceType == "" || string.IsNullOrEmpty (Correspondence.ReferenceType))
             {
-                _navigationManager.NavigateTo($"/correspondence/by-reference?refType={Correspondence.ReferenceType}&refId={Correspondence.ReferenceId}&refName={Correspondence.ReferenceTypeName}");
+                _navigationManager.NavigateTo("/correspondenceList");
             }
             else
             {
-                _navigationManager.NavigateTo("/correspondenceList");
+                _navigationManager.NavigateTo($"/correspondence/by-reference?refType={Correspondence.ReferenceType}&refId={Correspondence.ReferenceId}&refName={Correspondence.ReferenceTypeName}");
             }
 
         }
@@ -349,13 +349,14 @@ else
 
     private async Task NavigateBack()
     {
-        if (Correspondence?.ReferenceType == "Category")
+        if (Correspondence?.ReferenceType == "" || string.IsNullOrEmpty(Correspondence?.ReferenceType))
         {
-            _navigationManager.NavigateTo($"/correspondence/by-reference?refType={Correspondence.ReferenceType}&refId={Correspondence.ReferenceId}&refName={Correspondence.ReferenceTypeName}");
+            _navigationManager.NavigateTo("/correspondenceList");
         }
         else
         {
-            _navigationManager.NavigateTo("/correspondenceList");
+            _navigationManager.NavigateTo($"/correspondence/by-reference?refType={Correspondence.ReferenceType}&refId={Correspondence.ReferenceId}&refName={Correspondence.ReferenceTypeName}");
+
         }
     }
 

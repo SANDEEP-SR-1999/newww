@@ -229,28 +229,28 @@ else
                                 <PropertyColumn Title="Created By" Property="@(c => c.CreatedBy)" Sortable="true" />
                             }
 
-
-
-
-
-
-                            <TemplateColumn Title="Actions" Context="c">
+                           <TemplateColumn Title="Actions" Context="c">
                                 <div class="d-flex gap-2">
                                     @if (CanEdit)
                                     {
-                                        <a href="@($"customer/update/{c.CustId}")" class="btn btn-sm btn-outline-primary">
+                                        <a href="@($"customer/update/{c.CustId}")" 
+                                           class="btn btn-sm btn-outline-primary"
+                                           title="Edit Customer">
                                             <i class="bi bi-pencil-square"></i>
                                         </a>
                                     }
                                     @if (CanDelete)
                                     {
-                                        <button class="btn btn-sm btn-outline-danger" @onclick="() => HandleDelete(c.CustId)">
-                                                <i class="bi bi-trash3"></i>
+                                        <button class="btn btn-sm btn-outline-danger" 
+                                                title="Delete Customer"
+                                                @onclick="() => HandleDelete(c.CustId)">
+                                            <i class="bi bi-trash3"></i>
                                         </button>
                                     }
                                 </div>
-
                             </TemplateColumn>
+
+
                         </QuickGrid>
                     </div>
 
@@ -431,7 +431,10 @@ else
 
          try
         {
-            customer = await _unitOfWork.Customers.GetAllAsync();
+            var allCustomers = await _unitOfWork.Customers.GetAllAsync();
+            customer = allCustomers
+                .OrderByDescending(c => c.CreatedDate)
+                .ToList();
         }
         catch (Exception ex)
         {
