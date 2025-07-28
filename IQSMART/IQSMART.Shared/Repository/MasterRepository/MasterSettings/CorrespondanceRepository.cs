@@ -27,8 +27,19 @@ namespace IQSMART.Shared.Repository.MasterRepository.MasterSettings
             _currentUserService = currentUserService;
         }
 
-        
+        public async Task<(int uploaded, int total)> GetCorrespondenceStatusAsync(string referenceType, int referenceId)
+        {
+            // x = Uploaded count for specific record
+            int uploaded = await _db.Correspondences
+                .Where(c => c.ReferenceType == referenceType && c.ReferenceId == referenceId)
+                .CountAsync();
+
+            // y = Total number of distinct ReferenceIds for the screen with at least one uploaded correspondence
+            int total = await _db.Correspondences
+                .Where(c => c.ReferenceType == referenceType)
+                .CountAsync();
+
+            return (uploaded, total);
+        }
     }
-
-
 }

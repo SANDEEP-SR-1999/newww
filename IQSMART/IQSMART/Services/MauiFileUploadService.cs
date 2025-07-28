@@ -59,17 +59,19 @@ namespace IQSMART.Services
         }
 
         // For general file uploads (correspondence, attachments)
-        public async Task<string> SaveFileAsync(IBrowserFile file)
+        public async Task<string> SaveFileAsync(IBrowserFile file, string refType)
         {
             try
             {
-                var savePath = _tenantProvider.GetTenantCorrespondenceUploadPath();
-
-                if (string.IsNullOrWhiteSpace(savePath))
+                var basePath = _tenantProvider.GetTenantCorrespondenceUploadPath(); // Returns something like: C:\TenantData\Uploads
+                if (string.IsNullOrWhiteSpace(basePath))
                 {
                     await _jsRuntime.ToastrError("Storage path not configured.");
                     return string.Empty;
                 }
+
+                var safeRefType = refType.Replace(" ", "").ToLower();
+                var savePath = Path.Combine(basePath, safeRefType);
 
                 if (!Directory.Exists(savePath))
                     Directory.CreateDirectory(savePath);
@@ -78,15 +80,13 @@ namespace IQSMART.Services
                 var fullPath = Path.Combine(savePath, fileName);
 
                 await using var stream = File.Create(fullPath);
-                await file.OpenReadStream(maxAllowedSize: 20 * 1024 * 1024).CopyToAsync(stream); // 20MB
+                await file.OpenReadStream(maxAllowedSize: 20 * 1024 * 1024).CopyToAsync(stream); // 20 MB
 
-                // Return full path as file:// for desktop
-                return new Uri(fullPath).AbsoluteUri;
-
+                return new Uri(fullPath).AbsoluteUri; // Return as file:// URI
             }
             catch (Exception ex)
             {
-                await _loggingService.LogDeveloperError(ex, "MauiFileUploadService.SaveFileAsync(IBrowserFile)");
+                await _loggingService.LogDeveloperError(ex, "MauiFileUploadService.SaveFileAsync");
                 await _jsRuntime.ToastrError("File upload failed.");
                 return string.Empty;
             }

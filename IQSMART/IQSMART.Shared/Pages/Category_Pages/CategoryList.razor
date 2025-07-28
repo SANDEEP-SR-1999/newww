@@ -109,22 +109,20 @@ else
     </div>
 }
 
-
-
-
 @code {
     // User Rights
     protected override string ScreenName => "Category";
 
     private bool isProcessing = true;
     private int DeleteCategoryID = 0;
+    private Category? categoryToDelete;
     private IEnumerable<Category> categories = new List<Category>();
     private string? categoryNameFilter;
     private PaginationState paginationState = new() { ItemsPerPage = 5 };
 
     private Timer? debounceTimer;
 
-    protected override async Task OnInitializedAsync()
+   protected override async Task OnInitializedAsync()
     {
         try
         {
@@ -137,16 +135,17 @@ else
             }
 
             await loadCategories();
-            isProcessing = false;
         }
         catch (Exception ex)
         {
+            await LoggingService.LogDeveloperError(ex, "Error in OnInitializedAsync()");
+            await _JS.ToastrError(ex + " Error loading categories.");
+        }
+        finally
+        {
             isProcessing = false;
-            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CategoryList OnInitializedAsync() Method");
-            await _JS.ToastrError("An error occurred while loading categories. Please try again later.");
         }
     }
-
 
     private async Task loadCategories()
     {
@@ -169,8 +168,7 @@ else
         }
         catch (Exception ex)
         {
-            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CategoryList loadCategories() Event");
-            await _JS.ToastrError("An error occurred while loading categories. Please try again later.");
+            await LoggingService.LogDeveloperError(ex, "Error in loadCategories()");
         }
     }
 
@@ -188,14 +186,12 @@ else
                     await loadCategories();
                     StateHasChanged();
                 });
-            }, null, 300, Timeout.Infinite); // 300ms debounce
+            }, null, 300, Timeout.Infinite);
         }
         catch (Exception ex)
         {
-            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CategoryList OnPageSizeChanged() Event");
-
-
-            await _JS.ToastrError("An error occurred while searching categories. Please try again later.");
+            await LoggingService.LogDeveloperError(ex, "Error in OnSearchChanged()");
+            await _JS.ToastrError("Search failed.");
         }
     }
 
@@ -213,9 +209,9 @@ else
         try
         {
             DeleteCategoryID = id;
+            categoryToDelete = await _unitOfWork.Categories.GetAsync(id);
 
-            var category = await _unitOfWork.Categories.GetAsync(DeleteCategoryID);
-            if (category != null && category.IsSystemDefined)
+            if (categoryToDelete != null && categoryToDelete.IsSystemDefined)
             {
                 await _JS.ToastrWarning("You cannot delete a system-defined category.");
                 DeleteCategoryID = 0;
@@ -226,8 +222,8 @@ else
         }
         catch (Exception ex)
         {
-            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CategoryList HandleDelete() Event");
-            await _JS.ToastrError("An error occurred while preparing to delete the category. Please try again later.");
+            await LoggingService.LogDeveloperError(ex, "Error in HandleDelete()");
+            await _JS.ToastrError("Delete action failed.");
         }
     }
 
@@ -237,24 +233,29 @@ else
         {
             await _JS.InvokeVoidAsync("HideConfirmationModal");
 
-            if (isConfirmed && DeleteCategoryID != 0)
+            if (isConfirmed && DeleteCategoryID != 0 && categoryToDelete != null)
             {
                 isProcessing = true;
 
                 var deleted = await _unitOfWork.Categories.DeleteAsync(DeleteCategoryID);
-                var Cat=await _unitOfWork.Categories.GetAsync(DeleteCategoryID);
-
                 if (deleted)
                 {
                     await _unitOfWork.SaveAsync();
-                    await LoggingService.LogUserAction(UserName: await CurrentUserService.GetUsernameAsync(), Machine: CurrentUserService.MachineName, IP_Address: CurrentUserService.IpAddress, 
-                    screen: "CategoryList", action: $"User tried to deleted an existing category. {Cat.CategoryName}",
-                    additionalInfo: $"CategoryName: {Cat.CategoryName}");
+
+                    await LoggingService.LogUserAction(
+                        UserName: await CurrentUserService.GetUsernameAsync(),
+                        Machine: CurrentUserService.MachineName,
+                        IP_Address: CurrentUserService.IpAddress,
+                        screen: "CategoryList",
+                        action: $"User deleted category: {categoryToDelete.CategoryName}",
+                        additionalInfo: $"CategoryCode: {categoryToDelete.CategoryCode}"
+                    );
+
                     await _JS.ToastrSuccess("Category deleted successfully.");
                 }
                 else
                 {
-                    await _JS.ToastrError("Error encountered while deleting category.");
+                    await _JS.ToastrError("Error deleting category.");
                 }
 
                 await loadCategories();
@@ -262,14 +263,14 @@ else
             }
 
             DeleteCategoryID = 0;
+            categoryToDelete = null;
         }
         catch (Exception ex)
         {
             isProcessing = false;
-            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CategoryList confirmDelete_Click() Event");
-            await _JS.ToastrError("An error occurred while deleting the category. Please try again later.");
+            await LoggingService.LogDeveloperError(ex, "Error in confirmDelete_Click()");
+            await _JS.ToastrError("Error confirming delete.");
         }
-    
     }
 
     public void Dispose()

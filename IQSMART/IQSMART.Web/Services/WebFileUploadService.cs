@@ -1,82 +1,119 @@
 ﻿using IQSMART.Shared.Services;
+using IQSMART.Shared.Services.Extensions;
 using Microsoft.AspNetCore.Components.Forms;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.JSInterop;
 
 namespace IQSMART.Web.Services
 {
     public class WebFileUploadService : IFileUploadService
     {
         private readonly IWebHostEnvironment _env;
+        private readonly ILoggingService _loggingService;
+        private readonly IJSRuntime _jsRuntime;
 
-        public WebFileUploadService(IWebHostEnvironment env)
+        public WebFileUploadService(
+            IWebHostEnvironment env,
+            ILoggingService loggingService,
+            IJSRuntime jsRuntime)
         {
             _env = env;
+            _loggingService = loggingService;
+            _jsRuntime = jsRuntime;
         }
 
+        /// <summary>
+        /// Save a file using a stream (generic uploads).
+        /// </summary>
         public async Task<string> SaveFileAsync(string fileName, Stream fileStream)
         {
             try
             {
-                var uploadsFolder = Path.Combine(_env.WebRootPath ?? "wwwroot", "uploads");
+                var rootPath = _env.WebRootPath ?? "wwwroot";
+                var uploadsFolder = Path.Combine(rootPath, "uploads");
 
                 if (!Directory.Exists(uploadsFolder))
                     Directory.CreateDirectory(uploadsFolder);
 
-                var uniqueName = Guid.NewGuid().ToString() + Path.GetExtension(fileName);
+                var uniqueName = Guid.NewGuid() + Path.GetExtension(fileName);
                 var filePath = Path.Combine(uploadsFolder, uniqueName);
 
-                using var fs = new FileStream(filePath, FileMode.Create);
+                await using var fs = new FileStream(filePath, FileMode.Create);
                 await fileStream.CopyToAsync(fs);
 
-                // Return both the web path and physical path separated by |
                 var webPath = $"/uploads/{uniqueName}";
                 return $"{webPath}|{filePath}";
             }
             catch (Exception ex)
             {
-                Console.Error.WriteLine($"Error saving file: {ex.Message}");
+                await _loggingService.LogDeveloperError(ex, "WebFileUploadService.SaveFileAsync(Stream)");
                 throw;
             }
         }
 
-        //Corespondence File Upload
-        public async Task<string> SaveFileAsync(IBrowserFile file)
+        /// <summary>
+        /// Save a browser file under /uploads/Correspondences/{refType}/
+        /// </summary>
+        public async Task<string> SaveFileAsync(IBrowserFile file, string refType)
         {
-            var fileName = $"{Guid.NewGuid()}_{file.Name}";
-            var relativePath = Path.Combine("uploads", "correspondences", fileName);
-            var fullPath = Path.Combine(_env.WebRootPath!, relativePath);
+            try
+            {
+                refType = string.IsNullOrWhiteSpace(refType) ? "ManualUpload" : refType.Trim();
+                var safeRefType = refType.Replace(" ", "").ToLower();
 
-            var directory = Path.GetDirectoryName(fullPath);
-            if (!Directory.Exists(directory))
-                Directory.CreateDirectory(directory!);
+                var rootPath = _env.WebRootPath ?? "wwwroot";
+                var fileName = $"{Guid.NewGuid()}_{file.Name}";
+                var relativePath = Path.Combine("uploads", "Correspondences", safeRefType, fileName);
+                var fullPath = Path.Combine(rootPath, relativePath);
 
-            await using var stream = File.Create(fullPath);
-            await file.OpenReadStream(20 * 1024 * 1024).CopyToAsync(stream); // 20 MB
+                var directory = Path.GetDirectoryName(fullPath);
+                if (!Directory.Exists(directory))
+                    Directory.CreateDirectory(directory!);
 
-            return "/" + relativePath.Replace("\\", "/");
+                await using var stream = File.Create(fullPath);
+                await file.OpenReadStream(20 * 1024 * 1024).CopyToAsync(stream); // 20 MB max
+
+                return "/" + relativePath.Replace("\\", "/");
+            }
+            catch (Exception ex)
+            {
+                await _loggingService.LogDeveloperError(ex, "WebFileUploadService.SaveFileAsync(BrowserFile)");
+                await _jsRuntime.ToastrError("File upload failed.");
+                return string.Empty;
+            }
         }
 
+        /// <summary>
+        /// Delete file from web path or absolute path.
+        /// </summary>
         public Task DeleteFileAsync(string fileUrl)
         {
             if (string.IsNullOrWhiteSpace(fileUrl))
                 return Task.CompletedTask;
 
-            // Accept either web path or full physical path
-            string path;
-
-            if (fileUrl.Contains("uploads/") && !fileUrl.Contains(":\\"))
+            try
             {
-                // Convert web path to physical path
-                var relativePath = fileUrl.Replace("/", Path.DirectorySeparatorChar.ToString()).TrimStart(Path.DirectorySeparatorChar);
-                path = Path.Combine(_env.WebRootPath, relativePath);
-            }
-            else
-            {
-                // Already physical path
-                path = fileUrl;
-            }
+                string path;
 
-            if (File.Exists(path))
-                File.Delete(path);
+                if (fileUrl.Contains("uploads/") && !fileUrl.Contains(":\\") && !fileUrl.Contains(":/"))
+                {
+                    var rootPath = _env.WebRootPath ?? "wwwroot";
+                    var relativePath = fileUrl.Replace("/", Path.DirectorySeparatorChar.ToString()).TrimStart(Path.DirectorySeparatorChar);
+                    path = Path.Combine(rootPath, relativePath);
+                }
+                else
+                {
+                    path = fileUrl;
+                }
+
+                if (File.Exists(path))
+                    File.Delete(path);
+            }
+            catch (Exception ex)
+            {
+                _loggingService.LogDeveloperError(ex, "WebFileUploadService.DeleteFileAsync").ConfigureAwait(false);
+                Console.Error.WriteLine($"Error deleting file: {ex.Message}");
+            }
 
             return Task.CompletedTask;
         }

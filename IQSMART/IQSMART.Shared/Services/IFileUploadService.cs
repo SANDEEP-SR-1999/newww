@@ -11,6 +11,6 @@ namespace IQSMART.Shared.Services
     {
         Task<string> SaveFileAsync(string fileName, Stream fileStream);
         Task DeleteFileAsync(string fileUrl);
-        Task<string> SaveFileAsync(IBrowserFile file);
+        Task<string> SaveFileAsync(IBrowserFile file, string refType);
     }
 }

@@ -7,8 +7,8 @@ using System.Threading.Tasks;
 
 namespace IQSMART.Shared.Repository.IRepository.IMasterRepository.IMasterSettings
 {
-    public interface ICorrespondanceRepository: IRepository<Correspondence>
+    public interface ICorrespondanceRepository : IRepository<Correspondence>
     {
-      
+        Task<(int uploaded, int total)> GetCorrespondenceStatusAsync(string referenceType, int referenceId);
     }
 }

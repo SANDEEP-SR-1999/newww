@@ -75,9 +75,10 @@ else
                             <PropertyColumn Title="File Size" Property="@(c => c.FileSize)" Sortable="true" />
                             <PropertyColumn Title="File Extension" Property="@(c => c.FileType)" Sortable="true" />
                             <PropertyColumn Title="Screen Name" Property="@(c => c.ReferenceType)" Sortable="true" />
+                            <PropertyColumn Title="Linked Reference Name" Property="@(c => c.ReferenceTypeName)" Sortable="true" />
                             <PropertyColumn Title="Remarks" Property="@(c => c.Remarks)" Sortable="true" />
-                            <PropertyColumn Title="Created By" Property="@(c => c.UploadedBy)" Sortable="true" />
-                            <PropertyColumn Title="Created Date" Property="@(c => c.UploadedOn)" Format="dd/MM/yyyy hh:mm tt" Sortable="true" />
+                           @*  <PropertyColumn Title="Created By" Property="@(c => c.UploadedBy)" Sortable="true" />
+                            <PropertyColumn Title="Created Date" Property="@(c => c.UploadedOn)" Format="dd/MM/yyyy hh:mm tt" Sortable="true" /> *@
 
                             <TemplateColumn Title="Actions" Context="c">
                                 <div class="d-flex gap-2">

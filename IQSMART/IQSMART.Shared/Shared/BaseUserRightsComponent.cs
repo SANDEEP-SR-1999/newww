@@ -27,8 +27,15 @@ namespace IQSMART.Shared.Shared
 
         protected async Task LoadRightsAsync()
         {
-            var userId = await _userService.GetUserIdAsync();
-            userRights = await _unitOfWork.UserRights.GetUserRightsWithScreensAsync(userId);
+            try
+            {
+                var userId = await _userService.GetUserIdAsync();
+                userRights = await _unitOfWork.UserRights.GetUserRightsWithScreensAsync(userId);
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Failed to load user rights", ex);
+            }
         }
     }
 }

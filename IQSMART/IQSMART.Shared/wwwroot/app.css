@@ -67,3 +67,18 @@ h1:focus {
     font-size: 12px !important;
 }
 
+/*table header use this header colour font-face all*/
+
+thead.custom-blue th {
+    background-color: #276897 !important;
+    color: white !important;
+    text-align: left;
+    vertical-align: middle !important; /* Vertical centering for header */
+    font-size: 14px !important;
+}
+
+tbody.custom-size td {
+    font-size: 12px;
+    vertical-align: middle !important; /* Vertical centering for body cells */
+    font-size: 12px !important;
+}
