@@ -83,18 +83,23 @@ else
                                 <div class="d-flex gap-2">
                                     @if (CanEdit)
                                     {
-                                        <a href="@($"store/update/{s.StoreId}")" class="btn btn-sm btn-outline-primary">
+                                        <a href="@($"store/update/{s.StoreId}")" 
+                                           class="btn btn-sm btn-outline-primary" 
+                                           title="Edit Store">
                                             <i class="bi bi-pencil-square"></i>
                                         </a>
                                     }
                                     @if (CanDelete)
                                     {
-                                        <button class="btn btn-sm btn-outline-danger" @onclick="() => HandleDelete(s.StoreId)">
+                                        <button class="btn btn-sm btn-outline-danger" 
+                                                @onclick="() => HandleDelete(s.StoreId)" 
+                                                title="Delete Store Permanently">
                                             <i class="bi bi-trash3"></i>
                                         </button>
                                     }
                                 </div>
                             </TemplateColumn>
+
                         </QuickGrid>
                     </div>
 
@@ -154,25 +159,31 @@ else
         {
             var allStores = await _unitOfWork.Stores.GetAllAsync();
 
+            IEnumerable<Store> filteredStores;
+
             if (string.IsNullOrWhiteSpace(storeNameFilter))
             {
-                stores = allStores;
+                filteredStores = allStores;
             }
             else
             {
                 string keyword = storeNameFilter.Trim().ToLower();
-                stores = allStores.Where(s =>
+                filteredStores = allStores.Where(s =>
                     (!string.IsNullOrEmpty(s.StoreName) && s.StoreName.ToLower().Contains(keyword)) ||
                     (!string.IsNullOrEmpty(s.StoreDesc) && s.StoreDesc.ToLower().Contains(keyword))
                 );
             }
+
+            stores = filteredStores
+                .OrderByDescending(s => s.CreatedDate)
+                .ToList();
         }
         catch (Exception ex)
         {
-            
-           await LoggingService.LogDeveloperError(ex, "An error occurred while handling the loadStores() method for Stores");
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the loadStores() method for Stores");
         }
     }
+
 
     private async Task OnSearchChanged(ChangeEventArgs e)
     {

@@ -209,18 +209,23 @@ else
                             <div class="d-flex gap-2">
                                 @if (CanEdit)
                                 {
-                                    <a href="@($"item/update/{c.ItemId}")" class="btn btn-sm btn-outline-primary">
+                                    <a href="@($"item/update/{c.ItemId}")" 
+                                       class="btn btn-sm btn-outline-primary" 
+                                       title="Edit Item">
                                         <i class="bi bi-pencil-square"></i>
                                     </a>
                                 }
                                 @if (CanDelete)
                                 {
-                                    <button class="btn btn-sm btn-outline-danger" @onclick="() => HandleDelete(c.ItemId)">
+                                    <button class="btn btn-sm btn-outline-danger" 
+                                            @onclick="() => HandleDelete(c.ItemId)" 
+                                            title="Delete Item">
                                         <i class="bi bi-trash3"></i>
                                     </button>
                                 }
                             </div>
                         </TemplateColumn>
+
                     </QuickGrid>
 
                     </div>

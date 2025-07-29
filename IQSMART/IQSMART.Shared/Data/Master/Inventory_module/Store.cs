@@ -19,7 +19,6 @@ namespace IQSMART.Shared.Data.Master.Inventory
         public string StoreName { get; set; }
 
         [MaxLength(250)]
-        
         public string? StoreDesc { get; set; }
 
         public bool CanIssue { get; set; }
@@ -28,12 +27,12 @@ namespace IQSMART.Shared.Data.Master.Inventory
 
         public bool IsSystemDefined { get; set; } = false;
 
-        [MaxLength(40)]
+        [MaxLength(50)]
         public string? CreatedBy { get; set; }
 
-        public DateTime? CreatedDate { get; set; }
+        public DateTime? CreatedDate { get; set; } = DateTime.Now;
 
-        [MaxLength(40)]
+        [MaxLength(50)]
         public string? ModifiedBy { get; set; }
 
         public DateTime? ModifiedDate { get; set; }

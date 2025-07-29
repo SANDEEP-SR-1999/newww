@@ -34,6 +34,13 @@ else
                         <DataAnnotationsValidator />
                         <div class="row g-3">
 
+                            @if (stores != null && stores.StoreId > 0 && !string.IsNullOrWhiteSpace(stores.StoreName))
+                            {
+                                <CorrespondenceStatus ReferenceType="Stores"
+                                                      ReferenceId="@stores.StoreId"
+                                                      ReferenceTypeName="@stores.StoreName" />
+                            }
+
                             <div class="row mt-3">
                                 <div class="col col-md-3">
                                     <div class="form-check form-switch">
@@ -159,6 +166,13 @@ else
 
             bool isDuplicate = await _unitOfWork.Stores
                 .ExistsByNameAsync("StoreName", stores.StoreName, "StoreId", stores.StoreId == 0 ? null : stores.StoreId);
+
+            if (stores.CanIssue == false && stores.CanAdd == false)
+            {
+                await _JS.ToastrError("Please enable either 'Can Issue', 'Can Add', or both to proceed.");
+                isProcessing = false;
+                return;
+            }
 
             if (isDuplicate)
             {
