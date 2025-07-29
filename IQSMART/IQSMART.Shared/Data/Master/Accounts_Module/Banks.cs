@@ -13,6 +13,7 @@ namespace IQSMART.Shared.Data.Master.Accounts_Module
         [Key]
         public int BankId { get; set; }
 
+        [Required(ErrorMessage = "Bank Name is required.")]
         [StringLength(250)]
         public string BankName { get; set; }
 
@@ -26,15 +27,16 @@ namespace IQSMART.Shared.Data.Master.Accounts_Module
         [RegularExpression(@"^[A-Z]{4}0[A-Z0-9]{6}$", ErrorMessage = "Enter Valid IFSC Code..")]
         public string IFSCCode { get; set; }
 
-
-        [StringLength(100)]
+        [Required(ErrorMessage = "Please Enter IFSC Code..")]
+        [StringLength(100,ErrorMessage ="Branch Name Cannot Be Exceed 100 Characters")]
         public string BranchName { get; set; }
 
-        [StringLength(250)]
+        [Required(ErrorMessage = "Please Bank Address")]
+        [StringLength(250,ErrorMessage ="Bank Address Cannot be Exceed 250 Characters")]
         public string BankAddress { get; set; }
 
-        [StringLength(100)]
-        public string BankState { get; set; }
+        [StringLength(100, ErrorMessage = "Bank State cannot be Exceed 100 Characters")]
+        public string? BankState { get; set; }
 
         [Precision(18, 2)]
         public decimal BankOPBal { get; set; }
@@ -51,7 +53,7 @@ namespace IQSMART.Shared.Data.Master.Accounts_Module
         [StringLength(250)]
         public string? CreatedBy { get; set; }
 
-        public DateTime? CreatedDate { get; set; }
+        public DateTime? CreatedDate { get; set; }= DateTime.Now;
 
         [StringLength(250)]
         public string? ModifiedBy { get; set; }

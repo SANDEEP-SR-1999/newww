@@ -36,18 +36,25 @@ else if (showForm)
             <div class="row justify-content-center">
                 <div class="col-lg-9 col-md-10">
                     <div class="card shadow border-0 rounded-4 overflow-hidden">
-                        <div class="card-header bg-primary text-white text-center py-3">
+                        <div class="card-header bg-dark text-white text-center py-3">
                             <h4 class="mb-0">
                                 <i class="bi bi-bank2 me-2"></i> @(BankId == 0 || BankId == null ? "Create Bank" : "Update Bank")
                             </h4>
                         </div>
 
-                        <div class="card-body px-4 py-5 bg-white">
+                        <div class="card-body bg-white">
                             <EditForm Model="Banks" OnValidSubmit="UpsertBank">
                                 <DataAnnotationsValidator />
                                 <ValidationSummary />
 
-                                 <div class="row g-4">
+                                 <div class="row g-1">
+
+                                        @if (Banks != null && Banks.BankId > 0 && !string.IsNullOrWhiteSpace(Banks.BankName))
+                                        {
+                                            <CorrespondenceStatus ReferenceType="Banks"
+                                                                  ReferenceId="@Banks.BankId"
+                                                                  ReferenceTypeName="@Banks.BankName" />
+                                        }
                         
                                         <div class="col-md-6">
                                             <label for="AccountNo" class="form-label fw-semibold">
@@ -204,7 +211,7 @@ else
     <div class="container-fluid mt-2">
         <div class="card shadow border-0">
            
-            <div class="card-header bg-primary text-white text-center py-3">
+            <div class="card-header bg-dark text-white text-center py-3">
                     <h4 class="mb-0">
                         <i class="bi bi-bank2 me-2"></i> Banks List
                     </h4>
