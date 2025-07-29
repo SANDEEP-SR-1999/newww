@@ -156,7 +156,6 @@ else
         {
             isProcessing = false;
             await LoggingService.LogDeveloperError(ex, "Error in OnInitializedAsync for Correspondence List");
-            await _JS.ToastrError("An error occurred while loading correspondences. Please try again later.");
         }
     }
 

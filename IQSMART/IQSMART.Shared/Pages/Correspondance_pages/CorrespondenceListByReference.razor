@@ -285,5 +285,9 @@ else
         {
             _nav.NavigateTo($"machine/update/{refId}");
         }
+        else if (refType == "Item")
+        {
+            _nav.NavigateTo($"/item/update/{refId}");
+        }
     }
 }

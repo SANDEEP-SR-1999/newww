@@ -1,5 +1,6 @@
 ﻿@page "/item/create"
 @page "/item/update/{ItemId:int}"
+
 @using System.ComponentModel.DataAnnotations
 @using IQSMART.Shared.Data.Master.General
 @using IQSMART.Shared.Data.Master.Inventory
@@ -110,7 +111,7 @@ else
                                         <div class="card-body d-flex align-items-center justify-content-between">
                                             <div class="form-check form-switch mb-0">
                                                 <input class="form-check-input" type="checkbox" id="IsBroughtOut"
-                                                        checked="@IsBroughtOut" @onchange="ToggleBroughtOut"
+                                                        checked="@IsBroughtOut" @onchange="ToggleBroughtOutAsync"
                                                         title="Mark item as Brought-Out" />
                                                 <label class="form-check-label ms-2 fw-semibold text-primary" for="IsBroughtOut">
                                                     <i class="bi bi-box-arrow-in-down me-1"></i>
@@ -128,7 +129,7 @@ else
                                         <div class="card-body d-flex align-items-center justify-content-between">
                                             <div class="form-check form-switch mb-0">
                                                 <input class="form-check-input" type="checkbox" id="IsManufacturing"
-                                                        checked="@IsManufacturing" @onchange="ToggleManufacturing"
+                                                        checked="@IsManufacturing" @onchange="ToggleManufacturingAsync"
                                                         title="Mark item as Manufacturing" />
                                                 <label class="form-check-label ms-2 fw-semibold text-success" for="IsManufacturing">
                                                     <i class="bi bi-gear-fill me-1"></i>
@@ -193,7 +194,7 @@ else
                                     <InputSelect @bind-Value="Items.MeasureUnit"
                                                  class="form-select"
                                                  id="MeasureUnit"
-                                                 @onchange="OnMeasureUnitChanged">
+                                                 @onchange="OnMeasureUnitChangedAsync">
                                         <option value="">--Select MeasureUnit--</option>
                                         @foreach (var uom in _uom)
                                         {
@@ -211,7 +212,7 @@ else
                                     <InputSelect @bind-Value="Items.PurchaseUnit"
                                                  class="form-select"
                                                  id="PurchaseUnit"
-                                                 @onchange="OnPurchaseUnitChanged">
+                                                 @onchange="OnPurchaseUnitChangedAsync">
                                         <option value="">--Select Purchase Unit--</option>
                                         @foreach (var uom in _uom)
                                         {
@@ -398,15 +399,18 @@ else
                                 <!-- Conditional Fields -->
                                 @if (!string.IsNullOrWhiteSpace(Items.Shape))
                                 {
-
-                                    @if (new[] { "Rectangle Plate", "Square Plate", "Round Tube", "Square Tube", "U or C Channel",
-                                                "L Angle", "Hexagonal Plate", "Round", "Sheet", "Octagonal","Rectangle Tube", "Ring", "I or H Channel" }.Contains(Items.Shape))
+                                    @if (CommonShapes.Contains(Items.Shape))
                                     {
                                         <div class="col-6 col-md-3">
                                             <div class="input-group">
                                                 <div class="form-floating flex-grow-1">
-                                                    <InputNumber @bind-Value="Items.Density" class="form-control" id="Density" placeholder="Material Density"
-                                                                 readonly title="Auto-filled based on selected raw material" @oninput="@(_ => CalculateWeight())" />
+                                                    <InputNumber @bind-Value="Items.Density"
+                                                                 class="form-control"
+                                                                 id="Density"
+                                                                 placeholder="Material Density"
+                                                                 readonly
+                                                                 title="Auto-filled based on selected raw material"
+                                                                 @oninput="HandleInputChanged" />
                                                     <label for="Density">Density (D)</label>
                                                 </div>
                                                 <span class="input-group-text">g/cm³</span>
@@ -415,12 +419,16 @@ else
                                         </div>
                                     }
 
-                                    @if (Items.Shape is "Rectangle Plate" or "Square Plate" or "Round Tube" or "Square Tube" or "Rectangle Tube" or "U or C Channel" or "I or H Channel" or "L Angle" or "Hexagonal Plate" or "Round" or "Sheet" or "Octagonal" or "Ring")
+                                    @if (CommonShapes.Contains(Items.Shape))
                                     {
                                         <div class="col-6 col-md-3">
                                             <div class="input-group">
                                                 <div class="form-floating flex-grow-1">
-                                                    <InputNumber @bind-Value="Items.Length" class="form-control" id="Length" placeholder="Length" @oninput="@(_ => CalculateWeight())" />
+                                                    <InputNumber @bind-Value="Items.Length"
+                                                                 class="form-control"
+                                                                 id="Length"
+                                                                 placeholder="Length"
+                                                                 @oninput="HandleInputChanged" />
                                                     <label for="Length">Length</label>
                                                 </div>
                                                 <span class="input-group-text">mm</span>
@@ -429,12 +437,16 @@ else
                                         </div>
                                     }
 
-                                    @if (Items.Shape is "Rectangle Plate" or "Square Plate" or "Square Tube" or "Rectangle Tube" or "U or C Channel" or "I or H Channel" or "L Angle" or "Sheet")
+                                    @if (new[] { "Rectangle Plate", "Square Plate", "Square Tube", "Rectangle Tube", "U or C Channel", "I or H Channel", "L Angle", "Sheet" }.Contains(Items.Shape))
                                     {
                                         <div class="col-6 col-md-3">
                                             <div class="input-group">
                                                 <div class="form-floating flex-grow-1">
-                                                    <InputNumber @bind-Value="Items.Width" class="form-control" id="Width" placeholder="Width" @oninput="@(_ => CalculateWeight())" />
+                                                    <InputNumber @bind-Value="Items.Width"
+                                                                 class="form-control"
+                                                                 id="Width"
+                                                                 placeholder="Width"
+                                                                 @oninput="HandleInputChanged" />
                                                     <label for="Width">Width</label>
                                                 </div>
                                                 <span class="input-group-text">mm</span>
@@ -443,12 +455,16 @@ else
                                         </div>
                                     }
 
-                                    @if (Items.Shape is "Rectangle Plate" or "U or C Channel" or "I or H Channel" or "L Angle" or "Sheet")
+                                    @if (new[] { "Rectangle Plate", "U or C Channel", "I or H Channel", "L Angle", "Sheet" }.Contains(Items.Shape))
                                     {
                                         <div class="col-6 col-md-3">
                                             <div class="input-group">
                                                 <div class="form-floating flex-grow-1">
-                                                    <InputNumber @bind-Value="Items.Thickness" class="form-control" id="Thickness" placeholder="Thickness" @oninput="@(_ => CalculateWeight())" />
+                                                    <InputNumber @bind-Value="Items.Thickness"
+                                                                 class="form-control"
+                                                                 id="Thickness"
+                                                                 placeholder="Thickness"
+                                                                 @oninput="HandleInputChanged" />
                                                     <label for="Thickness">Thickness</label>
                                                 </div>
                                                 <span class="input-group-text">mm</span>
@@ -457,12 +473,16 @@ else
                                         </div>
                                     }
 
-                                    @if (Items.Shape is "Round Tube" or "Square Tube" or "U or C Channel" or "I or H Channel" or "L Angle" or "Rectangle Tube")
+                                    @if (new[] { "Round Tube", "Square Tube", "U or C Channel", "I or H Channel", "L Angle", "Rectangle Tube" }.Contains(Items.Shape))
                                     {
                                         <div class="col-6 col-md-3">
                                             <div class="input-group">
                                                 <div class="form-floating flex-grow-1">
-                                                    <InputNumber @bind-Value="Items.WallThickness" class="form-control" id="WallThickness" placeholder="Wall Thickness" @oninput="@(_ => CalculateWeight())" />
+                                                    <InputNumber @bind-Value="Items.WallThickness"
+                                                                 class="form-control"
+                                                                 id="WallThickness"
+                                                                 placeholder="Wall Thickness"
+                                                                 @oninput="HandleInputChanged" />
                                                     <label for="WallThickness">Wall Thickness</label>
                                                 </div>
                                                 <span class="input-group-text">mm</span>
@@ -471,12 +491,16 @@ else
                                         </div>
                                     }
 
-                                    @if (Items.Shape is "Round Tube" or "Hexagonal Plate" or "Round" or "Octagonal" or "Ring")
+                                    @if (new[] { "Round Tube", "Hexagonal Plate", "Round", "Octagonal", "Ring" }.Contains(Items.Shape))
                                     {
                                         <div class="col-6 col-md-3">
                                             <div class="input-group">
                                                 <div class="form-floating flex-grow-1">
-                                                    <InputNumber @bind-Value="Items.OuterDia" class="form-control" id="OuterDia" placeholder="Outer Diameter" @oninput="@(_ => CalculateWeight())" />
+                                                    <InputNumber @bind-Value="Items.OuterDia"
+                                                                 class="form-control"
+                                                                 id="OuterDia"
+                                                                 placeholder="Outer Diameter"
+                                                                 @oninput="HandleInputChanged" />
                                                     <label for="OuterDia">Outer Diameter</label>
                                                 </div>
                                                 <span class="input-group-text">mm</span>
@@ -490,7 +514,11 @@ else
                                         <div class="col-6 col-md-3">
                                             <div class="input-group">
                                                 <div class="form-floating flex-grow-1">
-                                                    <InputNumber @bind-Value="Items.InnerDia" class="form-control" id="InnerDia" placeholder="Inner Diameter" @oninput="@(_ => CalculateWeight())" />
+                                                    <InputNumber @bind-Value="Items.InnerDia"
+                                                                 class="form-control"
+                                                                 id="InnerDia"
+                                                                 placeholder="Inner Diameter"
+                                                                 @oninput="HandleInputChanged" />
                                                     <label for="InnerDia">Inner Diameter</label>
                                                 </div>
                                                 <span class="input-group-text">mm</span>
@@ -508,7 +536,7 @@ else
                                                                  class="form-control"
                                                                  id="Height"
                                                                  placeholder="Height"
-                                                                 @oninput="@(_ => CalculateWeight())" />
+                                                                 @oninput="HandleInputChanged" />
                                                     <label for="Height">Height</label>
                                                 </div>
                                                 <span class="input-group-text">mm</span>
@@ -518,68 +546,49 @@ else
                                     }
 
                                     <div class="col-6 col-md-3 mt-4">
-                                        <a class="btn btn-secondary w-100" @onclick="CalculateWeight">
+                                        <a class="btn btn-secondary w-100" @onclick="CalculateWeightAsync">
                                             <i class="bi bi-calculator"></i> Calculate
                                         </a>
                                     </div>
 
-
-
-                                    @* Formula Section *@
+                                    @* Formula Display *@
                                     <div class="col-12">
                                         <div class="border border-primary rounded bg-light p-3 mb-3">
                                             <div class="d-flex align-items-center gap-2 text-dark">
                                                 <i class="bi bi-calculator-fill fs-5 text-primary"></i>
                                                 <span class="fw-semibold">
-                                                    @if (Items.Shape == "Round")
+                                                    @* Show formula dynamically *@
+                                                    @switch (Items.Shape)
                                                     {
-                                                        <text>MW = (3.14 × 0.25 × OD² × L × D) / 1,000,000</text>
-                                                    }
-                                                    else if (Items.Shape == "Square Plate")
-                                                    {
-                                                        <text>MW = (L × W² × D) / 1,000,000</text>
-                                                    }
-                                                    else if (Items.Shape == "Rectangle Plate" || Items.Shape == "Sheet")
-                                                    {
-                                                        <text>MW = (L × W × T × D) / 1,000,000</text>
-                                                    }
-                                                    else if (Items.Shape == "Round Tube")
-                                                    {
-                                                        <text>MW = 3.14 × 0.25 × (OD² - (OD - 2WT)²) × L × D / 1,000,000</text>
-                                                    }
-                                                    else if (Items.Shape == "Square Tube")
-                                                    {
-                                                        <text>MW = L × (W² - (W - 2WT)²) × D / 1,000,000</text>
-                                                    }
-                                                    else if (Items.Shape == "Rectangle Tube")
-                                                    {
-                                                        <text>MW = L × ((W × H) - (W - 2WT) × (H - 2WT)) × D / 1,000,000</text>
-                                                    }
-                                                    else if (Items.Shape == "L Angle" || Items.Shape == "Tee" || Items.Shape == "Beam")
-                                                    {
-                                                        <text>MW = L × ((W × WT) + ((T - WT) × WT)) × D / 1,000,000</text>
-                                                    }
-                                                    else if (Items.Shape == "Ring")
-                                                    {
-                                                        <text>MW = 3.14 × 0.25 × (OD² - ID²) × D × L / 1,000,000</text>
-                                                    }
-                                                    else if (Items.Shape == "Hexagonal Plate")
-                                                    {
-                                                        <text>MW = (2.598 × OD² × L × D) / 1,000,000</text>
-                                                    }
-                                                    else if (Items.Shape == "Octagonal")
-                                                    {
-                                                        <text>MW = 2 × [2 × (1 + √2)] × OD² × L × D / 1,000,000</text>
-                                                    }
-                                                    else if (Items.Shape == "U or C Channel" || Items.Shape == "I or H Channel")
-                                                    {
-                                                        <text>MW = L × (((W - 2WT) × WT) + 2 × (T × WT)) × D / 1,000,000</text>
+                                                        case "Round":
+                                                            <text>MW = (3.14 × 0.25 × OD² × L × D) / 1,000,000</text>; break;
+                                                        case "Square Plate":
+                                                            <text>MW = (L × W² × D) / 1,000,000</text>; break;
+                                                        case "Rectangle Plate" or "Sheet":
+                                                            <text>MW = (L × W × T × D) / 1,000,000</text>; break;
+                                                        case "Round Tube":
+                                                            <text>MW = 3.14 × 0.25 × (OD² - (OD - 2WT)²) × L × D / 1,000,000</text>; break;
+                                                        case "Square Tube":
+                                                            <text>MW = L × (W² - (W - 2WT)²) × D / 1,000,000</text>; break;
+                                                        case "Rectangle Tube":
+                                                            <text>MW = L × ((W × H) - (W - 2WT) × (H - 2WT)) × D / 1,000,000</text>; break;
+                                                        case "L Angle" or "Tee" or "Beam":
+                                                            <text>MW = L × ((W × WT) + ((T - WT) × WT)) × D / 1,000,000</text>; break;
+                                                        case "Ring":
+                                                            <text>MW = 3.14 × 0.25 × (OD² - ID²) × D × L / 1,000,000</text>; break;
+                                                        case "Hexagonal Plate":
+                                                            <text>MW = (2.598 × OD² × L × D) / 1,000,000</text>; break;
+                                                        case "Octagonal":
+                                                            <text>MW = 2 × [2 × (1 + √2)] × OD² × L × D / 1,000,000</text>; break;
+                                                        case "U or C Channel" or "I or H Channel":
+                                                            <text>MW = L × (((W - 2WT) × WT) + 2 × (T × WT)) × D / 1,000,000</text>; break;
                                                     }
                                                 </span>
                                             </div>
                                         </div>
                                     </div>
                                 }
+
 
                             </div>
 
@@ -1779,267 +1788,455 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        await LoadRightsAsync(); // sets CanView, CanCreate, etc.
-        if (!CanView)
+        try
         {
-            _navigationManager.NavigateTo("/access-denied");
-            return;
-        }
-
-        await LoadItems();
-        await LoadCategories();
-        await LoadUOM();
-        await LoaHSN();
-        await LoadRm();
-        await LoadItemSub();
-        await LoadVendors();
-        await LoaditemProductAssign();
-        await LoadCustomers();
-        await LoadGroupingAndSub();
-
-        await LoadCompMaster();
-        await LoadProcessFlowChart();
-        await LoadProcesss();
-        await LoadMachines();
-        await LoadItemCodeAndId();
-
-        if (ItemId == 0)
-        {
-            if (_uom.Any(u => u.UnitCode == "NOS"))
+            await LoadRightsAsync(); // sets CanView, CanCreate, etc.
+            if (!CanView)
             {
-                Items.MeasureUnit = "NOS";
-                Items.PurchaseUnit = "NOS";
+                _navigationManager.NavigateTo("/access-denied");
+                return;
             }
 
-            if (_categories.Any(c => c.CategoryCode == 2))
-            {
-                Items.CategoryCode = 2;
-            }
-        }
+            await LoadItems();
+            await LoadCategories();
+            await LoadUOM();
+            await LoadHSN();
+            await LoadRm();
+            await LoadItemSub();
+            await LoadVendors();
+            await LoaditemProductAssign();
+            await LoadCustomers();
+            await LoadGroupingAndSub();
 
-        isProcessing = false;
-        StateHasChanged();
+            await LoadCompMaster();
+            await LoadProcessFlowChart();
+            await LoadProcesss();
+            await LoadMachines();
+            await LoadItemCodeAndId();
+
+            if (ItemId == 0 || ItemId == null)
+            {
+                if (_uom.Any(u => u.UnitCode == "NOS"))
+                {
+                    Items.MeasureUnit = "NOS";
+                    Items.PurchaseUnit = "NOS";
+                }
+
+                if (_categories.Any(c => c.CategoryCode == 2))
+                {
+                    Items.CategoryCode = 2;
+                }
+            }
+
+            isProcessing = false;
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            isProcessing = false;
+            await _logger.LogDeveloperError(ex, "Error in OnInitializedAsync for Item Upsert");
+        }   
+
     }
 
     private async Task LoaditemProductAssign()
     {
-        if (Items.ItemId > 0)
+        try
         {
-            var assignments = await _unitOfWork.ItemProductAssigns.FindAsync(x => x.ItemId == Items.ItemId);
-            itemProductAssign = assignments?.ToList() ?? new List<ItemProductAssign> { new ItemProductAssign() };
+            if (Items?.ItemId > 0)
+            {
+                var assignments = await _unitOfWork.ItemProductAssigns.FindAsync(x => x.ItemId == Items.ItemId);
+                itemProductAssign = (assignments != null && assignments.Any())
+                    ? assignments.ToList()
+                    : new List<ItemProductAssign> { new ItemProductAssign() };
+            }
+            else
+            {
+                itemProductAssign = new List<ItemProductAssign> { new ItemProductAssign() };
+            }
         }
-        else
+        catch (Exception ex)
         {
-            itemProductAssign = new List<ItemProductAssign> { new ItemProductAssign() };
+            await _logger.LogDeveloperError(ex, "Error in LoaditemProductAssign in Item Upsert");
         }
     }
 
+
     private async Task LoadCategories()
     {
-        _categories = await _unitOfWork.Categories.GetAllAsync();
+        try
+        {
+            _categories = await _unitOfWork.Categories.GetAllAsync();
+        }
+        catch (Exception ex)
+        {
+            await _logger.LogDeveloperError(ex, "Error in LoadCategories in Item Upsert");
+            await _JS.ToastrError("Error while loading Categories");
+        }
     }
 
     private async Task LoadGroupingAndSub()
     {
-        groupings = (await _unitOfWork.Groupings.GetAllAsync()).ToList();
-        groupingSubs = (await _unitOfWork.GroupingSubs.GetAllAsync()).ToList();
-
+        try
+        {
+            groupings = (await _unitOfWork.Groupings.GetAllAsync()).ToList();
+            groupingSubs = (await _unitOfWork.GroupingSubs.GetAllAsync()).ToList();
+        }
+        catch (Exception ex)
+        {
+            await _logger.LogDeveloperError(ex, "Error in LoadGroupingAndSub in Item Upsert");
+            await _JS.ToastrError("Error while loading Groupings and Sub Groupings");
+        }
     }
 
     private async Task LoadItemSub()
     {
-        if (Items.ItemId > 0)
+        try
         {
-            var assignments = await _unitOfWork.ItemSubs.FindAsync(x => x.ItemId == Items.ItemId);
-            _itemSub = assignments?.ToList() ?? new List<ItemSub> { new ItemSub() };
+            if (Items?.ItemId > 0)
+            {
+                var assignments = await _unitOfWork.ItemSubs.FindAsync(x => x.ItemId == Items.ItemId);
+                _itemSub = assignments?.ToList() ?? new List<ItemSub> { new ItemSub() };
+            }
+            else
+            {
+                _itemSub = new List<ItemSub> { new ItemSub() };
+            }
         }
-        else
+        catch (Exception ex)
         {
-            _itemSub = new List<ItemSub> { new ItemSub() };
+            await _logger.LogDeveloperError(ex, "Error in LoadItemSub in Item Upsert");
+            await _JS.ToastrError("Error while loading Item Sub details");
         }
     }
 
-    private async Task LoadRm()
+  private async Task LoadRm()
     {
-        _rawMaterial = await _unitOfWork.RawMaterial.GetAllAsync();
+        try
+        {
+            _rawMaterial = await _unitOfWork.RawMaterial.GetAllAsync();
+        }
+        catch (Exception ex)
+        {
+            await _logger.LogDeveloperError(ex, "Error in LoadRm in Item Upsert");
+            await _JS.ToastrError("Error while loading Raw Materials");
+        }
     }
 
     private async Task LoadMachines()
     {
-        Machines = await _unitOfWork.Machines.GetAllAsync();
+        try
+        {
+            Machines = await _unitOfWork.Machines.GetAllAsync();
+        }
+        catch (Exception ex)
+        {
+            await _logger.LogDeveloperError(ex, "Error in LoadMachines in Item Upsert");
+            await _JS.ToastrError("Error while loading Machines");
+        }
     }
 
     private async Task LoadUOM()
     {
-        _uom = await _unitOfWork.UOMs.GetAllAsync();
+        try
+        {
+            _uom = await _unitOfWork.UOMs.GetAllAsync();
+        }
+        catch (Exception ex)
+        {
+            await _logger.LogDeveloperError(ex, "Error in LoadUOM in Item Upsert");
+            await _JS.ToastrError("Error while loading Units of Measure");
+        }
     }
 
-    private async Task LoaHSN()
+    private async Task LoadHSN()
     {
-        _hsnMasters = await _unitOfWork.HSNMasters.GetAllAsync(h => h.Required);
+        try
+        {
+            _hsnMasters = await _unitOfWork.HSNMasters.GetAllAsync(h => h.Required);
+        }
+        catch (Exception ex)
+        {
+            await _logger.LogDeveloperError(ex, "Error in LoaHSN in Item Upsert");
+            await _JS.ToastrError("Error while loading HSN Codes");
+        }
     }
 
     private async Task LoadCustomers()
     {
-        _customers = await _unitOfWork.Customers.GetAllAsync(c => !c.Inactive);
+        try
+        {
+            _customers = await _unitOfWork.Customers.GetAllAsync(c => !c.Inactive);
+        }
+        catch (Exception ex)
+        {
+            await _logger.LogDeveloperError(ex, "Error in LoadCustomers in Item Upsert");
+            await _JS.ToastrError("Error while loading Customers");
+        }
     }
+
 
     private async Task LoadVendors()
     {
-        _vendors = await _unitOfWork.Vendors.GetAllAsync(c => !c.Inactive);
+        try
+        {
+            _vendors = await _unitOfWork.Vendors.GetAllAsync(c => !c.Inactive);
+        }
+        catch (Exception ex)
+        {
+            await _logger.LogDeveloperError(ex, "Error in LoadVendors in Item Upsert");
+            await _JS.ToastrError("Error while loading Vendors");
+        }
     }
 
     private async Task LoadProcesss()
     {
-        _process = await _unitOfWork.Processes.GetAllAsync();
+        try
+        {
+            _process = await _unitOfWork.Processes.GetAllAsync();
+        }
+        catch (Exception ex)
+        {
+            await _logger.LogDeveloperError(ex, "Error in LoadProcesss in Item Upsert");
+            await _JS.ToastrError("Error while loading Processes");
+        }
     }
 
     private async Task LoadItems()
     {
-        if (ItemId > 0)
+        try
         {
-            var existing = await _unitOfWork.ItemRepositories.GetAsync(ItemId.Value);
-            if (existing != null)
+            if (ItemId > 0)
             {
-                Items = existing;
+                var existing = await _unitOfWork.ItemRepositories.GetAsync(ItemId.Value);
+                if (existing != null)
+                {
+                    Items = existing;
+                }
             }
+        }
+        catch (Exception ex)
+        {
+            await _logger.LogDeveloperError(ex, "Error in LoadItems in Item Upsert");
+            await _JS.ToastrError("Error while loading Item details");
         }
     }
 
     private async Task LoadFactors()
     {
-        if (ItemId > 0)
+        try
         {
-            var existing = await _unitOfWork.ItemRepositories.GetAsync(ItemId.Value);
-            if (existing != null)
+            if (ItemId > 0)
             {
-                Items = existing;
+                var existing = await _unitOfWork.ItemRepositories.GetAsync(ItemId.Value);
+                if (existing != null)
+                {
+                    Items = existing;
+                }
             }
+        }
+        catch (Exception ex)
+        {
+            await _logger.LogDeveloperError(ex, "Error in LoadFactors in Item Upsert");
+            await _JS.ToastrError("Error while loading Item Factors");
         }
     }
 
+
     private async Task LoadProcessFlowChart()
     {
-        if (Items.ItemId > 0 && compMaster.CompId > 0)
+        try
         {
-            ProcessFlowCharts = (await _unitOfWork.ProcessFlowCharts
-                .FindAsync(x => x.ItemId == Items.ItemId && x.CompId == compMaster.CompId)).ToList();
+            if (Items?.ItemId > 0 && compMaster?.CompId > 0)
+            {
+                ProcessFlowCharts = (await _unitOfWork.ProcessFlowCharts
+                    .FindAsync(x => x.ItemId == Items.ItemId && x.CompId == compMaster.CompId)).ToList();
+            }
+            else
+            {
+                ProcessFlowCharts = new List<ProcessFlowChart>();
+            }
         }
-        else
+        catch (Exception ex)
         {
-            ProcessFlowCharts = new List<ProcessFlowChart>();
+            await _logger.LogDeveloperError(ex, "Error in LoadProcessFlowChart in Item Upsert");
+            await _JS.ToastrError("Error while loading Process Flow Chart");
         }
     }
 
     private async Task LoadCompMaster()
     {
-        if (Items.ItemId <= 0)
+        try
         {
-            compMaster = new CompMaster();
-            selectedRawMaterial = null;
-            selectedUnit = "mm";
-            compMaster.Weight = Items.Weight;
-            ProcessFlowCharts = new List<ProcessFlowChart>();
-            compMasterList = new List<CompMaster>();
-            currentIndex = -1;
-            return;
-        }
+            if (Items?.ItemId <= 0)
+            {
+                compMaster = new CompMaster();
+                selectedRawMaterial = null;
+                selectedUnit = "mm";
+                compMaster.Weight = Items?.Weight ?? 0;
+                ProcessFlowCharts = new List<ProcessFlowChart>();
+                compMasterList = new List<CompMaster>();
+                currentIndex = -1;
+                return;
+            }
 
-        compMasterList = (await _unitOfWork.CompMasters
-            .FindAsync(x => x.ItemId == Items.ItemId))
-            .OrderBy(x => x.CompId)
-            .ToList();
+            compMasterList = (await _unitOfWork.CompMasters
+                .FindAsync(x => x.ItemId == Items.ItemId))
+                .OrderBy(x => x.CompId)
+                .ToList();
 
-        if (compMasterList.Count > 0)
-        {
-            currentIndex = compMasterList.Count - 1; // Load last
-            compMaster = compMasterList[currentIndex];
-            await LoadRawMaterialAndUnit();
-            await LoadProcessFlowChart();
+            if (compMasterList.Count > 0)
+            {
+                currentIndex = compMasterList.Count - 1; // Load last
+                compMaster = compMasterList[currentIndex];
+
+                await LoadRawMaterialAndUnit();
+                await LoadProcessFlowChart();
+            }
+            else
+            {
+                compMaster = new CompMaster();
+                selectedRawMaterial = null;
+                selectedUnit = "mm";
+                compMaster.Weight = Items?.Weight ?? 0;
+                ProcessFlowCharts = new List<ProcessFlowChart>();
+                currentIndex = -1;
+            }
         }
-        else
+        catch (Exception ex)
         {
-            compMaster = new CompMaster();
-            selectedRawMaterial = null;
-            selectedUnit = "mm";
-            compMaster.Weight = Items.Weight;
-            ProcessFlowCharts = new List<ProcessFlowChart>();
-            currentIndex = -1;
+            await _logger.LogDeveloperError(ex, "Error in LoadCompMaster in Item Upsert");
+            await _JS.ToastrError("Error while loading Component Master");
         }
     }
 
     private async Task LoadItemCodeAndId()
     {
-        if (Items.ItemId > 0 && Items.CategoryCode == 2)
+        try
         {
-            ItemList = (await _unitOfWork.ItemRepositories
-                .FindAllProjectedAsync(
-                    predicate: x => x.CategoryCode == 1,
-                    selector: x => new ItemVM
-                {
-                    ItemId = x.ItemId,
-                    ItemCode = x.ItemCode
-                }))
-                .ToList();
+            if (Items?.ItemId > 0 && Items.CategoryCode == 2)
+            {
+                ItemList = (await _unitOfWork.ItemRepositories
+                    .FindAllProjectedAsync(
+                        predicate: x => x.CategoryCode == 1,
+                        selector: x => new ItemVM
+                        {
+                            ItemId = x.ItemId,
+                            ItemCode = x.ItemCode
+                        }))
+                    .ToList();
+            }
+            else
+            {
+                ItemList = new List<ItemVM>();
+            }
         }
-        else
+        catch (Exception ex)
         {
-            ItemList = new List<ItemVM>();
-        }
-    }
-
-    private void OnCgstChanged(ChangeEventArgs e)
-    {
-        if (decimal.TryParse(e?.Value?.ToString(), out decimal cgst))
-        {
-            Items.CGST = cgst;
-            Items.SGST = cgst;
-            Items.IGST = 0; // Optional: clear IGST if CGST entered
+            await _logger.LogDeveloperError(ex, "Error in LoadItemCodeAndId in Item Upsert");
+            await _JS.ToastrError("Error while loading Item Code List");
         }
     }
 
-    private void OnIgstChanged(ChangeEventArgs e)
+   private async Task OnCgstChanged(ChangeEventArgs e)
     {
-        if (decimal.TryParse(e?.Value?.ToString(), out decimal igst))
+        try
         {
-            Items.IGST = igst;
-            Items.CGST = 0;
-            Items.SGST = 0;
+            if (decimal.TryParse(e?.Value?.ToString(), out decimal cgst))
+            {
+                Items.CGST = cgst;
+                Items.SGST = cgst;
+                Items.IGST = 0;
+            }
+        }
+        catch (Exception ex)
+        {
+            await _logger.LogDeveloperError(ex, "Error in OnCgstChanged in Item Upsert");
         }
     }
 
-    private void OnHSNCodeChanged(ChangeEventArgs e)
+    private async Task OnIgstChanged(ChangeEventArgs e)
     {
-        var selectedCode = e.Value?.ToString() ?? "";
-
-        Items.HSNCode = selectedCode;
-        Items.IsServcS = selectedCode.StartsWith("99") ? "Y" : "N";
+        try
+        {
+            if (decimal.TryParse(e?.Value?.ToString(), out decimal igst))
+            {
+                Items.IGST = igst;
+                Items.CGST = 0;
+                Items.SGST = 0;
+            }
+        }
+        catch (Exception ex)
+        {
+            await _logger.LogDeveloperError(ex, "Error in OnIgstChanged in Item Upsert");
+        }
     }
 
-    private void OnSACCodeChanged(ChangeEventArgs e)
+    private async Task OnHSNCodeChanged(ChangeEventArgs e)
     {
-        var selectedCode = e.Value?.ToString() ?? "";
-
-        Items.SACCode = selectedCode;
-        Items.IsServcL = selectedCode.StartsWith("99") ? "Y" : "N";
+        try
+        {
+            var selectedCode = e?.Value?.ToString() ?? "";
+            Items.HSNCode = selectedCode;
+            Items.IsServcS = selectedCode.StartsWith("99") ? "Y" : "N";
+        }
+        catch (Exception ex)
+        {
+            await _logger.LogDeveloperError(ex, "Error in OnHSNCodeChanged in Item Upsert");
+        }
     }
+
+    private async Task OnSACCodeChanged(ChangeEventArgs e)
+    {
+        try
+        {
+            var selectedCode = e?.Value?.ToString() ?? "";
+            Items.SACCode = selectedCode;
+            Items.IsServcL = selectedCode.StartsWith("99") ? "Y" : "N";
+        }
+        catch (Exception ex)
+        {
+            await _logger.LogDeveloperError(ex, "Error in OnSACCodeChanged in Item Upsert");
+        }
+    }
+
 
     private async Task OnRawMaterialChanged(ChangeEventArgs e)
     {
-        if (e?.Value is null) return;
-
-        if (int.TryParse(e.Value.ToString(), out int rmId))
+        try
         {
-            Items.RmId = rmId; // Optional: update selected RMId
-            var selectedMaterial = _rawMaterial.FirstOrDefault(rm => rm.RMId == rmId);
-            if (selectedMaterial != null)
+            if (e?.Value is null)
+                return;
+
+            if (int.TryParse(e.Value.ToString(), out int rmId))
             {
-                Items.Density = selectedMaterial.Density;
+                Items.RmId = rmId;
+
+                var selectedMaterial = _rawMaterial.FirstOrDefault(rm => rm.RMId == rmId);
+                if (selectedMaterial != null)
+                {
+                    Items.Density = selectedMaterial.Density;
+                    await CalculateWeightAsync(); // Call weight calculation
+                }     
             }
+        }
+        catch (Exception ex)
+        {
+            await _logger.LogDeveloperError(ex, "Error in OnRawMaterialChanged in Item Upsert");
+            await _JS.ToastrError("Error occurred while selecting raw material.");
         }
     }
 
-    private void CalculateWeight()
+    private async void HandleInputChanged() => await CalculateWeightAsync();
+
+    private static readonly string[] CommonShapes = new[]
+    {
+        "Rectangle Plate", "Square Plate", "Round Tube", "Square Tube", "U or C Channel",
+        "L Angle", "Hexagonal Plate", "Round", "Sheet", "Octagonal", "Rectangle Tube",
+        "Ring", "I or H Channel"
+    };
+
+    private async Task CalculateWeightAsync()
     {
         try
         {
@@ -2047,7 +2244,7 @@ else
                 return;
 
             decimal weight = 0;
-            decimal D = Items.Density; // g/cm³
+            decimal D = Items.Density;
             decimal L = Items.Length;
             decimal W = Items.Width;
             decimal H = Items.Height;
@@ -2116,96 +2313,189 @@ else
                     break;
             }
 
-            Items.Weight = Math.Round(weight, 3); // round to 3 decimals as per your DB precision
+            Items.Weight = Math.Round(weight, 3);
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Weight calculation error: " + ex.Message);
+            await _logger.LogDeveloperError(ex, "Error in CalculateWeightAsync in Item Upsert");
+            await _JS.ToastrError("Weight calculation failed.");
         }
     }
 
-    private void ToggleBroughtOut(ChangeEventArgs e)
+
+    private async Task ToggleBroughtOutAsync(ChangeEventArgs e)
     {
-        if ((bool)e.Value)
-            Items.BtOtorMfg = "BtOt";
-        else if (Items.BtOtorMfg == "BtOt")
-            Items.BtOtorMfg = null;
+        try
+        {
+            if (e?.Value is bool isChecked)
+            {
+                if (isChecked)
+                {
+                    Items.BtOtorMfg = "BtOt";
+                }
+                else if (Items.BtOtorMfg == "BtOt")
+                {
+                    Items.BtOtorMfg = null;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            await _logger.LogDeveloperError(ex, "Error in ToggleBroughtOutAsync in Item Upsert");
+        }
     }
 
-    private void ToggleManufacturing(ChangeEventArgs e)
+    private async Task ToggleManufacturingAsync(ChangeEventArgs e)
     {
-        if ((bool)e.Value)
-            Items.BtOtorMfg = "Mfg";
-        else if (Items.BtOtorMfg == "Mfg")
-            Items.BtOtorMfg = null;
+        try
+        {
+            if (e?.Value is bool isChecked)
+            {
+                if (isChecked)
+                {
+                    Items.BtOtorMfg = "Mfg";
+                }
+                else if (Items.BtOtorMfg == "Mfg")
+                {
+                    Items.BtOtorMfg = null;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            await _logger.LogDeveloperError(ex, "Error in ToggleManufacturingAsync in Item Upsert");
+        }
     }
 
-    private void OnMeasureUnitChanged(ChangeEventArgs e)
+    private async Task OnMeasureUnitChangedAsync(ChangeEventArgs e)
     {
-        Items.MeasureUnit = e.Value?.ToString();
+        try
+        {
+            Items.MeasureUnit = e?.Value?.ToString();
+        }
+        catch (Exception ex)
+        {
+            await _logger.LogDeveloperError(ex, "Error in OnMeasureUnitChangedAsync in Item Upsert");
+        }
     }
 
-    private void OnPurchaseUnitChanged(ChangeEventArgs e)
+    private async Task OnPurchaseUnitChangedAsync(ChangeEventArgs e)
     {
-        Items.PurchaseUnit = e.Value?.ToString();
+        try
+        {
+            Items.PurchaseUnit = e?.Value?.ToString();
+        }
+        catch (Exception ex)
+        {
+            await _logger.LogDeveloperError(ex, "Error in OnPurchaseUnitChangedAsync in Item Upsert");
+        }
     }
+
 
     private async Task UpsertItem()
     {
         isProcessing = true;
 
-        if (!await ValidateItemAsync())
+        try
+        {
+            if (!await ValidateItemAsync())
+            {
+                isProcessing = false;
+                return;
+            }
+
+            var username = await _userService.GetUsernameAsync();
+
+            if (Items.ItemId == 0)
+            {
+                Items.CreatedBy = username;
+                Items.CreatedDate = DateTime.Now;
+
+                await _unitOfWork.ItemRepositories.CreateAsync(Items);
+                await _unitOfWork.SaveAsync();
+
+                await _JS.ToastrSuccess("Item Created Successfully");
+
+                await _logger.LogUserAction(
+                    username,
+                    _userService.MachineName,
+                    _userService.IpAddress,
+                    "Item Upsert",
+                    "Create Item",
+                    $"ItemCode: {Items.ItemCode}, ItemName: {Items.ItemName}"
+                );
+            }
+            else
+            {
+                Items.ModifiedBy = username;
+                Items.ModifiedDate = DateTime.Now;
+
+                await _unitOfWork.ItemRepositories.UpdateAsync(Items);
+                await _unitOfWork.SaveAsync();
+
+                await _JS.ToastrSuccess("Item Updated Successfully");
+
+                await _logger.LogUserAction(
+                    username,
+                    _userService.MachineName,
+                    _userService.IpAddress,
+                    "Item Upsert",
+                    "Update Item",
+                    $"ItemId: {Items.ItemId}, ItemCode: {Items.ItemCode}, ItemName: {Items.ItemName}"
+                );
+            }
+
+            _navigationManager.NavigateTo("/itemList");
+        }
+        catch (Exception ex)
+        {
+            await _logger.LogDeveloperError(ex, "Error in UpsertItem method in Item Upsert");
+            await _JS.ToastrError("An error occurred while saving the item. Please check logs.");
+        }
+        finally
         {
             isProcessing = false;
-            return;
         }
-
-
-        if (Items.ItemId == 0)
-        {
-            Items.CreatedBy = await _userService.GetUsernameAsync();
-            Items.CreatedDate = DateTime.Now;
-            await _unitOfWork.ItemRepositories.CreateAsync(Items);
-            await _unitOfWork.SaveAsync();
-            await _JS.ToastrSuccess("Item Created Successfully");
-        }
-        else
-        {
-            Items.ModifiedBy = await _userService.GetUsernameAsync();
-            Items.ModifiedDate = DateTime.Now;
-
-            await _unitOfWork.ItemRepositories.UpdateAsync(Items);
-            await _unitOfWork.SaveAsync();
-            await _JS.ToastrSuccess("Item Updated Successfully");
-        }
-
-        isProcessing = false;
-        _navigationManager.NavigateTo("/itemList");
     }
+
+
 
     private async Task<bool> ValidateItemAsync()
     {
-        if (await _unitOfWork.ItemRepositories
-            .ExistsByNameAsync("ItemCode", Items.ItemCode, "ItemId", Items.ItemId == 0 ? null : Items.ItemId))
+        try
         {
-            await _JS.ToastrError("Item-Code already exists.");
-            return false;
-        }
+            bool codeExists = await _unitOfWork.ItemRepositories
+                .ExistsByNameAsync("ItemCode", Items.ItemCode, "ItemId", Items.ItemId == 0 ? null : Items.ItemId);
 
-        var weight = await _unitOfWork.ScreenManagements
-            .GetAsync(x => x.ScreenName == "Item" && x.Display == "Material Weight");
-
-        if (weight?.Required == true && Items.CategoryCode == 2)
-        {
-            if (Items.Weight == null || Items.Weight == 0)
+            if (codeExists)
             {
-                await _JS.ToastrError("Material Weight is required for Component items.");
+                await _JS.ToastrError("Item-Code already exists.");
                 return false;
             }
-        }
 
-        return true;
+
+            var weightConfig = await _unitOfWork.ScreenManagements
+                .GetAsync(x => x.ScreenName == "Item" && x.Display == "Material Weight");
+
+            if (weightConfig?.Required == true && Items.CategoryCode == 2)
+            {
+                if (Items.Weight == null || Items.Weight == 0)
+                {
+                    await _JS.ToastrError("Material Weight is required for Component items.");
+                    return false;
+                }
+            }
+
+            return true;
+        }
+        catch (Exception ex)
+        {
+            await _logger.LogDeveloperError(ex, "Error in ValidateItemAsync in Item Upsert");
+            await _JS.ToastrError("Validation failed due to unexpected error.");
+            return false;
+        }
     }
+
 
 
     /// <summary>
@@ -2213,71 +2503,15 @@ else
 
     private async Task ValidateAndSaveRow(ItemProductAssign assign)
     {
-        var validationResults = new List<ValidationResult>();
-        var context = new ValidationContext(assign);
-
-        if (!Validator.TryValidateObject(assign, context, validationResults, true))
+        try
         {
-            foreach (var error in validationResults)
-                await _JS.ToastrError(error.ErrorMessage ?? "Invalid data.");
-            return;
-        }
-
-        var duplicate = itemProductAssign.Any(x => x != assign && x.CustId == assign.CustId);
-        if (duplicate)
-        {
-            var custName = _customers.FirstOrDefault(c => c.CustId == assign.CustId)?.CustName ?? "This customer";
-            await _JS.ToastrError($"{custName} is already selected in another row.");
-            return;
-        }
-
-        assign.IsEditable = false;
-    }
-
-    private async Task AssignProduct()
-    {
-        if (itemProductAssign.Any(assign => assign.IsEditable))
-        {
-            await _JS.ToastrError("Please save or cancel the current row before adding a new one.");
-            return;
-        }
-
-        itemProductAssign.Add(new ItemProductAssign
-        {
-            ItemId = Items.ItemId,
-            IsEditable = true
-        });
-    }
-
-    private void EditRow(ItemProductAssign assign)
-    {
-        assign.IsEditable = true;
-    }
-
-    private async Task DeleteRow(ItemProductAssign assign)
-    {
-        if (assign.Id > 0)
-        {
-            await _unitOfWork.ItemProductAssigns.DeleteAsync(assign.Id);
-            await _unitOfWork.SaveAsync();
-            await _JS.ToastrSuccess("Product Assign Deleted Successfully");
-        }
-
-        itemProductAssign.Remove(assign);
-    }
-
-    private async Task AssignProductSave()
-    {
-        // Validate all rows
-        foreach (var assign in itemProductAssign)
-        {
-            var context = new ValidationContext(assign);
             var validationResults = new List<ValidationResult>();
+            var context = new ValidationContext(assign);
 
             if (!Validator.TryValidateObject(assign, context, validationResults, true))
             {
-                foreach (var result in validationResults)
-                    await _JS.ToastrError(result.ErrorMessage ?? "Validation error.");
+                foreach (var error in validationResults)
+                    await _JS.ToastrError(error.ErrorMessage ?? "Invalid data.");
                 return;
             }
 
@@ -2288,38 +2522,178 @@ else
                 await _JS.ToastrError($"{custName} is already selected in another row.");
                 return;
             }
-        }
 
-        isProcessing = true;
-
-        foreach (var assign in itemProductAssign)
-        {
-            assign.ItemId = Items.ItemId;
             assign.IsEditable = false;
-
-            if (assign.Id == 0)
-                await _unitOfWork.ItemProductAssigns.CreateAsync(assign);
-            else
-                await _unitOfWork.ItemProductAssigns.UpdateAsync(assign);
         }
-
-        await _unitOfWork.SaveAsync();
-        isProcessing = false;
-        isNewProcess = false;
-        await _JS.ToastrSuccess("All Assign Products Saved Successfully");
+        catch (Exception ex)
+        {
+            await _logger.LogDeveloperError(ex, "Error in ValidateAndSaveRow in Item Upsert");
+            await _JS.ToastrError("An unexpected error occurred while validating the row.");
+        }
     }
 
-    private Task<IEnumerable<string>> SearchHsnCodes(string value, CancellationToken token)
+
+    private async Task AssignProduct()
     {
-        if (string.IsNullOrWhiteSpace(value))
-            return Task.FromResult(_hsnMasters.Select(h => h.HSNcode).AsEnumerable());
+        try
+        {
+            if (itemProductAssign.Any(assign => assign.IsEditable))
+            {
+                await _JS.ToastrError("Please save or cancel the current row before adding a new one.");
+                return;
+            }
 
-        var result = _hsnMasters
-            .Where(h => h.HSNcode.Contains(value, StringComparison.OrdinalIgnoreCase))
-            .Select(h => h.HSNcode);
-
-        return Task.FromResult(result.AsEnumerable());
+            itemProductAssign.Add(new ItemProductAssign
+            {
+                ItemId = Items.ItemId,
+                IsEditable = true
+            });
+        }
+        catch (Exception ex)
+        {
+            await _logger.LogDeveloperError(ex, "Error in AssignProduct in Item Upsert");
+            await _JS.ToastrError("An unexpected error occurred while assigning the product.");
+        }
     }
+
+
+    private void EditRow(ItemProductAssign assign)
+    {
+        try
+        {
+            assign.IsEditable = true;
+        }
+        catch (Exception ex)
+        {
+            _ = _logger.LogDeveloperError(ex, "Error in EditRow in Item Upsert");
+            _ = _JS.ToastrError("An error occurred while editing the row.");
+        }
+    }
+
+    private async Task DeleteRow(ItemProductAssign assign)
+    {
+        try
+        {
+            if (assign.Id > 0)
+            {
+                await _unitOfWork.ItemProductAssigns.DeleteAsync(assign.Id);
+                await _unitOfWork.SaveAsync();
+                await _JS.ToastrSuccess("Product Assign Deleted Successfully");
+
+                var userName = await _userService.GetUsernameAsync();
+                var machine =  _userService.MachineName; 
+                var ip =  _userService.IpAddress;
+
+                var customerName = _customers.FirstOrDefault(c => c.CustId == assign.CustId)?.CustName ?? "Unknown";
+
+                await _logger.LogUserAction(
+                    userName,
+                    machine,
+                    ip,
+                    "Item Upsert",
+                    "Delete Product Assignment",
+                    $"Deleted assignment for Item ID: {assign.ItemId}, Customer: {customerName}"
+                );
+            }
+
+            itemProductAssign.Remove(assign);
+        }
+        catch (Exception ex)
+        {
+            await _logger.LogDeveloperError(ex, "Error in DeleteRow in Item Upsert");
+            await _JS.ToastrError("An error occurred while deleting the product assignment.");
+        }
+    }
+
+
+
+    private async Task AssignProductSave()
+    {
+        try
+        {
+            // Validate all rows
+            foreach (var assign in itemProductAssign)
+            {
+                var context = new ValidationContext(assign);
+                var validationResults = new List<ValidationResult>();
+
+                if (!Validator.TryValidateObject(assign, context, validationResults, true))
+                {
+                    foreach (var result in validationResults)
+                        await _JS.ToastrError(result.ErrorMessage ?? "Validation error.");
+                    return;
+                }
+
+                var duplicate = itemProductAssign.Any(x => x != assign && x.CustId == assign.CustId);
+                if (duplicate)
+                {
+                    var custName = _customers.FirstOrDefault(c => c.CustId == assign.CustId)?.CustName ?? "This customer";
+                    await _JS.ToastrError($"{custName} is already selected in another row.");
+                    return;
+                }
+            }
+
+            isProcessing = true;
+
+            foreach (var assign in itemProductAssign)
+            {
+                assign.ItemId = Items.ItemId;
+                assign.IsEditable = false;
+
+                if (assign.Id == 0)
+                    await _unitOfWork.ItemProductAssigns.CreateAsync(assign);
+                else
+                    await _unitOfWork.ItemProductAssigns.UpdateAsync(assign);
+            }
+
+            await _unitOfWork.SaveAsync();
+            await _JS.ToastrSuccess("All Assign Products Saved Successfully");
+
+            var userName = await _userService.GetUsernameAsync();
+            var machine = _userService.MachineName; 
+            var ip = _userService.IpAddress;
+
+            await _logger.LogUserAction(
+                userName,
+                machine,
+                ip,
+                "Item Upsert",
+                "Save Product Assignments",
+                $"Saved {itemProductAssign.Count} assignments for Item Code: {Items.ItemCode}"
+            );
+        }
+        catch (Exception ex)
+        {
+            await _logger.LogDeveloperError(ex, "Error in AssignProductSave in Item Upsert");
+            await _JS.ToastrError("An error occurred while saving product assignments.");
+        }
+        finally
+        {
+            isProcessing = false;
+            isNewProcess = false;
+        }
+    }
+
+    private async Task<IEnumerable<string>> SearchHsnCodes(string value, CancellationToken token)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(value))
+                return _hsnMasters.Select(h => h.HSNcode).AsEnumerable();
+
+            var result = _hsnMasters
+                .Where(h => h.HSNcode.Contains(value, StringComparison.OrdinalIgnoreCase))
+                .Select(h => h.HSNcode);
+
+            return result.AsEnumerable();
+        }
+        catch (Exception ex)
+        {
+            await _logger.LogDeveloperError(ex, "Error in SearchHsnCodes method in Item Upsert");
+            return Enumerable.Empty<string>(); // Fallback to prevent UI crash
+        }
+    }
+
     /// <summary>
 
 
@@ -2328,70 +2702,17 @@ else
 
     private async Task ValidateAndSaveRow(ItemSub sub)
     {
-        if(sub.ClassId == 0 || (sub.ClassId == 1 && sub.CustomerId == null) || (sub.ClassId == 2 && sub.VendorId == null))
+        try
         {
-            await _JS.ToastrError("Please select a valid Category and Customer/Vendor.");
-            return;
-        }
-        if(sub.Rate <= 0)
-        {
-            await _JS.ToastrError("Rate must be greater than zero.");
-            return;
-        }
-
-        if (IsDuplicate(sub))
-        {
-            string name = GetEntityName(sub);
-            await _JS.ToastrError($"{name} is already selected in another row.");
-            return;
-        }
-
-        sub.IsEditable = false;
-    }
-
-    private void EditRow(ItemSub sub)
-    {
-        sub.IsEditable = true;
-    }
-
-    private async Task DeleteRow(ItemSub sub)
-    {
-        if (sub.Id > 0)
-        {
-            await _unitOfWork.ItemSubs.DeleteAsync(sub.Id);
-            await _unitOfWork.SaveAsync();
-            await _JS.ToastrSuccess("Assigned Rate deleted successfully.");
-        }
-
-        _itemSub.Remove(sub);
-    }
-
-    private async Task AssignTo()
-    {
-        if (_itemSub.Any(assign => assign.IsEditable))
-        {
-            await _JS.ToastrError("Please save or cancel the current row before adding a new one.");
-            return;
-        }
-
-        _itemSub.Add(new ItemSub
-        {
-            ItemId = Items.ItemId,
-            IsEditable = true
-        });
-    }
-
-    private async Task AssignToRateSave()
-    {
-        foreach (var sub in _itemSub)
-        {
-            var context = new ValidationContext(sub);
-            var validationResults = new List<ValidationResult>();
-
-            if (!Validator.TryValidateObject(sub, context, validationResults, true))
+            if (sub.ClassId == 0 || (sub.ClassId == 1 && sub.CustomerId == null) || (sub.ClassId == 2 && sub.VendorId == null))
             {
-                foreach (var result in validationResults)
-                    await _JS.ToastrError(result.ErrorMessage ?? "Validation error in one or more fields.");
+                await _JS.ToastrError("Please select a valid Category and Customer/Vendor.");
+                return;
+            }
+
+            if (sub.Rate <= 0)
+            {
+                await _JS.ToastrError("Rate must be greater than zero.");
                 return;
             }
 
@@ -2401,77 +2722,266 @@ else
                 await _JS.ToastrError($"{name} is already selected in another row.");
                 return;
             }
-        }
 
+            sub.IsEditable = false;
+        }
+        catch (Exception ex)
+        {
+            await _logger.LogDeveloperError(ex, "Error in ValidateAndSaveRow in Item Upsert");
+            await _JS.ToastrError("An error occurred while saving the sub item.");
+        }
+    }
+
+    private async Task EditRow(ItemSub sub)
+    {
+        sub.IsEditable = true;
+
+        await _logger.LogUserAction(
+            await _userService.GetUsernameAsync(),
+            _userService.MachineName,
+            _userService.IpAddress,
+            "Item Upsert",
+            "Edit Sub Item",
+            $"ClassId: {sub.ClassId}, CustomerId: {sub.CustomerId}, VendorId: {sub.VendorId}"
+        );
+    }
+
+    private async Task DeleteRow(ItemSub sub)
+    {
+        try
+        {
+            if (sub.Id > 0)
+            {
+                await _unitOfWork.ItemSubs.DeleteAsync(sub.Id);
+                await _unitOfWork.SaveAsync();
+                await _JS.ToastrSuccess("Assigned Rate deleted successfully.");
+
+                await _logger.LogUserAction(
+                    await _userService.GetUsernameAsync(),
+                    _userService.MachineName,
+                    _userService.IpAddress,
+                    "Item Upsert",
+                    "Delete Sub Item",
+                    $"Deleted SubId: {sub.Id}, ClassId: {sub.ClassId}, CustomerId: {sub.CustomerId}, VendorId: {sub.VendorId}"
+                );
+            }
+
+            _itemSub.Remove(sub);
+        }
+        catch (Exception ex)
+        {
+            await _logger.LogDeveloperError(ex, "Error in DeleteRow in Item Upsert");
+            await _JS.ToastrError("An error occurred while deleting the assigned rate.");
+        }
+    }
+
+
+    private async Task AssignTo()
+    {
+        try
+        {
+            if (_itemSub.Any(assign => assign.IsEditable))
+            {
+                await _JS.ToastrError("Please save or cancel the current row before adding a new one.");
+                return;
+            }
+
+            var newSub = new ItemSub
+            {
+                ItemId = Items.ItemId,
+                IsEditable = true
+            };
+
+            _itemSub.Add(newSub);
+
+            await _logger.LogUserAction(
+                await _userService.GetUsernameAsync(),
+                _userService.MachineName,
+                _userService.IpAddress,
+                "Item Upsert",
+                "Assign Sub",
+                $"New Sub Assigned to ItemCode: {Items.ItemCode}"
+            );
+        }
+        catch (Exception ex)
+        {
+            await _logger.LogDeveloperError(ex, "Error in AssignTo method in Item Upsert");
+            await _JS.ToastrError("An error occurred while assigning a new row.");
+        }
+    }
+
+
+    private async Task AssignToRateSave()
+    {
         isProcessing = true;
 
-        foreach (var sub in _itemSub)
+        try
         {
-            sub.ItemId = Items.ItemId;
-            sub.IsEditable = false;
+            foreach (var sub in _itemSub)
+            {
+                var context = new ValidationContext(sub);
+                var validationResults = new List<ValidationResult>();
 
-            if (sub.Id == 0)
-                await _unitOfWork.ItemSubs.CreateAsync(sub);
-            else
-                await _unitOfWork.ItemSubs.UpdateAsync(sub);
+                if (!Validator.TryValidateObject(sub, context, validationResults, true))
+                {
+                    foreach (var result in validationResults)
+                        await _JS.ToastrError(result.ErrorMessage ?? "Validation error in one or more fields.");
+                    isProcessing = false;
+                    return;
+                }
+
+                if (IsDuplicate(sub))
+                {
+                    string name = GetEntityName(sub);
+                    await _JS.ToastrError($"{name} is already selected in another row.");
+                    isProcessing = false;
+                    return;
+                }
+            }
+
+            foreach (var sub in _itemSub)
+            {
+                sub.ItemId = Items.ItemId;
+                sub.IsEditable = false;
+
+                if (sub.Id == 0)
+                    await _unitOfWork.ItemSubs.CreateAsync(sub);
+                else
+                    await _unitOfWork.ItemSubs.UpdateAsync(sub);
+            }
+
+            await _unitOfWork.SaveAsync();
+            await _JS.ToastrSuccess("All rates assigned successfully.");
+
+            await _logger.LogUserAction(
+                await _userService.GetUsernameAsync(),
+                _userService.MachineName,
+                _userService.IpAddress,
+                "Item Upsert",
+                "AssignToRateSave",
+                $"Saved rate assignment for ItemCode: {Items.ItemCode}"
+            );
         }
-
-        await _unitOfWork.SaveAsync();
-        isProcessing = false;
-
-        await _JS.ToastrSuccess("All rates assigned successfully.");
+        catch (Exception ex)
+        {
+            await _logger.LogDeveloperError(ex, "Error in AssignToRateSave in Item Upsert");
+            await _JS.ToastrError("An error occurred while saving the assigned rates.");
+        }
+        finally
+        {
+            isProcessing = false;
+        }
     }
+
 
     private bool IsDuplicate(ItemSub sub)
     {
-        if (sub.ClassId == 1)
-            return _itemSub.Any(x => x != sub && x.CustomerId == sub.CustomerId);
-        else if (sub.ClassId == 2)
-            return _itemSub.Any(x => x != sub && x.VendorId == sub.VendorId);
+        bool isDuplicate = sub.ClassId switch
+        {
+            1 => _itemSub.Any(x => x != sub && x.CustomerId == sub.CustomerId),
+            2 => _itemSub.Any(x => x != sub && x.VendorId == sub.VendorId),
+            _ => false
+        };
 
-        return false;
+        _ = _logger.LogDeveloperInfo(
+            $"Duplicate check result: {isDuplicate}",
+            "ItemSub Check"
+            
+        );
+
+        return isDuplicate;
     }
 
     private string GetEntityName(ItemSub sub)
     {
-        return sub.ClassId == 1
-            ? _customers.FirstOrDefault(c => c.CustId == sub.CustomerId)?.CustName ?? "This customer"
-            : _vendors.FirstOrDefault(v => v.VendorCode == sub.VendorId)?.VendorName ?? "This vendor";
+        string name = sub.ClassId switch
+        {
+            1 => _customers.FirstOrDefault(c => c.CustId == sub.CustomerId)?.CustName ?? "This customer",
+            2 => _vendors.FirstOrDefault(v => v.VendorCode == sub.VendorId)?.VendorName ?? "This vendor",
+            _ => "This entity"
+        };
+
+        _ = _logger.LogDeveloperInfo(
+            $"Entity name resolved: {name}",
+            "ItemSub GetEntityName"
+            
+        );
+
+        return name;
     }
 
     private Task<IEnumerable<int?>> SearchCustomerIdsByName(string value, CancellationToken token, ItemSub sub)
     {
-        var selectedCustomerIds = _itemSub
-            .Where(x => x != sub && x.CustomerId.HasValue)
-            .Select(x => x.CustomerId.Value)
-            .ToHashSet();
+        try
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                _ = _logger.LogDeveloperInfo("Empty search term provided.", "SearchCustomerIdsByName");
+                return Task.FromResult(Enumerable.Empty<int?>());
+            }
 
-        var result = _customers
-            .Where(c => !string.IsNullOrWhiteSpace(c.CustName) &&
-                        c.CustName.Contains(value, StringComparison.OrdinalIgnoreCase) &&
-                        (!selectedCustomerIds.Contains(c.CustId) || c.CustId == sub.CustomerId))
-            .Select(c => (int?)c.CustId)
-            .ToList();
+            var selectedCustomerIds = _itemSub
+                .Where(x => x != sub && x.CustomerId.HasValue)
+                .Select(x => x.CustomerId.Value)
+                .ToHashSet();
 
-        return Task.FromResult<IEnumerable<int?>>(result);
+            var result = _customers
+                .Where(c => !string.IsNullOrWhiteSpace(c.CustName) &&
+                            c.CustName.Contains(value, StringComparison.OrdinalIgnoreCase) &&
+                            (!selectedCustomerIds.Contains(c.CustId) || c.CustId == sub.CustomerId))
+                .Select(c => (int?)c.CustId)
+                .ToList();
+
+            _ = _logger.LogDeveloperInfo(
+                $"Customer search result count: {result.Count}",
+                $"Search customer term: {value}"
+            );
+
+            return Task.FromResult<IEnumerable<int?>>(result);
+        }
+        catch (Exception ex)
+        {
+            _ = _logger.LogDeveloperError(ex, "Error in SearchCustomerIdsByName");
+            return Task.FromResult(Enumerable.Empty<int?>());
+        }
     }
 
     private Task<IEnumerable<int?>> SearchVendorIdsByName(string value, CancellationToken token, ItemSub sub)
     {
-        var selectedVendorIds = _itemSub
-            .Where(x => x != sub && x.VendorId.HasValue)
-            .Select(x => x.VendorId.Value)
-            .ToHashSet();
+        try
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                _ = _logger.LogDeveloperInfo("Empty search term provided.", "SearchVendorIdsByName");
+                return Task.FromResult(Enumerable.Empty<int?>());
+            }
 
-        var result = _vendors
-            .Where(v => !string.IsNullOrWhiteSpace(v.VendorName) &&
-                        v.VendorName.Contains(value, StringComparison.OrdinalIgnoreCase) &&
-                        (!selectedVendorIds.Contains(v.VendorCode) || v.VendorCode == sub.VendorId))
-            .Select(v => (int?)v.VendorCode)
-            .ToList();
+            var selectedVendorIds = _itemSub
+                .Where(x => x != sub && x.VendorId.HasValue)
+                .Select(x => x.VendorId.Value)
+                .ToHashSet();
 
-        return Task.FromResult<IEnumerable<int?>>(result);
+            var result = _vendors
+                .Where(v => !string.IsNullOrWhiteSpace(v.VendorName) &&
+                            v.VendorName.Contains(value, StringComparison.OrdinalIgnoreCase) &&
+                            (!selectedVendorIds.Contains(v.VendorCode) || v.VendorCode == sub.VendorId))
+                .Select(v => (int?)v.VendorCode)
+                .ToList();
+
+            _ = _logger.LogDeveloperInfo(
+                $"Vendor search result count: {result.Count}",
+                $"Search vender term: {value}"
+            );
+
+            return Task.FromResult<IEnumerable<int?>>(result);
+        }
+        catch (Exception ex)
+        {
+            _ = _logger.LogDeveloperError(ex, "Error in SearchVendorIdsByName");
+            return Task.FromResult(Enumerable.Empty<int?>());
+        }
     }
+
 
     /// </summary>
 
@@ -2481,139 +2991,266 @@ else
     private async Task OnGroupingChanged(bool value)
     {
         isGroupingEnabled = value;
-        if (value)
-            Factors = await _unitOfWork.Factors.GetAllAsync();
-        else
+
+        try
         {
-            SelectedFactors.Clear();
-            Factors = new List<Factor>();
+            if (value)
+            {
+                Factors = await _unitOfWork.Factors.GetAllAsync();
+                await _logger.LogDeveloperInfo("Grouping enabled and factors loaded.", "OnGroupingChanged");
+            }
+            else
+            {
+                SelectedFactors.Clear();
+                Factors = new List<Factor>();
+                await _logger.LogDeveloperInfo("Grouping disabled and factors cleared.", "OnGroupingChanged");
+            }
+        }
+        catch (Exception ex)
+        {
+            await _logger.LogDeveloperError(ex, "Error in OnGroupingChanged");
+            await _JS.ToastrError("Error occurred while toggling grouping.");
         }
     }
 
-    private void ToggleFactorSelection(Factor factor)
+    private async void ToggleFactorSelection(Factor factor)
     {
-        if (SelectedFactors.Contains(factor))
-            SelectedFactors.Remove(factor);
-        else
-            SelectedFactors.Add(factor);
+        try
+        {
+            if (SelectedFactors.Contains(factor))
+            {
+                SelectedFactors.Remove(factor);
+                await _logger.LogDeveloperInfo("Factor deselected in ToggleFactorSelection", $"FactorId: {factor.Id} Name: {factor.Factors}");
+            }
+            else
+            {
+                SelectedFactors.Add(factor);
+                await _logger.LogDeveloperInfo("Factor selected in ToggleFactorSelection", $"FactorId: {factor.Id} Name: {factor.Factors}");
+            }
+        }
+        catch (Exception ex)
+        {
+            await _logger.LogDeveloperError(ex, "Error in ToggleFactorSelection");
+            await _JS.ToastrError("Error occurred while toggling factor selection.");
+        }
     }
 
     private Task<IEnumerable<Factor>> SearchFactors(string value, CancellationToken token)
     {
-        var result = string.IsNullOrWhiteSpace(value)
-            ? Factors
-            : Factors.Where(f => f.Factors.Contains(value, StringComparison.OrdinalIgnoreCase));
+        try
+        {
+            var result = string.IsNullOrWhiteSpace(value)
+                ? Factors
+                : Factors.Where(f => f.Factors.Contains(value, StringComparison.OrdinalIgnoreCase));
 
-        return Task.FromResult(result.AsEnumerable());
+            _ = _logger.LogDeveloperInfo($"Search performed. Term: '{value}', Result count: {result.Count()}", "SearchFactors");
+            return Task.FromResult(result.AsEnumerable());
+        }
+        catch (Exception ex)
+        {
+            _ = _logger.LogDeveloperError(ex, "Error in SearchFactors");
+            return Task.FromResult(Enumerable.Empty<Factor>());
+        }
     }
+
 
     private async Task OnFactorChanged(Factor factor)
     {
-        selectedFactor = factor;
-        selectedFactorId = factor?.Id;
+        try
+        {
+            selectedFactor = factor;
+            selectedFactorId = factor?.Id;
 
-        if (selectedFactorId.HasValue)
-        {
-            frcNoList = (from gs in groupingSubs
-                         join g in groupings on gs.GroupingId equals g.ID
-                         where gs.Factors == selectedFactorId
-                         select g.FRCNo).Distinct().ToList();
+            if (selectedFactorId.HasValue)
+            {
+                frcNoList = (from gs in groupingSubs
+                             join g in groupings on gs.GroupingId equals g.ID
+                             where gs.Factors == selectedFactorId
+                             select g.FRCNo).Distinct().ToList();
+
+                await _logger.LogDeveloperInfo("Factor changed and FRC list loaded.",
+                    $"OnFactorChanged in FactorId: {selectedFactorId}, FRC Count: {frcNoList.Count}");
+            }
+            else
+            {
+                frcNoList.Clear();
+                await _logger.LogDeveloperInfo("Factor cleared. FRC list reset.",
+                    "OnFactorChanged");
+            }
         }
-        else
+        catch (Exception ex)
         {
-            frcNoList.Clear();
+            await _logger.LogDeveloperError(ex, "Error in OnFactorChanged");
+            await _JS.ToastrError("Error occurred while changing factor.");
         }
     }
 
     private async Task OnFrcNoChanged(string value)
     {
-        selectedFrcNo = value;
-
-        ProcessFlowCharts = new List<ProcessFlowChart>();
-
-        if (!string.IsNullOrWhiteSpace(selectedFrcNo))
+        try
         {
-            var grouping = await _unitOfWork.Groupings
-                                            .FirstOrDefaultAsync(g => g.FRCNo == selectedFrcNo);
+            selectedFrcNo = value;
+            ProcessFlowCharts = new List<ProcessFlowChart>();
 
-            if (grouping != null)
+            if (!string.IsNullOrWhiteSpace(selectedFrcNo))
             {
-                ProcessFlowCharts = await _unitOfWork.GroupingSubs
-                                                     .GetProcessFlowChartsByGroupingId(grouping.ID);
+                var grouping = await _unitOfWork.Groupings
+                                                .FirstOrDefaultAsync(g => g.FRCNo == selectedFrcNo);
+
+                if (grouping != null)
+                {
+                    ProcessFlowCharts = await _unitOfWork.GroupingSubs
+                                                         .GetProcessFlowChartsByGroupingId(grouping.ID);
+
+                    await _logger.LogDeveloperInfo("FRC No changed and process flow charts loaded.",
+                        $"OnFrcNoChanged on FRCNo: {selectedFrcNo}, GroupingId: {grouping.ID}, Charts: {ProcessFlowCharts.Count}");
+                }
+                else
+                {
+                    await _logger.LogDeveloperInfo("FRC No changed but no matching grouping found.",
+                        $"OnFrcNoChanged on FRCNo: {selectedFrcNo}");
+                }
             }
+            else
+            {
+                await _logger.LogDeveloperInfo("FRC No cleared.",
+                    "OnFrcNoChanged");
+            }
+        }
+        catch (Exception ex)
+        {
+            await _logger.LogDeveloperError(ex, "Error in OnFrcNoChanged");
+            await _JS.ToastrError("Error occurred while changing FRC No.");
         }
     }
 
+
     private Task<IEnumerable<string>> SearchFrcNumbers(string value, CancellationToken cancellationToken)
     {
-        var result = string.IsNullOrWhiteSpace(value)
-            ? frcNoList
-            : frcNoList.Where(frc => frc.Contains(value, StringComparison.OrdinalIgnoreCase));
+        try
+        {
+            var result = string.IsNullOrWhiteSpace(value)
+                ? frcNoList
+                : frcNoList.Where(frc => frc.Contains(value, StringComparison.OrdinalIgnoreCase));
 
-        return Task.FromResult(result);
+            return Task.FromResult(result);
+        }
+        catch (Exception ex)
+        {
+            _ = _logger.LogDeveloperError(ex, "Error in SearchFrcNumbers");
+            return Task.FromResult(Enumerable.Empty<string>());
+        }
     }
 
     private async Task ValidateAndSaveRow(ProcessFlowChart processFlow)
     {
-        if (!IsValidProcessFlow(processFlow))
-            return;
-
-        if (IsDuplicateProcess(processFlow))
+        try
         {
-            var processName = GetProcessName(processFlow.ProcId);
-            await _JS.ToastrError($"{processName} is already selected in another row.");
-            return;
-        }
+            if (!await IsValidProcessFlow(processFlow))
+            {
+                await _logger.LogDeveloperInfo("Validation failed for process flow on ValidateAndSaveRow",
+                    $"ProcId: {processFlow.ProcId}");
+                return;
+            }
 
-        processFlow.IsEditable = false;
+            if (await IsDuplicateProcessAsync(processFlow))
+            {
+                var processName = await GetProcessNameAsync(processFlow.ProcId);
+                await _JS.ToastrError($"{processName} is already selected in another row.");
+                await _logger.LogDeveloperInfo("Duplicate process detected on ValidateAndSaveRow",
+                    $"ProcId: {processFlow.ProcId}, ProcessName: {processName}");
+                return;
+            }
+
+            processFlow.IsEditable = false;
+
+        }
+        catch (Exception ex)
+        {
+            await _logger.LogDeveloperError(ex, "Error in ValidateAndSaveRow");
+            await _JS.ToastrError("An error occurred while validating the process flow.");
+        }
     }
+
 
     private void EditRow(ProcessFlowChart processFlow)
     {
         processFlow.IsEditable = true;
+
+        _ = _logger.LogDeveloperInfo(
+            "Row set to editable on EditRow",
+            $"ProcId: {processFlow.ProcId}");
     }
 
     private async Task DeleteRow(ProcessFlowChart processFlow)
     {
-        if (processFlow.Id > 0)
+        try
         {
-            await _unitOfWork.ProcessFlowCharts.DeleteAsync(processFlow.Id);
-            await _unitOfWork.SaveAsync();
-            await _JS.ToastrSuccess("Allocated Process Deleted Successfully");
-        }
+            if (processFlow.Id > 0)
+            {
+                await _unitOfWork.ProcessFlowCharts.DeleteAsync(processFlow.Id);
+                await _unitOfWork.SaveAsync();
+                await _JS.ToastrSuccess("Allocated Process Deleted Successfully");
 
-        ProcessFlowCharts.Remove(processFlow);
-        ReassignSlNo();
+                var username = await _userService.GetUsernameAsync();
+
+            await _logger.LogUserAction(
+                username,
+                _userService.MachineName,
+                _userService.IpAddress,
+                "Process Flow Chart",
+                "Delete",
+                $"Id: {processFlow.Id}, ProcId: {processFlow.ProcId}");
+
+            }
+
+            ProcessFlowCharts.Remove(processFlow);
+            await ReassignSlNoAsync();
+        }
+        catch (Exception ex)
+        {
+            await _logger.LogDeveloperError(ex, "Error in DeleteRow in ProcessFlowChart");
+            await _JS.ToastrError("An error occurred while deleting the process.");
+        }
     }
+
 
     private async Task ProcessFlowAdd()
     {
-
-        if (ProcessFlowCharts.Any(p => p.IsEditable))
+        try
         {
-            await _JS.ToastrError("Please save or cancel the current row before adding a new one.");
-            return;
+            if (ProcessFlowCharts.Any(p => p.IsEditable))
+            {
+                await _JS.ToastrError("Please save or cancel the current row before adding a new one.");
+                return;
+            }
+
+            if (compMaster == null || compMaster.RMId == 0)
+            {
+                await _JS.ToastrError("Please assign the Raw Material before adding a row.");
+                return;
+            }
+
+            int nextSlNo = ProcessFlowCharts.Any()
+                ? ProcessFlowCharts.Max(p => p.SlNo) + 1
+                : 1;
+
+            ProcessFlowCharts.Add(new ProcessFlowChart
+            {
+                ItemId = Items.ItemId,
+                SlNo = nextSlNo,
+                IsEditable = true
+            });
+
+            await ReassignSlNoAsync();
         }
-
-        if (compMaster.RMId == 0 || compMaster == null)
+        catch (Exception ex)
         {
-            await _JS.ToastrError("Please Assingn the RawMaterial Then Add Row");
-            return;
+            await _logger.LogDeveloperError(ex, "Error in ProcessFlowAdd in Process Flow Chart");
+            await _JS.ToastrError("An error occurred while adding the row. Please check logs.");
         }
-
-        // Get next SlNo: either 1 or max + 1
-        int nextSlNo = ProcessFlowCharts.Any() 
-            ? ProcessFlowCharts.Max(p => p.SlNo) + 1 
-            : 1;
-
-        ProcessFlowCharts.Add(new ProcessFlowChart
-        {
-            ItemId = Items.ItemId,
-            SlNo = nextSlNo,
-            IsEditable = true
-        });
-        ReassignSlNo();
     }
+
 
     private async Task ProcessFlowSave()
     {
@@ -2627,12 +3264,12 @@ else
 
         foreach (var flow in ProcessFlowCharts)
         {
-            if (!IsValidProcessFlow(flow))
+            if (!await IsValidProcessFlow(flow))
                 return;
 
-            if (IsDuplicateProcess(flow))
+            if (await IsDuplicateProcessAsync(flow))
             {
-                var processName = GetProcessName(flow.ProcId);
+                var processName = GetProcessNameAsync(flow.ProcId);
                 await _JS.ToastrError($"{processName} is already selected in another row.");
                 return;
             }
@@ -2677,6 +3314,15 @@ else
 
             var message = isNew ? "Saved successfully." : "Updated successfully.";
             await _JS.ToastrSuccess($"More Details {message}");
+
+            await _logger.LogUserAction(
+                await _userService.GetUsernameAsync(),
+                _userService.MachineName,
+                _userService.IpAddress,
+                "Process Flow Chart",
+                isNew ? "Create" : "Update",
+                $"CompId: {compMaster.CompId}, ItemCode: {Items.ItemCode}, RMId: {compMaster.RMId}"
+            );
         }
         catch (Exception ex)
         {
@@ -2689,156 +3335,227 @@ else
         }
     }
 
-    private bool IsValidProcessFlow(ProcessFlowChart flow)
-    {
-        var results = new List<ValidationResult>();
-        var context = new ValidationContext(flow);
-        bool isValid = Validator.TryValidateObject(flow, context, results, true);
 
-        if (flow.MachId != 0 || flow.VendorCode !=0)
+    private async Task<bool> IsValidProcessFlow(ProcessFlowChart flow)
+    {
+        try
         {
-            bool hasMachine = flow.MachId > 0;
-            bool hasVendor = flow.VendorCode > 0;
-            if (hasMachine && hasVendor)
+            var results = new List<ValidationResult>();
+            var context = new ValidationContext(flow);
+            bool isValid = Validator.TryValidateObject(flow, context, results, true);
+
+            if (flow.MachId > 0 && flow.VendorCode > 0)
             {
-                results.Add(new ValidationResult("Please select either a Machine or a Vendor."));
+                results.Add(new ValidationResult("Please select either a Machine or a Vendor, not both."));
                 isValid = false;
             }
+
+            if (!isValid)
+            {
+                foreach (var error in results)
+                {
+                    await _JS.ToastrError(error.ErrorMessage ?? "Validation error in process step.");
+                }
+            }
+
+            return isValid;
         }
-
-
-        foreach (var error in results)
+        catch (Exception ex)
         {
-            _ = _JS.ToastrError(error.ErrorMessage ?? "Validation error in process step.");
+            await _logger.LogDeveloperError(ex, "Error during IsValidProcessFlow validation");
+            await _JS.ToastrError("An unexpected error occurred during validation. Please try again.");
+            return false;
         }
-
-        return isValid;
     }
 
-    private bool IsDuplicateProcess(ProcessFlowChart flow)
-    {
-        return ProcessFlowCharts.Any(p => p != flow && p.ProcId == flow.ProcId);
-    }
 
-    private string GetProcessName(int procId)
+    private async Task<bool> IsDuplicateProcessAsync(ProcessFlowChart flow)
     {
-        return _process.FirstOrDefault(p => p.ProcessId == procId)?.ProcessName ?? "Unknown Process";
-    }
-
-    private void ReassignSlNo()
-    {
-        for (int i = 0; i < ProcessFlowCharts.Count; i++)
+        try
         {
-            ProcessFlowCharts[i].SlNo = i + 1;
+            return await Task.FromResult(ProcessFlowCharts.Any(p => p != flow && p.ProcId == flow.ProcId));
+        }
+        catch (Exception ex)
+        {
+            await _logger.LogDeveloperError(ex, "Error in IsDuplicateProcessAsync method.");
+            return false;
+        }
+    }
+
+    private async Task<string> GetProcessNameAsync(int procId)
+    {
+        try
+        {
+            var processName = _process.FirstOrDefault(p => p.ProcessId == procId)?.ProcessName;
+            return await Task.FromResult(processName ?? "Unknown Process");
+        }
+        catch (Exception ex)
+        {
+            await _logger.LogDeveloperError(ex, $"Error in GetProcessNameAsync for ProcId: {procId}");
+            return "Unknown Process";
+        }
+    }
+
+    private async Task ReassignSlNoAsync()
+    {
+        try
+        {
+            for (int i = 0; i < ProcessFlowCharts.Count; i++)
+            {
+                ProcessFlowCharts[i].SlNo = i + 1;
+            }
+
+            await Task.CompletedTask;
+        }
+        catch (Exception ex)
+        {
+            await _logger.LogDeveloperError(ex, "Error in ReassignSlNoAsync while reordering process steps.");
         }
     }
 
     private void OnMachineChanged(ChangeEventArgs e, ProcessFlowChart processFlow)
     {
-        if (int.TryParse(e.Value?.ToString(), out var selectedMachineId))
+        try
         {
-            processFlow.MachId = selectedMachineId;
-            processFlow.VendorCode = null;
-        }
-        else
-        {
-            processFlow.MachId = null;
-        }
+            if (int.TryParse(e.Value?.ToString(), out var selectedMachineId))
+            {
+                processFlow.MachId = selectedMachineId;
+                processFlow.VendorCode = null;
+            }
+            else
+            {
+                processFlow.MachId = null;
+            }
 
-        StateHasChanged();
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            _ = _logger.LogDeveloperError(ex, "Error in OnMachineChanged");
+            _ = _JS.ToastrError("An error occurred while selecting the machine.");
+        }
     }
 
     private void OnVendorChanged(ChangeEventArgs e, ProcessFlowChart processFlow)
     {
-        if (int.TryParse(e.Value?.ToString(), out var selectedVendorId))
+        try
         {
-            processFlow.VendorCode = selectedVendorId;
-            processFlow.MachId = null;
-        }
-        else
-        {
-            processFlow.VendorCode = null;
-        }
+            if (int.TryParse(e.Value?.ToString(), out var selectedVendorId))
+            {
+                processFlow.VendorCode = selectedVendorId;
+                processFlow.MachId = null;
+            }
+            else
+            {
+                processFlow.VendorCode = null;
+            }
 
-        StateHasChanged();
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            _ = _logger.LogDeveloperError(ex, "Error in OnVendorChanged");
+            _ = _JS.ToastrError("An error occurred while selecting the vendor.");
+        }
     }
 
     private void OnProcessChanged(ChangeEventArgs e, ProcessFlowChart processFlow)
     {
-        if (int.TryParse(e.Value?.ToString(), out var selectedProcId))
+        try
         {
-            processFlow.ProcId = selectedProcId;
-
-            var previousRec = ProcessFlowCharts
-                .Where(x => x.CompId == processFlow.CompId && x.ItemId == ItemId)
-                .OrderByDescending(x => x.SlNo)
-                .Skip(1)
-                .FirstOrDefault();
-
-
-            if (previousRec != null)
+            if (int.TryParse(e.Value?.ToString(), out var selectedProcId))
             {
-                processFlow.RmWt = previousRec.RmWt;
-                processFlow.CompWt = previousRec.CompWt;
-            }
-            else
-            {
-                if (Items != null)
+                processFlow.ProcId = selectedProcId;
+
+                var previousRec = ProcessFlowCharts
+                    .Where(x => x.CompId == processFlow.CompId && x.ItemId == ItemId)
+                    .OrderByDescending(x => x.SlNo)
+                    .Skip(1)
+                    .FirstOrDefault();
+
+                if (previousRec != null)
+                {
+                    processFlow.RmWt = previousRec.RmWt;
+                    processFlow.CompWt = previousRec.CompWt;
+                }
+                else if (Items != null)
                 {
                     processFlow.RmWt = Items.Weight;
                     processFlow.CompWt = Items.Weight;
                 }
-
             }
-        }
-        else
-        {
-            processFlow.ProcId = 0;
-        }
+            else
+            {
+                processFlow.ProcId = 0;
+            }
 
-        StateHasChanged();
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            _ = _logger.LogDeveloperError(ex, "Error in OnProcessChanged");
+            _ = _JS.ToastrError("An error occurred while changing the process.");
+        }
     }
+
 
     private Task<IEnumerable<ItemVM>> SearchCompRawMaterials(string value, CancellationToken token)
     {
-        IEnumerable<ItemVM> result;
-
-        if (string.IsNullOrWhiteSpace(value))
+        try
         {
-            result = ItemList;
-        }
-        else
-        {
-            result = ItemList
-                .Where(x => !string.IsNullOrWhiteSpace(x.ItemCode) &&
-                            x.ItemCode.Contains(value, StringComparison.OrdinalIgnoreCase));
-        }
+            IEnumerable<ItemVM> result;
 
-        return Task.FromResult(result);
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                result = ItemList;
+            }
+            else
+            {
+                result = ItemList
+                    .Where(x => !string.IsNullOrWhiteSpace(x.ItemCode) &&
+                                x.ItemCode.Contains(value, StringComparison.OrdinalIgnoreCase));
+            }
+
+            return Task.FromResult(result);
+        }
+        catch (Exception ex)
+        {
+            _ = _logger.LogDeveloperError(ex, "Error in SearchCompRawMaterials");
+            return Task.FromResult(Enumerable.Empty<ItemVM>());
+        }
     }
 
     private async Task OnCompRawMaterialChanged(ItemVM? item)
     {
-        selectedRawMaterial = item;
-
-        if (item != null)
+        try
         {
-            compMaster.RMId = item.ItemId;
+            selectedRawMaterial = item;
 
-            selectedUnit = await _unitOfWork.ItemRepositories
-                .GetPropertyByIdAsync(
-                    predicate: x => x.ItemId == item.ItemId,
-                    selector: x => x.MeasureUnit
-                ) ?? "mm";
+            if (item != null)
+            {
+                compMaster.RMId = item.ItemId;
+
+                selectedUnit = await _unitOfWork.ItemRepositories
+                    .GetPropertyByIdAsync(
+                        predicate: x => x.ItemId == item.ItemId,
+                        selector: x => x.MeasureUnit
+                    ) ?? "mm";
+            }
+            else
+            {
+                compMaster.RMId = 0;
+                selectedUnit = "mm";
+            }
+
+            await InvokeAsync(StateHasChanged);
         }
-        else
+        catch (Exception ex)
         {
-            compMaster.RMId = 0;
-            selectedUnit = "mm";
+            _ = _logger.LogDeveloperError(ex, "Error in OnCompRawMaterialChanged");
+            await _JS.ToastrError("An error occurred while selecting raw material.");
         }
-
-        await InvokeAsync(StateHasChanged);
     }
+
 
     private async Task ConfirmDelete()
     {
@@ -2907,6 +3624,13 @@ else
             await _unitOfWork.CompMasters.DeleteAsync(compMaster.CompId);
 
             await _unitOfWork.SaveAsync();
+            await _logger.LogUserAction(
+                    UserName: await _userService.GetUsernameAsync(),
+                    Machine: _userService.MachineName,
+                    IP_Address: _userService.IpAddress,
+                    screen: "Item",
+                    action: $"Tried to Delete ProcessFlow",
+                    additionalInfo: $" ");
 
             await _JS.ToastrSuccess("Process Flow and Raw Material deleted successfully.");
 
@@ -2925,93 +3649,135 @@ else
 
     private async Task OnLabWORMChanged(ChangeEventArgs e)
     {
-        compMaster.LabWORM = (bool)e.Value;
-
-        if (compMaster.LabWORM)
+        try
         {
-            compMaster.RMId = Items.ItemId;
-        }
-        else
-        {
-            compMaster.RMId = 0;
-            selectedRawMaterial = null;
-        }
+            compMaster.LabWORM = (bool)e.Value;
 
-        StateHasChanged();
+            if (compMaster.LabWORM)
+            {
+                compMaster.RMId = Items.ItemId;
+            }
+            else
+            {
+                compMaster.RMId = 0;
+                selectedRawMaterial = null;
+            }
+
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            await _logger.LogDeveloperError(ex, "Error in OnLabWORMChanged method.");
+            await _JS.ToastrError("An error occurred while updating Lab WORM selection.");
+        }
     }
 
-    private Task MoreSettingsNew()
+    private async Task MoreSettingsNew()
     {
-        compMaster = new CompMaster();
-        selectedRawMaterial = null;
-        selectedUnit = "mm";
-        ProcessFlowCharts = new List<ProcessFlowChart>();
+        try
+        {
+            compMaster = new CompMaster();
+            selectedRawMaterial = null;
+            selectedUnit = "mm";
+            ProcessFlowCharts = new List<ProcessFlowChart>();
 
-        currentIndex = compMasterList.Count;
-        isNewProcess = true;
-        return Task.CompletedTask;
+            currentIndex = compMasterList.Count;
+            isNewProcess = true;
+        }
+        catch (Exception ex)
+        {
+            await _logger.LogDeveloperError(ex, "Error in MoreSettingsNew method.");
+            await _JS.ToastrError("An error occurred while initializing new settings.");
+        }
     }
+
 
     private async Task LoadRawMaterialAndUnit()
     {
-        if (compMaster?.RMId > 0)
+        try
         {
-            selectedRawMaterial = (await _unitOfWork.ItemRepositories
-                .FindAllProjectedAsync(
-                    predicate: x => x.ItemId == compMaster.RMId,
-                    selector: x => new ItemVM
-                    {
-                        ItemId = x.ItemId,
-                        ItemCode = x.ItemCode,
-                        Rate = x.Rate
-                    }
-                )).FirstOrDefault();
+            if (compMaster?.RMId > 0)
+            {
+                selectedRawMaterial = (await _unitOfWork.ItemRepositories
+                    .FindAllProjectedAsync(
+                        predicate: x => x.ItemId == compMaster.RMId,
+                        selector: x => new ItemVM
+                        {
+                            ItemId = x.ItemId,
+                            ItemCode = x.ItemCode,
+                            Rate = x.Rate
+                        }
+                    )).FirstOrDefault();
 
-            selectedUnit = await _unitOfWork.ItemRepositories
-                .GetPropertyByIdAsync(
-                    predicate: x => x.ItemId == compMaster.RMId,
-                    selector: x => x.MeasureUnit
-                ) ?? "mm";
+                selectedUnit = await _unitOfWork.ItemRepositories
+                    .GetPropertyByIdAsync(
+                        predicate: x => x.ItemId == compMaster.RMId,
+                        selector: x => x.MeasureUnit
+                    ) ?? "mm";
 
-            RmRate = selectedRawMaterial?.Rate ?? 0;
+                RmRate = selectedRawMaterial?.Rate ?? 0;
+            }
+            else
+            {
+                selectedRawMaterial = null;
+                selectedUnit = "mm";
+                RmRate = 0;
+            }
         }
-        else
+        catch (Exception ex)
         {
-            selectedRawMaterial = null;
-            selectedUnit = "mm";
-            RmRate = 0;
+            await _logger.LogDeveloperError(ex, "Error in LoadRawMaterialAndUnit method.");
+            await _JS.ToastrError("An error occurred while loading raw material and unit.");
         }
     }
 
     private async Task OnPrevious()
     {
-        isNewProcess = false; 
-        if (currentIndex > 0)
+        try
         {
-            currentIndex--;
-            compMaster = compMasterList[currentIndex];
-            await LoadRawMaterialAndUnit();
-            await LoadProcessFlowChart();
+            isNewProcess = false;
+
+            if (currentIndex > 0)
+            {
+                currentIndex--;
+                compMaster = compMasterList[currentIndex];
+                await LoadRawMaterialAndUnit();
+                await LoadProcessFlowChart();
+            }
+            else if (currentIndex == compMasterList.Count)
+            {
+                currentIndex = compMasterList.Count - 1;
+                compMaster = compMasterList[currentIndex];
+                await LoadRawMaterialAndUnit();
+                await LoadProcessFlowChart();
+            }
         }
-        else if (currentIndex == compMasterList.Count)
+        catch (Exception ex)
         {
-            // Go back to last saved item
-            currentIndex = compMasterList.Count - 1;
-            compMaster = compMasterList[currentIndex];
-            await LoadRawMaterialAndUnit();
-            await LoadProcessFlowChart();
+            await _logger.LogDeveloperError(ex, "Error in OnPrevious method.");
+            await _JS.ToastrError("An error occurred while navigating to the previous entry.");
         }
     }
 
+
     private async Task OnNext()
     {
-        isNewProcess = false; 
-        if (currentIndex >= 0 && currentIndex < compMasterList.Count - 1)
+        try
         {
-            currentIndex++;
-            compMaster = compMasterList[currentIndex];
-            await LoadRawMaterialAndUnit();
-            await LoadProcessFlowChart();
+            isNewProcess = false;
+
+            if (currentIndex >= 0 && currentIndex < compMasterList.Count - 1)
+            {
+                currentIndex++;
+                compMaster = compMasterList[currentIndex];
+                await LoadRawMaterialAndUnit();
+                await LoadProcessFlowChart();
+            }
+        }
+        catch (Exception ex)
+        {
+            await _logger.LogDeveloperError(ex, "Error in OnNext method.");
+            await _JS.ToastrError("An error occurred while navigating to the next entry.");
         }
     }
 
@@ -3019,44 +3785,53 @@ else
 
     private async Task LoadSelectedCompMaster()
     {
-        if (selectedIndex is not null && selectedIndex >= 0 && selectedIndex < compMasterList.Count)
+        try
         {
-            currentIndex = selectedIndex.Value;
-            int compId = compMasterList[currentIndex].CompId;
+            if (selectedIndex is not null && selectedIndex >= 0 && selectedIndex < compMasterList.Count)
+            {
+                currentIndex = selectedIndex.Value;
+                int compId = compMasterList[currentIndex].CompId;
 
-            if (Items.ItemId > 0 && compId > 0)
-            {
-                var flowList = await _unitOfWork.ProcessFlowCharts
-                    .FindAsync(x => x.ItemId == Items.ItemId && x.CompId == compId);
+                if (Items.ItemId > 0 && compId > 0)
+                {
+                    var flowList = await _unitOfWork.ProcessFlowCharts
+                        .FindAsync(x => x.ItemId == Items.ItemId && x.CompId == compId);
 
-                // Clone new list instead of modifying EF-tracked objects
-                ProcessFlowCharts = flowList.Select(flow => new ProcessFlowChart
-            {
-                Id = 0, // new entry
-                ProcId = flow.ProcId,
-                ItemId=flow.ItemId,
-                RmWt = flow.RmWt,
-                CompWt = flow.CompWt,
-                ScrapWt = flow.ScrapWt,
-                ScrapEndBit = flow.ScrapEndBit,
-                MachId = flow.MachId,
-                VendorCode = flow.VendorCode,
-                Rate = flow.Rate,
-                Program = flow.Program,
-                CycleTime = flow.CycleTime,
-                SettingTime = flow.SettingTime,
-                BOM = flow.BOM,
-                Inspection = flow.Inspection,
-                ProcessSkip = flow.ProcessSkip,
-                Remarks = flow.Remarks
-            }).ToList();
-            }
-            else
-            {
-                ProcessFlowCharts = new List<ProcessFlowChart>();
+                    ProcessFlowCharts = flowList.Select(flow => new ProcessFlowChart
+                    {
+                        Id = 0,
+                        ProcId = flow.ProcId,
+                        ItemId = flow.ItemId,
+                        RmWt = flow.RmWt,
+                        CompWt = flow.CompWt,
+                        ScrapWt = flow.ScrapWt,
+                        ScrapEndBit = flow.ScrapEndBit,
+                        MachId = flow.MachId,
+                        VendorCode = flow.VendorCode,
+                        Rate = flow.Rate,
+                        Program = flow.Program,
+                        CycleTime = flow.CycleTime,
+                        SettingTime = flow.SettingTime,
+                        BOM = flow.BOM,
+                        Inspection = flow.Inspection,
+                        ProcessSkip = flow.ProcessSkip,
+                        Remarks = flow.Remarks
+                    }).ToList();
+                }
+                else
+                {
+                    ProcessFlowCharts = new List<ProcessFlowChart>();
+                }
             }
         }
+        catch (Exception ex)
+        {
+            await _logger.LogDeveloperError(ex, "Error loading selected CompMaster and its process flow.");
+            await _JS.ToastrError("An error occurred while loading the selected component details.");
+            ProcessFlowCharts = new List<ProcessFlowChart>();
+        }
     }
+
     /// </summary>
 
     /// Add revision Code here
@@ -3064,19 +3839,12 @@ else
     {
         try
         {
-            if (groupingSubs != null && groupingSubs.Count > 0)
-            {
-                ModalTitle = "Are you sure you want to Revision the Item?";
-                btnColour = "btn-success";
-                buttontext = "Yes";
-                confirmation = "AddRevision";
+            ModalTitle = "Are you sure you want to Revision the Item?";
+            btnColour = "btn-success";
+            buttontext = "Yes";
+            confirmation = "AddRevision";
 
-                await _JS.InvokeVoidAsync("ShowConfirmationModal");
-            }
-            else
-            {
-                await _JS.ToastrError("Please allocate the process to the respected factor before attempting delete.");
-            }
+            await _JS.InvokeVoidAsync("ShowConfirmationModal");
         }
         catch (Exception ex)
         {
@@ -3087,94 +3855,110 @@ else
 
     private async Task AddRevision()
     {
-        if (ItemId == 0)
+        try
         {
-            await _JS.ToastrError("Please save the item before adding a revision.");
-            return;
-        }
-
-        var existingItem = await _unitOfWork.ItemRepositories.FirstOrDefaultAsync(x => x.ItemId == ItemId);
-        if (existingItem == null)
-        {
-            await _JS.ToastrError("Item not found.");
-            return;
-        }
-
-        existingItem.Hide = true;
-
-        string prefix = "R";  // default prefix if Rev is null
-        int nextNumber = 1;
-
-        if (!string.IsNullOrWhiteSpace(existingItem.Rev))
-        {
-            var match = Regex.Match(existingItem.Rev, @"^([A-Za-z]+)(\d+)$");
-            if (match.Success)
+            if (ItemId == 0)
             {
-                prefix = match.Groups[1].Value; // e.g., "P", "M"
-                int.TryParse(match.Groups[2].Value, out int currentNumber);
-                nextNumber = currentNumber + 1;
+                await _JS.ToastrError("Please save the item before adding a revision.");
+                return;
             }
-            else
+
+            var existingItem = await _unitOfWork.ItemRepositories.FirstOrDefaultAsync(x => x.ItemId == ItemId);
+            if (existingItem == null)
             {
-                prefix = existingItem.Rev;
-                nextNumber = 1;
+                await _JS.ToastrError("Item not found.");
+                return;
             }
+
+            existingItem.Hide = true;
+
+            string prefix = "R";
+            int nextNumber = 1;
+
+            if (!string.IsNullOrWhiteSpace(existingItem.Rev))
+            {
+                var match = Regex.Match(existingItem.Rev, @"^([A-Za-z]+)(\d+)$");
+                if (match.Success)
+                {
+                    prefix = match.Groups[1].Value;
+                    int.TryParse(match.Groups[2].Value, out int currentNumber);
+                    nextNumber = currentNumber + 1;
+                }
+                else
+                {
+                    prefix = existingItem.Rev;
+                    nextNumber = 1;
+                }
+            }
+
+            string newRev = $"{prefix}{nextNumber}";
+
+            var newItem = new Item
+            {
+                ItemCode = $"{existingItem.ItemCode} {newRev}",
+                ItemName = existingItem.ItemName,
+                CategoryCode = existingItem.CategoryCode,
+                BtOtorMfg = existingItem.BtOtorMfg,
+                Specification = existingItem.Specification,
+                DrawingNo = existingItem.DrawingNo,
+                ImagePath = existingItem.ImagePath,
+                Remarks = existingItem.Remarks,
+                Hide = false,
+                MeasureUnit = existingItem.MeasureUnit,
+                PurchaseUnit = existingItem.PurchaseUnit,
+                UnitConvert = existingItem.UnitConvert,
+                RackNo = existingItem.RackNo,
+                ROL = existingItem.ROL,
+                MOL = existingItem.MOL,
+                leadTime = existingItem.leadTime,
+                PartWeight = existingItem.PartWeight,
+                BinLocation = existingItem.BinLocation,
+                ConsiderAsRm = existingItem.ConsiderAsRm,
+                Make = existingItem.Make,
+                RmId = existingItem.RmId,
+                Shape = existingItem.Shape,
+                Density = existingItem.Density,
+                Length = existingItem.Length,
+                Width = existingItem.Width,
+                Height = existingItem.Height,
+                Thickness = existingItem.Thickness,
+                WallThickness = existingItem.WallThickness,
+                OuterDia = existingItem.OuterDia,
+                InnerDia = existingItem.InnerDia,
+                Weight = existingItem.Weight,
+                Rate = existingItem.Rate,
+                AltRate = existingItem.AltRate,
+                HSNCode = existingItem.HSNCode,
+                SACCode = existingItem.SACCode,
+                IsServcS = existingItem.IsServcS,
+                IsServcL = existingItem.IsServcL,
+                CGST = existingItem.CGST,
+                SGST = existingItem.SGST,
+                IGST = existingItem.IGST,
+                RevItemId = existingItem.ItemId,
+                Rev = newRev
+            };
+
+            Items = newItem;
+            ItemId = 0;
+            StateHasChanged();
+            await _logger.LogUserAction(
+                    UserName: await _userService.GetUsernameAsync(),
+                    Machine: _userService.MachineName,
+                    IP_Address: _userService.IpAddress,
+                    screen: "Item",
+                    action: $"Item Changes to Revision ",
+                    additionalInfo: $" Revision {newItem.ItemCode} generated.");
+
+            await _JS.ToastrInfo($"Revision {newRev} generated. Please review and save manually.");
         }
-
-        string newRev = $"{prefix}{nextNumber}";
-
-        var newItem = new Item
+        catch (Exception ex)
         {
-            ItemCode = $"{existingItem.ItemCode} {newRev}",
-            ItemName = existingItem.ItemName,
-            CategoryCode = existingItem.CategoryCode,
-            BtOtorMfg = existingItem.BtOtorMfg,
-            Specification = existingItem.Specification,
-            DrawingNo = existingItem.DrawingNo,
-            ImagePath = existingItem.ImagePath,
-            Remarks = existingItem.Remarks,
-            Hide = false,
-            MeasureUnit = existingItem.MeasureUnit,
-            PurchaseUnit = existingItem.PurchaseUnit,
-            UnitConvert = existingItem.UnitConvert,
-            RackNo = existingItem.RackNo,
-            ROL = existingItem.ROL,
-            MOL = existingItem.MOL,
-            leadTime = existingItem.leadTime,
-            PartWeight = existingItem.PartWeight,
-            BinLocation = existingItem.BinLocation,
-            ConsiderAsRm = existingItem.ConsiderAsRm,
-            Make = existingItem.Make,
-            RmId = existingItem.RmId,
-            Shape = existingItem.Shape,
-            Density = existingItem.Density,
-            Length = existingItem.Length,
-            Width = existingItem.Width,
-            Height = existingItem.Height,
-            Thickness = existingItem.Thickness,
-            WallThickness = existingItem.WallThickness,
-            OuterDia = existingItem.OuterDia,
-            InnerDia = existingItem.InnerDia,
-            Weight = existingItem.Weight,
-            Rate = existingItem.Rate,
-            AltRate = existingItem.AltRate,
-            HSNCode = existingItem.HSNCode,
-            SACCode = existingItem.SACCode,
-            IsServcS = existingItem.IsServcS,
-            IsServcL = existingItem.IsServcL,
-            CGST = existingItem.CGST,
-            SGST = existingItem.SGST,
-            IGST = existingItem.IGST,
-            RevItemId = existingItem.ItemId,
-            Rev = newRev
-        };
-
-        Items = newItem;
-        ItemId = 0;
-        StateHasChanged(); 
-
-        await _JS.ToastrInfo($"Revision {newRev} generated. Please review and save manually.");
+            await _logger.LogDeveloperError(ex, "Error while generating revision for the item.");
+            await _JS.ToastrError("An error occurred while generating the item revision. Please try again.");
+        }
     }
+
 
     //-------------------------------------------------------------
 
@@ -3185,19 +3969,12 @@ else
     {
         try
         {
-            if (groupingSubs != null && groupingSubs.Count > 0)
-            {
-                ModalTitle = "Are you sure you want to Copy this Item?";
-                btnColour = "btn-success";
-                buttontext = "Yes";
-                confirmation = "CopyItem";
+            ModalTitle = "Are you sure you want to Copy this Item?";
+            btnColour = "btn-success";
+            buttontext = "Yes";
+            confirmation = "CopyItem";
 
-                await _JS.InvokeVoidAsync("ShowConfirmationModal");
-            }
-            else
-            {
-                await _JS.ToastrError("Please allocate the process to the respected factor before attempting delete.");
-            }
+            await _JS.InvokeVoidAsync("ShowConfirmationModal");
         }
         catch (Exception ex)
         {
@@ -3206,95 +3983,110 @@ else
         }
     }
 
-     private async Task CopyItem()
+    private async Task CopyItem()
     {
-        if (ItemId == 0)
+        try
         {
-            await _JS.ToastrError("Please save the item before copy.");
-            return;
-        }
-
-        var existingItem = await _unitOfWork.ItemRepositories.FirstOrDefaultAsync(x => x.ItemId == ItemId);
-        if (existingItem == null)
-        {
-            await _JS.ToastrError("Item not found.");
-            return;
-        }
-
-        string prefix = "copy";
-        int nextNumber = 1;
-        string baseCode = existingItem.ItemCode;
-
-        if (!string.IsNullOrWhiteSpace(baseCode))
-        {
-            // Remove any existing " copy" or " copy[n]" suffix
-            baseCode = Regex.Replace(baseCode, @"\s*copy(?:\[(\d+)\])?$", "", RegexOptions.IgnoreCase);
-
-            var match = Regex.Match(existingItem.ItemCode, @"copy\[(\d+)\]$", RegexOptions.IgnoreCase);
-            if (match.Success && int.TryParse(match.Groups[1].Value, out int currentNumber))
+            if (ItemId == 0)
             {
-                nextNumber = currentNumber + 1;
+                await _JS.ToastrError("Please save the item before copy.");
+                return;
             }
-            else if (existingItem.ItemCode.EndsWith("copy", StringComparison.OrdinalIgnoreCase))
+
+            var existingItem = await _unitOfWork.ItemRepositories.FirstOrDefaultAsync(x => x.ItemId == ItemId);
+            if (existingItem == null)
             {
-                nextNumber = 2;
+                await _JS.ToastrError("Item not found.");
+                return;
             }
+
+            string prefix = "copy";
+            int nextNumber = 1;
+            string baseCode = existingItem.ItemCode;
+
+            if (!string.IsNullOrWhiteSpace(baseCode))
+            {
+                baseCode = Regex.Replace(baseCode, @"\s*copy(?:\[(\d+)\])?$", "", RegexOptions.IgnoreCase);
+
+                var match = Regex.Match(existingItem.ItemCode, @"copy\[(\d+)\]$", RegexOptions.IgnoreCase);
+                if (match.Success && int.TryParse(match.Groups[1].Value, out int currentNumber))
+                {
+                    nextNumber = currentNumber + 1;
+                }
+                else if (existingItem.ItemCode.EndsWith("copy", StringComparison.OrdinalIgnoreCase))
+                {
+                    nextNumber = 2;
+                }
+            }
+
+            string newItemCode = $"{baseCode} {prefix}[{nextNumber}]";
+
+            var newItem = new Item
+            {
+                ItemCode = newItemCode,
+                ItemName = existingItem.ItemName,
+                CategoryCode = existingItem.CategoryCode,
+                BtOtorMfg = existingItem.BtOtorMfg,
+                Specification = existingItem.Specification,
+                DrawingNo = existingItem.DrawingNo,
+                ImagePath = existingItem.ImagePath,
+                Remarks = existingItem.Remarks,
+                Hide = false,
+                MeasureUnit = existingItem.MeasureUnit,
+                PurchaseUnit = existingItem.PurchaseUnit,
+                UnitConvert = existingItem.UnitConvert,
+                RackNo = existingItem.RackNo,
+                ROL = existingItem.ROL,
+                MOL = existingItem.MOL,
+                leadTime = existingItem.leadTime,
+                PartWeight = existingItem.PartWeight,
+                BinLocation = existingItem.BinLocation,
+                ConsiderAsRm = existingItem.ConsiderAsRm,
+                Make = existingItem.Make,
+                RmId = existingItem.RmId,
+                Shape = existingItem.Shape,
+                Density = existingItem.Density,
+                Length = existingItem.Length,
+                Width = existingItem.Width,
+                Height = existingItem.Height,
+                Thickness = existingItem.Thickness,
+                WallThickness = existingItem.WallThickness,
+                OuterDia = existingItem.OuterDia,
+                InnerDia = existingItem.InnerDia,
+                Weight = existingItem.Weight,
+                Rate = existingItem.Rate,
+                AltRate = existingItem.AltRate,
+                HSNCode = existingItem.HSNCode,
+                SACCode = existingItem.SACCode,
+                IsServcS = existingItem.IsServcS,
+                IsServcL = existingItem.IsServcL,
+                CGST = existingItem.CGST,
+                SGST = existingItem.SGST,
+                IGST = existingItem.IGST
+            };
+
+            Items = newItem;
+            ItemId = 0;
+
+            StateHasChanged();
+
+            await _JS.ToastrInfo("Item Copied Successfully. Please review and save manually.");
+            await _logger.LogUserAction(
+                    UserName: await _userService.GetUsernameAsync(),
+                    Machine: _userService.MachineName,
+                    IP_Address: _userService.IpAddress,
+                    screen: "Item",
+                    action: $"Item Copied Successfully ",
+                    additionalInfo: $" Copied New Item {newItem.ItemCode}.");
+
         }
-
-        string newItemCode = $"{baseCode} {prefix}[{nextNumber}]";
-
-
-
-        var newItem = new Item
+        catch (Exception ex)
         {
-            ItemCode = newItemCode,
-            ItemName = existingItem.ItemName,
-            CategoryCode = existingItem.CategoryCode,
-            BtOtorMfg = existingItem.BtOtorMfg,
-            Specification = existingItem.Specification,
-            DrawingNo = existingItem.DrawingNo,
-            ImagePath = existingItem.ImagePath,
-            Remarks = existingItem.Remarks,
-            Hide = false,
-            MeasureUnit = existingItem.MeasureUnit,
-            PurchaseUnit = existingItem.PurchaseUnit,
-            UnitConvert = existingItem.UnitConvert,
-            RackNo = existingItem.RackNo,
-            ROL = existingItem.ROL,
-            MOL = existingItem.MOL,
-            leadTime = existingItem.leadTime,
-            PartWeight = existingItem.PartWeight,
-            BinLocation = existingItem.BinLocation,
-            ConsiderAsRm = existingItem.ConsiderAsRm,
-            Make = existingItem.Make,
-            RmId = existingItem.RmId,
-            Shape = existingItem.Shape,
-            Density = existingItem.Density,
-            Length = existingItem.Length,
-            Width = existingItem.Width,
-            Height = existingItem.Height,
-            Thickness = existingItem.Thickness,
-            WallThickness = existingItem.WallThickness,
-            OuterDia = existingItem.OuterDia,
-            InnerDia = existingItem.InnerDia,
-            Weight = existingItem.Weight,
-            Rate = existingItem.Rate,
-            AltRate = existingItem.AltRate,
-            HSNCode = existingItem.HSNCode,
-            SACCode = existingItem.SACCode,
-            IsServcS = existingItem.IsServcS,
-            IsServcL = existingItem.IsServcL,
-            CGST = existingItem.CGST,
-            SGST = existingItem.SGST,
-            IGST = existingItem.IGST
-        };
-
-        Items = newItem;
-        ItemId = 0;
-        StateHasChanged(); 
-
-        await _JS.ToastrInfo($"Item Copied Succesfully, Please review and save manually.");
+            await _logger.LogDeveloperError(ex, "Error while copying item.");
+            await _JS.ToastrError("An error occurred while copying the item. Please try again.");
+        }
     }
+
 
     /// 
     /// </summary>
