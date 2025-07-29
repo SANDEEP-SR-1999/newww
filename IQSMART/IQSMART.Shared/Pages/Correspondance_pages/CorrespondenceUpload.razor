@@ -313,13 +313,13 @@ else
             if (Correspondence.Id == 0)
             {
                 Correspondence.UploadedBy = currentUser;
-                Correspondence.UploadedOn = DateTime.UtcNow;
+                Correspondence.UploadedOn = DateTime.Now;
                 await _unitOfWork.Correspondances.CreateAsync(Correspondence);
             }
             else
             {
                 Correspondence.Modifiedby = currentUser;
-                Correspondence.ModifiedDate = DateTime.UtcNow;
+                Correspondence.ModifiedDate = DateTime.Now;
                 await _unitOfWork.Correspondances.UpdateAsync(Correspondence);
             }
 

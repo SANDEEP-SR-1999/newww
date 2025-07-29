@@ -23,7 +23,7 @@ namespace IQSMART.Shared.Data.Master.Inventory
         public string Grade { get; set; } 
 
         
-        [StringLength(150, ErrorMessage = "Specification cannot exceed 150 characters")]
+        [StringLength(250, ErrorMessage = "Specification cannot exceed 250 characters")]
         public string? Specification { get; set; }
 
         [Required(ErrorMessage = "Density is required")]
@@ -34,7 +34,7 @@ namespace IQSMART.Shared.Data.Master.Inventory
 
         public string? CreatedBy { get; set; }
 
-        public DateTime? CreatedDate { get; set; }
+        public DateTime? CreatedDate { get; set; } = DateTime.Now;
 
         public string? ModifiedBy { get; set; }
 

@@ -37,6 +37,13 @@ else
 
                         <div class="row g-3">
 
+                            @if (rawMaterial != null && rawMaterial.RMId > 0 && !string.IsNullOrWhiteSpace(rawMaterial.Materials))
+                            {
+                                <CorrespondenceStatus ReferenceType="Raw-Material"
+                                                      ReferenceId="@rawMaterial.RMId"
+                                                      ReferenceTypeName="@rawMaterial.Materials" />
+                            }
+
                             <div class="col-12">
                                 <div class="form-floating">
                                     <InputText @bind-Value="rawMaterial.Materials" class="form-control" id="RawMaterial" placeholder="RawMaterial Name" CssClass="form-control" @oninput="OnRawMaterialChanged" />

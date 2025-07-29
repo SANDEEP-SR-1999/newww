@@ -20,7 +20,7 @@ namespace IQSMART.Shared.Data.Master.MasterScreeenManagement_Module
         public string FilePath { get; set; }
         public string? FileSize { get; set; }
         public string? FileType { get; set; }
-        public DateTime? UploadedOn { get; set; }
+        public DateTime? UploadedOn { get; set; }=DateTime.Now;
         public string? UploadedBy { get; set; }
         public string? ReferenceType { get; set; } 
         public string? ReferenceTypeName { get; set; }
