@@ -89,7 +89,8 @@ else
 
                             <div class="col-md-4">
                                 <div class="form-floating">
-                                    <InputText @bind-Value="Customer.PinCode" id="Pincode" class="form-control" placeholder="PIN Code" />
+                                    <InputText @bind-Value="Customer.PinCode" id="Pincode" class="form-control" placeholder="PIN Code" maxlength="6" 
+                                    oninput="this.value = this.value.replace(/[^0-9]/g, '')" />
                                     <label for="PinCode">PINCode</label>
                                 </div>
                                 <ValidationMessage For="@(() => Customer.PinCode)" />
@@ -259,7 +260,8 @@ else
                             </div>
                             <div class="col-md-4">
                                 <div class="form-floating">
-                                    <InputText @bind-Value="Customer.ContactNo" id="ContactNo" class="form-control" placeholder="ContactNo" />
+                                    <InputText @bind-Value="Customer.ContactNo" id="ContactNo" class="form-control" placeholder="ContactNo" maxlength="15" 
+                                    oninput="this.value = this.value.replace(/[^0-9+]/g, '')" />
                                     <label for="ContactNo">ContactNo</label>
                                 </div>
                                 <ValidationMessage For="@(() => Customer.ContactNo)" />
@@ -318,7 +320,8 @@ else
                                                                         <ValidationMessage For="@(() => contact.ContactPersonName)" />
                                                                     </td>
                                                                     <td>
-                                                                        <InputText class="form-control" @bind-Value="contact.PhoneNo" maxlength="10" />
+                                                                        <InputText class="form-control" @bind-Value="contact.PhoneNo" maxlength="10" 
+                                                                        oninput="this.value = this.value.replace(/[^0-9+]/g, '')" />
                                                                         <ValidationMessage For="@(() => contact.PhoneNo)" />
                                                                     </td>
                                                                     <td>
@@ -395,7 +398,8 @@ else
                                                                         <ValidationMessage For="@(() => CustInd.AltCustAddr2)" />
                                                                     </td>
                                                                     <td>
-                                                                        <InputText class="form-control form-control-sm" @bind-Value="CustInd.Pincode" maxlength="6" />
+                                                                        <InputText class="form-control form-control-sm" @bind-Value="CustInd.Pincode" maxlength="6" 
+                                                                         oninput="this.value = this.value.replace(/[^0-9]/g, '')" />
                                                                         <ValidationMessage For="@(() => CustInd.Pincode)" />
                                                                     </td>
                                                                     <td>
@@ -408,7 +412,7 @@ else
 
                                                                     <td>
                                                                         <InputText class="form-control form-control-sm"
-                                                                                   @bind-Value="CustInd.PANNo" maxlength="10" />
+                                                                                   @bind-Value="CustInd.PANNo" maxlength="10" readonly />
                                                                         <ValidationMessage For="@(() => CustInd.PANNo)" />
 
                                                                     </td>
@@ -422,7 +426,8 @@ else
                                                                         <ValidationMessage For="@(() => CustInd.ContactPerson)" />
                                                                     </td>
                                                                     <td>
-                                                                        <InputText class="form-control form-control-sm" @bind-Value="CustInd.ContactNo" />
+                                                                        <InputText class="form-control form-control-sm" @bind-Value="CustInd.ContactNo" maxlength="10"
+                                                                        oninput="this.value = this.value.replace(/[^0-9+]/g, '')" />
                                                                         <ValidationMessage For="@(() => CustInd.ContactNo)" />
                                                                     </td>
 

@@ -19,6 +19,8 @@ namespace IQSMART.Shared.Data.Master.General
         public Customer Customer { get; set; }
 
         [StringLength(50, ErrorMessage = "Contact person name cannot exceed 50 characters.")]
+        [RegularExpression(@"^[a-zA-Z0-9\s]+$", ErrorMessage = "Only letters, numbers, and spaces are allowed.")]
+
         public string? ContactPersonName { get; set; }
 
         [StringLength(10, ErrorMessage = "PhoneNo cannot exceed 10 characters.")]

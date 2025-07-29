@@ -51,8 +51,6 @@ namespace IQSMART.Shared.Repository.MasterRepository.Generals
                 LogIfChanged(nameof(existing.ContactPerson), existing.ContactPerson, obj.ContactPerson);
                 LogIfChanged(nameof(existing.ContactNo), existing.ContactNo, obj.ContactNo);
                 LogIfChanged(nameof(existing.Email), existing.Email, obj.Email);
-                LogIfChanged(nameof(existing.Designation), existing.Designation, obj.Designation);
-                LogIfChanged(nameof(existing.Category), existing.Category, obj.Category);
                 LogIfChanged(nameof(existing.VendorCode), existing.VendorCode, obj.VendorCode);
                 if (changes.Length == 0)
                     return existing;
@@ -62,8 +60,6 @@ namespace IQSMART.Shared.Repository.MasterRepository.Generals
                     tracked.ContactPerson = obj.ContactPerson;
                     tracked.ContactNo = obj.ContactNo;
                     tracked.Email = obj.Email;
-                    tracked.Designation = obj.Designation;
-                    tracked.Category = obj.Category;
                     tracked.VendorCode = obj.VendorCode;
 
                     await _db.SaveChangesAsync();

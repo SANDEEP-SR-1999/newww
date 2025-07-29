@@ -1,5 +1,6 @@
 ﻿using IQSMART.Shared.Data.Master.Accounts;
 using IQSMART.Shared.Data.Master.General;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -107,17 +108,18 @@ namespace IQSMART.Shared.Data.Master.Company_Module
         [MaxLength(20, ErrorMessage = "EOU Status cannot exceed 20 characters.")]
         public string? EOUStatus { get; set; }
 
-        public DateTime? EOUValidityTill { get; set; } = DateTime.Now;
+        public DateTime? EOUValidityTill { get; set; }
 
         [Required(ErrorMessage = "Select Financial Year Type.")]
         [MaxLength(20, ErrorMessage = "Financial Year Type cannot exceed 20 characters.")]
         public string FinancialYearType { get; set; } // e.g., Apr-Mar, Jan-Dec
 
         [Range(0, double.MaxValue, ErrorMessage = "Opening Balance must be 0 or a positive value.")]
+        [Precision(18, 2)]
         public decimal OpeningBalance { get; set; }
 
         [Required(ErrorMessage = "Opening Balance Date is required.")]
-        public DateTime? OpeningBalanceDate { get; set; } = DateTime.Now;
+        public DateTime? OpeningBalanceDate { get; set; }
 
         public string? LogoUrl { get; set; }
         public string? LogoPath { get; set; }
@@ -209,7 +211,7 @@ namespace IQSMART.Shared.Data.Master.Company_Module
         [MaxLength(100, ErrorMessage = "CreatedBy cannot exceed 100 characters.")]
         public string? CreatedBy { get; set; }
 
-        public DateTime? CreatedDate { get; set; } = DateTime.Now;
+        public DateTime? CreatedDate { get; set; }
 
         [MaxLength(100, ErrorMessage = "ModifiedBy cannot exceed 100 characters.")]
         public string? ModifiedBy { get; set; }

@@ -46,7 +46,7 @@ else
 
                         <div class="row">
                             <!-- Left Frame -->
-                            <div class="col-md-6">
+                            <div class="col-md-6 mb-3">
                                 <div class="card border-info shadow-sm p-3 mb-4 h-100">
                                     <div class="card-header bg-info text-white fw-bold text-center">
                                         Currency Input
@@ -89,7 +89,7 @@ else
                                         <div class="row mt-3">
                                             @if (CanCreate || CanEdit)
                                             {
-                                                <div class="col-6 col-md-3">
+                                                <div class="col mb-3 mt-3">
                                                     <button type="submit"
                                                             class="btn btn-primary w-100"
                                                             @onclick="OnSubmit">
@@ -101,7 +101,7 @@ else
 
                                             @if (!History.Any() == false && CanDelete)
                                             {
-                                                <div class="col-6 col-md-3">
+                                                <div class="col mb-3 mt-3">
                                                     <button class="btn btn-outline-danger w-100"
                                                             @onclick="() => HandleDelete(CurrencyToday.Id)"
                                                             disabled="@(IsValidCurrency ? null : true)">
@@ -117,7 +117,7 @@ else
                             </div>
 
                             <!-- Right Frame -->
-                            <div class="col-md-6">
+                            <div class="col-md-6 mb-3">
                                 <div class="card border-success shadow-sm p-3 mb-4 h-100">
                                     <div class="card-header  bg-success text-white fw-bold text-center">
                                         Display Currency Today Values
@@ -189,7 +189,7 @@ else
     private string RateButtonLabel = "Save";
     private string OneCurrencyText = "";
     private decimal PreviousRate = 0;
-    private DateTime? PreviousRateDateTime = null;
+    private DateTime? PreviousRateDateTime = DateTime.Now;
     private IEnumerable<CurrencyToday> History { get; set; } = new List<CurrencyToday>();
     private List<CurrencyToday> FilteredHistory { get; set; } = new();
 
@@ -228,7 +228,7 @@ else
     }
 
 
-   
+
 
     private async Task LoadCurrency()
     {
@@ -431,7 +431,16 @@ else
                 PreviousRate = previous.CurrValueInRs;
                 PreviousRateDateTime = previous.CurrValueDate;
                 CurrencyToday.Id = previous.Id;
-                Isexist = true;
+                if (PreviousRateDateTime.Value.Date == DateTime.Now.Date)
+                {
+                    Isexist = true;
+                }
+                else
+                {
+                    Isexist = false;
+                    CurrencyToday.Id = 0;
+                }
+
             }
             else
             {

@@ -26,7 +26,7 @@ namespace IQSMART.Shared.Data.Master.General
         public string? PANNo { get; set; }
 
 
-        [StringLength(10,ErrorMessage ="Contact No should not be exceed 10 characters.")]
+        [StringLength(15,ErrorMessage ="Contact No should not be exceed 15 characters.")]
         public string? ContactNo { get; set; }
 
         [StringLength(250,ErrorMessage ="Scope of should not be exceed 250 characters.")]

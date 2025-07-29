@@ -27,7 +27,7 @@ namespace IQSMART.Shared.Data.Master.Accounts
         public bool IsSystemDefined { get; set; } = false;
 
         public string? CreatedBy { get; set; }
-        public DateTime? CreatedDate { get; set; } = DateTime.Now;
+        public DateTime? CreatedDate { get; set; }
 
         public string? ModifiedBy { get; set; }
         public DateTime? ModifiedDate { get; set; }

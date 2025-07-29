@@ -18,9 +18,9 @@ namespace IQSMART.Shared.Data.Master.General_Module
 
         [ForeignKey(nameof(VendorCode))]
         public Vendor? Vendor { get; set; }
-
+        [Required(ErrorMessage="Alt Vender Name required")]
         [StringLength(100,ErrorMessage ="Alternate vendor name should not be exceed 100 characters.")]
-        public string? AltVendorName { get; set; }
+        public string AltVendorName { get; set; }
         [StringLength(250, ErrorMessage = "Alternate vendor address1 should not be exceed 250 characters.")]
         public string? AltVendorAddr1 { get; set; }
         [StringLength(250, ErrorMessage = "Alternate vendor address2 should not be exceed 250 characters.")]

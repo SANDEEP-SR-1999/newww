@@ -35,7 +35,7 @@ namespace IQSMART.Shared.Data.Master.General
         public string? VendorCode { get; set; }
 
         [Phone(ErrorMessage = "Please enter a valid contact number.")]
-        [StringLength(26, ErrorMessage = "Contact number cannot exceed 26 characters.")]
+        [StringLength(15, ErrorMessage = "Contact number cannot exceed 15 characters.")]
         public string? ContactNo { get; set; }
 
         [Required(ErrorMessage = "State selection is required.")]
