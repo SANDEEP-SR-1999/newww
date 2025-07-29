@@ -44,7 +44,7 @@ else
 
                     <div class="col-6 col-md-2">
                         <select class="form-select form-select-sm" @onchange="OnPageSizeChanged">
-                            <option value="5" selected>5</option>
+                            <option value="5" selected>10</option>
                             <option value="10">10</option>
                             <option value="20">20</option>
                             <option value="50">50</option>
@@ -79,18 +79,24 @@ else
                                 <div class="d-flex gap-2">
                                     @if (CanEdit)
                                     {
-                                        <a href="@($"factor/update/{f.Id}")" class="btn btn-sm btn-outline-primary">
+                                        <a href="@($"factor/update/{f.Id}")" 
+                                           class="btn btn-sm btn-outline-primary" 
+                                           title="Edit Factor">
                                             <i class="bi bi-pencil-square"></i>
                                         </a>
                                     }
                                     @if (CanDelete)
                                     {
-                                        <button class="btn btn-sm btn-outline-danger" @onclick="() => HandleDelete(f.Id)">
+                                        <button class="btn btn-sm btn-outline-danger" 
+                                                @onclick="() => HandleDelete(f.Id)" 
+                                                title="Delete Factor Permanently">
                                             <i class="bi bi-trash3"></i>
                                         </button>
                                     }
                                 </div>
                             </TemplateColumn>
+
+
                         </QuickGrid>
                     </div>
 
@@ -118,7 +124,7 @@ else
     private int DeleteFactorID = 0;
     private IEnumerable<Factor> factors = new List<Factor>();
     private string? factorNameFilter;
-    private PaginationState paginationState = new() { ItemsPerPage = 5 };
+    private PaginationState paginationState = new() { ItemsPerPage = 10 };
 
     private Timer? debounceTimer;
 
@@ -127,48 +133,50 @@ else
         try
         {
              await LoadRightsAsync();
-
              if (!CanView)
              {
                  _navigation.NavigateTo("/access-denied");
                  return;
              }
-
              await loadFactors();
              isProcessing = false;
-
         }
         catch (Exception ex)
         {
-     
              await LoggingService.LogDeveloperError(ex, "An error occurred while handling the OnInitializedAsync() method for FactorList");
         }
     }
 
     private async Task loadFactors()
     {
-       try
+        try
         {
-             var allFactors = await _unitOfWork.Factors.GetAllAsync();
+            var allFactors = await _unitOfWork.Factors.GetAllAsync();
 
-             if (string.IsNullOrWhiteSpace(factorNameFilter))
-             {
-                 factors = allFactors;
-             }
-             else
-             {
-                 string keyword = factorNameFilter.Trim().ToLower();
-                 factors = allFactors.Where(f =>
-                     (!string.IsNullOrEmpty(f.Factors) && f.Factors.ToLower().Contains(keyword)) 
-                 );
-             }
+            IEnumerable<Factor> filteredFactors;
+
+            if (string.IsNullOrWhiteSpace(factorNameFilter))
+            {
+                filteredFactors = allFactors;
+            }
+            else
+            {
+                string keyword = factorNameFilter.Trim().ToLower();
+                filteredFactors = allFactors.Where(f =>
+                    !string.IsNullOrEmpty(f.Factors) && f.Factors.ToLower().Contains(keyword)
+                );
+            }
+
+            factors = filteredFactors
+                .OrderByDescending(f => f.CreatedDate)
+                .ToList();
         }
         catch (Exception ex)
         {
-     
             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the loadFactors() method for FactorList");
         }
     }
+
 
     private async Task OnSearchChanged(ChangeEventArgs e)
     {
