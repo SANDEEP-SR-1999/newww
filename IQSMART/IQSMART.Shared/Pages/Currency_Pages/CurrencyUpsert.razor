@@ -38,6 +38,14 @@ else
                         <DataAnnotationsValidator />
 
                         <div class="row g-3">
+
+                            @if (Currency != null && Currency.CurrId > 0 && !string.IsNullOrWhiteSpace(Currency.CurrName))
+                            {
+                                <CorrespondenceStatus ReferenceType="Currencies"
+                                                      ReferenceId="@Currency.CurrId"
+                                                      ReferenceTypeName="@Currency.CurrName" />
+                            }
+
                             <div class="col-12">
                                 <div class="form-floating">
                                     <TrimmedInputText @bind-Value="Currency.CurrName" class="form-control" id="CurrencyName" placeholder="Currency Name" CssClass="form-control" />
