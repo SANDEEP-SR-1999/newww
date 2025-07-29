@@ -36,6 +36,14 @@ else
                         <ValidationSummary />
                         <!-- Checkboxes -->
                         <div class="row g-3 mb-3">
+
+                            @if (Vendor != null && Vendor.VendorCode > 0 && !string.IsNullOrWhiteSpace(Vendor.VendorName))
+                            {
+                                <CorrespondenceStatus ReferenceType="Vendors"
+                                                      ReferenceId="@Vendor.VendorCode"
+                                                      ReferenceTypeName="@Vendor.VendorName" />
+                            }
+
                             <div class="col-12 ps-3">
                                 <div class="col-12 d-flex flex-wrap gap-3 ps-2">
                                     <div class="form-check me-3">
@@ -83,9 +91,9 @@ else
                                 </div>
                                 <ValidationMessage For="@(() => Vendor.VendorAddress)" />
                             </div>
-                        </div>
-                        <!-- Pin, GST, PAN -->
-                        <div class="row g-3 mt-2">
+
+                            <!-- Pin, GST, PAN -->
+
                             <div class="col-md-4">
                                 <div class="form-floating">
                                     <InputText @bind-Value="Vendor.PinCode" id="Pincode" class="form-control" placeholder="PIN Code" maxlength="6"
@@ -120,8 +128,7 @@ else
 
 
 
-                        </div>
-                        <div class="row g-3 mt-2">
+
 
                             <div class="col-md-4">
                                 <div class="form-floating">
@@ -156,8 +163,7 @@ else
                                     <label for="stateSelect">StateCode</label>
                                 </div>
                             </div>
-                        </div>
-                        <div class="row g-3 mt-2">
+
                             <div class="col-md-4">
                                 <div class="form-floating">
                                     <InputNumber @bind-Value="Vendor.Distance" id="Distance" class="form-control" placeholder="Distance"  />
@@ -179,8 +185,7 @@ else
                                 </div>
                                 <ValidationMessage For="@(() => Vendor.Email)" />
                             </div>
-                        </div>
-                        <div class="row g-3 mt-2">
+
                             <div class="col-md-4">
                                 <div class="form-floating">
                                     <InputText @bind-Value="Vendor.CustomerCode" id="CustomerCode" class="form-control" placeholder="CustomerCode" maxlength="15" />
@@ -202,8 +207,7 @@ else
                                 </div>
                                 <ValidationMessage For="@(() => Vendor.CINNo)" />
                             </div>
-                        </div>
-                        <div class="row g-3 mt-2">
+
                             <div class="col-md-4">
                                 <div class="form-floating">
                                     <InputText @bind-value="Vendor.Country" id="Country" class="form-control" placeholder="Country" maxlength="100" />
@@ -225,9 +229,7 @@ else
                                 </div>
                                 <ValidationMessage For="@(() => Vendor.Scope)" />
                             </div>
-                        </div>
 
-                        <div class="row g-3 mt-2">
                             <div class="col-md-8">
                                 <div class="form-floating">
                                     <InputTextArea @bind-Value="Vendor.TermsAndCondition" id="TermsAndCondition" class="form-control" placeholder="Terms And Conditions" maxlength="500" />
@@ -250,6 +252,7 @@ else
                             </div>
 
                         </div>
+
                         <div class="row g-3 mt-1">
                             <ul class="nav nav-tabs">
                                 <li class="nav-item">
@@ -274,6 +277,7 @@ else
                                 </li>
                             </ul>
                         </div>
+
                         <div class="tab-content mt-3">
                             @if (activeTab == "contacts")
                             {
@@ -377,7 +381,9 @@ else
                                                                     <td><InputText class="form-control form-control-sm" @bind-Value="VendInd.AltVendorAddr2" IsFrozen="true" maxlength="250" />
                                                                         <ValidationMessage For="@(() => VendInd.AltVendorAddr2)" />
                                                                     </td>
-                                                                    <td><InputText class="form-control form-control-sm" @bind-Value="VendInd.PinCode" />
+                                                                    <td>
+                                                                        <InputText class="form-control form-control-sm" @bind-Value="VendInd.PinCode" 
+                                                                        oninput="this.value = this.value.replace(/[^0-9]/g, '')" maxlength="6" />
                                                                         <ValidationMessage For="@(() => VendInd.PinCode)" />
                                                                     </td>
                                                                     <td>
@@ -388,7 +394,7 @@ else
 
                                                                     <td>
                                                                         <InputText class="form-control form-control-sm"
-                                                                                   @bind-Value="VendInd.PANNo" /><ValidationMessage For="@(() => VendInd.PANNo)" />
+                                                                                   @bind-Value="VendInd.PANNo" /><ValidationMessage For="@(() => VendInd.PANNo)" readonly/>
                                                                     </td>
 
                                                                     <td><InputText class="form-control form-control-sm" @bind-Value="VendInd.Email" maxlength="100" />
@@ -397,7 +403,8 @@ else
                                                                     <td><InputText class="form-control form-control-sm" @bind-Value="VendInd.ContactPerson" maxlength="50" />
                                                                         <ValidationMessage For="@(() => VendInd.ContactPerson)" />
                                                                     </td>
-                                                                    <td><InputText class="form-control form-control-sm" @bind-Value="VendInd.ContactNo" maxlength="10" />
+                                                                    <td><InputText class="form-control form-control-sm" @bind-Value="VendInd.ContactNo" maxlength="15"
+                                                                                   oninput="this.value = this.value.replace(/[^0-9+]/g, '')" />
                                                                         <ValidationMessage For="@(() => VendInd.ContactNo)" />
                                                                     </td>
 

@@ -352,19 +352,19 @@ else
                                 <div class="d-flex gap-2">
                                     @if (CanEdit)
                                     {
-                                        <a href="@($"vendor/update/{c.VendorCode}")" class="btn btn-sm btn-outline-primary">
+                                        <a href="@($"vendor/update/{c.VendorCode}")" class="btn btn-sm btn-outline-primary" title="Edit Vendor">
                                             <i class="bi bi-pencil-square"></i>
                                         </a>
                                     }
                                     @if (CanDelete)
                                     {
-                                        <button class="btn btn-sm btn-outline-danger" @onclick="() => HandleDelete(c.VendorCode)">
+                                        <button class="btn btn-sm btn-outline-danger" @onclick="() => HandleDelete(c.VendorCode)" title="Delete Vendor">
                                             <i class="bi bi-trash3"></i>
                                         </button>
                                     }
                                 </div>
-
                             </TemplateColumn>
+
 
 
 
