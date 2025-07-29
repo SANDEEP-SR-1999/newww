@@ -12,27 +12,25 @@ namespace IQSMART.Shared.Data.Master.Accounts
         [Key]
         public int ExpenseCode { get; set; }
 
-        [Required(ErrorMessage = "Please Enter Expense Name")]
-        [StringLength(250)]
+        [Required(ErrorMessage = "Expense Name is required.")]
+        [StringLength(250, ErrorMessage = "Expense Name cannot exceed 250 characters.")]
         public string ExpenseName { get; set; } = string.Empty;
 
-        [StringLength(500)]
+        [StringLength(500, ErrorMessage = "Expense Description cannot exceed 500 characters.")]
         public string? ExpenseDesc { get; set; }
 
-        [Required(ErrorMessage = "Please specify if it's direct or not")]
-
+        [Required(ErrorMessage = "Please indicate whether the expense is direct or indirect.")]
         public bool IsDirect { get; set; }
 
         public string ExpenseType => IsDirect ? "Direct" : "Indirect";
 
-        [StringLength(100)]
         public string? CreatedBy { get; set; }
 
-        public DateTime? CreatedDate { get; set; }
+        public DateTime? CreatedDate { get; set; } = DateTime.Now;
 
-        [StringLength(100)]
         public string? ModifiedBy { get; set; }
 
         public DateTime? ModifiedDate { get; set; }
     }
+
 }

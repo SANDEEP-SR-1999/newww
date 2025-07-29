@@ -37,6 +37,14 @@ else
                         <ValidationSummary />
 
                         <div class="row g-3">
+
+                            @if (Expense != null && Expense.ExpenseCode > 0 && !string.IsNullOrWhiteSpace(Expense.ExpenseName))
+                            {
+                                <CorrespondenceStatus ReferenceType="Expenses"
+                                                      ReferenceId="@Expense.ExpenseCode"
+                                                      ReferenceTypeName="@Expense.ExpenseName" />
+                            }
+
                             <div class="col-12">
                                 <div class="form-floating">
                                     <TrimmedInputText @bind-Value="Expense.ExpenseName" class="form-control" id="ExpenseName" placeholder="Expense Name" CssClass="form-control" />
