@@ -988,8 +988,8 @@ namespace IQSMART.Shared.Migrations
                         .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("ContactNo")
-                        .HasMaxLength(26)
-                        .HasColumnType("nvarchar(26)");
+                        .HasMaxLength(15)
+                        .HasColumnType("nvarchar(15)");
 
                     b.Property<string>("CreatedBy")
                         .HasMaxLength(40)

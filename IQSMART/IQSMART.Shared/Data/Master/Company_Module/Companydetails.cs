@@ -119,7 +119,7 @@ namespace IQSMART.Shared.Data.Master.Company_Module
         public decimal OpeningBalance { get; set; }
 
         [Required(ErrorMessage = "Opening Balance Date is required.")]
-        public DateTime? OpeningBalanceDate { get; set; }
+        public DateTime? OpeningBalanceDate { get; set; } = DateTime.Now;
 
         public string? LogoUrl { get; set; }
         public string? LogoPath { get; set; }

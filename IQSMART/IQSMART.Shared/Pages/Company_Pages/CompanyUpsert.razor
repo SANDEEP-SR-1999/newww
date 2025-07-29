@@ -16,6 +16,7 @@
          ButtonText="@buttontext"
          Title=@ModalTitle>
 </BsModal>
+
 @if (isProcessing)
 {
     <div class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-white z-3">
@@ -36,14 +37,24 @@ else
                     <h4 class="mb-0 fw-bold">Company Information</h4>
                 </div>
 
-                <div class="card-body px-5 py-5">
+                <div class="card-body px5 py-4">
                     <EditForm Model="Company" OnValidSubmit="UpsertCompany">
                         <DataAnnotationsValidator />
                         <ValidationSummary class="text-danger mb-4 alert alert-danger" role="alert" />
 
+                        
+                        @if (Company != null && Company.CompanyId > 0 && !string.IsNullOrWhiteSpace(Company.CompanyName))
+                        {
+                            <CorrespondenceStatus ReferenceType="CompanyDetails"
+                                                  ReferenceId="@Company.CompanyId"
+                                                  ReferenceTypeName="@Company.CompanyName" />
+                        }
+
                         <!--Basic Information/Business Details-->
                         <h5 class="mb-4 text-primary border-bottom pb-2">Basic Information/Business Details</h5>
                         <div class="row g-4 mb-5">
+
+
                             <div class="col-md-6">
                                 <div class="form-floating">
                                     <TrimmedInputText @bind-Value="Company.CompanyName" id="CompanyName" placeholder="Company Name" class="form-control" CssClass="form-control" />
@@ -138,7 +149,8 @@ else
 
                             <div class="col-md-3">
                                 <div class="form-floating">
-                                    <TrimmedInputText @bind-Value="Company.ZipCode" class="form-control" id="ZipCode" placeholder="Zip Code" CssClass="form-control" />
+                                    <InputText @bind-Value="Company.ZipCode" class="form-control" id="ZipCode" placeholder="Zip Code"
+                                               oninput="this.value = this.value.replace(/[^0-9]/g, '')" />
                                     <label for="ZipCode">Zip / Pin Code</label>
                                     <ValidationMessage For="@(() => Company.ZipCode)" class="text-danger small" />
                                 </div>
@@ -186,14 +198,18 @@ else
 
                             <div class="col-md-4">
                                 <div class="form-floating">
-                                    <TrimmedInputText @bind-Value="Company.PhoneNumber" class="form-control" id="PhoneNumber" placeholder="Phone Number" CssClass="form-control" />
+                                    <InputText @bind-Value="Company.PhoneNumber" 
+                                    class="form-control" id="PhoneNumber" 
+                                    placeholder="Phone Number" 
+                                    oninput="this.value = this.value.replace(/[^0-9+]/g, '')" />
                                     <label for="PhoneNumber">Phone Number</label>
                                     <ValidationMessage For="@(() => Company.PhoneNumber)" class="text-danger small" />
                                 </div>
                             </div>
                             <div class="col-md-4">
                                 <div class="form-floating">
-                                    <TrimmedInputText @bind-Value="Company.MobileNumber" class="form-control" id="MobileNumber" placeholder="Mobile Number" CssClass="form-control" />
+                                    <InputText @bind-Value="Company.MobileNumber" class="form-control" id="MobileNumber"
+                                               placeholder="Mobile Number" oninput="this.value = this.value.replace(/[^0-9+]/g, '')" />
                                     <label for="MobileNumber">Mobile Number</label>
                                     <ValidationMessage For="@(() => Company.MobileNumber)" class="text-danger small" />
                                 </div>
