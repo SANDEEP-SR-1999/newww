@@ -5,6 +5,7 @@ using IQSMART.Shared.Repository.IRepository.IMasterRepository.ICompany;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IGeneralRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IGenerals;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IHumanResource_Master;
+using IQSMART.Shared.Repository.IRepository.IMasterRepository.IHumanResourceMaster;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItemRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItems;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IMasterSettings;
@@ -68,6 +69,7 @@ namespace IQSMART.Shared.Repository.IRepository
         IBanksRepository Banks { get; }
 
         //Human Resource
+        IStaffRepository Staffs { get; }
         IHolidayListRepository HolidayLists { get; }
 
 

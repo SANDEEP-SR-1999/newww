@@ -31,13 +31,13 @@ else
     }
     else
     {
-        <div class="container-fluid my-5">
+        <div class="container my-5">
             <div class="card border-0 shadow-lg rounded-4">
                 <div class="card-header bg-dark text-white text-center py-4 rounded-top">
                     <h4 class="mb-0 fw-bold">Company Information</h4>
                 </div>
 
-                <div class="card-body px5 py-4">
+                <div class="card-body px-5 py-4">
                     <EditForm Model="Company" OnValidSubmit="UpsertCompany">
                         <DataAnnotationsValidator />
                         <ValidationSummary class="text-danger mb-4 alert alert-danger" role="alert" />
@@ -51,8 +51,8 @@ else
                         }
 
                         <!--Basic Information/Business Details-->
-                        <h5 class="mb-4 text-primary border-bottom pb-2">Basic Information/Business Details</h5>
-                        <div class="row g-4 mb-5">
+                        <h6 class="mb-4 text-primary border-bottom pb-2">Basic Information/Business Details</h6>
+                        <div class="row g-4 mb-3">
 
 
                             <div class="col-md-6">
@@ -121,8 +121,8 @@ else
                         </div>
 
                         <!--Address Details-->
-                        <h5 class="mb-4 text-primary border-bottom pb-2">Address Details</h5>
-                        <div class="row g-4 mb-5">
+                        <h6 class="mb-4 text-primary border-bottom pb-2">Address Details</h6>
+                        <div class="row g-4 mb-3">
                             <div class="col-md-6">
                                 <div class="form-floating">
                                     <InputTextArea @bind-Value="Company.RegisteredAddress" class="form-control" id="RegisteredAddress" placeholder="Registered Address" />
@@ -193,8 +193,8 @@ else
                         </div>
 
                         <!--Contact Details-->
-                        <h5 class="mb-4 text-primary border-bottom pb-2">Contact Details</h5>
-                        <div class="row g-4 mb-5">
+                        <h6 class="mb-4 text-primary border-bottom pb-2">Contact Details</h6>
+                        <div class="row g-4 mb-3">
 
                             <div class="col-md-4">
                                 <div class="form-floating">
@@ -245,7 +245,7 @@ else
                         </div>
 
                         <!--Tax Details-->
-                        <h5 class="mb-4 text-primary border-bottom pb-2">Tax Details</h5>
+                        <h6 class="mb-4 text-primary border-bottom pb-2">Tax Details</h6>
                         <div class="row g-4 mb-5">
                             <div class="col-md-3">
                                 <div class="form-floating">
@@ -726,7 +726,7 @@ else
 
                         <!--Audit Fields-->
                         <div class="tab-content mt-4">
-                            <h5 class="mb-4 text-primary border-bottom pb-2">Audit Information</h5>
+                            <h6 class="mb-4 text-primary border-bottom pb-2">Audit Information</h6>
                             <div class="row g-4 mb-4">
                                 <div class="col-md-3">
                                     <div class="form-floating">

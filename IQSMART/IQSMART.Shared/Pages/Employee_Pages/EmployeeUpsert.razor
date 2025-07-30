@@ -1,0 +1,1480 @@
+﻿@page "/employee-details/create"
+@page "/employee-details/update/{StaffID:int}"
+
+@using System.ComponentModel.DataAnnotations
+
+@using System.Text.Json
+@using System.Text.RegularExpressions
+@using static System.Net.WebRequestMethods
+@using Microsoft.AspNetCore.Components.Forms
+@inject HttpClient Http
+@using IQSMART.Shared.Shared
+@using Microsoft.EntityFrameworkCore
+@inherits BaseUserRightsComponent
+@inject CurrentUserService CurrentUserService
+@inject ILoggingService loggingService
+@inject IUnitOfWork _unitOfWork
+@inject NavigationManager _navigationManager
+@inject IJSRuntime _JS
+
+<BsModal OnModalConfirmation="@HandleModalConfirmation"
+         ButtonBootstrapStyle="btn-danger"
+         ButtonText="Yes!"
+         Title="Are you sure you want to delete this row?">
+</BsModal>
+
+
+@if (isProcessing)
+{
+    <div class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-white z-3">
+        <img src="/_content/IQSMART.Shared/images/loading.gif" alt="loading.." style="max-width: 100px;" />
+    </div>
+}
+else
+{
+    if (!CanView)
+    {
+        <RedirectToLogin />
+        return;
+    }
+    else
+    {
+    <div class="container mt-4">
+        <div class="card shadow border-0 rounded-4 overflow-hidden">
+            <div class="card-header text-white text-center py-3 shadow-sm"
+               style="background: linear-gradient(135deg, #4e73df, #224abe); border-bottom: 4px solid #1e3c72;">
+                <h4 class="mb-0 d-flex align-items-center justify-content-center gap-3 flex-wrap">
+                    <i class="bi bi-person-lines-fill fs-3 text-warning"></i>
+                    <span class="fw-bold text-uppercase" style="letter-spacing: 1px;">Employee Details</span>
+                 </h4>
+            </div>
+            <div class="card-body">
+               <EditForm Model="Employee" OnValidSubmit="HandleSubmit">
+                    <DataAnnotationsValidator />
+                    <ValidationSummary />
+                 <div class="accordion" id="employeeAccordion">
+             
+                    <!-- 🧍 Basic Info -->
+                     <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button  class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#basicInfo">
+                                🧍 Basic Information
+                            </button>
+                        </h2>
+                        <div id="basicInfo" class="accordion-collapse collapse show">
+                            <div class="accordion-body">
+                                <div class="row g-4 align-items-start">
+                                   <!-- 📝 Left Column -->
+                                    <div class="col-md-9">
+                                        <div class="row g-3">
+
+                                                <div class="col-md-2">
+                                                    <div class="form-floating">
+                                                        <InputText id="EmployeeId" @bind-Value="Employee.BioMetricId" class="form-control" placeholder="Employee ID" CssClass="form-control" />
+                                                        <label for="EmployeeId">Emplyee ID</label>
+                                                         <ValidationMessage For="@(() => Employee.BioMetricId)" />
+                                                     </div>
+                                                </div>
+
+                                                <div class="col-md-6">
+                                                    <div class="form-floating">
+                                                        <TrimmedInputText id="EmployeeName" @bind-Value="Employee.StaffName" 
+                                                                            class="form-control" 
+                                                                            placeholder="Full Name" 
+                                                                            CssClass="form-control" />
+                                                        <label for="EmployeeName">Employee Full Name</label>
+                                                         <ValidationMessage For="@(() =>Employee.StaffName)" />
+                                                    </div>
+                                                </div>
+
+                                                 <div class="col-md-4">
+                                                    <div class="form-floating">
+                                                        <InputDate id="DateOfBirth" @bind-Value="Employee.DOB" class="form-control" CssClass="form-control"/>
+                                                        <label for="DateOfBirth">Date of Birth</label>
+                                                         <ValidationMessage For="@(() =>Employee.DOB)" />
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-md-4">
+                                                    <div class="form-floating">
+                                                        <InputSelect id="Gender" @bind-Value="Employee.Gender" class="form-select" CssClass="form-control">
+                                                             <option value="">-- Select Gender --</option>
+                                                            @foreach (var sex in GenderList)
+                                                            {
+                                                                <option value="@sex">@sex</option>
+                                                            }
+                                                        </InputSelect>
+                                                        <label for="Gender">Gender</label>
+                                                        <ValidationMessage For="@(() =>Employee.Gender)" />
+                                                    </div>
+                                                </div>
+
+                                           <!-- Department -->
+                                            <div class="col-md-4">
+                                                <div class="form-floating">
+                                                    @if (!showNewDepartmentInput)
+                                                    {
+                                                        <select id="Department" class="form-select"
+                                                                value="@Employee.Department"
+                                                                @onchange="OnDepartmentChanged">
+                                                            <option value="">-- Select Department --</option>
+                                                            @foreach (var dept in DepartmentList)
+                                                            {
+                                                                <option value="@dept">@dept</option>
+                                                            }
+                                                            <option value="+ Add">+ Add</option>
+                                                        </select>
+                                                        <label for="Department">Department</label>
+                                                        <ValidationMessage For="@(() =>Employee.Department)"/>
+                                                    }
+                                                    else
+                                                    {
+                                                        <div class="input-group">
+                                                                <input class="form-control" @bind="newDepartment" placeholder="Enter new department" />
+                                                                <button type="button" class="btn btn-success" @onclick="AddDepartmentAsync">✔</button>
+                                                                <button type="button" class="btn btn-danger" @onclick="CancelAddDepartment">✖</button>
+                                                         </div>
+                                                        
+                                                    }
+                                                </div>
+                                            </div>
+
+                                            <!-- Designation -->
+                                            <div class="col-md-4">
+                                                <div class="form-floating">
+                                                    @if (!showNewDesignationInput)
+                                                    {
+                                                        <select id="Designation" class="form-select"
+                                                                value="@Employee.Designation"
+                                                                @onchange="OnDesignationChanged">
+                                                            <option value="">-- Select Designation --</option>
+                                                            @foreach (var item in DesignationList)
+                                                            {
+                                                                <option value="@item">@item</option>
+                                                            }
+                                                            <option value="+ Add">+ Add</option>
+                                                        </select>
+                                                        <label for="Designation">Designation</label>
+                                                         <ValidationMessage For="@(() =>Employee.Designation)"/>
+                                                    }
+                                                    else
+                                                    {
+                                                       
+                                                            <div class="input-group">
+                                                                <input class="form-control" @bind="newDesignation" placeholder="Enter new designation" />
+                                                                <button type="button" class="btn btn-success" @onclick="AddDesignationAsync">✔</button>
+                                                                <button type="button" class="btn btn-danger" @onclick="CancelAddDesignation">✖</button>
+                                                            </div>
+                                                       
+                                                    }
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-4">
+                                                <div class="form-floating">
+                                                    <InputDate id="DateOfJoining" @bind-Value="Employee.DOJ" class="form-control" CssClass="form-control"/>
+                                                    <label for="DateOfJoining">Date of Joining</label>
+                                                        <ValidationMessage For="@(() =>Employee.DOJ)"/>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-4">
+                                                <div class="form-floating">
+                                                    <TrimmedInputText id="Phone" @bind-Value="Employee.PhoneNo" class="form-control" placeholder="Phone" CssClass="form-control"   maxlength="13" inputmode="tel" onkeypress="return (event.charCode >= 48 && event.charCode <= 57) || (event.charCode == 43 && this.selectionStart == 0)"/>
+                                                    <label for="Phone">Phone</label>
+                                                    <ValidationMessage For="@(()=>Employee.PhoneNo)"/>
+
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-4">
+                                                <div class="form-floating">
+                                                    <TrimmedInputText id="Email" @bind-Value="Employee.Email" class="form-control" placeholder="Email" @onblur="ValidateGmail" CssClass="form-control" />
+                                                    <label for="Email">Email</label>
+                                                    <ValidationMessage For="@(() => Employee.Email)" />
+                                                    @if (!string.IsNullOrEmpty(EmailError))
+                                                    {
+                                                        <div class="text-danger mt-1">@EmailError</div>
+                                                    }
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-6">
+
+                                                <div class="form-floating">
+                                                    <InputTextArea id="PresentAddress"
+                                                                    class="form-control"
+                                                                    style="height: 100px"
+                                                                    placeholder="Present Address"
+                                                                    @bind-Value="Employee.PermanentAddress"
+                                                                    @oninput="OnPresentAddressChanged" />
+                                                    <label for="PresentAddress">Present Address</label>
+                                                        <ValidationMessage For="@(() =>Employee.PermanentAddress)"/>
+                                                </div>
+                                                 
+                                                <div class="ps-md-4"> 
+                                                    <div class="form-check mt-2 p-2 rounded bg-light border border-primary d-flex align-items-center">
+                                                        <InputCheckbox id="SameAsPresentAddress"
+                                                                        class="form-check-input me-2"
+                                                                        @bind-Value="SameAsPresentAddress" />
+                                                        <label for="SameAsPresentAddress"
+                                                                class="form-check-label fw-semibold text-primary mb-0">
+                                                            Same as Present Address
+                                                        </label>
+                                                    </div>
+                                                </div>
+
+                                            </div>
+
+                                            <div class="col-md-6">
+                                                <div class="form-floating">
+                                                    <InputTextArea id="PermanentAddress"
+                                                                    class="form-control"
+                                                                    style="height: 100px"
+                                                                    placeholder="Permanent Address"
+                                                                    @bind-Value="Employee.PermanentAddress"
+                                                                    disabled="@SameAsPresentAddress" />
+                                                    <label for="PermanentAddress">Permanent Address</label>
+                                                </div>
+                                            </div>
+
+                                           <div class="col-md-4">
+                                                <div class="form-floating">
+                                                    <select id="RelationType"
+                                                            class="form-select"
+                                                            @bind="Employee.RelationType">
+                                                        <option value="">-- Select Relation --</option>
+                                                        @foreach (var type in RelationTypes)
+                                                        {
+                                                            <option value="@type">@type</option>
+                                                        }
+                                                    </select>
+                                                    <label for="RelationType">Relation Type</label>
+                                                    <ValidationMessage For="@(() => Employee.RelationType)" />
+                                                </div>
+                                            </div>
+
+                                            @if (!string.IsNullOrWhiteSpace(Employee.RelationType))
+                                            {
+                                                <div class="col-md-4">
+                                                    <div class="form-floating">
+                                                        <TrimmedInputText id="RelationName" 
+                                                            @bind-Value="Employee.RelationName" 
+                                                            class="form-control" 
+                                                            placeholder="@($"{Employee.RelationType} Name")" 
+                                                            CssClass="form-control" />
+                                                        <label for="RelationName">@($"{Employee.RelationType} Name")</label>
+                                                        <ValidationMessage For="@(() => Employee.RelationName)" />
+                                                    </div>
+                                                </div>
+                                            }
+
+                                            <!-- City -->
+                                            <div class="col-md-4">
+                                                <div class="form-floating">
+                                                    <TrimmedInputText id="City" @bind-Value="Employee.City" class="form-control" placeholder="City" CssClass="form-control"/>
+                                                    <label for="City">City</label>
+                                                        <ValidationMessage For="@(() =>Employee.City)"/>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-4">
+                                                <div class="form-floating">
+                                                    <InputNumber id="Height" @bind-Value="Employee.Height" class="form-control" Placeholder="Height"/>
+                                                    <label for="Height">Height</label>
+                                                    <ValidationMessage For="@(()=>Employee.Height)"/>
+                                                    </div>
+                                            </div>
+
+                                            <div class="col-md-4">
+                                                <div class="form-floating">
+                                                    <InputSelect id="BloodGroup" @bind-Value="Employee.BloodGroup" class="form-select">
+                                                        <option value="">-- Select Blood Group --</option>
+                                                        @foreach (var bg in BloodGroups)
+                                                        {
+                                                            <option value="@bg">@bg</option>
+                                                        }
+                                                    </InputSelect>
+                                                    <label for="BloodGroup">Blood Group</label>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-4">
+                                                <div class="form-floating">
+                                                    <InputSelect id="Critieria" @bind-Value="Employee.Critieria" class="form-select">
+                                                        <option value="">-- Critieria --</option>
+                                                        @foreach (var c in CritieriaList)
+                                                        {
+                                                            <option value="@c">@c</option>
+                                                        }
+                                                    </InputSelect>
+                                                    <label for="Critieria">Critieria</label>
+
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-4">
+                                                <div class="form-floating">
+                                                    <InputSelect id="Reporting" @bind-Value="Employee.Reporting" class="form-select">
+                                                        <option value="">-- Reporting --</option>
+                                                        @foreach (var report in ReportingList)
+                                                        {
+                                                            <option value="@report">@report</option>
+                                                        }
+                                                    </InputSelect>
+                                                    <label for="Reporting">Reporting</label>
+                                                        <ValidationMessage For="@(() =>Employee.Reporting)"/>
+                                                </div>
+                                            </div>
+
+                                        <!-- Languages -->
+                                            <div class="col-md-4">
+                                                <div class="form-floating">
+                                                    <TrimmedInputText id="LanguagesToRead" 
+                                                        @bind-Value="Employee.LanguagesRead" 
+                                                        class="form-control" 
+                                                        placeholder="Languages to Read" 
+                                                        CssClass="form-control" />
+                                                    <label for="LanguagesToRead">Languages to Read</label>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-4">
+                                                <div class="form-floating">
+                                                    <TrimmedInputText id="LanguagesToWrite" 
+                                                        @bind-Value="Employee.LanguagesWrite" 
+                                                        class="form-control" 
+                                                        placeholder="Languages to Write" 
+                                                        CssClass="form-control"/>
+                                                    <label for="LanguagesToWrite">Languages to Write</label>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-4">
+                                                <div class="form-floating">
+                                                    <TrimmedInputText id="LanguagesToSpeak" 
+                                                        @bind-Value="Employee.LanguagesSpeak" 
+                                                        class="form-control" 
+                                                        placeholder="Languages to Speak" 
+                                                        CssClass="form-control"/>
+                                                    <label for="LanguagesToSpeak">Languages to Speak</label>
+                                                </div>
+                                            </div>
+
+                                            <!-- Experience -->
+                                            <div class="col-md-4">
+                                                <div class="form-floating">
+                                                    <InputNumber id="TotalExperience" 
+                                                        @bind-Value="Employee.TotalExp" 
+                                                        class="form-control"
+                                                        placeholder="Total Experience" 
+                                                        CssClass="form-control"/>
+                                                    <label for="TotalExperience">Total Experience </label>
+                                                    <ValidationMessage For="@(()=>Employee.TotalExp)" />
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-4">
+                                                <div class="form-floating">
+                                                    <InputNumber id="RelevantExperience" 
+                                                        @bind-Value="Employee.ReleventExp" 
+                                                        class="form-control" 
+                                                        placeholder="Relevant Experience" 
+                                                        CssClass="form-control"/>
+                                                    <label for="RelevantExperience">Relevant Experience</label>
+                                                    <ValidationMessage For="@(()=>Employee.ReleventExp)"/>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-4">
+                                                <div class="form-floating">
+                                                        <InputSelect id="Status" @bind-Value="Employee.Status" class="form-select">
+                                                        <option value="">-- Select Status --</option>
+                                                        @foreach (var status in StatusList)
+                                                        {
+                                                            <option value="@status">@status</option>
+                                                        }
+                                                    </InputSelect>
+                                                    <label for="Status">Status</label>
+                                                    <ValidationMessage For="@(() =>Employee.Status)" />
+
+                                                </div>
+                                            </div>
+                                          
+                                            <div class="col-md-4 form-floating">
+                                                <TrimmedInputText id="MinWorkingTime" class="form-control"
+                                                        @bind-value="Employee.WorkingHrs"
+                                                        placeholder="Min Working Time" 
+                                                        CssClass="form-control"/>
+                                                <label for="MinWorkingTime">Min Working Hours (HH:mm)</label>
+                                                <ValidationMessage For="@(()=>Employee.WorkingHrs)"/>
+                                            </div>
+
+                                            <div class="col-md-4 form-floating">
+                                                <TrimmedInputText id="GraceHours" class="form-control"
+                                                        @bind-value="Employee.GraceHrs"
+                                                        placeholder="Grace Hours" 
+                                                        CssClass="form-control"/>
+                                                <label for="GraceHours">Grace Hours (HH:mm)</label>
+                                                <ValidationMessage For="@(()=>Employee.GraceHrs)"/>
+                                            </div>
+
+                                            <div class="col-md-4 d-flex align-items-center mt-4">
+                                                <InputCheckbox @bind-Value="Employee.OtCount" class="form-check-input me-2" id="OtRequired" />
+                                                <label for="OtRequired" class="form-check-label">OT Hours Required</label>
+                                            </div> 
+
+                                            <div class="row g-3 mt-3">
+                                                <div class="col-md-12 form-floating">
+                                                    <InputTextArea id="OtherRemarks" class="form-control"
+                                                                        @bind-Value="Employee.OtherDetails"
+                                                                        placeholder="Other Details" CssClass="form-control" />
+                                                    <label for="OtherRemarks">Other Details</label>
+                                                </div>
+                                            </div>
+                                         </div>
+                                     </div>
+
+                                    <div class="col-md-3 d-flex flex-column align-items-center text-center">
+
+                                            @if (Employee.ImgUrl != null)
+                                            {
+                                                <img src="data:image/png;base64,@Convert.ToBase64String(Employee.ImgUrl)"
+                                                     class="rounded-circle shadow mb-3"
+                                                     style="width: 150px; height: 150px; object-fit: cover;" />
+
+                                                <button type="button"
+                                                        class="btn btn-danger btn-sm d-flex align-items-center gap-2 px-3 py-2 shadow-sm rounded-pill mb-3"
+                                                        @onclick="DeletePhoto"
+                                                        title="Delete Photo">
+                                                    <i class="bi bi-trash-fill"></i>
+                                                    <span>Delete</span>
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                <!-- Placeholder -->
+                                                <div class="rounded-circle border border-2 border-dashed d-flex justify-content-center align-items-center mb-3"
+                                                     style="width: 150px; height: 150px; border-color: #ccc; background-color: #f8f9fa;">
+                                                    <i class="bi bi-person fs-1 text-secondary"></i>
+                                                </div>
+
+                                                <!-- Upload prompt (only shown if no photo exists) -->
+                                                <label for="photoInput"
+                                                       class="w-100 text-center p-3 border border-dashed rounded shadow-sm"
+                                                       style="cursor: pointer; border-color: #cfd8dc; background-color: #f9f9f9;">
+                                                    <i class="bi bi-cloud-upload fs-4 text-primary"></i><br />
+                                                    <strong class="text-secondary">Upload your profile picture</strong><br />
+                                                    <small class="text-muted">Upload a 300x300 JPG image<br />max 400KB</small>
+                                                </label>
+
+                                                <InputFile id="photoInput"
+                                                           class="d-none"
+                                                           accept="image/jpeg,image/png"
+                                                           OnChange="HandlePhotoUpload" />
+
+                                                @if (!string.IsNullOrEmpty(PhotoError))
+                                                {
+                                                    <div class="alert alert-warning mt-2 p-2 w-100 text-center">@PhotoError</div>
+                                                }
+                                            }
+
+                                        </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 📜 Legal Identifiers -->
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                           <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#LegalInfo">
+                               📜 Legal Identifiers
+                           </button>
+                        </h2>
+                        <div id="LegalInfo" class="accordion-collapse collapse">
+                            <div class="accordion-body">
+                                <div class="row g-3">
+                                      <div class="col-md-4 form-floating">
+                                        <TrimmedInputText id="EmployeeAadhaar" 
+                                            @bind-Value="Employee.Aadhaar" 
+                                            class="form-control" 
+                                            placeholder="Aadhaar" 
+                                            CssClass="form-control" 
+                                            maxlength="12" 
+                                            inputmode="numeric"
+                                            onkeypress="return (event.charCode >=48 && event.charCode<=57)"/>
+                                            <label for="EmployeeAadhaar">Aadhaar Number</label>
+                                        <ValidationMessage For="@(()=>Employee.Aadhaar)"/>
+                                     </div>
+
+                                    <div class="col-md-4 form-floating">
+                                        <TrimmedInputText id="EmployeePan" @bind-Value="Employee.PAN"
+                                            class="form-control"
+                                            placeholder="PAN" 
+                                            CssClass="form-control"/>
+                                            <label for="EmployeePan">PAN Number</label>
+                                        <ValidationMessage For="@(()=>Employee.PAN)"/>
+                                    </div>
+
+                                    <div class="col-md-4 form-floating">
+                                        <TrimmedInputText id="EmployeeUAN" 
+                                            @bind-Value="Employee.UANNo" 
+                                            class="form-control" 
+                                            placeholder="UAN" 
+                                            CssClass="form-control" />
+                                        <label for="EmployeeUAN">UAN Number</label>
+                                        <ValidationMessage For="@(()=>Employee.UANNo)"/>
+
+                                    </div>
+
+                                    <div class="col-md-4 form-floating">
+                                        <TrimmedInputText id="EmployeePF" 
+                                            @bind-Value="Employee.PFCodeNo" 
+                                            class="form-control" 
+                                            placeholder="PF Code" 
+                                            CssClass="form-control"/>
+                                        <label for="EmployeePF">PF Code</label>
+                                         <ValidationMessage For="@(()=>Employee.PFCodeNo)"/>
+                                    </div>
+
+                                    <div class="col-md-4 form-floating">
+                                        <TrimmedInputText id="EmployeeESI" 
+                                            @bind-Value="Employee.ESICodeNo" 
+                                            class="form-control" 
+                                            placeholder="ESI Code" 
+                                            CssClass="form-control"/>
+                                        <label for="EmployeeESI">ESI Code</label>
+                                        <ValidationMessage For="@(()=>Employee.ESICodeNo)"/>
+                                    </div>
+
+                                    <div class="col-md-4 form-floating">
+                                        <TrimmedInputText id="Password" @bind-Value="Employee.Password" class="form-control" 
+                                            placeholder="Password" CssClass="form-control"/>
+                                        <label for="Password"> Password</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                     </div>
+ 
+                    <!-- 🎓 Education -->
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                           <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#educationInfo">
+                            🎓 Education History
+                           </button>
+                        </h2>
+                        <div id="educationInfo" class="accordion-collapse collapse">
+                            <div class="accordion-body">
+                                <button type="button" class="btn btn-sm btn-outline-success mb-2" @onclick="AddEducation">
+                                    <i class="bi bi-plus-circle"></i> Add Education
+                                </button>
+                                @foreach (var edu in Employee.EducationHistory.ToList())
+                                {
+                                    <div class="row g-2 mb-2">
+                                         <div class="col-md-5">
+                                            <TrimmedInputText class="form-control" 
+                                                placeholder="School / College Name" 
+                                                @bind-Value="edu.Institution" 
+                                                CssClass="form-control"/>
+                                           <ValidationMessage For="@(()=>edu.Institution)"/>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <TrimmedInputText class="form-control" 
+                                                placeholder="Qualification" 
+                                                @bind-Value="edu.Degree" 
+                                                CssClass="form-control"/>
+                                             <ValidationMessage For="@(()=>edu.Degree)"/>
+                                        </div>
+                                       
+                                        <div class="col-md-1">
+                                            <TrimmedInputText class="form-control" 
+                                                placeholder="Year" 
+                                                @bind-Value="edu.FromYear" 
+                                                CssClass="form-control"/>
+                                          <ValidationMessage For="@(()=>edu.FromYear)"/>
+                                        </div>
+                                         <div class="col-md-1">
+                                            <TrimmedInputText class="form-control" 
+                                                placeholder="To Year" 
+                                                @bind-Value="edu.ToYear" 
+                                                CssClass="form-control"/>
+                                          <ValidationMessage For="@(()=>edu.ToYear)"/>
+                                         </div>
+                                       <div class="col-md-1">
+                                            <button type="button" class="btn btn-danger btn-sm w-100"
+                                                    @onclick="() => AskToRemoveAsync(edu, EducationType)">
+                                                🗑️ 
+                                            </button>
+                                        </div>
+
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 💳 Accounting Details -->
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#bankingInfo">
+                                💳 Accounting Details
+                            </button>
+                        </h2>
+                        <div id="bankingInfo" class="accordion-collapse collapse">
+                            <div class="accordion-body">
+                                <div class="row g-3">
+                                    <div class="col-md-6 form-floating">
+                                        <TrimmedInputText id="AccountNo" class="form-control" 
+                                            @bind-Value="Employee.AccNo" 
+                                            placeholder="Account Number" 
+                                            CssClass="form-control" 
+                                            maxlength="20" 
+                                            inputmode="numeric" 
+                                            onkeypress="return (event.charCode >= 48 && event.charCode <=57)"/>
+                                        <label for="AccountNo">Account Number</label>
+                                        <ValidationMessage For="@(()=>Employee.AccNo)"/>
+                                    </div>
+
+                                    <div class="col-md-6 form-floating">
+                                        <InputText id="IFSCCode" class="form-control"
+                                                   @bind-Value="Employee.IFSC"
+                                                   @oninput="async e => await OnIfscInout(e.Value?.ToString())"
+                                                   placeholder="IFSC Code" CssClass="form-control" />
+                                        <label for="IFSCCode">IFSC Code</label>
+                                        <ValidationMessage For="@(()=>Employee.IFSC)"/>
+                                    </div>
+
+                                    <div class="col-md-6 form-floating">
+                                        <TrimmedInputText id="BankName" 
+                                            class="form-control" 
+                                            @bind-Value="Employee.BankName" 
+                                            placeholder="Bank Name" 
+                                            CssClass="form-control"/>
+                                        <label for="BankName">Bank Name</label>
+                                    </div>
+
+                                    <div class="col-md-6 form-floating">
+                                        <TrimmedInputText id="BranchName" class="form-control" 
+                                            @bind-Value="Employee.BranchName" 
+                                            placeholder="Branch Name"
+                                            CssClass="form-control"/>
+                                        <label for="BranchName">Branch Name</label>
+                                    </div>
+
+                                    <div class="col-md-6 form-floating">
+                                        <InputTextArea id="BankAddress" 
+                                            class="form-control" 
+                                            @bind-Value="Employee.BankAddress" 
+                                            placeholder="Bank Address" style="height: 100px;" />
+                                        <label for="BankAddress">Bank Address</label>
+                                    </div>
+
+                                    <div class="col-md-6 form-floating">
+                                        <TrimmedInputText id="BankState" 
+                                            class="form-control" 
+                                            @bind-Value="Employee.BankState" 
+                                            placeholder="Bank State" 
+                                            CssClass="form-control" />
+                                        <label for="BankState">Bank State</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 🚨 Family Contacts -->
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button  type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#familyInfo">
+                                👤 Family Details
+                            </button>
+                        </h2>
+                        <div id="familyInfo" class="accordion-collapse collapse">
+                            <div class="accordion-body">
+                                <button type="button" class="btn btn-sm btn-outline-success mb-2" @onclick="AddFamilyMember">
+                                    <i class="bi bi-plus-circle"></i> Add Member
+                                </button>
+                                @foreach (var member in Employee.FamilyMembers.ToList())
+                                {
+                                    <div class="row g-2 mb-2">
+                                        <div class="col-md-4">
+                                            <TrimmedInputText class="form-control" 
+                                            placeholder="Member Name" 
+                                            @bind-Value="member.Name" 
+                                            CssClass="form-control"/>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <TrimmedInputText 
+                                                class="form-control" 
+                                                placeholder="Relation" 
+                                                @bind-Value="member.Relation" 
+                                                CssClass="form-control"/>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <TrimmedInputText 
+                                                class="form-control" 
+                                                placeholder="LandLine" 
+                                                @bind-Value="member.Landline" 
+                                                CssClass="form-control" 
+                                                maxlength="13" 
+                                                inputmode="tel" 
+                                                onkeypress="return (event.charCode >= 48 && event.charCode <= 57) || (event.charCode == 43 && this.selectionStart == 0)" />
+                                        </div>
+                                        <div class="col-md-2">
+                                            <TrimmedInputText 
+                                                class="form-control" 
+                                                placeholder="Mobile" 
+                                                @bind-Value="member.Mobno" 
+                                                CssClass="form-control" 
+                                                maxlength="13" 
+                                                inputmode="tel" 
+                                                onkeypress="return (event.charCode >= 48 && event.charCode <= 57) || (event.charCode == 43 && this.selectionStart == 0)" />
+                                        </div>
+                                        <div class="col-md-1">
+                                            <button type="button" class="btn btn-danger btn-sm w-100" @onclick="() => AskToRemoveAsync(member,FamilyType)" CssClass="form-control">🗑️</button>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 🚨 Emergency Contacts -->
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#emergencyInfo">
+                                🚨 Emergency Contacts
+                            </button>
+                        </h2>
+                        <div id="emergencyInfo" class="accordion-collapse collapse">
+                            <div class="accordion-body">
+                                <button type="button" class="btn btn-sm btn-outline-success mb-2" @onclick="AddEmergencyContact">
+                                    <i class="bi bi-plus-circle"></i> Add Contact
+                                </button>
+
+                                @foreach (var contact in Employee.EmergencyContacts.ToList())
+                                {
+                                    <div class="row g-2 mb-2">
+                                        <div class="col-md-4">
+                                            <TrimmedInputText class="form-control" 
+                                                placeholder="Name" 
+                                                @bind-Value="contact.Name" 
+                                                CssClass="form-control"/>
+                                        </div>
+
+                                        <div class="col-md-3">
+                                            <TrimmedInputText 
+                                                class="form-control" 
+                                                placeholder="Relation" 
+                                                @bind-Value="contact.Relation" 
+                                                CssClass="form-control"/>
+                                        </div>
+
+                                        <div class="col-md-2">
+                                            <TrimmedInputText 
+                                                class="form-control" 
+                                                placeholder="Landline" 
+                                                @bind-Value="contact.Landline" 
+                                                CssClass="form-control" 
+                                                maxlength="13" 
+                                                inputmode="tel" 
+                                                onkeypress="return (event.charCode >= 48 && event.charCode <= 57) || (event.charCode == 43 && this.selectionStart == 0)" />
+                                                </div>
+                                        <div class="col-md-2">
+                                          <TrimmedInputText 
+                                              class="form-control" 
+                                              placeholder="Mobile" 
+                                              @bind-Value="contact.MobileNo"
+                                              CssClass="form-control" maxlength="13" 
+                                              inputmode="tel" 
+                                              onkeypress="return (event.charCode >= 48 && event.charCode <= 57) || (event.charCode == 43 && this.selectionStart == 0)" />
+                                        </div>
+
+                                        <div class="col-md-1">
+                                           <button type="button" 
+                                               class="btn btn-danger btn-sm w-100" 
+                                               @onclick="() => AskToRemoveAsync(contact, EmergencyType)" CssClass="form-control">
+                                                🗑️
+                                            </button>
+
+                                         </div>
+                                    </div>
+                                }
+                              
+                            </div>
+                        </div>
+                    </div>
+                  </div>
+
+                    <div class="row mt-4">
+                        
+                            @if (CanCreate || CanEdit)
+                            {
+                                <div class="col-md-3">
+                                    <button type="submit" class="btn btn-primary w-100" disabled="@isProcessing">
+                                        <i class="bi bi-floppy2-fill me-1"></i> @(StaffID == 0 || StaffID == null ? "Create" : "Update")
+                                    </button>
+                                </div>
+                            }
+                            <div class="col-md-3">
+                                <a href="/Staff" class="btn btn-secondary w-100" disabled="@isProcessing">
+                                    <i class="bi bi-arrow-bar-left me-1"></i> Back To List
+                                </a>
+                            </div>
+                     </div>
+                 
+               </EditForm>
+            </div>
+        </div>
+    </div>
+    }
+
+}
+
+@code {
+    protected override string ScreenName => "Staff";
+
+    [Parameter]
+    public int? StaffID { get; set; }
+
+    private Staff Employee  { get; set; }  = new Staff();
+    private string? UserName = string.Empty;
+    public bool isProcessing = true;
+    private bool ShowFamilyEmptyWarning = false;
+    private string FamilyWarningMessage = string.Empty;
+    private string EmailError = "";
+    private string? PhotoError;
+
+    private object? PendingDeleteItem;
+    private string? DeleteType;
+    private const string EmergencyType = "Emergency";
+    private const string FamilyType = "Family";
+    private const string EducationType = "Education";
+
+    private string ModalTitle =string.Empty;
+    private string buttontext = string.Empty;
+    private string confirmation = string.Empty;
+    private string btnColour = string.Empty;
+
+
+    private bool SameAsPresentAddress
+    {
+        get => _sameAsPresentAddress;
+        set
+        {
+            if (_sameAsPresentAddress != value)
+            {
+                _sameAsPresentAddress = value;
+                if (value)
+                {
+                    Employee.PermanentAddress = Employee.PresentAddress;
+                }
+            }
+        }
+    }
+    private bool _sameAsPresentAddress;
+
+    private void OnPresentAddressChanged(ChangeEventArgs e)
+    {
+        Employee.PresentAddress = e?.Value?.ToString();
+        if (SameAsPresentAddress)
+        {
+            Employee.PermanentAddress = Employee.PresentAddress;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        try
+        {
+            await LoadRightsAsync();
+            DepartmentList = await LoadDepartmentsAsync(); 
+            DesignationList = await LoadDesignationsAsync(); 
+            isInitialized = true;
+            if (!CanView)
+            {
+                _navigationManager.NavigateTo("/access-denied");
+                return;
+            }
+
+            UserName = await CurrentUserService.GetUsernameAsync();
+
+            if (firstRender)
+            {  
+                isInitialized = true;
+                await LoadEmployee();
+                showNewDepartmentInput=false;
+                newDepartment = "";
+                showNewDesignationInput = false;
+                newDesignation = "";
+                isProcessing = false;
+                StateHasChanged();
+            }
+        }
+        catch (Exception ex)
+        {
+            await loggingService.LogDeveloperError(ex, "Error in OnAfterRenderAsync()");
+        }
+    }
+
+
+    private async Task LoadEmployee()
+    {
+        try
+        {
+            if (StaffID.HasValue && StaffID > 0)
+            {
+
+                var existing = await _unitOfWork.Staffs.GetAsync(StaffID.Value);
+                if (existing != null)
+                {
+                    Employee = existing;
+
+                }
+            }
+            else
+            {
+                Employee = new Staff();
+                if (string.IsNullOrWhiteSpace(Employee.Status))
+                {
+                    Employee.Status = "Active";
+                }
+
+            }
+        }
+        catch (Exception ex)
+        {
+
+            await loggingService.LogDeveloperError(ex, "An Error Occured while handling the LoadEmployee() Method");
+        }
+
+    }
+
+    private async Task AskToRemoveAsync(object item, string type)
+    {
+        try
+        {
+            PendingDeleteItem = item;
+            DeleteType = type;
+            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+
+        }
+        catch (Exception ex)
+        {
+
+            await loggingService.LogDeveloperError(ex, "An Error Occured while handling the AskToRemoveAsync() Method");
+        }
+
+    }
+
+
+    private async Task HandleModalConfirmation()
+    {
+
+        try
+        {
+            await _JS.InvokeVoidAsync("HideConfirmationModal");
+            switch (DeleteType)
+            {
+                case "Family":
+                    if (PendingDeleteItem is StaffFamilyDetails family)
+                    {
+                        var index = Employee.FamilyMembers.IndexOf(family);
+                        if (index >= 0)
+                            Employee.FamilyMembers.RemoveAt(index);
+                    }
+                    break;
+
+                case "Emergency":
+                    if (PendingDeleteItem is StaffEmergency emergency)
+                    {
+                        var index = Employee.EmergencyContacts.IndexOf(emergency);
+                        if (index >= 0)
+                            Employee.EmergencyContacts.RemoveAt(index);
+                    }
+                    break;
+
+                case "Education":
+                    if (PendingDeleteItem is StaffEducation edu)
+                    {
+                        var index = Employee.EducationHistory.IndexOf(edu);
+                        if (index >= 0)
+                            Employee.EducationHistory.RemoveAt(index);
+                    }
+                    break;
+            }
+
+            StateHasChanged(); // Re-render UI
+            await _JS.ToastrSuccess("row removed successfully.");
+        }
+        catch (Exception ex)
+        {
+            await _JS.ToastrError("Error occurred while deleting.");
+            await loggingService.LogDeveloperError(ex, "Error deleting from RegisterModel collections.");
+        }
+
+    }
+
+    
+
+
+
+    private void ResetEmergencyContact(StaffEmergency contact)
+    {
+        contact.Name = string.Empty;
+        contact.Relation = string.Empty;
+        contact.Landline = string.Empty;
+        contact.MobileNo = string.Empty;
+    }
+
+
+    protected async override void OnInitialized()
+    {
+        if (Employee.FamilyMembers == null)
+            Employee.FamilyMembers = new List<StaffFamilyDetails>();
+        if (Employee.EducationHistory == null)
+            Employee.EducationHistory = new List<StaffEducation>();
+        if (Employee.EmergencyContacts == null)
+            Employee.EmergencyContacts = new List<StaffEmergency>();
+
+
+    }
+
+
+    private async Task AddEducation()
+    {
+        var lastItem = Employee.EducationHistory.LastOrDefault();
+
+        if (lastItem != null && string.IsNullOrWhiteSpace(lastItem.Degree))
+        {
+            await _JS.ToastrError("Please fill education details before adding a new one.");
+            return;
+        }
+
+        Employee.EducationHistory.Add(new StaffEducation());
+
+    }
+
+    private async Task AddEmergencyContact()
+
+    {
+        var lastItem = Employee.EmergencyContacts.LastOrDefault();
+
+        if (lastItem != null && string.IsNullOrWhiteSpace(lastItem.Name))
+        {
+            await _JS.ToastrError("Please fill Emergency Contacts details before adding a new one.");
+            return;
+        }
+        Employee.EmergencyContacts.Add(new StaffEmergency());
+
+
+
+    }
+
+    private async Task AddFamilyMember()
+    {
+        var lastItem = Employee.FamilyMembers.LastOrDefault();
+
+        if (lastItem != null && string.IsNullOrWhiteSpace(lastItem.Name))
+        {
+            await _JS.ToastrError("Please fill  FamilyMembers details before adding a new one.");
+            return;
+        }
+
+        Employee.FamilyMembers.Add(new StaffFamilyDetails());
+
+
+    }
+    private async Task ValidateGmail(FocusEventArgs e)
+    {
+        try
+        {
+            if (!string.IsNullOrWhiteSpace(Employee.Email) &&
+                !Regex.IsMatch(Employee.Email, @"^[a-zA-Z0-9._%+-]+@gmail\.com$", RegexOptions.IgnoreCase))
+            {
+                EmailError = "Enter a valid Gmail address.";
+            }
+            else
+            {
+                EmailError = "";
+            }
+        }
+        catch (Exception ex)
+        {
+            await loggingService.LogDeveloperError(ex, "An Error Occured while handling the  Employee ValidateGmail() Method");
+        }
+    }
+
+    private async Task HandlePhotoUpload(InputFileChangeEventArgs e)
+    {
+        try
+        {
+
+            var file = e.File;
+
+            if (file == null || file.Size > 400 * 1024) // 400 KB max
+            {
+                PhotoError = "Image must be smaller than 400KB.";
+                Employee.ImgUrl = null;
+                return;
+            }
+
+            var extension = Path.GetExtension(file.Name).ToLower();
+            if (extension != ".jpg" && extension != ".jpeg" && extension != ".png")
+            {
+                PhotoError = "Only JPG or PNG images are allowed.";
+                Employee.ImgUrl = null;
+                return;
+            }
+
+            try
+            {
+                using var stream = file.OpenReadStream(maxAllowedSize: 500 * 1024);
+                using var ms = new MemoryStream();
+                await stream.CopyToAsync(ms);
+                Employee.ImgUrl = ms.ToArray();
+                PhotoError = string.Empty;
+            }
+            catch (Exception ex)
+            {
+                PhotoError = "Error uploading image: " + ex.Message;
+                Employee.ImgUrl = null;
+            }
+        }
+        catch (Exception ex) 
+        {
+            await loggingService.LogDeveloperError(ex, "An Error Occured while handling the  Employee HandlePhotoUpload() Method");
+        }
+    }
+    private async Task HandleSubmit()
+    {
+        try
+        {
+            isProcessing = true;
+
+            bool isDuplicate = await _unitOfWork.Staffs.ExistsByNameAsync(
+                "StaffName", Employee.StaffName?.Trim(),
+                "StaffID", Employee.StaffID == 0 ? null :  Employee.StaffID);
+
+            if (isDuplicate)
+            {
+                await _JS.ToastrError("Employee name already exists.");
+                isProcessing = false;
+                return;
+            }
+          
+            Employee.EmergencyContacts = Employee.EmergencyContacts
+                .Where(c =>
+                    !string.IsNullOrWhiteSpace(c.Name) ||
+                    !string.IsNullOrWhiteSpace(c.Relation) ||
+                    !string.IsNullOrWhiteSpace(c.Landline) ||
+                    !string.IsNullOrWhiteSpace(c.MobileNo))
+                .ToList();
+
+            Employee.EducationHistory = Employee.EducationHistory
+                .Where(c =>
+                    !string.IsNullOrWhiteSpace(c.Degree) ||
+                    !string.IsNullOrWhiteSpace(c.Institution) ||
+                    !string.IsNullOrWhiteSpace(c.FromYear) ||
+                    !string.IsNullOrWhiteSpace(c.ToYear))
+                .ToList();
+
+            Employee.FamilyMembers = Employee.FamilyMembers
+                .Where(c =>
+                    !string.IsNullOrWhiteSpace(c.Name) ||
+                    !string.IsNullOrWhiteSpace(c.Relation) ||
+                    !string.IsNullOrWhiteSpace(c.Landline) ||
+                    !string.IsNullOrWhiteSpace(c.Mobno))
+                .ToList();
+
+            
+            bool isCreate = Employee.StaffID == 0;
+            string empName = Employee.StaffName;
+
+            if (isCreate)
+            {
+                Employee.CreatedBy = UserName;
+                Employee.CreatedDate = DateTime.Now;
+            }
+            else
+            {
+                Employee.ModifiedBy = UserName;
+                Employee.ModifiedDate = DateTime.Now;
+            }
+
+           
+            await _unitOfWork.Staffs.SaveAsync(Employee);
+
+           
+            string username = await CurrentUserService.GetUsernameAsync();
+            string machine = CurrentUserService.MachineName;
+            string ip = CurrentUserService.IpAddress;
+            string action = isCreate
+                ? $"Employee Created Successfully {empName}"
+                : $"Employee Updated Successfully {empName}";
+            string screen = "Employee";
+
+            await loggingService.LogUserAction(username, machine, ip, screen, action,
+                additionalInfo: $"Employee: {empName}");
+
+          
+            await _JS.ToastrSuccess("Employee saved successfully.");
+            _navigationManager.NavigateTo("/Staff");
+        }
+        catch (DbUpdateException ex)
+        {
+            await loggingService.LogDeveloperError(ex, "An error occurred in HandleSubmit() for Employee");
+            await _JS.ToastrError("Error occurred while saving employee.");
+        }
+        finally
+        {
+            isProcessing = false;
+        }
+    }
+
+    private async Task OnIfscInout(string value)
+    {
+        try
+        {
+            if (!string.IsNullOrEmpty(value))
+            {
+                Employee.IFSC = value.ToUpperInvariant();
+                await FetchIfscDetails(Employee.IFSC);
+            }
+        }
+        catch (Exception ex)
+        {
+            await loggingService.LogDeveloperError(ex, "An Error Occured while handling the  Employee OnIfscInout() Method");
+        }
+    }
+
+    private async Task FetchIfscDetails(string ifscCode)
+    {
+        try
+        {
+            if (string.IsNullOrEmpty(ifscCode) || !IsValidIfscFormat(ifscCode))
+            {
+                EmptyControl();
+                return;
+            }
+
+            var response = await Http.GetFromJsonAsync<BankDetailsResponse>($"https://ifsc.razorpay.com/{ifscCode}");
+            if (response != null)
+            {
+                Employee.BankName = response.BANK;
+                Employee.BranchName = response.BRANCH;
+                Employee.BankAddress = response.ADDRESS;
+                Employee.BankState = response.STATE;
+                Employee.IFSC = response.IFSC;
+            }
+            else
+            {
+                EmptyControl();
+            }
+        }
+        catch (Exception ex)
+        {
+            await loggingService.LogDeveloperError(ex, "An Error Occured while handling the  Employee FetchIfscDetails() Method");
+        }
+    }
+
+
+    private List<string> BloodGroups = new()
+    {
+            "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"
+    };
+
+    private void DeletePhoto()
+    {
+        Employee.ImgUrl = null;
+    }
+
+    private List<string> StatusList = new()
+    {
+            "Active","InActive"
+    };
+    private List<string> ReportingList = new()
+    {
+        "On Role","Out Sourced","Trainee"
+    };
+    private List<string> CritieriaList = new()
+    {
+        "On Role","Out Sourced","Trainee"
+    };
+     private List<string> GenderList = new()
+    {
+        "Male","Female","Other"
+
+    };
+
+    private List<string> RelationTypes = new() { "Father", "Husband", "Mother", "Wife" };
+
+    private void EmptyControl()
+    {
+        Employee.BankName = string.Empty;
+        Employee.BranchName = string.Empty;
+        Employee.BankAddress = string.Empty;
+        Employee.BankState = string.Empty;
+    }
+
+    private bool IsValidIfscFormat(string ifsc)
+    {
+        if (string.IsNullOrWhiteSpace(ifsc)) return false;
+        var regex = new System.Text.RegularExpressions.Regex("^[A-Za-z]{4}0[A-Za-z0-9]{6}$");
+        return regex.IsMatch(ifsc.Trim());
+    }
+
+    private bool showNewDepartmentInput = false;
+    private bool showNewDesignationInput = false;
+
+    private string? newDepartment = string.Empty;
+    private string? newDesignation = string.Empty;
+
+    private string previousDepartment = "";
+    private string previousDesignation = "";
+
+    private List<string> DepartmentList = new();
+    private List<string> DesignationList = new();
+
+    private bool isInitialized = false;
+
+    private void OnDepartmentChanged(ChangeEventArgs e)
+    {
+        if (!isInitialized) return;
+
+        var value = e?.Value?.ToString();
+
+        if (value == "+ Add")
+        {
+            previousDepartment = Employee.Department ?? "";
+            showNewDepartmentInput = true;
+            Employee.Department = "";
+        }
+        else
+        {
+            Employee.Department = value;
+            showNewDepartmentInput = false;
+        }
+    }
+
+    private async Task AddDepartmentAsync()
+    {
+        if (!string.IsNullOrWhiteSpace(newDepartment) &&
+            !DepartmentList.Contains(newDepartment, StringComparer.OrdinalIgnoreCase))
+        {
+            DepartmentList.Add(newDepartment);
+        }
+
+        Employee.Department = newDepartment;
+        newDepartment = "";
+        showNewDepartmentInput = false;
+
+       // await InvokeAsync(StateHasChanged);
+    }
+
+    private void CancelAddDepartment()
+    {
+        newDepartment = "";
+        showNewDepartmentInput = false;
+        Employee.Department = previousDepartment;
+    }
+
+    private void OnDesignationChanged(ChangeEventArgs e)
+    {
+        if (!isInitialized) return;
+
+        var value = e?.Value?.ToString();
+
+        if (value == "+ Add")
+        {
+            previousDesignation = Employee.Designation ?? "";
+            showNewDesignationInput = true;
+            Employee.Designation = "";
+        }
+        else
+        {
+            Employee.Designation = value;
+            showNewDesignationInput = false;
+        }
+    }
+
+    private async Task AddDesignationAsync()
+    {
+        if (!string.IsNullOrWhiteSpace(newDesignation) &&
+            !DesignationList.Contains(newDesignation, StringComparer.OrdinalIgnoreCase))
+        {
+            DesignationList.Add(newDesignation);
+        }
+
+        Employee.Designation = newDesignation;
+        newDesignation = "";
+        showNewDesignationInput = false;
+
+        //await InvokeAsync(StateHasChanged);
+    }
+
+    private void CancelAddDesignation()
+    {
+        newDesignation = "";
+        showNewDesignationInput = false;
+        Employee.Designation = previousDesignation;
+    }
+
+    private async Task<List<string>> LoadDepartmentsAsync()
+    {
+        var predefined = new List<string>
+        {
+            "Administration", "Human Resources (HR)", "Finance", "Accounts", "Legal", "Procurement",
+            "Logistics", "Sales", "Marketing", "Customer Support", "Information Technology (IT)",
+            "Software Development", "DevOps", "QA", "Data Analytics", "Cybersecurity",
+            "Mechanical Engineering", "Maintenance", "Production", "Operations", "Design & Drafting",
+            "Tool Room", "Fabrication", "Machine Shop", "Assembly", "Plant Engineering", "Process Engineering",
+            "R&D", "Quality Control", "Inventory Management", "Warehouse", "Facility Management",
+            "Executive Management", "Project Management", "Business Development"
+        };
+
+        var staffList = await _unitOfWork.Staffs.GetAllAsync();
+        var used = staffList
+            .Where(s => !string.IsNullOrWhiteSpace(s.Department))
+            .Select(s => s.Department!.Trim())
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        return predefined
+            .Union(used, StringComparer.OrdinalIgnoreCase)
+            .OrderBy(d => d)
+            .ToList();
+    }
+    private async Task<List<string>> LoadDesignationsAsync()
+    {
+        var predefined = new List<string>
+        {
+            "CEO", "COO", "CFO", "Managing Director", "General Manager", "Deputy General Manager", 
+            "Assistant General Manager", "Senior Manager", "Manager", "Assistant Manager", "Team Lead", 
+            "Senior Engineer", "Mechanical Engineer", "Design Engineer (Mechanical)", "Production Engineer",
+            "Maintenance Engineer", "Project Engineer", "QC Engineer", "QA Engineer", "Process Engineer",
+            "Industrial Engineer", "Tool Room Engineer", "CAD Engineer", "R&D Engineer", "Junior Engineer",
+            "Technician", "Fitter", "Welder", "CNC Operator", "Lathe Operator", "Machine Operator",
+            "Fabricator", "Assembler", "Supervisor", "Foreman", "Shift In-charge", "Workshop Manager",
+            "Clerk", "Helper", "Admin Assistant", "HR Executive", "HR Manager", "Recruiter",
+            "Finance Executive", "Accountant", "Sales Executive", "Marketing Manager", 
+            "Business Analyst", "Data Analyst", "Software Engineer", "IT Support", "Intern"
+        };
+
+        var staffList = await _unitOfWork.Staffs.GetAllAsync();
+        var used = staffList
+            .Where(s => !string.IsNullOrWhiteSpace(s.Designation))
+            .Select(s => s.Designation!.Trim())
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        return predefined
+            .Union(used, StringComparer.OrdinalIgnoreCase)
+            .OrderBy(d => d)
+            .ToList();
+    }
+ 
+}

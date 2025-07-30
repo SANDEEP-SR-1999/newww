@@ -8,6 +8,7 @@ using IQSMART.Shared.Repository.IRepository.IMasterRepository.ICompany;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IGeneralRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IGenerals;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IHumanResource_Master;
+using IQSMART.Shared.Repository.IRepository.IMasterRepository.IHumanResourceMaster;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItemRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItems;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IMasterSettings;
@@ -81,6 +82,7 @@ namespace IQSMART.Shared.Repository
         public IBanksRepository Banks { get; private set; }
 
         //Human Resource
+        public IStaffRepository Staffs { get; private set; }
         public IHolidayListRepository HolidayLists { get; private set; }
 
         //Company
@@ -124,6 +126,7 @@ namespace IQSMART.Shared.Repository
             Correspondances= new CorrespondanceRepository(db, loggingService, currentUserService);
             Companies = new CompanyRepository(db, loggingService, currentUserService);
             HolidayLists = new HolidayListRepository(db, loggingService, currentUserService);
+            Staffs = new StaffRepository(db, loggingService, currentUserService);
         }
 
         public async Task<int> SaveAsync()
