@@ -71,7 +71,7 @@ else
                                    ItemKey="@(u => u.UserId)"
                                    Pagination="paginationState">
                             <PropertyColumn Title="User Name" Property="@(u => u.UserName)" Sortable="true" />
-                            <PropertyColumn Title="Email" Property="@(u => u.email_id)" Sortable="true" />
+                            <PropertyColumn Title="Email" Property="@(u => u.EmailId)" Sortable="true" />
                             <PropertyColumn Title="Phone" Property="@(u => u.PhoneNumber)" Sortable="true" />
                             <PropertyColumn Title="Role" Property="@(u => u.Role)" Sortable="true" />
                             <PropertyColumn Title="Active" Property="@(u => u.IsActive)" Sortable="true" />
@@ -175,7 +175,7 @@ else
                 var term = searchTerm.Trim().ToLower();
                 filteredUsers = users.Where(u =>
                     (!string.IsNullOrWhiteSpace(u.UserName) && u.UserName.ToLower().Contains(term)) ||
-                    (!string.IsNullOrWhiteSpace(u.email_id) && u.email_id.ToLower().Contains(term)) ||
+                    (!string.IsNullOrWhiteSpace(u.EmailId) && u.EmailId.ToLower().Contains(term)) ||
                     (!string.IsNullOrWhiteSpace(u.Role?.ToString()) && u.Role.ToString().ToLower().Contains(term))
                 );
             }

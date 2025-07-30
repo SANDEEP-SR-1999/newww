@@ -111,7 +111,7 @@ namespace IQSMART.Shared.Data
                     UserId = 1,
                     UserName = "Administrator",
                     UserPassword = "AQAAAAIAAYagAAAAEBDHR4whgjIYMVkEU8I4FUjARxtH1DI/eoKgzld07jJ5NSwY+iIDLIiFRt7Q1YxcYQ==",
-                    email_id = "admin@example.com",
+                    EmailId = "admin@example.com",
                     PhoneNumber = "9999999999",
                     IsActive = true,
                     Role = UserRole.Administrator

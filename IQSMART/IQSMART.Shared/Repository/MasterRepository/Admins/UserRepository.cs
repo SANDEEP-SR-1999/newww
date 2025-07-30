@@ -39,7 +39,7 @@ namespace IQSMART.Shared.Repository.MasterRepository.AdminRepository
             var user = new User
             {
                 UserName = model.UserName,
-                email_id = model.Email_Id,
+                EmailId = model.EmailId,
                 PhoneNumber = model.PhoneNumber,
                 Role = model.Role,
                 IsActive = true,
@@ -79,7 +79,7 @@ namespace IQSMART.Shared.Repository.MasterRepository.AdminRepository
 
                 // Track changes
                 LogIfChanged(nameof(existing.UserName), existing.UserName, model.UserName);
-                LogIfChanged(nameof(existing.email_id), existing.email_id, model.Email_Id);
+                LogIfChanged(nameof(existing.EmailId), existing.EmailId, model.EmailId);
                 LogIfChanged(nameof(existing.PhoneNumber), existing.PhoneNumber, model.PhoneNumber);
                 LogIfChanged(nameof(existing.Role), existing.Role, model.Role);
 
@@ -94,7 +94,7 @@ namespace IQSMART.Shared.Repository.MasterRepository.AdminRepository
                     if (trackedUser != null)
                     {
                         trackedUser.UserName = model.UserName;
-                        trackedUser.email_id = model.Email_Id;
+                        trackedUser.EmailId = model.EmailId;
                         trackedUser.PhoneNumber = model.PhoneNumber;
                         trackedUser.Role = model.Role;
 

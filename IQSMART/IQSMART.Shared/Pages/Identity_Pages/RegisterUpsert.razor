@@ -34,93 +34,191 @@ else
     }
     else
     {
-        <div class="container my-4">
-            <div class="card shadow border-0">
-                <div class="card-header bg-dark text-white text-center py-3">
-                    <h2>@(RegisterModel.UserId == 0 ? "Create" : "Update") User</h2>
+        <div class="container my-5">
+            <div class="card shadow-lg border-0 rounded-lg">
+                <div class="card-header bg-primary text-white text-center py-4">
+                    <h2 class="mb-0">@(RegisterModel.UserId == 0 ? "Create New User" : "Update User Details")</h2>
                 </div>
 
-                <div class="card-body">
+                <div class="card-body p-4 p-md-5">
                     <EditForm Model="RegisterModel" OnValidSubmit="UpsertUser">
                         <DataAnnotationsValidator />
-                        <ValidationSummary />
+                        <ValidationSummary class="alert alert-danger mb-4" />
 
-                        <div class="row g-3">
-                            <!-- User Name -->
-                            <div class="col-12 col-md-6">
-                                <label class="form-label">User Name</label>
-                                <TrimmedInputText @bind-Value="RegisterModel.UserName"
-                                                  CssClass="form-control"
-                                                  Placeholder="Enter User Name"
-                                                  Id="UserName" />
-                                <ValidationMessage For="@(() => RegisterModel.UserName)" />
-                            </div>
+                        <ul class="nav nav-pills nav-fill mb-4" id="userTabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link @(activeTab == "details" ? "active" : "")"
+                                        id="details-tab"
+                                        type="button"
+                                        role="tab"
+                                        aria-controls="details"
+                                        aria-selected="@(activeTab == "details" ? "true" : "false")"
+                                        @onclick='() => SetTab("details")'>
+                                    <i class="bi bi-person-fill me-2"></i>User Details
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link @(activeTab == "states" ? "active" : "")"
+                                        id="states-tab"
+                                        type="button"
+                                        role="tab"
+                                        aria-controls="states"
+                                        aria-selected="@(activeTab == "states" ? "true" : "false")"
+                                        @onclick='() => SetTab("states")'>
+                                    <i class="bi bi-geo-alt-fill me-2"></i>Assign Leads to State
+                                </button>
+                            </li>
+                        </ul>
 
-                            <!-- Email -->
-                            <div class="col-12 col-md-6">
-                                <label class="form-label">Email</label>
-                                <TrimmedInputText @bind-Value="RegisterModel.Email_Id"
-                                                  CssClass="form-control"
-                                                  Placeholder="Enter Email"
-                                                  Id="Email" />
-                                <ValidationMessage For="@(() => RegisterModel.Email_Id)" />
-                            </div>
+                        <div class="tab-content" id="userTabsContent">
+                            @if (activeTab == "details")
+                            {
+                                <div class="tab-pane fade show active" id="details" role="tabpanel" aria-labelledby="details-tab">
+                                    <h4 class="text-primary mb-3">Basic User Information</h4>
+                                    <hr class="mb-4" />
 
-                            <!-- Phone Number -->
-                            <div class="col-12 col-md-6">
-                                <label class="form-label">Phone Number</label>
-                                <TrimmedInputText @bind-Value="RegisterModel.PhoneNumber"
-                                                  CssClass="form-control"
-                                                  Placeholder="Enter Phone Number"
-                                                  Id="PhoneNumber" />
-                                <ValidationMessage For="@(() => RegisterModel.PhoneNumber)" />
-                            </div>
+                                    <div class="row g-4 mb-4">
+                                        <div class="col-md-6">
+                                            <div class="form-floating">
+                                                <InputText @bind-Value="RegisterModel.UserName" class="form-control" id="UserName" placeholder="User Name" />
+                                                <label for="UserName">User Name</label>
+                                            </div>
+                                            <ValidationMessage For="@(() => RegisterModel.UserName)" class="text-danger mt-1" />
+                                        </div>
 
-                            <!-- Role -->
-                            <div class="col-12 col-md-6">
-                                <label class="form-label">User Role</label>
-                                <InputSelect @bind-Value="RegisterModel.Role" class="form-control">
-                                    <option value="">Select Role</option>
-                                    @foreach (var role in Enum.GetValues(typeof(UserRole)).Cast<UserRole>())
-                                    {
-                                        <option value="@role">@role</option>
-                                    }
-                                </InputSelect>
-                                <ValidationMessage For="@(() => RegisterModel.Role)" />
-                            </div>
+                                        <div class="col-md-6">
+                                            <div class="form-floating">
+                                                <InputSelect @bind-Value="RegisterModel.Role" class="form-select" id="UserRole">
+                                                    <option value="">Select Role</option>
+                                                    @foreach (var role in Enum.GetValues(typeof(UserRole)).Cast<UserRole>())
+                                                    {
+                                                        <option value="@role">@role</option>
+                                                    }
+                                                </InputSelect>
+                                                <label for="UserRole">User Role</label>
+                                            </div>
+                                            <ValidationMessage For="@(() => RegisterModel.Role)" class="text-danger mt-1" />
+                                        </div>
 
-                            <!-- Password -->
-                            <div class="col-12 col-md-6">
-                                <label class="form-label">Password</label>
-                                <TrimmedInputText @bind-Value="RegisterModel.UserPassword"
-                                                  type="password"
-                                                  CssClass="form-control"
-                                                  Placeholder="Enter Password"
-                                                  Id="UserPassword" />
-                                <ValidationMessage For="@(() => RegisterModel.UserPassword)" />
-                            </div>
+                                        <div class="col-md-6">
+                                            <div class="form-floating">
+                                                <InputText @bind-Value="RegisterModel.UserPassword" type="password" class="form-control" id="UserPassword" placeholder="Password" />
+                                                <label for="UserPassword">Password</label>
+                                            </div>
+                                            <ValidationMessage For="@(() => RegisterModel.UserPassword)" class="text-danger mt-1" />
+                                        </div>
 
-                            <!-- Confirm Password -->
-                            <div class="col-12 col-md-6">
-                                <label class="form-label">Confirm Password</label>
-                                <TrimmedInputText @bind-Value="RegisterModel.ConfirmPassword"
-                                                  type="password"
-                                                  CssClass="form-control"
-                                                  Placeholder="Confirm Password"
-                                                  Id="ConfirmPassword" />
-                                <ValidationMessage For="@(() => RegisterModel.ConfirmPassword)" />
-                            </div>
+                                        <div class="col-md-6">
+                                            <div class="form-floating">
+                                                <InputText @bind-Value="RegisterModel.ConfirmPassword" type="password" class="form-control" id="ConfirmPassword" placeholder="Confirm Password" />
+                                                <label for="ConfirmPassword">Confirm Password</label>
+                                            </div>
+                                            <ValidationMessage For="@(() => RegisterModel.ConfirmPassword)" class="text-danger mt-1" />
+                                        </div>
 
-                            <!-- Buttons -->
-                            <div class="col-6 col-md-3 mt-3">
-                                <button type="submit" class="btn btn-primary w-100" disabled="@isProcessing">
-                                    <i class="bi bi-floppy2-fill me-1"></i> @(RegisterModel.UserId == 0 ? "Create" : "Update")
+                                        <div class="col-md-6">
+                                            <div class="form-floating">
+                                                <InputText @bind-Value="RegisterModel.PhoneNumber" class="form-control" id="PhoneNumber" placeholder="Phone Number" />
+                                                <label for="PhoneNumber">Phone Number</label>
+                                            </div>
+                                            <ValidationMessage For="@(() => RegisterModel.PhoneNumber)" class="text-danger mt-1" />
+                                        </div>
+                                    </div>
+
+                                    <h4 class="text-primary mt-5 mb-3">Email Configuration</h4>
+                                    <hr class="mb-4" />
+
+                                    <div class="row g-4">
+                                        <div class="col-md-6">
+                                            <div class="form-floating">
+                                                <InputText @bind-Value="RegisterModel.EmailId" class="form-control" id="Email" placeholder="Email" />
+                                                <label for="Email">Email</label>
+                                            </div>
+                                            <ValidationMessage For="@(() => RegisterModel.EmailId)" class="text-danger mt-1" />
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <div class="form-floating">
+                                                <InputText @bind-Value="RegisterModel.EmailServerName" class="form-control" id="EmailServerName" placeholder="Email Server Name" />
+                                                <label for="EmailServerName">Email Server Name</label>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <div class="form-floating">
+                                                <InputText @bind-Value="RegisterModel.EmailAppPassword" type="password" class="form-control" id="EmailAppPassword" placeholder="Email App Password" />
+                                                <label for="EmailAppPassword">Email App Password</label>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <div class="form-floating">
+                                                <InputText @bind-Value="RegisterModel.EmailConfirmAppPassword" type="password" class="form-control" id="EmailConfirmAppPassword" placeholder="Confirm Email App Password" />
+                                                <label for="EmailConfirmAppPassword">Confirm Email App Password</label>
+                                            </div>
+                                            <ValidationMessage For="@(() => RegisterModel.EmailConfirmAppPassword)" class="text-danger mt-1" />
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <div class="form-floating">
+                                                <InputText @bind-Value="RegisterModel.EmailPortNo" class="form-control" id="EmailPortNo" placeholder="Email Port No" />
+                                                <label for="EmailPortNo">Email Port No</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+                            @if (activeTab == "states")
+                            {
+                                <div class="tab-pane fade show active" id="states" role="tabpanel" aria-labelledby="states-tab">
+                                    <div class="card border shadow-sm rounded-lg">
+                                        <div class="card-body p-4">
+                                            <h4 class="text-primary mb-3">Select States to Assign Leads</h4>
+                                            <p class="text-muted mb-4">Choose the states for which this user will manage leads.</p>
+
+                                            <div class="border rounded p-3 bg-light" style="max-height: 350px; overflow-y: auto;">
+                                                @if (StateList != null && StateList.Any())
+                                                {
+                                                    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3">
+                                                        @foreach (var state in StateList)
+                                                        {
+                                                            <div class="col">
+                                                                <div class="form-check form-check-inline">
+                                                                    <input class="form-check-input"
+                                                                           type="checkbox"
+                                                                           id="state_@state.StateCode"
+                                                                           value="@state.StateCode"
+                                                                           @onchange="e => OnStateCheckboxChanged(e, state.StateCode)"
+                                                                           checked="@RegisterModel.StateCodes.Contains(state.StateCode)" />
+                                                                    <label class="form-check-label" for="state_@state.StateCode">
+                                                                        @state.StateName
+                                                                    </label>
+                                                                </div>
+                                                            </div>
+                                                        }
+                                                    </div>
+                                                }
+                                                else
+                                                {
+                                                    <p class="text-muted text-center py-4">No states available to assign.</p>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="row mt-5 justify-content-center">
+                            <div class="col-6 col-md-4 col-lg-3 mb-3 mb-md-0">
+                                <button type="submit" class="btn btn-primary w-100 py-2" disabled="@isProcessing">
+                                    <i class="bi bi-save-fill me-2"></i> @(RegisterModel.UserId == 0 ? "Create User" : "Update User")
                                 </button>
                             </div>
-
-                            <div class="col-6 col-md-3 mt-3">
-                                <a href="/user" class="btn btn-secondary w-100">
-                                    <i class="bi bi-arrow-bar-left me-1"></i> Back To List
+                            <div class="col-6 col-md-4 col-lg-3">
+                                <a href="/user" class="btn btn-secondary w-100 py-2">
+                                    <i class="bi bi-arrow-left-circle-fill me-2"></i> Back to User List
                                 </a>
                             </div>
                         </div>
@@ -141,9 +239,22 @@ else
     [Parameter]
     public int? UserId { get; set; }
 
+    private string activeTab = "details";
+    private void SetTab(string tabName)
+    {
+        activeTab = tabName;
+    }
+
     private bool isProcessing = true;
     private RegisterModel RegisterModel { get; set; } = new();
     private UserRole currentUserRole;
+
+    public List<State> StateList { get; set; } = new();
+
+    private List<int> ParseCsvToIntList(string? csv) =>
+    !string.IsNullOrWhiteSpace(csv)
+        ? csv.Split(',').Where(code => int.TryParse(code, out _)).Select(int.Parse).ToList()
+        : new List<int>();
 
     protected override async Task OnInitializedAsync()
     {
@@ -167,14 +278,12 @@ else
                 currentUserRole = currentUser?.Role ?? UserRole.User;
             }
 
-            // Block user editing if not admin
             if (currentUserRole != UserRole.Administrator)
             {
                 isProcessing = false;
                 return;
             }
 
-            // Load data for update
             if (UserId.HasValue && UserId.Value > 0)
             {
                 var userData = await _userRepository.GetAsync(UserId.Value);
@@ -182,13 +291,23 @@ else
                 {
                     UserId = userData.UserId,
                     UserName = userData.UserName,
-                    Email_Id = userData.email_id,
                     PhoneNumber = userData.PhoneNumber,
                     Role = userData.Role,
                     UserPassword = "",
-                    ConfirmPassword = ""
+                    ConfirmPassword = "",
+
+                    EmailId = userData.EmailId,
+                    EmailPortNo= userData.EmailPortNo,
+                    EmailServerName=userData.EmailServerName,
+                    EmailAppPassword =userData.EmailAppPassword,
+                    EmailConfirmAppPassword = userData.EmailAppPassword,
+                    
+                    StateCodes = ParseCsvToIntList(userData.StateCodesCsv)
+
                 };
             }
+
+            await LoadStates();
 
             isProcessing = false;
         }
@@ -198,6 +317,28 @@ else
 
         }
 
+    }
+
+
+    private async Task LoadStates()
+    {
+        StateList = (await _unitOfWork.States.GetAllAsync()).ToList();
+    }
+
+
+    private void OnStateCheckboxChanged(ChangeEventArgs e, int stateCode)
+    {
+        var isChecked = e?.Value?.ToString()?.ToLower() == "true";
+
+        if (isChecked)
+        {
+            if (!RegisterModel.StateCodes.Contains(stateCode))
+                RegisterModel.StateCodes.Add(stateCode);
+        }
+        else
+        {
+            RegisterModel.StateCodes.Remove(stateCode);
+        }
     }
 
 

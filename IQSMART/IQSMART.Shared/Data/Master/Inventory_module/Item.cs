@@ -31,7 +31,7 @@ namespace IQSMART.Shared.Data.Master.Inventory
         [StringLength(500, ErrorMessage = "Item Specification can't exceed 500 characters.")]
         public string? Specification { get; set; }
 
-        [StringLength(50)]
+        [StringLength(50, ErrorMessage = "Drawing No. can't exceed 50 characters.")]
         public string? DrawingNo { get; set; }
 
         public string? Barcode { get; set; }
@@ -163,8 +163,6 @@ namespace IQSMART.Shared.Data.Master.Inventory
         public DateTime? ModifiedDate { get; set; }
         public string? CreatedBy { get; set; }
         public string? ModifiedBy { get; set; }
-
-
 
 
         // UI Only

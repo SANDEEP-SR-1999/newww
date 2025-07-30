@@ -1,7 +1,9 @@
 ﻿using IQSMART.Shared.Data.Enum;
+using IQSMART.Shared.Data.Master.General;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -19,20 +21,45 @@ namespace IQSMART.Shared.Data.Master.Admin
 
         [Required]
         [MaxLength(250)]
-        public string UserPassword { get; set; }  // Will store hashed password later
-
-        [EmailAddress]
-        public string? email_id { get; set; }
+        public string UserPassword { get; set; }
 
         [Phone]
         public string? PhoneNumber { get; set; }
 
-
         public bool IsActive { get; set; } = true;
 
+        [Required]
         public UserRole? Role { get; set; }
 
-        public ICollection<UserRight> UserRights { get; set; }
+        [EmailAddress]
+        public string? EmailId { get; set; }
 
+        public string? EmailAppPassword { get; set; }
+
+        public string? EmailServerName { get; set; }
+
+        public string? EmailPortNo { get; set; }
+
+        public string? StateCodesCsv { get; set; }
+
+        // This is what you work with in code — not stored directly
+        [NotMapped]
+        public List<int> StateCodes
+        {
+            get => string.IsNullOrWhiteSpace(StateCodesCsv)
+                ? new List<int>()
+                : StateCodesCsv.Split(',').Select(int.Parse).ToList();
+            set => StateCodesCsv = value != null && value.Any()
+                ? string.Join(",", value)
+                : null;
+        }
+
+        public string? CreatedBy { get; set; }
+        public DateTime? CreatedDate { get; set; }
+        public string? ModifiedBy { get; set; }
+        public DateTime? ModifiedDate { get; set; }
+
+        public ICollection<UserRight> UserRights { get; set; } = new List<UserRight>();
     }
+
 }
