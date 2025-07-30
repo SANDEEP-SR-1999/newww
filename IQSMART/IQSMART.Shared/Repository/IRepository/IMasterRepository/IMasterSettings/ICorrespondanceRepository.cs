@@ -9,6 +9,7 @@ namespace IQSMART.Shared.Repository.IRepository.IMasterRepository.IMasterSetting
 {
     public interface ICorrespondanceRepository : IRepository<Correspondence>
     {
-        Task<(int uploaded, int total)> GetCorrespondenceStatusAsync(string referenceType, int referenceId);
+        Task<(int uploaded, int total)> GetCorrespondenceStatusAsync(string referenceType, int referenceId, string documentType);
+
     }
 }

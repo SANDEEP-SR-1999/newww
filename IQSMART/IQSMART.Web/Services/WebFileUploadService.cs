@@ -54,7 +54,7 @@ namespace IQSMART.Web.Services
         /// <summary>
         /// Save a browser file under /uploads/Correspondences/{refType}/
         /// </summary>
-        public async Task<string> SaveFileAsync(IBrowserFile file, string refType)
+        public async Task<string> SaveCorresFileAsync(IBrowserFile file, string refType, string docType)
         {
             try
             {
@@ -63,7 +63,14 @@ namespace IQSMART.Web.Services
 
                 var rootPath = _env.WebRootPath ?? "wwwroot";
                 var fileName = $"{Guid.NewGuid()}_{file.Name}";
-                var relativePath = Path.Combine("uploads", "Correspondences", safeRefType, fileName);
+
+                string baseFolder = docType?.Trim().ToLower() switch
+                {
+                    "drawing" => "uploads/drawings",
+                    _ => "uploads/correspondences" // Default for "correspondence" or null/empty
+                };
+
+                var relativePath = Path.Combine(baseFolder, safeRefType, fileName);
                 var fullPath = Path.Combine(rootPath, relativePath);
 
                 var directory = Path.GetDirectoryName(fullPath);

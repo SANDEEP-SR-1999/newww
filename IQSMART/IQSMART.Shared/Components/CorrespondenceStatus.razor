@@ -1,11 +1,33 @@
 ﻿<div class="text-end">
-    <a href="javascript:void(0)"
-       @onclick="OpenCorrespondenceScreen"
-       title="Click to view uploaded files"
-       disabled="@IsLoading"
-       style="@(IsLoading ? "pointer-events: none; opacity: 0.6;" : "")">
-        Correspondence (@UploadedCount/@TotalCount)
-    </a>
+    @if (ReferenceType == "Item")
+    {
+        <a href="javascript:void(0)"
+           @onclick="@(() => OpenCorrespondenceScreen("Drawing"))"
+           title="Click to view uploaded drawings"
+           disabled="@IsLoading"
+           style="@(IsLoading ? "pointer-events: none; opacity: 0.6;" : "")"
+           class="me-3">
+            Drawing (@DrawingUploadedCount/@DrawingTotalCount)
+        </a>
+
+        <a href="javascript:void(0)"
+           @onclick="@(() => OpenCorrespondenceScreen("Correspondence"))"
+           title="Click to view uploaded correspondence"
+           disabled="@IsLoading"
+           style="@(IsLoading ? "pointer-events: none; opacity: 0.6;" : "")">
+            Correspondence (@CorrespondenceUploadedCount/@CorrespondenceTotalCount)
+        </a>
+    }
+    else
+    {
+        <a href="javascript:void(0)"
+           @onclick="@(() => OpenCorrespondenceScreen("Correspondence"))"
+           title="Click to view uploaded files"
+           disabled="@IsLoading"
+           style="@(IsLoading ? "pointer-events: none; opacity: 0.6;" : "")">
+            Correspondence (@CorrespondenceUploadedCount/@CorrespondenceTotalCount)
+        </a>
+    }
 </div>
 
 @code {
@@ -13,41 +35,48 @@
     [Parameter] public int ReferenceId { get; set; }
     [Parameter] public string ReferenceTypeName { get; set; } = string.Empty;
 
-    private int UploadedCount { get; set; }
-    private int TotalCount { get; set; }
+    private int DrawingUploadedCount { get; set; }
+    private int DrawingTotalCount { get; set; }
+    private int CorrespondenceUploadedCount { get; set; }
+    private int CorrespondenceTotalCount { get; set; }
+
+
     private bool IsLoading { get; set; } = true;
     private bool IsNavigating { get; set; } = false;
-    //private bool _hasInitialized = false;
 
     [Inject] public IUnitOfWork _unitOfWork { get; set; }
     [Inject] public NavigationManager _navigationManager { get; set; }
     [Inject] public ILoggingService _logs { get; set; }
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
+   protected override async Task OnAfterRenderAsync(bool firstRender)
+{
+    if (firstRender)
     {
-        if (firstRender)
+        try
         {
-            try
-            {
-                IsLoading = true;
+            IsLoading = true;
 
-                // Safe to call DB context now after parent async work is done
-                (UploadedCount, TotalCount) = await _unitOfWork.Correspondances
-                    .GetCorrespondenceStatusAsync(ReferenceType, ReferenceId);
-            }
-            catch (Exception ex)
-            {
-                await _logs.LogDeveloperError(ex, "Error loading correspondence status");
-            }
-            finally
-            {
-                IsLoading = false;
-                StateHasChanged(); // Important to re-render after setting flags
-            }
+            // Separate status fetches for Drawing and Correspondence
+            (DrawingUploadedCount, DrawingTotalCount) = await _unitOfWork.Correspondances
+                .GetCorrespondenceStatusAsync(ReferenceType, ReferenceId, "Drawing");
+
+            (CorrespondenceUploadedCount, CorrespondenceTotalCount) = await _unitOfWork.Correspondances
+                .GetCorrespondenceStatusAsync(ReferenceType, ReferenceId, "Correspondence");
+        }
+        catch (Exception ex)
+        {
+            await _logs.LogDeveloperError(ex, "Error loading drawing/correspondence status");
+        }
+        finally
+        {
+            IsLoading = false;
+            StateHasChanged();
         }
     }
+}
 
-    private async Task OpenCorrespondenceScreen()
+
+    private async Task OpenCorrespondenceScreen(string docType)
     {
         if (IsLoading || IsNavigating)
             return;
@@ -57,13 +86,16 @@
             IsNavigating = true;
 
             var existingCorres = await _unitOfWork.Correspondances
-                .FindAsync(c => c.ReferenceType == ReferenceType && c.ReferenceId == ReferenceId);
+                .FindAsync(c =>
+                    c.ReferenceType == ReferenceType &&
+                    c.ReferenceId == ReferenceId &&
+                    c.DocumentType == docType); // Assume you differentiate Drawing/Correspondence by DocumentType
 
             var firstMatch = existingCorres?.FirstOrDefault();
 
             var targetUrl = firstMatch != null
-                ? $"/correspondence/by-reference?refType={ReferenceType}&refId={ReferenceId}&refName={ReferenceTypeName}"
-                : $"/correspondence/upload?refType={ReferenceType}&refId={ReferenceId}&refName={ReferenceTypeName}";
+                ? $"/correspondence/by-reference?refType={ReferenceType}&refId={ReferenceId}&refName={ReferenceTypeName}&docType={docType}"
+                : $"/correspondence/upload?refType={ReferenceType}&refId={ReferenceId}&refName={ReferenceTypeName}&docType={docType}";
 
             _navigationManager.NavigateTo(targetUrl);
         }

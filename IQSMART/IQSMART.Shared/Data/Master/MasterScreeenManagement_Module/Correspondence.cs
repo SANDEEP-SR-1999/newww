@@ -26,6 +26,9 @@ namespace IQSMART.Shared.Data.Master.MasterScreeenManagement_Module
         public string? ReferenceTypeName { get; set; }
         public int? ReferenceId { get; set; }
 
+        [Required(ErrorMessage = "Document Type is Required")]
+        public string DocumentType { get; set; }  //Correspondence /Drawing 
+
         [StringLength(250, ErrorMessage = "Remarks cannot exceed 250 characters.")]
         public string? Remarks { get; set; }
         public DateTime? ModifiedDate { get; set; }

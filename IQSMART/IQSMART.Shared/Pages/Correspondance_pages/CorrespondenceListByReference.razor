@@ -121,7 +121,7 @@ else
                     {
                         <div class="col-12 col-md-auto mb-2 mb-md-0">
                             <a class="btn btn-success btn-sm rounded-pill w-100 w-md-auto"
-                               href="@($"/correspondence/upload?refType={refType}&refId={refId}&refName={refName}")">
+                               href="@($"/correspondence/upload?refType={refType}&refId={refId}&refName={refName}&docType={docType}")">
                                 <i class="bi bi-plus-circle me-1"></i> Upload New Correspondence
                             </a>
                         </div>
@@ -157,6 +157,9 @@ else
     [Parameter, SupplyParameterFromQuery]
     public string refName { get; set; }
 
+    [Parameter, SupplyParameterFromQuery]
+    public string docType { get; set; }
+
     protected override async Task OnInitializedAsync()
     {
         try
@@ -174,7 +177,8 @@ else
                 var data = await _unitOfWork.Correspondances.FindAsync(c =>
                     c.ReferenceType == refType &&
                     c.ReferenceId == refId &&
-                    c.ReferenceTypeName == refName);
+                    c.ReferenceTypeName == refName &&
+                    c.DocumentType == docType);
 
                 CorrespondenceList = data?.ToList() ?? new();
             }

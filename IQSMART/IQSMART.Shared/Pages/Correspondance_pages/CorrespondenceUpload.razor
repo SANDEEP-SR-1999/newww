@@ -198,6 +198,10 @@ else
     [SupplyParameterFromQuery]
     public string refName { get; set; }
 
+    [Parameter]
+    [SupplyParameterFromQuery]
+    public string docType { get; set; }
+
     private Correspondence Correspondence { get; set; } = new();
     private bool isProcessing = true;
     private string currentUser = "";
@@ -228,11 +232,15 @@ else
             currentUser = await CurrentUserService.GetUsernameAsync();
             await LoadCorrespondence();
 
-            if (Correspondence.Id == 0) // only for new upload
+            if (Correspondence.Id == 0)
             {
                 Correspondence.ReferenceType = refType;
                 Correspondence.ReferenceId = refId;
                 Correspondence.ReferenceTypeName = refName;
+                
+                // !! Important.... Make here if docType is null or "" then make is as Correspondence as docType
+                Correspondence.DocumentType = string.IsNullOrWhiteSpace(docType) ? "Correspondence" : docType;  // docType Considers as  Drawing or Correspondence
+
             }
             isProcessing = false;
         }
@@ -282,7 +290,7 @@ else
                 return;
             }
 
-            var savedPath = await corresFile.SaveFileAsync(file, refType);
+            var savedPath = await corresFile.SaveCorresFileAsync(file, refType, docType);
 
             Correspondence.FilePath = savedPath;
             Correspondence.FileName = file.Name;
@@ -290,6 +298,15 @@ else
             Correspondence.FileType = file.ContentType;
             Correspondence.UploadedOn = DateTime.UtcNow;
             Correspondence.UploadedBy = await CurrentUserService.GetUsernameAsync();
+
+            // Log user action for upload
+            await LoggingService.LogUserAction(
+                Correspondence.UploadedBy,
+                _userService.MachineName,
+                _userService.IpAddress,
+                "Correspondence",
+                "File uploaded",
+                $"Filename: {file.Name}, Size: {file.Size / 1024.0:F2} KB, ReferemceType: {Correspondence.ReferenceType},ReferenceNam:{Correspondence.ReferenceTypeName}");
         }
         catch (Exception ex)
         {
@@ -297,6 +314,7 @@ else
             await _JS.ToastrError("File upload failed due to an error.");
         }
     }
+
 
     private async Task UpsertCorrespondence()
     {
@@ -327,6 +345,13 @@ else
 
             await _unitOfWork.SaveAsync();
             await _JS.ToastrSuccess("Correspondence saved successfully.");
+            await LoggingService.LogUserAction(
+                currentUser,
+                _userService.MachineName,
+                _userService.IpAddress,
+                "Correspondence",
+                "File Saved",
+                $"Filename: {Correspondence.FileName}, ReferemceType: {Correspondence.ReferenceType},ReferenceNam:{Correspondence.ReferenceTypeName}");
 
             if (Correspondence.ReferenceType == "" || string.IsNullOrEmpty (Correspondence.ReferenceType))
             {
@@ -334,7 +359,7 @@ else
             }
             else
             {
-                _navigationManager.NavigateTo($"/correspondence/by-reference?refType={Correspondence.ReferenceType}&refId={Correspondence.ReferenceId}&refName={Correspondence.ReferenceTypeName}");
+                _navigationManager.NavigateTo($"/correspondence/by-reference?refType={Correspondence.ReferenceType}&refId={Correspondence.ReferenceId}&refName={Correspondence.ReferenceTypeName}&docType={Correspondence.DocumentType}");
             }
 
         }
@@ -357,7 +382,7 @@ else
         }
         else
         {
-            _navigationManager.NavigateTo($"/correspondence/by-reference?refType={Correspondence.ReferenceType}&refId={Correspondence.ReferenceId}&refName={Correspondence.ReferenceTypeName}");
+            _navigationManager.NavigateTo($"/correspondence/by-reference?refType={Correspondence.ReferenceType}&refId={Correspondence.ReferenceId}&refName={Correspondence.ReferenceTypeName}&docType={Correspondence.DocumentType}");
 
         }
     }

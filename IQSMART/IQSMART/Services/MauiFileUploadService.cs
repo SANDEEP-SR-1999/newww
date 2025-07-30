@@ -59,19 +59,28 @@ namespace IQSMART.Services
         }
 
         // For general file uploads (correspondence, attachments)
-        public async Task<string> SaveFileAsync(IBrowserFile file, string refType)
+        public async Task<string> SaveCorresFileAsync(IBrowserFile file, string refType, string docType)
         {
             try
             {
-                var basePath = _tenantProvider.GetTenantCorrespondenceUploadPath(); // Returns something like: C:\TenantData\Uploads
+                var basePath = _tenantProvider.GetTenantCorrespondenceUploadPath(); // e.g., C:\TenantData\Uploads
                 if (string.IsNullOrWhiteSpace(basePath))
                 {
                     await _jsRuntime.ToastrError("Storage path not configured.");
                     return string.Empty;
                 }
 
+                refType = string.IsNullOrWhiteSpace(refType) ? "ManualUpload" : refType.Trim();
                 var safeRefType = refType.Replace(" ", "").ToLower();
-                var savePath = Path.Combine(basePath, safeRefType);
+
+                string subfolder = docType?.Trim().ToLower() switch
+                {
+                    "drawing" => "drawings",
+                    _ => "correspondences" // includes null, empty, and "correspondence"
+                };
+
+                // Final save path: basePath\subfolder\refType\
+                var savePath = Path.Combine(basePath, subfolder, safeRefType);
 
                 if (!Directory.Exists(savePath))
                     Directory.CreateDirectory(savePath);
@@ -80,9 +89,10 @@ namespace IQSMART.Services
                 var fullPath = Path.Combine(savePath, fileName);
 
                 await using var stream = File.Create(fullPath);
-                await file.OpenReadStream(maxAllowedSize: 20 * 1024 * 1024).CopyToAsync(stream); // 20 MB
+                await file.OpenReadStream(maxAllowedSize: 20 * 1024 * 1024).CopyToAsync(stream); // 20 MB max
 
-                return new Uri(fullPath).AbsoluteUri; // Return as file:// URI
+                // If you want to return the relative path to store in DB, do that here
+                return new Uri(fullPath).AbsoluteUri; // Or return relative if needed
             }
             catch (Exception ex)
             {
@@ -91,6 +101,7 @@ namespace IQSMART.Services
                 return string.Empty;
             }
         }
+
 
         public async Task DeleteFileAsync(string filePath)
         {
