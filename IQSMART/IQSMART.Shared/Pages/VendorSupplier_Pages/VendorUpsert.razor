@@ -31,7 +31,7 @@ else
                     <h4 class="m-0">@(VendorCode == 0 || VendorCode == null ? "Create" : "Update") Vendor/Supplier</h4>
                 </div>
                 <div class="card-body">
-                    <EditForm Model="Vendor" OnValidSubmit="UpsertCustomer">
+                    <EditForm Model="Vendor" OnValidSubmit="UpsertVendor">
                         <DataAnnotationsValidator />
                         <ValidationSummary />
                         <!-- Checkboxes -->
@@ -145,7 +145,7 @@ else
                                             value="@Vendor.StateCode"
                                             @onchange="OnStateChanged">
                                         <option value="">--Select State--</option>
-                                        @foreach (var sta in state)
+                                        @foreach (var sta in States)
                                         {
                                             <option value="@sta.StateCode">@sta.StateCode - @sta.StateName</option>
                                         }
@@ -369,7 +369,7 @@ else
                                                             </tr>
                                                         </thead>
                                                         <tbody>
-                                                            @foreach (var VendInd in Indirect)
+                                                            @foreach (var VendInd in Indirects)
                                                             {
                                                                 <tr>
                                                                     <td><InputText class="form-control form-control-sm" @bind-Value="VendInd.AltVendorName" maxlength="100" />
@@ -414,7 +414,7 @@ else
                                                                         <select id="SateSelect" @bind="VendInd.StateName" class="form-select">
 
                                                                             <option value="">Select State</option>
-                                                                            @foreach (var sta in state)
+                                                                            @foreach (var sta in States)
                                                                             {
                                                                                 <option value="@sta.StateName">@sta.StateName</option>
 
@@ -744,27 +744,30 @@ else
 @code
 {
     protected override string ScreenName => "Vendor";
+
     [Parameter]
     public int? VendorCode { get; set; }
+
     private bool isProcessing = true;
     private Vendor Vendor { get; set; } = new Vendor();
-    private List<State> state = new();
-    private List<VendorInDirect> Indirect { get; set; } = new List<VendorInDirect> { new VendorInDirect() };
-    private List<VendorContact> Contacts { get; set; } = new List<VendorContact> { new VendorContact() };
+
+    private List<State> States { get; set; } = new();
+    private List<VendorInDirect> Indirects { get; set; } = new();
+    private List<VendorContact> Contacts { get; set; } = new();
+
+    private List<VendorInDirect> _originalIndirects;
+    private List<VendorContact> _originalContacts;
 
     private string activeTab = "";
     private void SetTab(string tab) => activeTab = tab;
     private bool IsNoTabActive => string.IsNullOrEmpty(activeTab);
 
 
-
     protected override async Task OnInitializedAsync()
     {
         try
         {
-
-
-            await LoadRightsAsync(); // sets CanView, CanCreate, etc.
+            await LoadRightsAsync();
 
             if (!CanView)
             {
@@ -772,24 +775,79 @@ else
                 return;
             }
 
+            await LoadStates();
+            await LoadVendorSupplierData();
 
-            await LoadState();
-            await LoadVendorSupplier();
-            await Task.CompletedTask;
             isProcessing = false;
-
         }
         catch (Exception ex)
         {
-
             await LoggingService.LogDeveloperError(ex, "An error occurred during the execution of the Vendor.OnInitializedAsync() Method");
+            isProcessing = false;
         }
     }
-    private async Task UpsertCustomer()
+
+
+    private async Task LoadStates()
     {
         try
         {
-            isProcessing = true;
+            var existing = await _unitOfWork.States.GetAllAsync();
+            if (existing != null)
+            {
+                States = existing.ToList();
+            }
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the Vendor LoadState() Method");
+        }
+    }
+
+    private async Task LoadVendorSupplierData()
+    {
+        try
+        {
+            if (VendorCode > 0)
+            {
+                var existing = await _unitOfWork.Vendors.GetAsync(VendorCode.Value);
+                if (existing != null)
+                {
+                    Vendor = existing;
+
+                    var indirects = await _unitOfWork.VendorInDirects.FindAsync(x => x.VendorCode == Vendor.VendorCode);
+                    Indirects = indirects?.ToList() ?? new();
+
+                    var contacts = await _unitOfWork.VendorContacts.FindAsync(x => x.VendorCode == Vendor.VendorCode);
+                    Contacts = contacts?.ToList() ?? new();
+
+                    _originalIndirects = Indirects.ToList();
+                    _originalContacts = Contacts.ToList();
+                }
+            }
+
+            if (!Indirects.Any())
+            {
+                Indirects.Add(new VendorInDirect());
+            }
+            if (!Contacts.Any())
+            {
+                Contacts.Add(new VendorContact());
+            }
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the Vendor.LoadVendorData() Method");
+        }
+    }
+
+    private async Task UpsertVendor()
+    {
+        isProcessing = true;
+        using var transaction = await _unitOfWork.BeginTransactionAsync();
+        try
+        {
+            // --- Validation ---
             bool isDuplicate = await _unitOfWork.Vendors.ExistsByNameAsync("VendorName", Vendor.VendorName?.Trim(), "VendorCode", Vendor.VendorCode == 0 ? null : Vendor.VendorCode);
             if (isDuplicate)
             {
@@ -797,14 +855,12 @@ else
                 isProcessing = false;
                 return;
             }
+
             var errors = new List<string>();
 
             if (!Vendor.IsitPurch && !Vendor.IsitSubCon)
             {
-                await _JS.ToastrError("Please select the checkbox whether it is Subcontract or Purchase type");
-                isProcessing = false;
-                return;
-                //errors.Add("Please select the checkbox whether it is Subcontract or Purchase type");
+                errors.Add("Please select the checkbox whether it is Subcontract or Purchase type.");
             }
             else if (Vendor.IsitSubCon)
             {
@@ -812,12 +868,8 @@ else
                 double.TryParse(Vendor.Distance.ToString(), out dist);
                 if (dist == 0)
                 {
-                    await _JS.ToastrError("Please Enter Distance");
-                    isProcessing = false;
-                    return;
+                    errors.Add("Please enter Distance.");
                 }
-
-                //errors.Add("Please Enter Distance.");
             }
 
             string busiType = Vendor.BusiType?.ToString()?.Trim();
@@ -830,7 +882,6 @@ else
             }
             else
             {
-                // Validate GST No
                 if (string.IsNullOrWhiteSpace(Vendor.GSTNo))
                 {
                     errors.Add("Please enter GST No.");
@@ -844,7 +895,6 @@ else
                     errors.Add("Invalid GST No format.");
                 }
 
-                // Validate PAN No
                 if (string.IsNullOrWhiteSpace(Vendor.PANNo))
                 {
                     errors.Add("Please enter PAN No.");
@@ -853,28 +903,24 @@ else
                 {
                     errors.Add("Invalid PAN No format.");
                 }
-
-
             }
 
-            var matchedState = state.FirstOrDefault(s => s.StateCode == Vendor.StateCode);
+            var matchedState = States.FirstOrDefault(s => s.StateCode == Vendor.StateCode);
             if (Vendor.StateCode == 0 || matchedState == null)
             {
-                await _JS.ToastrError("Please select a valid State.");
-                isProcessing = false;
-                return;
+                errors.Add("Please select a valid State.");
+            }
+            else
+            {
+                Vendor.StateName = matchedState.StateName;
             }
 
-            Vendor.StateName = matchedState.StateName;
-
-            // Show accumulated validation errors
-            if (errors.Count > 0)
+            if (errors.Any())
             {
                 foreach (var err in errors)
                 {
                     await _JS.ToastrError(err);
                 }
-
                 isProcessing = false;
                 return;
             }
@@ -887,94 +933,127 @@ else
             else
             {
                 Vendor.OpenBalPndg = null;
+                Vendor.OpenBalDate = null;
             }
+
+            var currentUsername = await _userService.GetUsernameAsync();
 
             if (Vendor.VendorCode == 0)
             {
-                Vendor.CreatedBy = await _userService.GetUsernameAsync();
+                Vendor.CreatedBy = currentUsername;
                 Vendor.CreatedDate = DateTime.Now;
 
                 await _unitOfWork.Vendors.CreateAsync(Vendor);
                 await _unitOfWork.SaveAsync();
 
-                foreach (var indirect in Indirect)
+                foreach (var indirect in Indirects.Where(i => !string.IsNullOrWhiteSpace(i.AltVendorName)))
                 {
-                    if (string.IsNullOrEmpty(indirect.AltVendorName))
-                    {
-                        continue;
-                    }
-                    else
-                    {
-                        indirect.VendorCode = Vendor.VendorCode;
-                        await _unitOfWork.VendorInDirects.CreateAsync(indirect);
-                    }
-
+                    indirect.VendorCode = Vendor.VendorCode;
+                    await _unitOfWork.VendorInDirects.CreateAsync(indirect);
                 }
 
-                foreach (var contact in Contacts)
+                foreach (var contact in Contacts.Where(c => !string.IsNullOrWhiteSpace(c.ContactPerson)))
                 {
-                    if (string.IsNullOrEmpty(contact.ContactPerson))
-                    {
-                        continue;
-                    }
-                    else
-                    {
-                        contact.VendorCode = Vendor.VendorCode;
-                        await _unitOfWork.VendorContacts.CreateAsync(contact);
-                    }
+                    contact.VendorCode = Vendor.VendorCode;
+                    await _unitOfWork.VendorContacts.CreateAsync(contact);
                 }
+
                 await _unitOfWork.SaveAsync();
-                await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress, screen: "Vendor", action: $"Vendor Created to {Vendor.VendorName}",
-                additionalInfo: $"VendorName: {Vendor.VendorName}");
+                await transaction.CommitAsync();
+
+                await LoggingService.LogUserAction(
+                    UserName: currentUsername,
+                    Machine: _userService.MachineName,
+                    IP_Address: _userService.IpAddress,
+                    screen: "Vendor",
+                    action: $"Vendor Created: {Vendor.VendorName}",
+                    additionalInfo: $"VendorName: {Vendor.VendorName}");
+
                 await _JS.ToastrSuccess("Vendor Created Successfully");
             }
             else
             {
-                Vendor.ModifiedBy = await _userService.GetUsernameAsync();
-                Vendor.ModifiedDate = DateTime.Now;
+                var currentIndirectIds = Indirects.Where(i => i.AltVendorCode != 0).Select(i => i.AltVendorCode).ToHashSet();
+                var indirectsToDelete = _originalIndirects
+                                        .Where(original => !currentIndirectIds.Contains(original.AltVendorCode))
+                                        .ToList();
 
-                await _unitOfWork.Vendors.UpdateAsync(Vendor);
-                await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress, screen: "Customer", action: $"Customer Modified to {Vendor.VendorName}",
-                additionalInfo: $"VendorName: {Vendor.VendorName}");
-
-                await _unitOfWork.SaveAsync();
-                foreach (var indirect in Indirect)
+                foreach (var indirectToDelete in indirectsToDelete)
                 {
-                    if (string.IsNullOrEmpty(indirect.AltVendorName))
-                    {
-                        continue;
-                    }
-                    else
-                    {
-                        indirect.VendorCode = Vendor.VendorCode;
-                        await _unitOfWork.VendorInDirects.UpdateAsync(indirect);
-                    }
-
+                    await _unitOfWork.VendorInDirects.DeleteAsync(indirectToDelete.AltVendorCode);
                 }
 
-                foreach (var contact in Contacts)
+                var currentContactIds = Contacts.Where(c => c.Id != 0).Select(c => c.Id).ToHashSet();
+                var contactsToDelete = _originalContacts
+                                        .Where(original => !currentContactIds.Contains(original.Id))
+                                        .ToList();
+
+                foreach (var contactToDelete in contactsToDelete)
                 {
-                    if (string.IsNullOrEmpty(contact.ContactPerson))
+                    await _unitOfWork.VendorContacts.DeleteAsync(contactToDelete.Id);
+                }
+
+                Vendor.ModifiedBy = currentUsername;
+                Vendor.ModifiedDate = DateTime.Now;
+                await _unitOfWork.Vendors.UpdateAsync(Vendor);
+
+                foreach (var indirect in Indirects.Where(i => !string.IsNullOrWhiteSpace(i.AltVendorName)))
+                {
+                    indirect.VendorCode = Vendor.VendorCode; 
+
+                    if (indirect.AltVendorCode == 0)
                     {
-                        continue;
+                        await _unitOfWork.VendorInDirects.CreateAsync(indirect);
                     }
                     else
                     {
-                        contact.VendorCode = Vendor.VendorCode;
+                        await _unitOfWork.VendorInDirects.UpdateAsync(indirect);
+                    }
+                }
+
+                foreach (var contact in Contacts.Where(c => !string.IsNullOrWhiteSpace(c.ContactPerson)))
+                {
+                    contact.VendorCode = Vendor.VendorCode;
+                    if (contact.Id == 0)
+                    {
+                        await _unitOfWork.VendorContacts.CreateAsync(contact);
+                    }
+                    else
+                    {
                         await _unitOfWork.VendorContacts.UpdateAsync(contact);
                     }
                 }
 
+                await _unitOfWork.SaveAsync(); 
+                await transaction.CommitAsync(); 
+
+                await LoggingService.LogUserAction(
+                    UserName: currentUsername,
+                    Machine: _userService.MachineName,
+                    IP_Address: _userService.IpAddress,
+                    screen: "Vendor/Supplier",
+                    action: $"Vendor/Supplier Modified: {Vendor.VendorName}",
+                    additionalInfo: $"VendorName: {Vendor.VendorName}");
+
                 await _JS.ToastrSuccess("Vendor Updated Successfully");
             }
+
             _navigationManager.NavigateTo("/vendor");
         }
         catch (Exception ex)
         {
-
-            await LoggingService.LogDeveloperError(ex, "An error occurred during the execution of the Vendor.UpsertCustomer() Method");
+            await transaction.RollbackAsync();
+            await _JS.ToastrError("An error occurred while saving the vendor.");
+            await LoggingService.LogDeveloperError(ex, "An error occurred during the execution of the Vendor.UpsertVendor() Method");
+        }
+        finally
+        {
+            isProcessing = false;
         }
     }
+
+    // --- Event Handlers ---
+
     private async Task OnBusinessTypeChanged(ChangeEventArgs e)
     {
         try
@@ -982,32 +1061,31 @@ else
             if (e?.Value is null) return;
 
             var value = e.Value.ToString();
-            Vendor.BusiType = value.ToString();
+            Vendor.BusiType = value; // Direct assignment is fine here
 
             if (value == "Imports" || value == "Exports")
             {
                 Vendor.GSTNo = "URP";
-
-                var urpState = state.FirstOrDefault(s => s.StateCode == 99);
+                var urpState = States.FirstOrDefault(s => s.StateCode == 99);
                 if (urpState != null)
                 {
                     Vendor.StateCode = 99;
                     Vendor.StateName = urpState.StateName;
-                    Vendor.PANNo = string.Empty;
+                    Vendor.PANNo = string.Empty; // Clear PAN for URP
                 }
             }
-            else if (string.IsNullOrWhiteSpace(Vendor.GSTNo) || Vendor.GSTNo.Length < 15)
+            else
             {
-                // Optional: Clear values for other types
-                Vendor.GSTNo = string.Empty;
-                Vendor.PANNo = string.Empty;
-                Vendor.StateCode = 0;
+
+                if (string.Equals(Vendor.GSTNo, "URP", StringComparison.OrdinalIgnoreCase) || Vendor.GSTNo?.Length < 15)
+                {
+                    Vendor.GSTNo = string.Empty;
+                }
+                Vendor.PANNo = string.Empty; // Clear PAN
             }
-            await Task.CompletedTask;
         }
         catch (Exception ex)
         {
-
             await LoggingService.LogDeveloperError(ex, "An error occurred during the execution of the Vendor.OnBusinessTypeChanged() event");
         }
     }
@@ -1019,6 +1097,7 @@ else
         (3, "Imports"),
         (4, "Exports")
     };
+
     private async Task OnVATChanged(ChangeEventArgs e)
     {
         try
@@ -1031,7 +1110,7 @@ else
                 if (!string.IsNullOrEmpty(vatValue) && vatValue.Length == 15)
                 {
 
-                    Vendor.PANNo = vatValue.Substring(2, vatValue.Length - 5);
+                    Vendor.PANNo = vatValue.Substring(2, 10);
                 }
                 else
                 {
@@ -1041,27 +1120,24 @@ else
         }
         catch (Exception ex)
         {
-
             await LoggingService.LogDeveloperError(ex, "An error occurred during the execution of the Vendor.OnVATChanged() event");
         }
     }
+
     private async Task OnStateChanged(ChangeEventArgs e)
     {
         try
         {
             if (int.TryParse(e.Value?.ToString(), out int statecode))
             {
-
-                var stateItem = state.FirstOrDefault(s => s.StateCode == statecode);
-
+                var stateItem = States.FirstOrDefault(s => s.StateCode == statecode);
                 if (stateItem != null)
                 {
                     Vendor.StateCode = stateItem.StateCode;
                     Vendor.StateName = stateItem.StateName;
                 }
-
             }
-            else
+            else 
             {
                 Vendor.StateCode = 0;
                 Vendor.StateName = "";
@@ -1069,29 +1145,23 @@ else
         }
         catch (Exception ex)
         {
-
             await LoggingService.LogDeveloperError(ex, "An error occurred during the execution of the Vendor.OnStateChanged() event");
         }
     }
+
     private async Task AddContact()
     {
-        //Contacts.Add(new VendorContact());
         try
         {
-            if (Contacts.Any())
+            if (Contacts.Any() && string.IsNullOrWhiteSpace(Contacts.Last().ContactPerson))
             {
-                var lastContact = Contacts.Last();
-                if (string.IsNullOrWhiteSpace(lastContact.ContactPerson))
-                {
-                    await _JS.ToastrWarning("Please fill the current row before adding a new one.");
-                    return;
-                }
+                await _JS.ToastrWarning("Please fill the current row before adding a new one.");
+                return;
             }
             Contacts.Add(new VendorContact());
         }
         catch (Exception ex)
         {
-
             await LoggingService.LogDeveloperError(ex, "An error occurred during the execution of the Vendor.AddContact() event");
         }
     }
@@ -1103,89 +1173,46 @@ else
 
     private async Task AddVendorIndirect()
     {
-        //Indirect.Add(new VendorInDirect());
         try
         {
-            if (Indirect.Any())
+            if (Indirects.Any() && string.IsNullOrWhiteSpace(Indirects.Last().AltVendorName))
             {
-                var lastIndirect = Indirect.Last();
-
-                if (string.IsNullOrWhiteSpace(lastIndirect.AltVendorName))
-                {
-                    await _JS.ToastrWarning("Please fill the current row before adding a new one.");
-                    return;
-                }
+                await _JS.ToastrWarning("Please fill the current row before adding a new one.");
+                return;
             }
-            Indirect.Add(new VendorInDirect());
-
+            Indirects.Add(new VendorInDirect());
         }
         catch (Exception ex)
         {
-
             await LoggingService.LogDeveloperError(ex, "An error occurred during the execution of the Vendor.AddVendorIndirect() event");
         }
     }
 
     private void RemoveVendorIndirect(VendorInDirect indirect)
     {
-        Indirect.Remove(indirect);
+        Indirects.Remove(indirect);
     }
-    private async Task OnGstChanged(ChangeEventArgs e, VendorInDirect CustInd)
+
+    private async Task OnGstChanged(ChangeEventArgs e, VendorInDirect vendorIndirect) // Renamed CustInd to vendorIndirect for clarity
     {
         try
         {
             var gst = e.Value?.ToString();
-            CustInd.GSTNo = gst.Trim();
+            vendorIndirect.GSTNo = gst?.Trim(); // Handle null for gst
 
             if (!string.IsNullOrWhiteSpace(gst) && gst.Length == 15)
             {
-                CustInd.PANNo = gst.Substring(2, 10);
+                vendorIndirect.PANNo = gst.Substring(2, 10);
             }
-
-
+            else
+            {
+                vendorIndirect.PANNo = string.Empty; // Clear PAN if GST is invalid
+            }
         }
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the Vendor Consignee GST OnGstChanged event");
         }
-
-    }
-    private async Task LoadState()
-    {
-        try
-        {
-            var existing = await _unitOfWork.States.GetAllAsync();
-            if (existing != null)
-                state = existing.ToList();
-        }
-        catch (Exception ex)
-        {
-            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the Vendor LoadState() Method");
-        }
-    }
-    private async Task LoadVendorSupplier()
-    {
-        try
-        {
-            if (VendorCode > 0)
-            {
-                var existing = await _unitOfWork.Vendors.GetAsync(VendorCode.Value);
-                if (existing != null)
-                {
-                    Vendor = existing;
-
-                    var indirects = await _unitOfWork.VendorInDirects.FindAsync(x => x.VendorCode == Vendor.VendorCode);
-                    Indirect = indirects?.ToList() ?? new();
-
-                    var contacts = await _unitOfWork.VendorContacts.FindAsync(x => x.VendorCode == Vendor.VendorCode);
-                    Contacts = contacts?.ToList() ?? new();
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-
-            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the Customer LoadCustomer() Method");
-        }
     }
 }
+

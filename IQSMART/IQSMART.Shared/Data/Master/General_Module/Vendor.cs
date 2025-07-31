@@ -1,4 +1,5 @@
-﻿using IQSMART.Shared.Data.Master.Inventory_module;
+﻿using IQSMART.Shared.Data.Master.General_Module;
+using IQSMART.Shared.Data.Master.Inventory_module;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -167,6 +168,10 @@ namespace IQSMART.Shared.Data.Master.General
 
         [StringLength(5)]
         public string? FODMaintained { get; set; }
+
+        public ICollection<VendorContact> VendorContacts { get; set; } = new List<VendorContact>();
+        public ICollection<VendorInDirect> VendorInDirects { get; set; } = new List<VendorInDirect>();
+
 
 
         // Relationships or Navigation Properties
