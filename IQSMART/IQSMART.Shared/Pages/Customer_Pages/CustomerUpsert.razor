@@ -132,7 +132,7 @@ else
                             <!-- Currency, State, StateCode -->
                             <div class="col-md-4">
                                 <div class="form-floating">
-                                    <InputText @bind-Value="Customer.GSTNo" @oninput="OnVATChanged" id="GSTNo" class="form-control" placeholder="GSTNo" maxlength="15" />
+                                    <InputText @bind-Value="Customer.GSTNo" @oninput="OnMainCustomerGSTChanged" id="GSTNo" class="form-control" placeholder="GSTNo" maxlength="15" />
                                     <label for="GSTNo">GSTNo</label>
                                 </div>
                                 <ValidationMessage For="@(() => Customer.GSTNo)" />
@@ -149,7 +149,7 @@ else
                                 <div class="form-floating">
                                     <InputSelect id="currencySelect" class="form-select" @bind-Value="Customer.CurrId">
                                         <option value="">Select Currency</option>
-                                        @foreach (var curr in Currency)
+                                        @foreach (var curr in Currencies)
                                         {
                                             <option value="@curr.CurrId">@curr.CurrName</option>
                                         }
@@ -162,18 +162,15 @@ else
 
                             <div class="col-md-4">
                                 <div class="form-floating">
-
                                     <select class="form-select"
                                             value="@Customer.StateId"
                                             @onchange="OnStateChanged">
                                         <option value="">--Select State--</option>
-                                        @foreach (var sta in state)
+                                        @foreach (var sta in States)  @* Changed 'state' to 'States' here *@
                                         {
                                             <option value="@sta.StateCode">@sta.StateCode - @sta.StateName</option>
                                         }
                                     </select>
-
-
                                     <label for="stateSelect">State</label>
                                 </div>
                                 <ValidationMessage For="@(() => Customer.StateName)" />
@@ -312,7 +309,7 @@ else
                                                             </tr>
                                                         </thead>
                                                         <tbody>
-                                                            @foreach (var contact in Contacts)
+                                                            @foreach (var contact in ContactPersons)
                                                             {
                                                                 <tr>
                                                                     <td>
@@ -381,7 +378,7 @@ else
                                                             </tr>
                                                         </thead>
                                                         <tbody>
-                                                            @foreach (var CustInd in Indirect)
+                                                            @foreach (var CustInd in Indirects)
                                                             {
                                                                 <tr>
 
@@ -405,7 +402,7 @@ else
                                                                     <td>
                                                                         <InputText class="form-control form-control-sm"
                                                                                    @bind-Value="CustInd.GSTNo"
-                                                                                   @oninput="@(e => OnGstChanged(e, CustInd))" maxlength="15" />
+                                                                                   @oninput="@(e => OnCustomerIndirectGstChanged(e, CustInd))" maxlength="15" />
                                                                         <ValidationMessage For="@(() => CustInd.GSTNo)" />
 
                                                                     </td>
@@ -438,7 +435,7 @@ else
                                                                         <select id="SateSelect" @bind="CustInd.State" class="form-select">
 
                                                                             <option value="">Select State</option>
-                                                                            @foreach (var sta in state)
+                                                                            @foreach (var sta in States)
                                                                             {
                                                                                 <option value="@sta.StateCode">@sta.StateName</option>
 
@@ -591,65 +588,66 @@ else
 }
 
 @code {
+
     //UserRights
     protected override string ScreenName => "Customer";
 
     [Parameter]
     public int? CustId { get; set; }
-    public string CustIndPanNo = "";
+
     private bool isProcessing = true;
     private Customer Customer { get; set; } = new Customer();
-    private List<CustomerIndirect> Indirect { get; set; } = new List<CustomerIndirect> { new CustomerIndirect() };
-    private List<ContactPerson> Contacts { get; set; } = new List<ContactPerson> { new ContactPerson() };
 
+    // Separate lists for UI binding/manipulation, pointed to Customer's collections
+    private List<CustomerIndirect> Indirects { get; set; } = new List<CustomerIndirect>();
+    private List<ContactPerson> ContactPersons { get; set; } = new List<ContactPerson>();
+    private List<State> States { get; set; } = new List<State>();
+    private List<Currency> Currencies { get; set; } = new List<Currency>();
 
     private string activeTab = "";
     private void SetTab(string tab) => activeTab = tab;
     private bool IsNoTabActive => string.IsNullOrEmpty(activeTab);
-
-    private List<Currency> Currency = new();
-
-    private List<State> state = new();
 
     private int SelectedBusinessType;
     public List<string> CustomerTypes { get; set; } = new();
 
     private string username;
 
-    private async Task OnGstChanged(ChangeEventArgs e, CustomerIndirect CustInd)
+    private async Task OnCustomerIndirectGstChanged(ChangeEventArgs e, CustomerIndirect custInd)
     {
         try
         {
             var gst = e.Value?.ToString();
-            CustInd.GSTNo = gst.Trim();
+            custInd.GSTNo = gst.Trim();
 
             if (!string.IsNullOrWhiteSpace(gst) && gst.Length == 15)
             {
-                CustInd.PANNo = gst.Substring(2, 10);
+                custInd.PANNo = gst.Substring(2, 10);
             }
-
-
+            else
+            {
+                custInd.PANNo = string.Empty; // Clear PAN if GST is invalid or empty
+            }
         }
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the Customer Consignee GST Changed event");
         }
-
     }
 
-    private async Task OnVATChanged(ChangeEventArgs e)
+    private async Task OnMainCustomerGSTChanged(ChangeEventArgs e)
     {
         try
         {
-            if (e.Value is string vatValue)
+            if (e.Value is string gstValue)
             {
-                vatValue = vatValue.ToUpper();
-                Customer.GSTNo = vatValue;
+                gstValue = gstValue.ToUpper().Trim(); // Trim and convert to uppercase
+                Customer.GSTNo = gstValue;
 
-                if (!string.IsNullOrEmpty(vatValue) && vatValue.Length == 15)
+                if (!string.IsNullOrEmpty(gstValue) && gstValue.Length == 15)
                 {
-
-                    Customer.PANNo = vatValue.Substring(2, vatValue.Length - 5);
+                    // PAN is typically the 3rd to 12th characters (10 chars total) in a 15-character GSTN
+                    Customer.PANNo = gstValue.Substring(2, 10);
                 }
                 else
                 {
@@ -659,11 +657,9 @@ else
         }
         catch (Exception ex)
         {
-
-            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the OnVATChanged(GST) event");
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the OnMainCustomerGSTChanged event");
         }
     }
-
 
     private async Task OnStateChanged(ChangeEventArgs e)
     {
@@ -671,25 +667,27 @@ else
         {
             if (int.TryParse(e.Value?.ToString(), out int stateId))
             {
-
-                var stateItem = state.FirstOrDefault(s => s.StateCode == stateId);
+                var stateItem = States.FirstOrDefault(s => s.StateCode == stateId);
 
                 if (stateItem != null)
                 {
                     Customer.StateId = stateItem.StateCode;
                     Customer.StateName = stateItem.StateName;
                 }
-
+                else
+                {
+                    Customer.StateId = 0;
+                    Customer.StateName = string.Empty;
+                }
             }
             else
             {
                 Customer.StateId = 0;
-                Customer.StateName = "";
+                Customer.StateName = string.Empty;
             }
         }
         catch (Exception ex)
         {
-
             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the Customer OnStateChanged event");
         }
     }
@@ -699,7 +697,6 @@ else
         try
         {
             username = await _userService.GetUsernameAsync();
-
             await LoadRightsAsync(); // sets CanView, CanCreate, etc.
 
             if (!CanView)
@@ -708,18 +705,26 @@ else
                 return;
             }
 
-            await LoadCurrency();
-            await LoadState();
-            await LoadCustomer();
-            await LoadCustomerTypesForBusinessType(Customer.BusiType);
-            await Task.CompletedTask;
-            isProcessing = false;
+            // var loadTasks = new List<Task>
+            // {
+            await LoadCurrencies();
+            await LoadStates();
+            await LoadCustomerData();
+            // };
 
+            // await Task.WhenAll(loadTasks);
+
+            if (!string.IsNullOrEmpty(Customer.BusiType))
+            {
+                await LoadCustomerTypesForBusinessType(Customer.BusiType);
+            }
+
+            isProcessing = false;
         }
         catch (Exception ex)
         {
-
             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the Customer OnInitializedAsync event");
+            isProcessing = false;
         }
     }
 
@@ -731,47 +736,50 @@ else
             CustomerTypes.Clear();
 
             if (string.IsNullOrEmpty(busiType))
-                //return Task.CompletedTask;
+            {
                 return;
+            }
 
             switch (busiType)
             {
                 case "Local":
-                case "InterState": // InterState
+                case "InterState":
                     CustomerTypes.AddRange(new[] { "B2B", "SEZWP", "SEZWOP" });
-
                     if (string.IsNullOrEmpty(Customer.SupTyp) || !CustomerTypes.Contains(Customer.SupTyp))
+                    {
                         Customer.SupTyp = "B2B";
+                    }
                     break;
 
-                case "Imports": // Imports
-                case "Exports": // Exports
+                case "Imports":
+                case "Exports":
                     CustomerTypes.AddRange(new[] { "SEZWP", "SEZWOP", "EXPWP", "EXPWOP" });
-
                     if (string.IsNullOrEmpty(Customer.SupTyp) || !CustomerTypes.Contains(Customer.SupTyp))
+                    {
                         Customer.SupTyp = "SEZWP";
+                    }
                     break;
 
                 default:
                     Customer.SupTyp = null;
                     break;
-
             }
         }
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the Customer LoadCustomerTypesForBusinessType Method");
-
         }
     }
 
-    private async Task LoadState()
+    private async Task LoadStates()
     {
         try
         {
             var existing = await _unitOfWork.States.GetAllAsync();
             if (existing != null)
-                state = existing.ToList();
+            {
+                States = existing.ToList();
+            }
         }
         catch (Exception ex)
         {
@@ -779,13 +787,15 @@ else
         }
     }
 
-    private async Task LoadCurrency()
+    private async Task LoadCurrencies()
     {
         try
         {
-            var existing = await _unitOfWork.Currencyis.GetAllAsync();
+            var existing = await _unitOfWork.Currencyis.GetAllAsync(); 
             if (existing != null)
-                Currency = existing.ToList();
+            {
+                Currencies = existing.ToList();
+            }
         }
         catch (Exception ex)
         {
@@ -793,31 +803,40 @@ else
         }
     }
 
-    private async Task LoadCustomer()
+    private async Task LoadCustomerData()
     {
         try
         {
-            if (CustId > 0)
+            if (CustId.HasValue && CustId.Value > 0)
             {
-                var existing = await _unitOfWork.Customers.GetAsync(CustId.Value);
-                if (existing != null)
+                var existingCustomer = await _unitOfWork.Customers.GetCustomerWithAllRelatedDataAsync(CustId.Value);
+
+                if (existingCustomer != null)
                 {
-                    Customer = existing;
-
-                    var indirects = await _unitOfWork.CustomerIndirects.FindAsync(x => x.CustId == Customer.CustId);
-                    Indirect = indirects?.ToList() ?? new();
-
-                    var contacts = await _unitOfWork.ContactPersons.FindAsync(x => x.CustId == Customer.CustId);
-                    Contacts = contacts?.ToList() ?? new();
+                    Customer = existingCustomer;
+                    Indirects = Customer.CustomerIndirects?.ToList() ?? new List<CustomerIndirect>();
+                    ContactPersons = Customer.ContactPersons?.ToList() ?? new List<ContactPerson>();
                 }
+                else
+                {
+                    Customer = new Customer();
+                    Indirects = new List<CustomerIndirect>();
+                    ContactPersons = new List<ContactPerson>();
+                }
+            }
+            else
+            {
+                Customer = new Customer();
+                Indirects = new List<CustomerIndirect>();
+                ContactPersons = new List<ContactPerson>();
             }
         }
         catch (Exception ex)
         {
-
-            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the Customer LoadCustomer() Method");
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the Customer LoadCustomerData() Method");
         }
     }
+
     private List<(int Id, string Name)> BusinessTypes = new()
     {
         (1, "Local"),
@@ -829,7 +848,7 @@ else
     private async Task UpsertCustomer()
     {
         isProcessing = true;
-
+        using var transaction = await _unitOfWork.BeginTransactionAsync();
         try
         {
             bool isDuplicate = await _unitOfWork.Customers.ExistsByNameAsync("CustName", Customer.CustName?.Trim(), "CustId", Customer.CustId == 0 ? null : Customer.CustId);
@@ -840,73 +859,18 @@ else
                 return;
             }
 
-            var errors = new List<string>();
-            string busiType = Customer.BusiType?.ToString()?.Trim(); // Make sure it's string
-
-            // Case 1: IMPORTS or EXPORTS (assuming BusiType is numeric: 3 = Imports, 4 = Exports)
-            if (busiType == "Imports" || busiType == "Exports")
-            {
-                if (!string.Equals(Customer.GSTNo, "URP", StringComparison.OrdinalIgnoreCase))
-                {
-                    errors.Add("For Imports/Exports, GST No must be 'URP'.");
-                }
-            }
-            else
-            {
-                // Validate GST No
-                if (string.IsNullOrWhiteSpace(Customer.GSTNo))
-                {
-                    errors.Add("Please enter GST No.");
-                }
-                else if (Customer.GSTNo.Length != 15)
-                {
-                    errors.Add("GST No must be 15 characters.");
-                }
-                else if (!Regex.IsMatch(Customer.GSTNo, @"^(URP|[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1})$"))
-                {
-                    errors.Add("Invalid GST No format.");
-                }
-
-                // Validate PAN No
-                if (string.IsNullOrWhiteSpace(Customer.PANNo))
-                {
-                    errors.Add("Please enter PAN No.");
-                }
-                else if (!Regex.IsMatch(Customer.PANNo, @"^[A-Z]{5}[0-9]{4}[A-Z]{1}$"))
-                {
-                    errors.Add("Invalid PAN No format.");
-                }
-
-
-
-            }
-
-            // Validate State
-            var matchedState = state.FirstOrDefault(s => s.StateCode == Customer.StateId);
-            if (Customer.StateId == 0 || matchedState == null)
-            {
-                await _JS.ToastrError("Please select a valid State.");
-                isProcessing = false;
-                return;
-            }
-
-            Customer.StateName = matchedState.StateName;
-
-            // Show accumulated validation errors
-            if (errors.Count > 0)
+            var errors = ValidateCustomer(Customer);
+            if (errors.Any())
             {
                 foreach (var err in errors)
                 {
                     await _JS.ToastrError(err);
                 }
-
                 isProcessing = false;
                 return;
             }
 
-            var username = await _userService.GetUsernameAsync();
-
-
+            var currentUsername = await _userService.GetUsernameAsync();
 
             if (Customer.OpenBal.HasValue)
             {
@@ -916,103 +880,114 @@ else
             else
             {
                 Customer.OpenBalPndg = null;
+                Customer.OpenBalDate = null;
             }
-
 
             if (Customer.CustId == 0)
             {
-                // Create
-                Customer.CreatedBy = username;
+                Customer.CreatedBy = currentUsername;
                 Customer.CreatedDate = DateTime.Now;
-
 
                 await _unitOfWork.Customers.CreateAsync(Customer);
                 await _unitOfWork.SaveAsync();
 
-                foreach (var indirect in Indirect)
+                foreach (var indirect in Indirects.Where(i => !string.IsNullOrWhiteSpace(i.AltCustName)))
                 {
-                    if (string.IsNullOrEmpty(indirect.AltCustName))
-                    {
-                        continue;
-                    }
-                    else
-                    {
-                        indirect.CustId = Customer.CustId;
-                        await _unitOfWork.CustomerIndirects.CreateAsync(indirect);
-                    }
+                    indirect.CustId = Customer.CustId;
+                    await _unitOfWork.CustomerIndirects.CreateAsync(indirect);
                 }
 
-                foreach (var contact in Contacts)
+                foreach (var contact in ContactPersons.Where(c => !string.IsNullOrWhiteSpace(c.ContactPersonName)))
                 {
-                    if (string.IsNullOrEmpty(contact.ContactPersonName))
-                    {
-                        continue;
-                    }
-                    else
-                    {
-                        contact.CustId = Customer.CustId;
-                        await _unitOfWork.ContactPersons.CreateAsync(contact);
-                    }
+                    contact.CustId = Customer.CustId;
+                    await _unitOfWork.ContactPersons.CreateAsync(contact);
                 }
 
                 await _unitOfWork.SaveAsync();
-                await LoggingService.LogUserAction(UserName: username, Machine: _userService.MachineName, 
+                await transaction.CommitAsync();
+
+                await LoggingService.LogUserAction(
+                    UserName: currentUsername,
+                    Machine: _userService.MachineName,
                     IP_Address: _userService.IpAddress,
                     screen: "Customer",
-                    action: $"Customer Created to {Customer.CustName}",
-                additionalInfo: $"CustomerName: {Customer.CustName}");
+                    action: $"Customer Created: {Customer.CustName}",
+                    additionalInfo: $"CustomerName: {Customer.CustName}");
+
                 await _JS.ToastrSuccess("Customer Created Successfully");
             }
             else
             {
-                // Update
-                Customer.ModifiedBy = username;
+                var currentIndirectIds = Indirects.Where(i => i.AltCustId != 0).Select(i => i.AltCustId).ToHashSet();
+                var currentContactIds = ContactPersons.Where(c => c.Id != 0).Select(c => c.Id).ToHashSet();
+
+                Customer.ModifiedBy = currentUsername;
                 Customer.ModifiedDate = DateTime.Now;
 
                 await _unitOfWork.Customers.UpdateAsync(Customer);
-                await LoggingService.LogUserAction(UserName: username, Machine: _userService.MachineName, IP_Address: _userService.IpAddress, screen: "Customer", action: $"Customer Modified to {Customer.CustName}",
-                additionalInfo: $"CustomerName: {Customer.CustName}");
 
-                await _unitOfWork.SaveAsync();
-                foreach (var indirect in Indirect)
+                var indirectsToDelete = Customer.CustomerIndirects 
+                                            .Where(originalIndirect => !currentIndirectIds.Contains(originalIndirect.AltCustId))
+                                            .ToList();
+
+                foreach (var indirectToDelete in indirectsToDelete)
                 {
-                    if (string.IsNullOrEmpty(indirect.AltCustName))
-                    {
-                        continue;
-                    }
-                    else
-                    {
-                        indirect.CustId = Customer.CustId;
-                        await _unitOfWork.CustomerIndirects.UpdateAsync(indirect);
-                    }
-
+                    await _unitOfWork.CustomerIndirects.DeleteAsync(indirectToDelete.AltCustId); 
                 }
 
-                foreach (var contact in Contacts)
+                foreach (var indirect in Indirects.Where(i => !string.IsNullOrWhiteSpace(i.AltCustName)))
                 {
-                    if (string.IsNullOrEmpty(contact.ContactPersonName))
+                    indirect.CustId = Customer.CustId;
+                    if (indirect.AltCustId == 0)
                     {
-                        continue;
+                        await _unitOfWork.CustomerIndirects.CreateAsync(indirect);
                     }
                     else
                     {
-                        contact.CustId = Customer.CustId;
+                        await _unitOfWork.CustomerIndirects.UpdateAsync(indirect);
+                    }
+                }
+
+                var contactPersonsToDelete = Customer.ContactPersons .Where(originalContact => !currentContactIds.Contains(originalContact.Id)).ToList();
+
+                foreach (var contactToDelete in contactPersonsToDelete)
+                {
+                    await _unitOfWork.ContactPersons.DeleteAsync(contactToDelete.Id);
+                }
+
+                foreach (var contact in ContactPersons.Where(c => !string.IsNullOrWhiteSpace(c.ContactPersonName)))
+                {
+                    contact.CustId = Customer.CustId;
+                    if (contact.Id == 0)
+                    {
+                        await _unitOfWork.ContactPersons.CreateAsync(contact);
+                    }
+                    else
+                    {
                         await _unitOfWork.ContactPersons.UpdateAsync(contact);
                     }
                 }
 
+                await _unitOfWork.SaveAsync();
+                await transaction.CommitAsync();
+
+                await LoggingService.LogUserAction(
+                    UserName: currentUsername,
+                    Machine: _userService.MachineName,
+                    IP_Address: _userService.IpAddress,
+                    screen: "Customer",
+                    action: $"Customer Updated: {Customer.CustName}",
+                    additionalInfo: $"CustomerName: {Customer.CustName}");
+
                 await _JS.ToastrSuccess("Customer Updated Successfully");
             }
-
-
             _navigationManager.NavigateTo("/customer");
-
-
         }
         catch (Exception ex)
         {
+            await transaction.RollbackAsync();
             await _JS.ToastrError("An error occurred while saving the customer.");
-            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the Customer UpsertCustomer() Method");
+            await LoggingService.LogDeveloperError(ex, "An error occurred in UpsertCustomer()");
         }
         finally
         {
@@ -1020,13 +995,103 @@ else
         }
     }
 
+    private List<string> ValidateCustomer(Customer customer)
+    {
+        var errors = new List<string>();
+
+        if (string.IsNullOrWhiteSpace(customer.CustName))
+        {
+            errors.Add("Customer Name is required.");
+        }
+        if (string.IsNullOrWhiteSpace(customer.BusiType))
+        {
+            errors.Add("Business Type is required.");
+        }
+
+        string busiType = customer.BusiType?.Trim();
+        if (busiType == "Imports" || busiType == "Exports")
+        {
+            if (!string.Equals(customer.GSTNo, "URP", StringComparison.OrdinalIgnoreCase))
+            {
+                errors.Add("For Imports/Exports, GST No must be 'URP'.");
+            }
+            // For Imports/Exports, PAN is not strictly tied to GST, but if it exists, it should be valid
+            if (!string.IsNullOrWhiteSpace(customer.PANNo) && !Regex.IsMatch(customer.PANNo, @"^[A-Z]{5}[0-9]{4}[A-Z]{1}$"))
+            {
+                errors.Add("Invalid PAN No format for Imports/Exports.");
+            }
+        }
+        else // Local, InterState
+        {
+            if (string.IsNullOrWhiteSpace(customer.GSTNo))
+            {
+                errors.Add("Please enter GST No.");
+            }
+            else if (customer.GSTNo.Length != 15)
+            {
+                errors.Add("GST No must be 15 characters.");
+            }
+            else if (!Regex.IsMatch(customer.GSTNo, @"^(URP|[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1})$"))
+            {
+                errors.Add("Invalid GST No format.");
+            }
+
+            if (string.IsNullOrWhiteSpace(customer.PANNo))
+            {
+                errors.Add("Please enter PAN No.");
+            }
+            else if (!Regex.IsMatch(customer.PANNo, @"^[A-Z]{5}[0-9]{4}[A-Z]{1}$"))
+            {
+                errors.Add("Invalid PAN No format.");
+            }
+        }
+
+        var matchedState = States.FirstOrDefault(s => s.StateCode == customer.StateId);
+        if (customer.StateId == 0 || matchedState == null)
+        {
+            errors.Add("Please select a valid State.");
+        }
+        else
+        {
+            customer.StateName = matchedState.StateName;
+        }
+
+        foreach (var indirect in Indirects.Where(i => !string.IsNullOrWhiteSpace(i.AltCustName)))
+        {
+            if (string.IsNullOrWhiteSpace(indirect.GSTNo))
+            {
+                errors.Add($"Consignee '{indirect.AltCustName}': Please enter GST No.");
+            }
+            else if (indirect.GSTNo.Length != 15)
+            {
+                errors.Add($"Consignee '{indirect.AltCustName}': GST No must be 15 characters.");
+            }
+            else if (!Regex.IsMatch(indirect.GSTNo, @"^(URP|[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1})$"))
+            {
+                errors.Add($"Consignee '{indirect.AltCustName}': Invalid GST No format.");
+            }
+
+            if (string.IsNullOrWhiteSpace(indirect.PANNo))
+            {
+                errors.Add($"Consignee '{indirect.AltCustName}': Please enter PAN No.");
+            }
+            else if (!Regex.IsMatch(indirect.PANNo, @"^[A-Z]{5}[0-9]{4}[A-Z]{1}$"))
+            {
+                errors.Add($"Consignee '{indirect.AltCustName}': Invalid PAN No format.");
+            }
+        }
+
+        return errors;
+    }
 
     private async Task OnBusinessTypeChanged(ChangeEventArgs e)
     {
         try
         {
             if (e?.Value is null)
+            {
                 return;
+            }
 
             var value = e.Value.ToString();
 
@@ -1035,16 +1100,16 @@ else
             if (value == "Imports" || value == "Exports")
             {
                 Customer.GSTNo = "URP";
-
-                var urpState = state.FirstOrDefault(s => s.StateCode == 99);
+                // Find the "URP" state (StateCode 99) and assign it
+                var urpState = States.FirstOrDefault(s => s.StateCode == 99);
                 if (urpState != null)
                 {
                     Customer.StateId = 99;
                     Customer.StateName = urpState.StateName;
-                    Customer.PANNo = string.Empty;
                 }
+                Customer.PANNo = string.Empty;
             }
-            else if (string.IsNullOrWhiteSpace(Customer.GSTNo) || Customer.GSTNo.Length < 15)
+            else if (string.IsNullOrWhiteSpace(Customer.GSTNo) || Customer.GSTNo.Length < 15 || Customer.GSTNo.Equals("URP", StringComparison.OrdinalIgnoreCase))
             {
                 Customer.GSTNo = string.Empty;
                 Customer.PANNo = string.Empty;
@@ -1058,66 +1123,58 @@ else
         }
     }
 
-
-
     private async Task AddContact()
     {
-
         try
         {
-            if (Contacts.Any())
+            if (ContactPersons.Any())
             {
-                var lastContact = Contacts.Last();
+                var lastContact = ContactPersons.Last();
 
                 if (string.IsNullOrWhiteSpace(lastContact.ContactPersonName))
                 {
-                    await _JS.ToastrWarning("Please fill the current row before adding a new one.");
+                    await _JS.ToastrWarning("Please fill the current contact person row before adding a new one.");
                     return;
                 }
             }
-
-            Contacts.Add(new ContactPerson());
+            ContactPersons.Add(new ContactPerson());
         }
         catch (Exception ex)
         {
-
             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the Customer AddContact() method");
         }
     }
 
     private void RemoveContact(ContactPerson contact)
     {
-        Contacts.Remove(contact);
+        ContactPersons.Remove(contact);
     }
 
     private async Task AddCustomerIndirect()
     {
         try
         {
-            //Indirect.Add(new CustomerIndirect());
-            if (Indirect.Any())
+            if (Indirects.Any())
             {
-                var lastIndirect = Indirect.Last();
+                var lastIndirect = Indirects.Last();
 
                 if (string.IsNullOrWhiteSpace(lastIndirect.AltCustName))
                 {
-                    await _JS.ToastrWarning("Please fill the current row before adding a new one.");
+                    await _JS.ToastrWarning("Please fill the current consignee row before adding a new one.");
                     return;
                 }
             }
-
-            Indirect.Add(new CustomerIndirect());
-
+            Indirects.Add(new CustomerIndirect());
         }
         catch (Exception ex)
         {
-
             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the Customer AddCustomerIndirect() method");
         }
     }
 
     private void RemoveCustomerIndirect(CustomerIndirect indirect)
     {
-        Indirect.Remove(indirect);
+        Indirects.Remove(indirect);
     }
+
 }

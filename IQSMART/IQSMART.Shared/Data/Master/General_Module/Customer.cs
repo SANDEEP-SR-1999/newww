@@ -135,6 +135,11 @@ namespace IQSMART.Shared.Data.Master.General
 
         public bool TaxValidate { get; set; }
 
+
+        // IMPORTANT: Add these navigation properties for CustomerIndirect and ContactPerson
+        public ICollection<CustomerIndirect> CustomerIndirects { get; set; } = new List<CustomerIndirect>();
+        public ICollection<ContactPerson> ContactPersons { get; set; } = new List<ContactPerson>();
+
         public ICollection<ItemSub> ItemSubs { get; set; } = new List<ItemSub>();
 
 

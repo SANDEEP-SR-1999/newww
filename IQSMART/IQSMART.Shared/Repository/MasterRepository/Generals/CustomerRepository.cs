@@ -1,4 +1,5 @@
-﻿using IQSMART.Shared.Data;
+﻿using DocumentFormat.OpenXml.InkML;
+using IQSMART.Shared.Data;
 using IQSMART.Shared.Data.Master.General;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IGeneralRepository;
 using IQSMART.Shared.Services;
@@ -24,6 +25,16 @@ namespace IQSMART.Shared.Repository.MasterRepository.GeneralRepository
         public async Task<bool> ExistsByNameAsync(string CustName, int? excludeId = null)
         {
             return await _db.Customer.AnyAsync(c => c.CustName == CustName && (!excludeId.HasValue || c.CustId != excludeId.Value));
+        }
+
+        public async Task<Customer?> GetCustomerWithAllRelatedDataAsync(int id)
+        {
+            return await _db.Customer
+                .Include(c => c.State) 
+                .Include(c => c.Currency)
+                .Include(c => c.CustomerIndirects)
+                .Include(c => c.ContactPersons)
+                .FirstOrDefaultAsync(c => c.CustId == id);
         }
 
         public override async Task<Customer> UpdateAsync(Customer obj)

@@ -63,5 +63,15 @@ namespace IQSMART.Shared.Services
 
             return _userId.Value;
         }
+
+        public async Task<string> GetUserRoleAsync()
+        {
+            var authState = await _authProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+
+            var roleClaim = user.Claims.FirstOrDefault(c => c.Type == "role");
+            return roleClaim?.Value ?? string.Empty;
+        }
+
     }
 }

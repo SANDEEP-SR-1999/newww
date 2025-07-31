@@ -9,6 +9,6 @@ namespace IQSMART.Shared.Repository.IRepository.IMasterRepository.IGeneralReposi
 {
     public interface ICustomerRepository : IRepository<Customer>
     {
-        Task<bool> ExistsByNameAsync(string CustName, int? excludeId = null);
+        Task<Customer?> GetCustomerWithAllRelatedDataAsync(int id);
     }
 }

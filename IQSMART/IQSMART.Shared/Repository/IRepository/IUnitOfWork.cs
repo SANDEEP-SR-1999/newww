@@ -10,6 +10,7 @@ using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItemRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItems;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IMasterSettings;
 using IQSMART.Shared.Services;
+using Microsoft.EntityFrameworkCore.Storage;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -21,6 +22,7 @@ namespace IQSMART.Shared.Repository.IRepository
     public interface IUnitOfWork : IDisposable
     {
         Task<int> SaveAsync();
+        Task<IDbContextTransaction> BeginTransactionAsync();
 
         //Screen management
         IScreenManagementRepository ScreenManagements { get; }

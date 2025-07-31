@@ -9,5 +9,6 @@ namespace IQSMART.Shared.Repository.IRepository.IMasterRepository.IMasterSetting
 {
     public interface IScreenManagementRepository : IRepository<ScreenManagement>
     {
+        Task<bool> IsFeatureEnabledAsync(string screenName, string displayName);
     }
 }

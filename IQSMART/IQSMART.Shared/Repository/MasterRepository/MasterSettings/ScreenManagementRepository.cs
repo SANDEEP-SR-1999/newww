@@ -1,6 +1,7 @@
 ﻿using IQSMART.Shared.Data;
 using IQSMART.Shared.Data.Master.MasterScreeenManagement;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IMasterSettings;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,6 +16,14 @@ namespace IQSMART.Shared.Repository.MasterRepository.MasterSettings
         public ScreenManagementRepository(ApplicationDbContext db) : base(db)
         {
             _db = db;
+        }
+
+        public async Task<bool> IsFeatureEnabledAsync(string screenName, string displayName)
+        {
+            return await _db.ScreenManagements.AnyAsync(s =>
+                s.ScreenName == screenName &&
+                s.Display == displayName &&
+                s.Required == true);
         }
     }
 
