@@ -1,9 +1,11 @@
-﻿using IQSMART.Shared.Data;
+﻿using DocumentFormat.OpenXml.InkML;
+using IQSMART.Shared.Data;
 using IQSMART.Shared.Data.Master.Admin;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAdminRepository;
 using IQSMART.Shared.Services;
 using IQSMART.Shared.ViewModels;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using System.Text;
 
@@ -43,29 +45,33 @@ namespace IQSMART.Shared.Repository.MasterRepository.AdminRepository
                 PhoneNumber = model.PhoneNumber,
                 Role = model.Role,
                 IsActive = true,
+                EmailAppPassword = model.EmailAppPassword,
+                EmailServerName = model.EmailServerName,
+                EmailPortNo = model.EmailPortNo,
+                StateCodes = model.StateCodes,
+                CreatedBy = model.CreatedBy ?? await _currentUserService.GetUsernameAsync(),
+                CreatedDate = DateTime.Now,
+
                 UserPassword = _passwordHasher.HashPassword(null!, model.UserPassword)
             };
 
             await _db.Users.AddAsync(user);
+            await _db.SaveChangesAsync();
+
             return user;
         }
 
         public async Task<User?> GetUsernameByIdAsync(int userId)
         {
-            return await _db.Users
-                            .FirstOrDefaultAsync(u => u.UserId == userId);
+            return await _db.Users.FirstOrDefaultAsync(u => u.UserId == userId);
         }
 
         public async Task<User> UpdateFromRegisterModelAsync(RegisterModel model)
         {
             try
             {
-                var existing = await _db.Users
-                    .AsNoTracking()
-                    .FirstOrDefaultAsync(u => u.UserId == model.UserId);
-
-                if (existing == null)
-                    return new User();
+                var existing = await _db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.UserId == model.UserId);
+                if (existing == null) return new User();
 
                 var changes = new StringBuilder();
 
@@ -77,11 +83,14 @@ namespace IQSMART.Shared.Repository.MasterRepository.AdminRepository
                     }
                 }
 
-                // Track changes
                 LogIfChanged(nameof(existing.UserName), existing.UserName, model.UserName);
                 LogIfChanged(nameof(existing.EmailId), existing.EmailId, model.EmailId);
                 LogIfChanged(nameof(existing.PhoneNumber), existing.PhoneNumber, model.PhoneNumber);
                 LogIfChanged(nameof(existing.Role), existing.Role, model.Role);
+                LogIfChanged(nameof(existing.EmailAppPassword), existing.EmailAppPassword, model.EmailAppPassword);
+                LogIfChanged(nameof(existing.EmailServerName), existing.EmailServerName, model.EmailServerName);
+                LogIfChanged(nameof(existing.EmailPortNo), existing.EmailPortNo, model.EmailPortNo);
+                LogIfChanged(nameof(existing.StateCodesCsv), existing.StateCodesCsv, string.Join(",", model.StateCodes));
 
                 if (!string.IsNullOrWhiteSpace(model.UserPassword))
                 {
@@ -97,6 +106,12 @@ namespace IQSMART.Shared.Repository.MasterRepository.AdminRepository
                         trackedUser.EmailId = model.EmailId;
                         trackedUser.PhoneNumber = model.PhoneNumber;
                         trackedUser.Role = model.Role;
+                        trackedUser.EmailAppPassword = model.EmailAppPassword;
+                        trackedUser.EmailServerName = model.EmailServerName;
+                        trackedUser.EmailPortNo = model.EmailPortNo;
+                        trackedUser.StateCodes = model.StateCodes;
+                        trackedUser.ModifiedBy = await _currentUserService.GetUsernameAsync();
+                        trackedUser.ModifiedDate = DateTime.Now;
 
                         if (!string.IsNullOrWhiteSpace(model.UserPassword))
                         {
@@ -110,7 +125,7 @@ namespace IQSMART.Shared.Repository.MasterRepository.AdminRepository
                             Machine: _currentUserService.MachineName,
                             IP_Address: _currentUserService.IpAddress,
                             screen: "User Master",
-                            action: "User data modified",
+                            action: "User updated",
                             additionalInfo: changes.ToString()
                         );
 
@@ -127,11 +142,20 @@ namespace IQSMART.Shared.Repository.MasterRepository.AdminRepository
             }
         }
 
+        public async Task UpdateLevelAuthorizationAsync(int userId, bool isEnabled)
+        {
+            var user = await _db.Users.FindAsync(userId);
+            if (user is not null)
+            {
+                user.LevelAuthorization = isEnabled;
+                _db.Users.Update(user);
+            }
+        }
+
         public async Task<User?> LoginAsync(string username, string password)
         {
             var user = await _db.Users.FirstOrDefaultAsync(u => u.UserName == username && u.IsActive);
-            if (user == null)
-                return null;
+            if (user == null) return null;
 
             var result = _passwordHasher.VerifyHashedPassword(user, user.UserPassword, password);
             return result == PasswordVerificationResult.Success ? user : null;

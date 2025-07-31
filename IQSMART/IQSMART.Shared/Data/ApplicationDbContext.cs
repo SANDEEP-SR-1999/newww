@@ -192,15 +192,24 @@ namespace IQSMART.Shared.Data
             );
 
             builder.Entity<ScreenManagement>().HasData(
-               new ScreenManagement
-               {
-                   Id = 1,
-                   ScreenName = "Item",
-                   Display = "Material Weight",
-                   Topic = "Enable this option to validate component weight before saving the item.",
-                   Description = "If enabled, the system will check whether the Material Weight is properly assigned for each component when saving an item.",
-                   Required = false
-               }
+                new ScreenManagement
+                {
+                    Id = 1,
+                    ScreenName = "Items",
+                    Display = "Material Weight",
+                    Topic = "Enable this option to validate component weight before saving the item.",
+                    Description = "If enabled, the system will check whether the Material Weight is properly assigned for each component when saving an item.",
+                    Required = false
+                },
+                new ScreenManagement
+                {
+                    Id = 2,
+                    ScreenName = "Users",
+                    Display = "Assign State Leads",
+                    Topic = "Allow assigning specific users as state-level leads",
+                    Description = "Enable this option if you want to grant users the ability to manage or lead operations within a specific state or region.",
+                    Required = false
+                }
 
         );
 

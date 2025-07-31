@@ -31,6 +31,8 @@ namespace IQSMART.Shared.Data.Master.Admin
         [Required]
         public UserRole? Role { get; set; }
 
+        public bool LevelAuthorization { get; set; }
+
         [EmailAddress]
         public string? EmailId { get; set; }
 

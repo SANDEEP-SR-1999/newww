@@ -34,6 +34,8 @@ namespace IQSMART.Shared.ViewModels
         [Phone(ErrorMessage = "Invalid phone number format.")]
         public string? PhoneNumber { get; set; }
 
+        public bool LevelAuthorization { get; set; }
+
         [EmailAddress(ErrorMessage = "Invalid email address.")]
         public string? EmailId { get; set; }
 

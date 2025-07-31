@@ -15,6 +15,8 @@ namespace IQSMART.Shared.Repository.IRepository.IMasterRepository.IAdminReposito
         Task<User> UpdateFromRegisterModelAsync(RegisterModel model);
         Task<User?> LoginAsync(string username, string password);
         Task<User?> GetUsernameByIdAsync(int userId);
+
+        Task UpdateLevelAuthorizationAsync(int userId, bool isEnabled);
     }
 
 }

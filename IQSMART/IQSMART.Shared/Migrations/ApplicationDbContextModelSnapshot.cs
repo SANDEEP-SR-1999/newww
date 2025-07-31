@@ -299,6 +299,9 @@ namespace IQSMART.Shared.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("LevelAuthorization")
+                        .HasColumnType("bit");
+
                     b.Property<string>("ModifiedBy")
                         .HasColumnType("nvarchar(max)");
 
@@ -334,6 +337,7 @@ namespace IQSMART.Shared.Migrations
                             UserId = 1,
                             EmailId = "admin@example.com",
                             IsActive = true,
+                            LevelAuthorization = false,
                             PhoneNumber = "9999999999",
                             Role = 0,
                             UserName = "Administrator",
@@ -3496,8 +3500,17 @@ namespace IQSMART.Shared.Migrations
                             Description = "If enabled, the system will check whether the Material Weight is properly assigned for each component when saving an item.",
                             Display = "Material Weight",
                             Required = false,
-                            ScreenName = "Item",
+                            ScreenName = "Items",
                             Topic = "Enable this option to validate component weight before saving the item."
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Description = "Enable this option if you want to grant users the ability to manage or lead operations within a specific state or region.",
+                            Display = "Assign State Leads",
+                            Required = false,
+                            ScreenName = "Users",
+                            Topic = "Allow assigning specific users as state-level leads"
                         });
                 });
 

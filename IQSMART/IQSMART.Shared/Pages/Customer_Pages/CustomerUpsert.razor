@@ -940,7 +940,6 @@ else
                         indirect.CustId = Customer.CustId;
                         await _unitOfWork.CustomerIndirects.CreateAsync(indirect);
                     }
-
                 }
 
                 foreach (var contact in Contacts)
@@ -957,7 +956,10 @@ else
                 }
 
                 await _unitOfWork.SaveAsync();
-                await LoggingService.LogUserAction(UserName: username, Machine: _userService.MachineName, IP_Address: _userService.IpAddress, screen: "Customer", action: $"Customer Created to {Customer.CustName}",
+                await LoggingService.LogUserAction(UserName: username, Machine: _userService.MachineName, 
+                    IP_Address: _userService.IpAddress,
+                    screen: "Customer",
+                    action: $"Customer Created to {Customer.CustName}",
                 additionalInfo: $"CustomerName: {Customer.CustName}");
                 await _JS.ToastrSuccess("Customer Created Successfully");
             }
