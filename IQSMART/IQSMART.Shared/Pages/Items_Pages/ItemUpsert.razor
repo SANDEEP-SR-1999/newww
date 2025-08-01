@@ -855,7 +855,7 @@ else
                                                         </div>
                                                     </div>
 
-                                                    <div class="col-12 col-md-6">
+                                                    <div class="col-12 col-md-3">
                                                         <div class="form-floating">
                                                             <InputTextArea @bind-Value="compMaster.OtherDet"
                                                                             class="form-control"
@@ -868,33 +868,33 @@ else
 
                                                     @if (isNewProcess && compMasterList?.Count > 0)
                                                     {
-                                                        <div class="row g-2">
-                                                            <!-- Dropdown -->
-                                                            <div class="col-12 col-md-6">
-                                                                <div class="form-floating">
-                                                                    <select @bind="selectedIndex"
-                                                                            class="form-control"
-                                                                            id="PrevProcess">
-                                                                        <option value="">-- Select Previous Entry --</option>
-                                                                        @for (int i = 0; i < compMasterList.Count; i++)
-                                                                        {
-                                                                            <option value="@i">#@i - @compMasterList[i].CompId</option>
-                                                                        }
-                                                                    </select>
-                                                                    <label for="PrevProcess">Select Previous Id</label>
-                                                                </div>
-                                                            </div>
 
-                                                            <!-- Always show the button, disable if not selected -->
-                                                            <div class="col-12 col-md-3 align-self-end">
-                                                                <button type="button"
-                                                                        class="btn btn-primary w-100"
-                                                                        @onclick="LoadSelectedCompMaster"
-                                                                        disabled="@(selectedIndex is null)">
-                                                                    Load Previous Process
-                                                                </button>
+                                                        <!-- Dropdown -->
+                                                        <div class="col-12 col-md-3">
+                                                            <div class="form-floating">
+                                                                <select @bind="selectedIndex"
+                                                                        class="form-control"
+                                                                        id="PrevProcess">
+                                                                    <option value="">-- Select Previous Entry --</option>
+                                                                    @for (int i = 0; i < compMasterList.Count; i++)
+                                                                    {
+                                                                        <option value="@i">#@i - @compMasterList[i].CompId</option>
+                                                                    }
+                                                                </select>
+                                                                <label for="PrevProcess">Select Previous Id</label>
                                                             </div>
                                                         </div>
+
+                                                        <!-- Always show the button, disable if not selected -->
+                                                        <div class="col-12 col-md-3 align-self-end">
+                                                            <button type="button"
+                                                                    class="btn btn-primary w-100"
+                                                                    @onclick="LoadSelectedCompMaster"
+                                                                    disabled="@(selectedIndex is null)">
+                                                                Load Previous Process
+                                                            </button>
+                                                        </div>
+
                                                     }
 
 
@@ -902,7 +902,7 @@ else
 
                                                     @if (isGroupingEnabled && Factors.Any())
                                                     {
-                                                        <div class="col-12 col-md-6">
+                                                        <div class="col-12 col-md-3">
                                                             <MudAutocomplete T="Factor"
                                                                                 Label="Select Factor"
                                                                                 Value="selectedFactor"
@@ -919,7 +919,7 @@ else
 
                                                         @if (frcNoList?.Any() == true)
                                                         {
-                                                            <div class="col-12 col-md-6">
+                                                            <div class="col-12 col-md-3">
                                                                 <MudAutocomplete T="string"
                                                                                     Label="Select FRC No"
                                                                                     Value="selectedFrcNo"
@@ -1260,7 +1260,7 @@ else
                                                             <div class="col-6 col-sm-2">
                                                                 <button type="button"
                                                                         class="btn btn-sm btn-outline-success w-100 d-flex align-items-center justify-content-center"
-                                                                        @onclick="ProcessFlowSave"
+                                                                        @onclick="MoreDetails"
                                                                         disabled="@isProcessing"
                                                                         title="Save or update data">
                                                                     @if (isProcessing)
@@ -1475,6 +1475,7 @@ else
                                         </div>
                                     </div>
                                 }
+
                                 @if (activeTab == "assignTo")
                                 {
                                     <div class="container my-4">
@@ -1739,7 +1740,9 @@ else
     private string btnColour = string.Empty;
 
     private string activeTab = "";
-    private void SetTab(string tab) => activeTab = tab;
+    private bool _itemSubDataLoaded = false;
+    private bool _itemProductSubstitutionDataLoaded = false;
+    private bool _moreDetailsLoaded = false;
     private bool IsNoTabActive => string.IsNullOrEmpty(activeTab);
 
     private IEnumerable<Category> _categories = new List<Category>();
@@ -1773,6 +1776,7 @@ else
     private List<string> frcNoList = new();
     private string selectedFrcNo;
     private List<ProcessFlowChart> ProcessFlowCharts { get; set; } = new List<ProcessFlowChart>();
+    private List<ProcessFlowChart> _originalProcessFlowCharts;
 
     private List<ItemVM> ItemList = new(); 
     private IEnumerable<Process> _process = new List<Process>();
@@ -1790,29 +1794,17 @@ else
     {
         try
         {
-            await LoadRightsAsync(); // sets CanView, CanCreate, etc.
+            await LoadRightsAsync();
             if (!CanView)
             {
                 _navigationManager.NavigateTo("/access-denied");
                 return;
             }
-
-            await LoadItems();
-            await LoadCategories();
-            await LoadUOM();
-            await LoadHSN();
-            await LoadRm();
-            await LoadItemSub();
-            await LoadVendors();
-            await LoaditemProductAssign();
-            await LoadCustomers();
-            await LoadGroupingAndSub();
-
-            await LoadCompMaster();
-            await LoadProcessFlowChart();
-            await LoadProcesss();
-            await LoadMachines();
-            await LoadItemCodeAndId();
+                await LoadItems();
+                await LoadCategories();
+                await LoadUOM();
+                await LoadHSN();
+                await LoadRm();
 
             if (ItemId == 0 || ItemId == null)
             {
@@ -1837,6 +1829,103 @@ else
             await _logger.LogDeveloperError(ex, "Error in OnInitializedAsync for Item Upsert");
         }   
 
+    }
+
+    private async Task SetTab(string tabName)
+    {
+        if (activeTab == tabName)
+        {
+            return;
+        }
+
+        activeTab = tabName;
+
+        if (activeTab == "assignTo")
+        {
+            if (!_itemSubDataLoaded)
+            {
+                isProcessing = true;
+                StateHasChanged();
+
+                try
+                {
+                    await LoadItemSub();
+                    await LoadVendors();
+                    await LoadCustomers();
+                    _itemSubDataLoaded = true;
+                }
+                catch (Exception ex)
+                {
+                    await _logger.LogDeveloperError(ex, "Error loading ItemSub data for Assign To tab.");
+                }
+                finally
+                {
+                    isProcessing = false;
+                    StateHasChanged();
+                }
+            }
+        }
+
+        if (activeTab == "itemSubstitution")
+        {
+            if (!_itemProductSubstitutionDataLoaded)
+            {
+                isProcessing = true;
+                StateHasChanged();
+
+                try
+                {
+                    await LoaditemProductAssign();
+                    await LoadCustomers();
+                    _itemProductSubstitutionDataLoaded = true;
+                }
+                catch (Exception ex)
+                {
+                    await _logger.LogDeveloperError(ex, "Error loading itemSubstitution data for itemSubstitution To tab.");
+                }
+                finally
+                {
+                    isProcessing = false;
+                    StateHasChanged();
+                }
+            }
+        }
+
+        if (activeTab == "moreDetails")
+        {
+            if (!_moreDetailsLoaded)
+            {
+                isProcessing = true;
+                StateHasChanged();
+
+                try
+                {
+                    await LoadAllMoreDetailsData();
+                    _moreDetailsLoaded = true;
+                }
+                catch (Exception ex)
+                {
+                    await _logger.LogDeveloperError(ex, "Error during initial loading of More Details tab data.");
+                    await _JS.ToastrError("Failed to load all data for More Details tab. Please refresh.");
+                }
+                finally
+                {
+                    isProcessing = false;
+                    StateHasChanged();
+                }
+            }
+        }
+        StateHasChanged();
+    }
+
+    private async Task LoadAllMoreDetailsData()
+    {
+        await LoadGroupingAndSub(); 
+        await LoadVendors();
+        await LoadCompMaster();
+        await LoadProcesss();
+        await LoadMachines();
+        await LoadItemCodeAndId();
     }
 
     private async Task LoaditemProductAssign()
@@ -2042,7 +2131,6 @@ else
         }
     }
 
-
     private async Task LoadProcessFlowChart()
     {
         try
@@ -2050,17 +2138,25 @@ else
             if (Items?.ItemId > 0 && compMaster?.CompId > 0)
             {
                 ProcessFlowCharts = (await _unitOfWork.ProcessFlowCharts
-                    .FindAsync(x => x.ItemId == Items.ItemId && x.CompId == compMaster.CompId)).ToList();
+                    .FindAsync(x => x.ItemId == Items.ItemId && x.CompId == compMaster.CompId))
+                    .ToList();
+                _originalProcessFlowCharts = ProcessFlowCharts.ToList();
             }
             else
             {
                 ProcessFlowCharts = new List<ProcessFlowChart>();
+                _originalProcessFlowCharts = new List<ProcessFlowChart>();
+            }
+
+            if (!ProcessFlowCharts.Any())
+            {
+                ProcessFlowCharts.Add(new ProcessFlowChart { IsEditable = true });
             }
         }
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error in LoadProcessFlowChart in Item Upsert");
-            await _JS.ToastrError("Error while loading Process Flow Chart");
+            await _JS.ToastrError("Error while loading Process Flow Chart.");
         }
     }
 
@@ -2075,6 +2171,7 @@ else
                 selectedUnit = "mm";
                 compMaster.Weight = Items?.Weight ?? 0;
                 ProcessFlowCharts = new List<ProcessFlowChart>();
+                _originalProcessFlowCharts = new List<ProcessFlowChart>();
                 compMasterList = new List<CompMaster>();
                 currentIndex = -1;
                 return;
@@ -2087,7 +2184,7 @@ else
 
             if (compMasterList.Count > 0)
             {
-                currentIndex = compMasterList.Count - 1; // Load last
+                currentIndex = compMasterList.Count - 1;
                 compMaster = compMasterList[currentIndex];
 
                 await LoadRawMaterialAndUnit();
@@ -2100,15 +2197,17 @@ else
                 selectedUnit = "mm";
                 compMaster.Weight = Items?.Weight ?? 0;
                 ProcessFlowCharts = new List<ProcessFlowChart>();
+                _originalProcessFlowCharts = new List<ProcessFlowChart>();
                 currentIndex = -1;
             }
         }
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error in LoadCompMaster in Item Upsert");
-            await _JS.ToastrError("Error while loading Component Master");
+            await _JS.ToastrError("Error while loading Component Master.");
         }
     }
+
 
     private async Task LoadItemCodeAndId()
     {
@@ -2690,7 +2789,7 @@ else
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error in SearchHsnCodes method in Item Upsert");
-            return Enumerable.Empty<string>(); // Fallback to prevent UI crash
+            return Enumerable.Empty<string>(); 
         }
     }
 
@@ -3163,6 +3262,7 @@ else
             }
 
             processFlow.IsEditable = false;
+            await ReassignSlNoAsync();
 
         }
         catch (Exception ex)
@@ -3173,13 +3273,15 @@ else
     }
 
 
-    private void EditRow(ProcessFlowChart processFlow)
+    private async Task EditRow(ProcessFlowChart processFlow)
     {
         processFlow.IsEditable = true;
+        await ReassignSlNoAsync();
 
         _ = _logger.LogDeveloperInfo(
             "Row set to editable on EditRow",
             $"ProcId: {processFlow.ProcId}");
+
     }
 
     private async Task DeleteRow(ProcessFlowChart processFlow)
@@ -3252,7 +3354,7 @@ else
     }
 
 
-    private async Task ProcessFlowSave()
+    private async Task MoreDetails()
     {
         if (compMaster.RMId == null || compMaster.RMId <= 0)
         {
@@ -3260,16 +3362,16 @@ else
             return;
         }
 
-        bool isNew = compMaster.CompId == 0;
-
         foreach (var flow in ProcessFlowCharts)
         {
             if (!await IsValidProcessFlow(flow))
-                return;
-
-            if (await IsDuplicateProcessAsync(flow))
             {
-                var processName = GetProcessNameAsync(flow.ProcId);
+                return;
+            }
+
+            if (ProcessFlowCharts.Count(f => f.ProcId == flow.ProcId) > 1)
+            {
+                var processName = await GetProcessNameAsync(flow.ProcId);
                 await _JS.ToastrError($"{processName} is already selected in another row.");
                 return;
             }
@@ -3277,9 +3379,12 @@ else
 
         isProcessing = true;
 
+        using var transaction = await _unitOfWork.BeginTransactionAsync();
         try
         {
-            if (isNew)
+            bool isNewCompMaster = compMaster.CompId == 0;
+
+            if (isNewCompMaster)
             {
                 compMaster.ItemId = Items.ItemId;
                 await _unitOfWork.CompMasters.CreateAsync(compMaster);
@@ -3288,8 +3393,25 @@ else
             {
                 await _unitOfWork.CompMasters.UpdateAsync(compMaster);
             }
-
             await _unitOfWork.SaveAsync();
+
+            if (!isNewCompMaster && _originalProcessFlowCharts != null)
+            {
+                var currentFlowIds = ProcessFlowCharts
+                                     .Where(f => f.Id != 0)
+                                     .Select(f => f.Id)
+                                     .ToHashSet();
+
+                var flowsToDelete = _originalProcessFlowCharts
+                                    .Where(originalFlow => !currentFlowIds.Contains(originalFlow.Id))
+                                    .ToList();
+
+                foreach (var flowToDelete in flowsToDelete)
+                {
+                    await _unitOfWork.ProcessFlowCharts.DeleteAsync(flowToDelete.Id);
+                }
+            }
+
 
             foreach (var flow in ProcessFlowCharts)
             {
@@ -3298,12 +3420,17 @@ else
                 flow.IsEditable = false;
 
                 if (flow.Id == 0)
+                {
                     await _unitOfWork.ProcessFlowCharts.CreateAsync(flow);
-                else
+                }
+                else 
+                {
                     await _unitOfWork.ProcessFlowCharts.UpdateAsync(flow);
+                }
             }
 
-            await _unitOfWork.SaveAsync();
+            await _unitOfWork.SaveAsync(); 
+            await transaction.CommitAsync();
 
             compMasterList = (await _unitOfWork.CompMasters
                 .FindAsync(x => x.ItemId == Items.ItemId))
@@ -3312,7 +3439,7 @@ else
 
             currentIndex = compMasterList.FindIndex(x => x.CompId == compMaster.CompId);
 
-            var message = isNew ? "Saved successfully." : "Updated successfully.";
+            var message = isNewCompMaster ? "saved successfully." : "updated successfully.";
             await _JS.ToastrSuccess($"More Details {message}");
 
             await _logger.LogUserAction(
@@ -3320,12 +3447,15 @@ else
                 _userService.MachineName,
                 _userService.IpAddress,
                 "Process Flow Chart",
-                isNew ? "Create" : "Update",
+                isNewCompMaster ? "Create" : "Update",
                 $"CompId: {compMaster.CompId}, ItemCode: {Items.ItemCode}, RMId: {compMaster.RMId}"
             );
+
+            _originalProcessFlowCharts = ProcessFlowCharts.Where(f => f.Id != 0).ToList();
         }
         catch (Exception ex)
         {
+            await transaction.RollbackAsync();
             await _logger.LogDeveloperError(ex, "Error while saving Process Flow and CompMaster.");
             await _JS.ToastrError("An error occurred while saving. Please try again.");
         }
@@ -3334,6 +3464,8 @@ else
             isProcessing = false;
         }
     }
+
+
 
 
     private async Task<bool> IsValidProcessFlow(ProcessFlowChart flow)
@@ -3787,48 +3919,49 @@ else
     {
         try
         {
+            ProcessFlowCharts = new List<ProcessFlowChart>();
+            _originalProcessFlowCharts = new List<ProcessFlowChart>();
+
             if (selectedIndex is not null && selectedIndex >= 0 && selectedIndex < compMasterList.Count)
             {
                 currentIndex = selectedIndex.Value;
-                int compId = compMasterList[currentIndex].CompId;
+                compMaster = compMasterList[currentIndex];
 
-                if (Items.ItemId > 0 && compId > 0)
+                if (Items.ItemId > 0 && compMaster.CompId > 0)
                 {
                     var flowList = await _unitOfWork.ProcessFlowCharts
-                        .FindAsync(x => x.ItemId == Items.ItemId && x.CompId == compId);
+                        .FindAsync(x => x.ItemId == Items.ItemId && x.CompId == compMaster.CompId);
 
-                    ProcessFlowCharts = flowList.Select(flow => new ProcessFlowChart
-                    {
-                        Id = 0,
-                        ProcId = flow.ProcId,
-                        ItemId = flow.ItemId,
-                        RmWt = flow.RmWt,
-                        CompWt = flow.CompWt,
-                        ScrapWt = flow.ScrapWt,
-                        ScrapEndBit = flow.ScrapEndBit,
-                        MachId = flow.MachId,
-                        VendorCode = flow.VendorCode,
-                        Rate = flow.Rate,
-                        Program = flow.Program,
-                        CycleTime = flow.CycleTime,
-                        SettingTime = flow.SettingTime,
-                        BOM = flow.BOM,
-                        Inspection = flow.Inspection,
-                        ProcessSkip = flow.ProcessSkip,
-                        Remarks = flow.Remarks
-                    }).ToList();
-                }
-                else
-                {
-                    ProcessFlowCharts = new List<ProcessFlowChart>();
+                    ProcessFlowCharts = flowList.ToList();
+
+                    _originalProcessFlowCharts = ProcessFlowCharts.ToList();
                 }
             }
+            else
+            {
+                compMaster = new CompMaster();
+            }
+
+            if (!ProcessFlowCharts.Any())
+            {
+                ProcessFlowCharts.Add(new ProcessFlowChart { IsEditable = true });
+            }
+
+            await ReassignSlNoAsync();
+
+            await LoadRawMaterialAndUnit();
         }
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error loading selected CompMaster and its process flow.");
             await _JS.ToastrError("An error occurred while loading the selected component details.");
             ProcessFlowCharts = new List<ProcessFlowChart>();
+            _originalProcessFlowCharts = new List<ProcessFlowChart>();
+            compMaster = new CompMaster();
+        }
+        finally
+        {
+            StateHasChanged();
         }
     }
 

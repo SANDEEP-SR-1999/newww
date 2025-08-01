@@ -164,12 +164,6 @@ namespace IQSMART.Shared.Data.Master.Inventory
         public string? CreatedBy { get; set; }
         public string? ModifiedBy { get; set; }
 
-
-        // UI Only
-        [NotMapped]
-        public string CategoryNameDisplay =>
-            string.IsNullOrWhiteSpace(Category?.CategoryName) ? "N/A" : Category.CategoryName;
-
         [NotMapped]
         public string BtOtorMfgDisplay =>
             BtOtorMfg == "BtOt" ? "Brought-Out" :

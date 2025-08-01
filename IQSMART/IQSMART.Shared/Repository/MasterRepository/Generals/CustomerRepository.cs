@@ -30,7 +30,7 @@ namespace IQSMART.Shared.Repository.MasterRepository.GeneralRepository
         public async Task<Customer?> GetCustomerWithAllRelatedDataAsync(int id)
         {
             return await _db.Customer
-                .Include(c => c.State) 
+                .Include(c => c.State)
                 .Include(c => c.Currency)
                 .Include(c => c.CustomerIndirects)
                 .Include(c => c.ContactPersons)

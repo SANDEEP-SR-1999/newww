@@ -108,7 +108,7 @@ else
                                             <PropertyColumn Title="Item Type" Property="@(c => c.BtOtorMfgDisplay)" Sortable="true" />
                                             break;
                                         case "CategoryCode":
-                                            <PropertyColumn Title="Category" Property="@(c => c.CategoryNameDisplay)" Sortable="true" />
+                                            <PropertyColumn Title="Category" Property="@(c => c.Category.CategoryName)" Sortable="true" />
                                             break;
                                         case "MeasureUnit":
                                             <PropertyColumn Title="Measure Unit" Property="@(c => c.MeasureUnit)" Sortable="true" />
@@ -199,7 +199,7 @@ else
                             <PropertyColumn Title="Item Name" Property="@(c => c.ItemName)" />
                             <PropertyColumn Title="Item Type" Property="@(c => c.BtOtorMfgDisplay)" Sortable="true" />
                             <PropertyColumn Title="Measure Unit" Property="@(c => c.MeasureUnit)" Sortable="true" />
-                            <PropertyColumn Title="Category" Property="@(c => c.CategoryNameDisplay)" />     
+                            <PropertyColumn Title="Category" Property="@(c => c.Category.CategoryName)" />     
                             <PropertyColumn Title="Rate" Property="@(c => c.Rate)" />
                             <PropertyColumn Title="HSN Code" Property="@(c => c.HSNCode)" />
                            <PropertyColumn Title="Created By" Property="@(c => c.CreatedBy)" />
@@ -341,8 +341,7 @@ else
 
     private async Task loadItems()
     {
-        var allItems = await _unitOfWork.ItemRepositories
-                                         .GetAllAsync(x => !x.Hide);
+        var allItems = await _unitOfWork.ItemRepositories.GetAllAsync();
 
         var saved = await PreferenceService.LoadPreferencesAsync("Items", UserName);
         if (saved?.Any() == true)

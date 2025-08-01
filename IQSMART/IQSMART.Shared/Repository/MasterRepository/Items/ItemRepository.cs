@@ -39,7 +39,7 @@ namespace IQSMART.Shared.Repository.MasterRepository.ItemsRepository
             return asNoTracking ? await query.AsNoTracking().ToListAsync() : await query.ToListAsync();
         }
 
-        public override async Task<Item> GetAsync(int id)
+        public override async Task<Item?> GetAsync(int id)
         {
             return await _db.Item
                 .Include(i => i.Category)
