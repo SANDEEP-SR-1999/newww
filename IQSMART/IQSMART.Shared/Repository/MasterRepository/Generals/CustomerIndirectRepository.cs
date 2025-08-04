@@ -29,71 +29,48 @@ namespace IQSMART.Shared.Repository.MasterRepository.GeneralRepository
         {
             try
             {
-                var existing = await _db.CustomerIndirect
-                                         .AsNoTracking()
-                                         .FirstOrDefaultAsync(c => c.AltCustId == obj.AltCustId);
-                if (existing == null)
+                var tracked = await _db.CustomerIndirect
+                    .FirstOrDefaultAsync(c => c.AltCustId == obj.AltCustId);
+
+                if (tracked == null)
                     return new CustomerIndirect();
+
+                var entry = _db.Entry(tracked);
+                var originalValues = entry.OriginalValues.Clone();
+
+                // Apply new values
+                entry.CurrentValues.SetValues(obj);
 
                 var changes = new StringBuilder();
 
-                void LogIfChanged<T>(string propName, T? oldVal, T? newVal)
+                foreach (var prop in entry.Properties)
                 {
-                    if (!EqualityComparer<T>.Default.Equals(oldVal, newVal))
+                    if (prop.IsModified)
                     {
-                        changes.AppendLine($"{propName}: '{oldVal}' → '{newVal}'");
+                        var oldValue = originalValues[prop.Metadata.Name]?.ToString() ?? "null";
+                        var newValue = prop.CurrentValue?.ToString() ?? "null";
+
+                        if (oldValue != newValue)
+                        {
+                            changes.AppendLine($"{prop.Metadata.Name}: '{oldValue}' → '{newValue}'");
+                        }
                     }
                 }
 
-                LogIfChanged(nameof(existing.CustId), existing.CustId, obj.CustId);
-                LogIfChanged(nameof(existing.AltCustName), existing.AltCustName, obj.AltCustName);
-                LogIfChanged(nameof(existing.AltCustAddr1), existing.AltCustAddr1, obj.AltCustAddr1);
-                LogIfChanged(nameof(existing.AltCustAddr2), existing.AltCustAddr2, obj.AltCustAddr2);
-                LogIfChanged(nameof(existing.City), existing.City, obj.City);
-                LogIfChanged(nameof(existing.Country), existing.Country, obj.Country);
-                LogIfChanged(nameof(existing.Email), existing.Email, obj.Email);
-                LogIfChanged(nameof(existing.GSTNo), existing.GSTNo, obj.GSTNo);
-                LogIfChanged(nameof(existing.State), existing.State, obj.State);
-                LogIfChanged(nameof(existing.Pincode), existing.Pincode, obj.Pincode);
-                LogIfChanged(nameof(existing.ContactPerson), existing.ContactPerson, obj.ContactPerson);
-                LogIfChanged(nameof(existing.ContactNo), existing.ContactNo, obj.ContactNo);
-                LogIfChanged(nameof(existing.PANNo), existing.PANNo, obj.PANNo);
-
                 if (changes.Length == 0)
-                    return existing;
-
-                var tracked = await _db.CustomerIndirect.FirstOrDefaultAsync(c => c.AltCustId == obj.AltCustId);
-                if (tracked != null)
-                {
-                    tracked.CustId = obj.CustId;
-                    tracked.AltCustName = obj.AltCustName;
-                    tracked.AltCustAddr1 = obj.AltCustAddr1;
-                    tracked.AltCustAddr2 = obj.AltCustAddr2;
-                    tracked.City = obj.City;
-                    tracked.Country = obj.Country;
-                    tracked.Email = obj.Email;
-                    tracked.GSTNo = obj.GSTNo;
-                    tracked.State = obj.State;
-                    tracked.Pincode = obj.Pincode;
-                    tracked.ContactPerson = obj.ContactPerson;
-                    tracked.ContactNo = obj.ContactNo;
-                    tracked.PANNo = obj.PANNo;
-
-                    await _db.SaveChangesAsync();
-
-                    await _loggingService.LogUserAction(
-                        UserName: await _currentUserService.GetUsernameAsync(),
-                        Machine: _currentUserService.MachineName,
-                        IP_Address: _currentUserService.IpAddress,
-                        screen: "Customer Indirect Master",
-                        action: "Customer Indirect data modified",
-                        additionalInfo: changes.ToString()
-                    );
-
                     return tracked;
-                }
 
-                return existing;
+
+                await _loggingService.LogUserAction(
+                    UserName: await _currentUserService.GetUsernameAsync(),
+                    Machine: _currentUserService.MachineName,
+                    IP_Address: _currentUserService.IpAddress,
+                    screen: "Customer Indirect Master",
+                    action: "Customer Indirect data modified",
+                    additionalInfo: changes.ToString()
+                );
+
+                return tracked;
             }
             catch (Exception ex)
             {
@@ -101,5 +78,6 @@ namespace IQSMART.Shared.Repository.MasterRepository.GeneralRepository
                 return new CustomerIndirect();
             }
         }
+
     }
 }

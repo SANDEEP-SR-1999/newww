@@ -30,61 +30,57 @@ namespace IQSMART.Shared.Repository.MasterRepository.Generals
         {
             try
             {
+                var tracked = await _db.VendorContact
+                    .FirstOrDefaultAsync(c => c.Id == obj.Id);
 
-                var existing = await _db.VendorContact
-                    .Include(c => c.ContactPerson)
-                    .AsNoTracking()
-                    .FirstOrDefaultAsync(c => c.VendorCode == obj.VendorCode);
-
-                if (existing == null)
+                if (tracked == null)
                     return new VendorContact();
+
+                var entry = _db.Entry(tracked);
+                var originalValues = entry.OriginalValues.Clone();
+
+                // Apply new values
+                entry.CurrentValues.SetValues(obj);
+ 
 
                 var changes = new StringBuilder();
 
-                void LogIfChanged<T>(string propName, T? oldVal, T? newVal)
+                foreach (var prop in entry.Properties)
                 {
-                    if (!EqualityComparer<T>.Default.Equals(oldVal, newVal))
+                    if (prop.IsModified)
                     {
-                        changes.AppendLine($"{propName}: '{oldVal}' → '{newVal}'");
+                        var oldValue = originalValues[prop.Metadata.Name]?.ToString() ?? "null";
+                        var newValue = prop.CurrentValue?.ToString() ?? "null";
+
+                        if (oldValue != newValue)
+                        {
+                            changes.AppendLine($"{prop.Metadata.Name}: '{oldValue}' → '{newValue}'");
+                        }
                     }
                 }
-                LogIfChanged(nameof(existing.ContactPerson), existing.ContactPerson, obj.ContactPerson);
-                LogIfChanged(nameof(existing.ContactNo), existing.ContactNo, obj.ContactNo);
-                LogIfChanged(nameof(existing.Email), existing.Email, obj.Email);
-                LogIfChanged(nameof(existing.VendorCode), existing.VendorCode, obj.VendorCode);
+
                 if (changes.Length == 0)
-                    return existing;
-                var tracked = await _db.VendorContact.FirstOrDefaultAsync(c => c.Id == obj.Id);
-                if (tracked == null)
-                {
-                    tracked.ContactPerson = obj.ContactPerson;
-                    tracked.ContactNo = obj.ContactNo;
-                    tracked.Email = obj.Email;
-                    tracked.VendorCode = obj.VendorCode;
-
-                    await _db.SaveChangesAsync();
-
-                    await _loggingService.LogUserAction(
-                        UserName: await _currentUserService.GetUsernameAsync(),
-                        Machine: _currentUserService.MachineName,
-                        IP_Address: _currentUserService.IpAddress,
-                        screen: "VendorContact Master",
-                        action: "VendorContact data modified",
-                        additionalInfo: changes.ToString()
-                    );
-
                     return tracked;
-                }
 
-                return existing;
+                await _db.SaveChangesAsync();
 
+                await _loggingService.LogUserAction(
+                    UserName: await _currentUserService.GetUsernameAsync(),
+                    Machine: _currentUserService.MachineName,
+                    IP_Address: _currentUserService.IpAddress,
+                    screen: "VendorContact Master",
+                    action: "VendorContact data modified",
+                    additionalInfo: changes.ToString()
+                );
+
+                return tracked;
             }
             catch (Exception ex)
             {
-
                 await _loggingService.LogDeveloperError(ex, "Error in VendorContactRepository.UpdateAsync");
                 return new VendorContact();
             }
         }
+
     }
 }

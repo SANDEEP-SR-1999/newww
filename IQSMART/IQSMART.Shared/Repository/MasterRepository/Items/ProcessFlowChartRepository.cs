@@ -30,8 +30,7 @@ namespace IQSMART.Shared.Repository.MasterRepository.Items
         {
             try
             {
-                var existing = await _db.ProcessFlowChart
-                    .AsNoTracking()
+                var tracked = await _db.ProcessFlowChart
                     .Include(c => c.Item)
                     .Include(c => c.Process)
                     .Include(c => c.RawMaterial)
@@ -39,78 +38,68 @@ namespace IQSMART.Shared.Repository.MasterRepository.Items
                     .Include(c => c.Vendor)
                     .FirstOrDefaultAsync(c => c.Id == obj.Id);
 
-                if (existing == null)
+                if (tracked == null)
                     return new ProcessFlowChart();
 
+                var originalValues = _db.Entry(tracked).OriginalValues.Clone();
                 var changes = new StringBuilder();
 
-                void LogIfChanged<T>(string propertyName, T? oldValue, T? newValue)
+                // Track navigation property values before update
+                var oldProcessName = tracked.Process?.ProcessName ?? "N/A";
+                var oldRawMaterial = tracked.RawMaterial?.Materials ?? "N/A";
+                var oldMachineName = tracked.Machine?.MachineName ?? "N/A";
+                var oldVendorName = tracked.Vendor?.VendorName ?? "N/A";
+
+                // Apply new values
+                _db.Entry(tracked).CurrentValues.SetValues(obj);
+
+                // Compare scalar properties
+                foreach (var prop in _db.Entry(tracked).Properties)
                 {
-                    if (!EqualityComparer<T>.Default.Equals(oldValue, newValue))
-                    {
-                        changes.AppendLine($"{propertyName}: '{oldValue}' → '{newValue}'");
-                    }
+                    var oldVal = originalValues[prop.Metadata.Name]?.ToString() ?? "null";
+                    var newVal = prop.CurrentValue?.ToString() ?? "null";
+
+                    if (oldVal != newVal)
+                        changes.AppendLine($"{prop.Metadata.Name}: '{oldVal}' → '{newVal}'");
                 }
 
-                LogIfChanged(nameof(existing.SlNo), existing.SlNo, obj.SlNo);
-                LogIfChanged("ProcessName", existing.Process?.ProcessName, obj.Process?.ProcessName);
-                LogIfChanged(nameof(existing.RmWt), existing.RmWt, obj.RmWt);
-                LogIfChanged(nameof(existing.CompWt), existing.CompWt, obj.CompWt);
-                LogIfChanged(nameof(existing.ScrapWt), existing.ScrapWt, obj.ScrapWt);
-                LogIfChanged("RawMaterial", existing.RawMaterial?.Materials, obj.RawMaterial?.Materials);
-                LogIfChanged(nameof(existing.Rate), existing.Rate, obj.Rate);
-                LogIfChanged(nameof(existing.Program), existing.Program, obj.Program);
-                LogIfChanged(nameof(existing.Remarks), existing.Remarks, obj.Remarks);
-                LogIfChanged(nameof(existing.CycleTime), existing.CycleTime, obj.CycleTime);
-                LogIfChanged(nameof(existing.SettingTime), existing.SettingTime, obj.SettingTime);
-                LogIfChanged(nameof(existing.Inspection), existing.Inspection, obj.Inspection);
-                LogIfChanged(nameof(existing.BOM), existing.BOM, obj.BOM);
-                LogIfChanged(nameof(existing.ProcessSkip), existing.ProcessSkip, obj.ProcessSkip);
-                LogIfChanged("MachineName", existing.Machine?.MachineName, obj.Machine?.MachineName);
-                LogIfChanged("VendorName", existing.Vendor?.VendorName, obj.Vendor?.VendorName);
-                LogIfChanged(nameof(existing.ScrapEndBit), existing.ScrapEndBit, obj.ScrapEndBit);
+                // Fetch updated navigation properties for new values
+                var newProcess = await _db.Process.FirstOrDefaultAsync(p => p.ProcessId == obj.ProcId);
+                var newRawMaterial = await _db.RawMaterial.FirstOrDefaultAsync(r => r.RawMaterialId == obj.RawMaterialId);
+                var newMachine = await _db.Machine.FirstOrDefaultAsync(m => m.MachineId == obj.MachId);
+                var newVendor = await _db.Vendor.FirstOrDefaultAsync(v => v.VendorCode == obj.VendorCode);
 
+                var newProcessName = newProcess?.ProcessName ?? "N/A";
+                var newRawMaterialName = newRawMaterial?.Materials ?? "N/A";
+                var newMachineName = newMachine?.MachineName ?? "N/A";
+                var newVendorName = newVendor?.VendorName ?? "N/A";
+
+                // Log related name changes
+                if (oldProcessName != newProcessName)
+                    changes.AppendLine($"ProcessName: '{oldProcessName}' → '{newProcessName}'");
+
+                if (oldRawMaterial != newRawMaterialName)
+                    changes.AppendLine($"RawMaterial: '{oldRawMaterial}' → '{newRawMaterialName}'");
+
+                if (oldMachineName != newMachineName)
+                    changes.AppendLine($"MachineName: '{oldMachineName}' → '{newMachineName}'");
+
+                if (oldVendorName != newVendorName)
+                    changes.AppendLine($"VendorName: '{oldVendorName}' → '{newVendorName}'");
 
                 if (changes.Length == 0)
-                    return existing; // No changes, return original
+                    return tracked; // No changes detected
 
-                var tracked = await _db.ProcessFlowChart.FirstOrDefaultAsync(c => c.Id == obj.Id);
+                await _loggingService.LogUserAction(
+                    UserName: await _currentUserService.GetUsernameAsync(),
+                    Machine: _currentUserService.MachineName,
+                    IP_Address: _currentUserService.IpAddress,
+                    screen: "Process Flow Chart",
+                    action: "Process Flow Chart Updated",
+                    additionalInfo: changes.ToString()
+                );
 
-                if (tracked != null)
-                {
-                    tracked.SlNo = obj.SlNo;
-                    tracked.ItemId = obj.ItemId;
-                    tracked.ProcId = obj.ProcId;
-                    tracked.RmWt = obj.RmWt;
-                    tracked.CompWt = obj.CompWt;
-                    tracked.ScrapWt = obj.ScrapWt;
-                    tracked.ScrapEndBit = obj.ScrapEndBit;
-                    tracked.MachId = obj.MachId;
-                    tracked.VendorCode = obj.VendorCode;
-                    tracked.Remarks = obj.Remarks;
-                    tracked.Rate = obj.Rate;
-                    tracked.Program = obj.Program;
-                    tracked.CycleTime = obj.CycleTime;
-                    tracked.SettingTime = obj.SettingTime;
-                    tracked.BOM = obj.BOM;
-                    tracked.Inspection = obj.Inspection;
-                    tracked.ProcessSkip = obj.ProcessSkip;
-
-                    await _db.SaveChangesAsync();
-
-                    await _loggingService.LogUserAction(
-                        UserName: await _currentUserService.GetUsernameAsync(),
-                        Machine: _currentUserService.MachineName,
-                        IP_Address: _currentUserService.IpAddress,
-                        screen: "Process Flow Chart",
-                        action: "Process Flow Chart Updated",
-                        additionalInfo: changes.ToString()
-                    );
-
-                    return tracked;
-                }
-
-                return new ProcessFlowChart();
+                return tracked;
             }
             catch (Exception ex)
             {
@@ -118,5 +107,6 @@ namespace IQSMART.Shared.Repository.MasterRepository.Items
                 return new ProcessFlowChart();
             }
         }
+
     }
 }

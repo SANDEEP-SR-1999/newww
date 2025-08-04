@@ -28,50 +28,46 @@ namespace IQSMART.Shared.Repository.MasterRepository.ItemsRepository
         {
             try
             {
-                var existing = await _db.Factors
-                    .AsNoTracking()
-                    .FirstOrDefaultAsync(c => c.Id == obj.Id);
-
-                if (existing == null)
+                var tracked = await _db.Factors.FirstOrDefaultAsync(c => c.Id == obj.Id);
+                if (tracked == null)
                     return new Factor();
 
-                var changes = new StringBuilder();
+                var entry = _db.Entry(tracked);
+                var originalValues = entry.OriginalValues.Clone();
 
-                void LogIfChanged<T>(string propertyName, T? oldValue, T? newValue)
+                // Apply new values
+                entry.CurrentValues.SetValues(obj);
+
+                var changes = new StringBuilder();
+                foreach (var prop in entry.Properties)
                 {
-                    if (!EqualityComparer<T>.Default.Equals(oldValue, newValue))
+                    if (prop.IsModified)
                     {
-                        changes.AppendLine($"{propertyName}: '{oldValue}' → '{newValue}'");
+                        var oldVal = originalValues[prop.Metadata.Name]?.ToString() ?? "null";
+                        var newVal = prop.CurrentValue?.ToString() ?? "null";
+
+                        if (oldVal != newVal)
+                            changes.AppendLine($"{prop.Metadata.Name}: '{oldVal}' → '{newVal}'");
                     }
                 }
 
-                LogIfChanged(nameof(existing.Factors), existing.Factors, obj.Factors);
-
                 if (changes.Length == 0)
-                    return existing;
+                    return tracked; // No changes detected
 
-                var tracked = await _db.Factors.FirstOrDefaultAsync(c => c.Id == obj.Id);
-                if (tracked != null)
-                {
-                    tracked.Factors = obj.Factors;
-                    tracked.ModifiedBy = obj.ModifiedBy;
-                    tracked.ModifiedDate = DateTime.Now;
+                tracked.ModifiedDate = DateTime.UtcNow;
+                tracked.ModifiedBy = await _currentUserService.GetUsernameAsync();
 
-                    await _db.SaveChangesAsync();
 
-                    await _loggingService.LogUserAction(
-                        UserName: await _currentUserService.GetUsernameAsync(),
-                        Machine: _currentUserService.MachineName,
-                        IP_Address: _currentUserService.IpAddress,
-                        screen: "Factor Master",
-                        action: "Factor data modified",
-                        additionalInfo: changes.ToString()
-                    );
+                await _loggingService.LogUserAction(
+                    UserName: tracked.ModifiedBy,
+                    Machine: _currentUserService.MachineName,
+                    IP_Address: _currentUserService.IpAddress,
+                    screen: "Factor Master",
+                    action: "Factor data modified",
+                    additionalInfo: changes.ToString()
+                );
 
-                    return tracked;
-                }
-
-                return existing;
+                return tracked;
             }
             catch (Exception ex)
             {
@@ -79,5 +75,6 @@ namespace IQSMART.Shared.Repository.MasterRepository.ItemsRepository
                 return new Factor();
             }
         }
+
     }
 }

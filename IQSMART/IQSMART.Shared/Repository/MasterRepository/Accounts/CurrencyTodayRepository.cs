@@ -27,60 +27,55 @@ namespace IQSMART.Shared.Repository.MasterRepository.Accounts
         {
             try
             {
-                var existing = await _db.CurrencyToday
-                    .AsNoTracking()
-                    .FirstOrDefaultAsync(c => c.Id == obj.Id);
-
-                if (existing == null)
+                var tracked = await _db.CurrencyToday.FirstOrDefaultAsync(c => c.Id == obj.Id);
+                if (tracked == null)
                     return new CurrencyToday();
 
-                var changes = new StringBuilder();
+                var entry = _db.Entry(tracked);
+                var originalValues = entry.OriginalValues.Clone();
 
-                void LogIfChanged<T>(string propertyName, T? oldValue, T? newValue)
+                // Apply updated values
+                _db.Entry(tracked).CurrentValues.SetValues(obj);
+                tracked.ModifiedBy = await _currentUserService.GetUsernameAsync();
+                tracked.ModifiedDate = DateTime.Now;
+
+                // Detect changes
+                var changes = new StringBuilder();
+                foreach (var prop in entry.Properties)
                 {
-                    if (!EqualityComparer<T>.Default.Equals(oldValue, newValue))
+                    if (prop.IsModified)
                     {
-                        changes.AppendLine($"{propertyName}: '{oldValue}' → '{newValue}'");
+                        var oldValue = originalValues[prop.Metadata.Name]?.ToString() ?? "null";
+                        var newValue = prop.CurrentValue?.ToString() ?? "null";
+
+                        if (oldValue != newValue)
+                        {
+                            changes.AppendLine($"{prop.Metadata.Name}: '{oldValue}' → '{newValue}'");
+                        }
                     }
                 }
 
-                LogIfChanged(nameof(existing.CurrId), existing.CurrId, obj.CurrId);
-                LogIfChanged(nameof(existing.CurrValueInRs), existing.CurrValueInRs, obj.CurrValueInRs);
-
                 if (changes.Length == 0)
-                    return existing; // no change detected
+                    return tracked; // No actual changes
 
-                var tracked = await _db.CurrencyToday.FirstOrDefaultAsync(c => c.Id == obj.Id);
-                if (tracked != null)
-                {
-                    tracked.Id = obj.Id;
-                    tracked.CurrId = obj.CurrId;
-                    tracked.CurrValueInRs = obj.CurrValueInRs;
-                    tracked.ModifiedBy = obj.ModifiedBy;
-                    tracked.ModifiedDate = DateTime.Now;
+                // Log the update
+                await _loggingService.LogUserAction(
+                    UserName: tracked.ModifiedBy,
+                    Machine: _currentUserService.MachineName,
+                    IP_Address: _currentUserService.IpAddress,
+                    screen: "Currency Master",
+                    action: "CurrencyToday data modified",
+                    additionalInfo: changes.ToString()
+                );
 
-                    await _db.SaveChangesAsync();
-
-                    await _loggingService.LogUserAction(
-                        UserName: await _currentUserService.GetUsernameAsync(),
-                        Machine: _currentUserService.MachineName,
-                        IP_Address: _currentUserService.IpAddress,
-                        screen: "Currency Master",
-                        action: "Currency data modified",
-                        additionalInfo: changes.ToString()
-                    );
-
-                    return tracked;
-                }
-
-                return existing;
+                return tracked;
             }
             catch (Exception ex)
             {
-                await _loggingService.LogDeveloperError(ex, "Error in CurrencyRepository.UpdateAsync");
+                await _loggingService.LogDeveloperError(ex, "Error in CurrencyTodayRepository.UpdateAsync");
                 return new CurrencyToday();
             }
-
         }
+
     }
 }

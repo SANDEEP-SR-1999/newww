@@ -48,59 +48,46 @@ namespace IQSMART.Shared.Repository.MasterRepository.ItemsRepository
         {
             try
             {
-                var existing = await _db.Grouping
-                    .AsNoTracking()
-                    .FirstOrDefaultAsync(g => g.ID == obj.ID);
-
-                if (existing == null)
+                var tracked = await _db.Grouping.FirstOrDefaultAsync(g => g.ID == obj.ID);
+                if (tracked == null)
                     return new Grouping();
 
-                var changes = new StringBuilder();
+                var originalValues = _db.Entry(tracked).OriginalValues.Clone();
+                _db.Entry(tracked).CurrentValues.SetValues(obj);
 
-                void LogIfChanged<T>(string name, T? oldVal, T? newVal)
+                var changes = new StringBuilder();
+                foreach (var prop in _db.Entry(tracked).Properties)
                 {
-                    if (!EqualityComparer<T>.Default.Equals(oldVal, newVal))
+                    var oldVal = originalValues[prop.Metadata.Name]?.ToString() ?? "null";
+                    var newVal = prop.CurrentValue?.ToString() ?? "null";
+
+                    if (oldVal != newVal)
                     {
-                        changes.AppendLine($"{name}: '{oldVal}' → '{newVal}'");
+                        changes.AppendLine($"{prop.Metadata.Name}: '{oldVal}' → '{newVal}'");
                     }
                 }
 
-                LogIfChanged(nameof(existing.FRCNo), existing.FRCNo, obj.FRCNo);
-                LogIfChanged(nameof(existing.Prefix), existing.Prefix, obj.Prefix);
-                LogIfChanged(nameof(existing.LeadTime), existing.LeadTime, obj.LeadTime);
-
                 if (changes.Length == 0)
-                    return existing;
+                    return tracked; // No change detected
 
-                var tracked = await _db.Grouping.FirstOrDefaultAsync(g => g.ID == obj.ID);
-                if (tracked != null)
-                {
-                    tracked.FRCNo = obj.FRCNo;
-                    tracked.Prefix = obj.Prefix;
-                    tracked.LeadTime = obj.LeadTime;
+                // Preserve created fields
+                tracked.CreatedBy = obj.CreatedBy ?? tracked.CreatedBy;
+                tracked.CreatedDate = obj.CreatedDate ?? tracked.CreatedDate;
 
-                    // Preserve created values
-                    tracked.CreatedBy = obj.CreatedBy ?? tracked.CreatedBy;
-                    tracked.CreatedDate = obj.CreatedDate ?? tracked.CreatedDate;
+                tracked.ModifiedBy = await _currentUserService.GetUsernameAsync();
+                tracked.ModifiedDate = DateTime.UtcNow;
 
-                    tracked.ModifiedBy = obj.ModifiedBy;
-                    tracked.ModifiedDate = DateTime.Now;
 
-                    await _db.SaveChangesAsync();
+                await _loggingService.LogUserAction(
+                    UserName: tracked.ModifiedBy,
+                    Machine: _currentUserService.MachineName,
+                    IP_Address: _currentUserService.IpAddress,
+                    screen: "Grouping Master",
+                    action: "Grouping data modified",
+                    additionalInfo: changes.ToString()
+                );
 
-                    await _loggingService.LogUserAction(
-                        UserName: await _currentUserService.GetUsernameAsync(),
-                        Machine: _currentUserService.MachineName,
-                        IP_Address: _currentUserService.IpAddress,
-                        screen: "Grouping Master",
-                        action: "Grouping data modified",
-                        additionalInfo: changes.ToString()
-                    );
-
-                    return tracked;
-                }
-
-                return existing;
+                return tracked;
             }
             catch (Exception ex)
             {
@@ -108,5 +95,6 @@ namespace IQSMART.Shared.Repository.MasterRepository.ItemsRepository
                 return new Grouping();
             }
         }
+
     }
 }

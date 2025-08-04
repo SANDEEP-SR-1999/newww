@@ -25,54 +25,42 @@ namespace IQSMART.Shared.Repository.MasterRepository.ItemsRepository
         {
             try
             {
-                var existing = await _db.ItemProductAssign
-                    .AsNoTracking()
-                    .FirstOrDefaultAsync(c => c.Id == obj.Id);
+                var tracked = await _db.ItemProductAssign.FirstOrDefaultAsync(c => c.Id == obj.Id);
 
-                if (existing == null)
+                if (tracked == null)
                     return new ItemProductAssign();
 
-                var changes = new StringBuilder();
+                var originalValues = _db.Entry(tracked).OriginalValues.Clone();
 
-                void LogIfChanged<T>(string propName, T? oldVal, T? newVal)
+                // Apply new values to tracked entity
+                _db.Entry(tracked).CurrentValues.SetValues(obj);
+
+                var changes = new StringBuilder();
+                foreach (var prop in _db.Entry(tracked).Properties)
                 {
-                    if (!EqualityComparer<T>.Default.Equals(oldVal, newVal))
+                    var oldVal = originalValues[prop.Metadata.Name]?.ToString() ?? "null";
+                    var newVal = prop.CurrentValue?.ToString() ?? "null";
+
+                    if (oldVal != newVal)
                     {
-                        changes.AppendLine($"{propName}: '{oldVal}' → '{newVal}'");
+                        changes.AppendLine($"{prop.Metadata.Name}: '{oldVal}' → '{newVal}'");
                     }
                 }
 
-                LogIfChanged(nameof(existing.ItemId), existing.ItemId, obj.ItemId);
-                LogIfChanged(nameof(existing.ProuctName), existing.ProuctName, obj.ProuctName);
-                LogIfChanged(nameof(existing.CustId), existing.CustId, obj.CustId);
-                LogIfChanged(nameof(existing.Description), existing.Description, obj.Description);
-
                 if (changes.Length == 0)
-                    return existing;
+                    return tracked; // No changes detected
 
-                var tracked = await _db.ItemProductAssign.FirstOrDefaultAsync(c => c.Id == obj.Id);
-                if (tracked != null)
-                {
-                    tracked.ItemId = obj.ItemId;
-                    tracked.ProuctName = obj.ProuctName;
-                    tracked.CustId = obj.CustId;
-                    tracked.Description = obj.Description;
 
-                    await _db.SaveChangesAsync();
+                await _loggingService.LogUserAction(
+                    UserName: await _currentUserService.GetUsernameAsync(),
+                    Machine: _currentUserService.MachineName,
+                    IP_Address: _currentUserService.IpAddress,
+                    screen: "Item Product Assign",
+                    action: "Updated",
+                    additionalInfo: changes.ToString()
+                );
 
-                    await _loggingService.LogUserAction(
-                        UserName: await _currentUserService.GetUsernameAsync(),
-                        Machine: _currentUserService.MachineName,
-                        IP_Address: _currentUserService.IpAddress,
-                        screen: "Item Product Assign",
-                        action: "Updated",
-                        additionalInfo: changes.ToString()
-                    );
-
-                    return tracked;
-                }
-
-                return existing;
+                return tracked;
             }
             catch (Exception ex)
             {
@@ -80,5 +68,7 @@ namespace IQSMART.Shared.Repository.MasterRepository.ItemsRepository
                 return new ItemProductAssign();
             }
         }
+
+
     }
 }

@@ -29,55 +29,57 @@ namespace IQSMART.Shared.Repository.MasterRepository.ItemsRepository
         {
             try
             {
-                var existing = await _db.GroupingSub
+                var tracked = await _db.GroupingSub
                     .Include(g => g.Factor)
                     .Include(g => g.Process)
-                    .AsNoTracking()
                     .FirstOrDefaultAsync(g => g.GroupingId == obj.GroupingId);
 
-                if (existing == null)
+                if (tracked == null)
                     return new GroupingSub();
 
-                var changes = new StringBuilder();
+                // Clone original values before update
+                var originalValues = _db.Entry(tracked).OriginalValues.Clone();
 
-                void LogIfChanged<T>(string prop, T? oldVal, T? newVal)
+                // Set new values
+                _db.Entry(tracked).CurrentValues.SetValues(obj);
+
+                var changes = new StringBuilder();
+                foreach (var prop in _db.Entry(tracked).Properties)
                 {
-                    if (!EqualityComparer<T>.Default.Equals(oldVal, newVal))
+                    var oldVal = originalValues[prop.Metadata.Name]?.ToString() ?? "null";
+                    var newVal = prop.CurrentValue?.ToString() ?? "null";
+
+                    if (oldVal != newVal)
                     {
-                        changes.AppendLine($"{prop}: '{oldVal}' → '{newVal}'");
+                        changes.AppendLine($"{prop.Metadata.Name}: '{oldVal}' → '{newVal}'");
                     }
                 }
 
-                LogIfChanged(nameof(existing.SlNo), existing.SlNo, obj.SlNo);
+                // Additional navigation property comparisons
+                var originalFactor = tracked.Factor?.Factors;
+                var newFactor = obj.Factor?.Factors;
+                if (originalFactor != newFactor)
+                    changes.AppendLine($"Factor: '{originalFactor}' → '{newFactor}'");
 
-                LogIfChanged("Factor", existing.Factor?.Factors, obj.Factor?.Factors);
-                LogIfChanged("Process", existing.Process?.ProcessName, obj.Process?.ProcessName);
+                var originalProcess = tracked.Process?.ProcessName;
+                var newProcess = obj.Process?.ProcessName;
+                if (originalProcess != newProcess)
+                    changes.AppendLine($"Process: '{originalProcess}' → '{newProcess}'");
 
                 if (changes.Length == 0)
-                    return existing;
+                    return tracked; // No change detected
 
-                var tracked = await _db.GroupingSub.FirstOrDefaultAsync(g => g.GroupingId == obj.GroupingId);
-                if (tracked != null)
-                {
-                    tracked.SlNo = obj.SlNo;
-                    tracked.Factors = obj.Factors;
-                    tracked.Processid = obj.Processid;
 
-                    await _db.SaveChangesAsync();
+                await _loggingService.LogUserAction(
+                    UserName: await _currentUserService.GetUsernameAsync(),
+                    Machine: _currentUserService.MachineName,
+                    IP_Address: _currentUserService.IpAddress,
+                    screen: "Grouping Sub Master",
+                    action: "Sub grouping modified",
+                    additionalInfo: changes.ToString()
+                );
 
-                    await _loggingService.LogUserAction(
-                        UserName: await _currentUserService.GetUsernameAsync(),
-                        Machine: _currentUserService.MachineName,
-                        IP_Address: _currentUserService.IpAddress,
-                        screen: "Grouping Sub Master",
-                        action: "Sub grouping modified",
-                        additionalInfo: changes.ToString()
-                    );
-
-                    return tracked;
-                }
-
-                return existing;
+                return tracked;
             }
             catch (Exception ex)
             {
@@ -85,6 +87,7 @@ namespace IQSMART.Shared.Repository.MasterRepository.ItemsRepository
                 return new GroupingSub();
             }
         }
+
 
         public async Task<List<ProcessFlowChart>> GetProcessFlowChartsByGroupingId(int groupingId)
         {

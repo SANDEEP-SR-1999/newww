@@ -31,60 +31,48 @@ namespace IQSMART.Shared.Repository.MasterRepository.GeneralRepository
         {
             try
             {
-                var existing = await _db.ContactPerson
-                    .AsNoTracking()
-                    .FirstOrDefaultAsync(c => c.CustId == obj.CustId);
-
-                if (existing == null)
-                    return new ContactPerson();
-
-                var changes = new StringBuilder();
-
-                void LogIfChanged<T>(string propName, T? oldVal, T? newVal)
-                {
-                    if (!EqualityComparer<T>.Default.Equals(oldVal, newVal))
-                    {
-                        changes.AppendLine($"{propName}: '{oldVal}' → '{newVal}'");
-                    }
-                }
-
-                LogIfChanged(nameof(existing.CustId), existing.CustId, obj.CustId);
-                LogIfChanged(nameof(existing.ContactPersonName), existing.ContactPersonName, obj.ContactPersonName);
-                LogIfChanged(nameof(existing.PhoneNo), existing.PhoneNo, obj.PhoneNo);
-                LogIfChanged(nameof(existing.Email), existing.Email, obj.Email);
-                LogIfChanged(nameof(existing.Designation), existing.Designation, obj.Designation);
-                LogIfChanged(nameof(existing.Category), existing.Category, obj.Category);
-
-                if (changes.Length == 0)
-                    return existing;
-
                 var tracked = await _db.ContactPerson
                     .FirstOrDefaultAsync(c => c.CustId == obj.CustId);
 
-                if (tracked != null)
+                if (tracked == null)
+                    return new ContactPerson();
+
+                var entry = _db.Entry(tracked);
+                var originalValues = entry.OriginalValues.Clone();
+
+                // Apply new values
+                entry.CurrentValues.SetValues(obj);
+
+                var changes = new StringBuilder();
+
+                foreach (var prop in entry.Properties)
                 {
-                    tracked.CustId = obj.CustId;
-                    tracked.ContactPersonName = obj.ContactPersonName;
-                    tracked.PhoneNo = obj.PhoneNo;
-                    tracked.Email = obj.Email;
-                    tracked.Designation = obj.Designation;
-                    tracked.Category = obj.Category;
+                    if (prop.IsModified)
+                    {
+                        var oldValue = originalValues[prop.Metadata.Name]?.ToString() ?? "null";
+                        var newValue = prop.CurrentValue?.ToString() ?? "null";
 
-                    await _db.SaveChangesAsync();
-
-                    await _loggingService.LogUserAction(
-                        UserName: await _currentUserService.GetUsernameAsync(),
-                        Machine: _currentUserService.MachineName,
-                        IP_Address: _currentUserService.IpAddress,
-                        screen: "Contact Person Master",
-                        action: "Contact Person data modified",
-                        additionalInfo: changes.ToString()
-                    );
-
-                    return tracked;
+                        if (oldValue != newValue)
+                        {
+                            changes.AppendLine($"{prop.Metadata.Name}: '{oldValue}' → '{newValue}'");
+                        }
+                    }
                 }
 
-                return existing;
+                // No changes → skip save/log
+                if (changes.Length == 0)
+                    return tracked;
+
+                await _loggingService.LogUserAction(
+                    UserName: await _currentUserService.GetUsernameAsync(),
+                    Machine: _currentUserService.MachineName,
+                    IP_Address: _currentUserService.IpAddress,
+                    screen: "Contact Person Master",
+                    action: "Contact Person data modified",
+                    additionalInfo: changes.ToString()
+                );
+
+                return tracked;
             }
             catch (Exception ex)
             {
@@ -92,5 +80,6 @@ namespace IQSMART.Shared.Repository.MasterRepository.GeneralRepository
                 return new ContactPerson();
             }
         }
+
     }
 }

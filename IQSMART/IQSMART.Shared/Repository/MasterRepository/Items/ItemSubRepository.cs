@@ -34,70 +34,62 @@ namespace IQSMART.Shared.Repository.MasterRepository.Items
         {
             try
             {
-                // Load existing with related entities
-                var existing = await _db.ItemSub
-                    .AsNoTracking()
+                var tracked = await _db.ItemSub
                     .Include(x => x.Vendor)
                     .Include(x => x.Customer)
                     .FirstOrDefaultAsync(c => c.Id == obj.Id);
 
-                if (existing == null)
+                if (tracked == null)
                     return new ItemSub();
 
+                // Clone original values for comparison
+                var originalValues = _db.Entry(tracked).OriginalValues.Clone();
                 var changes = new StringBuilder();
 
-                // Helper for change logging
-                void LogIfChanged<T>(string propertyName, T? oldValue, T? newValue)
-                {
-                    if (!EqualityComparer<T>.Default.Equals(oldValue, newValue))
-                    {
-                        changes.AppendLine($"{propertyName}: '{oldValue}' → '{newValue}'");
-                    }
-                }
+                // Get original navigation values
+                var oldVendorName = tracked.Vendor?.VendorName ?? "N/A";
+                var oldCustomerName = tracked.Customer?.CustName ?? "N/A";
 
-                // Get vendor/customer names for logging
-                var oldVendorName = existing.Vendor?.VendorName ?? "N/A";
-                var oldCustomerName = existing.Customer?.CustName ?? "N/A";
+                // Apply new values
+                _db.Entry(tracked).CurrentValues.SetValues(obj);
 
+                // Get updated navigation values
                 var newVendor = await _db.Vendor.FirstOrDefaultAsync(v => v.VendorCode == obj.VendorId);
                 var newCustomer = await _db.Customer.FirstOrDefaultAsync(c => c.CustId == obj.CustomerId);
-
                 var newVendorName = newVendor?.VendorName ?? "N/A";
                 var newCustomerName = newCustomer?.CustName ?? "N/A";
 
-                // Log by name instead of ID
-                LogIfChanged("VendorName", oldVendorName, newVendorName);
-                LogIfChanged("CustomerName", oldCustomerName, newCustomerName);
-                LogIfChanged(nameof(existing.ClassId), existing.ClassId, obj.ClassId);
-                LogIfChanged(nameof(existing.Rate), existing.Rate, obj.Rate);
-
-                if (changes.Length == 0)
-                    return existing;
-
-                // Now update the tracked entity
-                var tracked = await _db.ItemSub.FirstOrDefaultAsync(c => c.Id == obj.Id);
-                if (tracked != null)
+                // Compare and log changes in primitive fields
+                foreach (var prop in _db.Entry(tracked).Properties)
                 {
-                    tracked.VendorId = obj.VendorId;
-                    tracked.CustomerId = obj.CustomerId;
-                    tracked.Rate = obj.Rate;
-                    tracked.ClassId = obj.ClassId;
-
-                    await _db.SaveChangesAsync();
-
-                    await _loggingService.LogUserAction(
-                        UserName: await _currentUserService.GetUsernameAsync(),
-                        Machine: _currentUserService.MachineName,
-                        IP_Address: _currentUserService.IpAddress,
-                        screen: "Item Assign To",
-                        action: "Item Assign data modified",
-                        additionalInfo: changes.ToString()
-                    );
-
-                    return tracked;
+                    var oldVal = originalValues[prop.Metadata.Name]?.ToString() ?? "null";
+                    var newVal = prop.CurrentValue?.ToString() ?? "null";
+                    if (oldVal != newVal)
+                    {
+                        changes.AppendLine($"{prop.Metadata.Name}: '{oldVal}' → '{newVal}'");
+                    }
                 }
 
-                return existing;
+                // Compare and log changes in navigation properties
+                if (oldVendorName != newVendorName)
+                    changes.AppendLine($"VendorName: '{oldVendorName}' → '{newVendorName}'");
+
+                if (oldCustomerName != newCustomerName)
+                    changes.AppendLine($"CustomerName: '{oldCustomerName}' → '{newCustomerName}'");
+
+                if (changes.Length == 0)
+                    return tracked; // No changes to save
+
+                await _loggingService.LogUserAction(
+                    UserName: await _currentUserService.GetUsernameAsync(),
+                    Machine: _currentUserService.MachineName,
+                    IP_Address: _currentUserService.IpAddress,
+                    screen: "Item Assign To",
+                    action: "Item Assign data modified",
+                    additionalInfo: changes.ToString()
+                );
+
+                return tracked;
             }
             catch (Exception ex)
             {
@@ -105,6 +97,7 @@ namespace IQSMART.Shared.Repository.MasterRepository.Items
                 return new ItemSub();
             }
         }
+
 
     }
 }

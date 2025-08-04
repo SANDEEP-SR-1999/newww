@@ -10,7 +10,7 @@ namespace IQSMART.Shared.ViewModels
     {
         public string Tenant { get; set; }
         public string HostName { get; set; }
-        public string LogoPath { get; set; }
+        public string ServerPath { get; set; }
         public string CompanyName { get; set; }
     }
 

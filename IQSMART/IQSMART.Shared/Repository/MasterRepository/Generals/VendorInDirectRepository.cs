@@ -32,81 +32,65 @@ namespace IQSMART.Shared.Repository.MasterRepository.Generals
         {
             try
             {
-                var existing = await _db.VendorInDirect
-                    .Include(c => c.AltVendorName)
-                    .AsNoTracking()
+                var tracked = await _db.VendorInDirect
+                    .Include(v => v.Vendor) // To compare Vendor.VendorName
                     .FirstOrDefaultAsync(c => c.AltVendorCode == obj.AltVendorCode);
 
-                if (existing == null)
+                if (tracked == null)
                     return new VendorInDirect();
+
+                var entry = _db.Entry(tracked);
+                var originalValues = entry.OriginalValues.Clone();
+
+                // Apply updated values
+                entry.CurrentValues.SetValues(obj);
 
                 var changes = new StringBuilder();
 
-                void LogIfChanged<T>(string propName, T? oldVal, T? newVal)
+                // Track property-level changes
+                foreach (var prop in entry.Properties)
                 {
-                    if (!EqualityComparer<T>.Default.Equals(oldVal, newVal))
+                    if (prop.IsModified)
                     {
-                        changes.AppendLine($"{propName}: '{oldVal}' → '{newVal}'");
+                        var oldValue = originalValues[prop.Metadata.Name]?.ToString() ?? "null";
+                        var newValue = prop.CurrentValue?.ToString() ?? "null";
+
+                        if (oldValue != newValue)
+                        {
+                            changes.AppendLine($"{prop.Metadata.Name}: '{oldValue}' → '{newValue}'");
+                        }
                     }
                 }
 
-                LogIfChanged(nameof(existing.AltVendorCode), existing.AltVendorCode, obj.AltVendorCode);
-                LogIfChanged(nameof(existing.VendorCode), existing.VendorCode, obj.VendorCode);
-                LogIfChanged("VendorName", existing.Vendor?.VendorName, obj.Vendor?.VendorName);
-                LogIfChanged(nameof(existing.AltVendorName), existing.AltVendorName, obj.AltVendorName);
-                LogIfChanged(nameof(existing.AltVendorAddr1), existing.AltVendorAddr1, obj.AltVendorAddr1);
-                LogIfChanged(nameof(existing.AltVendorAddr2), existing.AltVendorAddr2, obj.AltVendorAddr2);
-                LogIfChanged(nameof(existing.City), existing.City, obj.City);
-                LogIfChanged(nameof(existing.Country), existing.Country, obj.Country);
-                LogIfChanged(nameof(existing.Email), existing.Email, obj.Email);
-                LogIfChanged(nameof(existing.GSTNo), existing.GSTNo, obj.GSTNo);
-                LogIfChanged(nameof(existing.StateName), existing.StateName, obj.StateName);
-                LogIfChanged(nameof(existing.PinCode), existing.PinCode, obj.PinCode);
-                LogIfChanged(nameof(existing.PANNo), existing.PANNo, obj.PANNo);
-                LogIfChanged(nameof(existing.ContactPerson), existing.ContactPerson, obj.ContactPerson);
-                LogIfChanged(nameof(existing.ContactNo), existing.ContactNo, obj.ContactNo);
-
-                if (changes.Length == 0)
-                    return existing;
-                var tracked = await _db.VendorInDirect.FirstOrDefaultAsync(c => c.AltVendorCode == obj.AltVendorCode);
-                if (tracked == null)
+                // Handle navigation property comparison (VendorName)
+                if (tracked.Vendor?.VendorName != obj.Vendor?.VendorName)
                 {
-                    tracked.AltVendorName = obj.AltVendorName;
-                    tracked.AltVendorAddr1 = obj.AltVendorAddr1;
-                    tracked.AltVendorAddr2 = obj.AltVendorAddr2;
-                    tracked.Email = obj.Email;
-                    tracked.City = obj.City;
-                    tracked.Country = obj.Country;
-                    tracked.GSTNo = obj.GSTNo;
-                    tracked.PANNo = obj.PANNo;
-                    tracked.StateName = obj.StateName;
-                    tracked.PinCode = obj.PinCode;
-                    tracked.ContactNo = obj.ContactNo;
-                    tracked.ContactPerson = obj.ContactPerson;
-
-
-                    await _db.SaveChangesAsync();
-
-                    await _loggingService.LogUserAction(
-                        UserName: await _currentUserService.GetUsernameAsync(),
-                        Machine: _currentUserService.MachineName,
-                        IP_Address: _currentUserService.IpAddress,
-                        screen: "VendorContact Master",
-                        action: "VendorContact data modified",
-                        additionalInfo: changes.ToString()
-                    );
-
-                    return tracked;
+                    var oldName = tracked.Vendor?.VendorName ?? "null";
+                    var newName = obj.Vendor?.VendorName ?? "null";
+                    changes.AppendLine($"VendorName: '{oldName}' → '{newName}'");
                 }
 
-                return existing;
+                if (changes.Length == 0)
+                    return tracked;
+
+
+                await _loggingService.LogUserAction(
+                    UserName: await _currentUserService.GetUsernameAsync(),
+                    Machine: _currentUserService.MachineName,
+                    IP_Address: _currentUserService.IpAddress,
+                    screen: "VendorIndirect Master",
+                    action: "VendorIndirect data modified",
+                    additionalInfo: changes.ToString()
+                );
+
+                return tracked;
             }
             catch (Exception ex)
             {
-
                 await _loggingService.LogDeveloperError(ex, "Error in VendorInDirectRepository.UpdateAsync");
                 return new VendorInDirect();
             }
         }
+
     }
 }

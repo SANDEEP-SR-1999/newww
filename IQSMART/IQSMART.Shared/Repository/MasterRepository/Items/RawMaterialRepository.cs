@@ -25,64 +25,52 @@ namespace IQSMART.Shared.Repository.MasterRepository.ItemsRepository
         {
             try
             {
-                var existing = await _db.RawMaterial
-                    .AsNoTracking()
-                    .FirstOrDefaultAsync(r => r.RMId == obj.RMId);
+                var tracked = await _db.RawMaterial.FirstOrDefaultAsync(r => r.RMId == obj.RMId);
 
-                if (existing == null)
+                if (tracked == null)
                     return new RawMaterial();
+
+                var originalValues = _db.Entry(tracked).OriginalValues.Clone();
+
+                // Apply updated values
+                _db.Entry(tracked).CurrentValues.SetValues(obj);
 
                 var changes = new StringBuilder();
 
-                void LogIfChanged<T>(string propertyName, T? oldValue, T? newValue)
+                foreach (var prop in _db.Entry(tracked).Properties)
                 {
-                    if (!EqualityComparer<T>.Default.Equals(oldValue, newValue))
+                    var oldVal = originalValues[prop.Metadata.Name]?.ToString() ?? "null";
+                    var newVal = prop.CurrentValue?.ToString() ?? "null";
+
+                    if (oldVal != newVal)
                     {
-                        changes.AppendLine($"{propertyName}: '{oldValue}' → '{newValue}'");
+                        changes.AppendLine($"{prop.Metadata.Name}: '{oldVal}' → '{newVal}'");
                     }
                 }
 
-                LogIfChanged(nameof(existing.Materials), existing.Materials, obj.Materials);
-                LogIfChanged(nameof(existing.Grade), existing.Grade, obj.Grade);
-                LogIfChanged(nameof(existing.Specification), existing.Specification, obj.Specification);
-                LogIfChanged(nameof(existing.Density), existing.Density, obj.Density);
+                if (changes.Length == 0)
+                    return tracked; // No changes detected
 
-                if (changes.Length > 0)
-                {
-                    var trackedEntity = await _db.RawMaterial.FirstOrDefaultAsync(c => c.RMId == obj.RMId);
+                tracked.ModifiedBy = obj.ModifiedBy;
+                tracked.ModifiedDate = DateTime.Now;
 
-                    if (trackedEntity != null)
-                    {
-                        trackedEntity.Materials = obj.Materials;
-                        trackedEntity.Grade = obj.Grade;
-                        trackedEntity.Specification = obj.Specification;
-                        trackedEntity.Density = obj.Density;
+                await _loggingService.LogUserAction(
+                    UserName: await _currentUserService.GetUsernameAsync(),
+                    Machine: _currentUserService.MachineName,
+                    IP_Address: _currentUserService.IpAddress,
+                    screen: "Raw Material Master",
+                    action: "RawMaterial data modified",
+                    additionalInfo: changes.ToString()
+                );
 
-                        trackedEntity.ModifiedBy = obj.ModifiedBy;
-                        trackedEntity.ModifiedDate = DateTime.Now;
-
-                        await _db.SaveChangesAsync();
-
-                        await _loggingService.LogUserAction(
-                            UserName: await _currentUserService.GetUsernameAsync(),
-                            Machine: _currentUserService.MachineName,
-                            IP_Address: _currentUserService.IpAddress,
-                            screen: "Raw Material Master",
-                            action: "RawMaterial data modified",
-                            additionalInfo: changes.ToString()
-                        );
-
-                        return trackedEntity;
-                    }
-                }
-
-                return existing;
+                return tracked;
             }
             catch (Exception ex)
             {
-                await _loggingService.LogDeveloperError(ex, "Error in UpdateAsync(RawMaterial obj)");
+                await _loggingService.LogDeveloperError(ex, "Error in RawMaterialRepository.UpdateAsync");
                 return new RawMaterial();
             }
         }
+
     }
 }

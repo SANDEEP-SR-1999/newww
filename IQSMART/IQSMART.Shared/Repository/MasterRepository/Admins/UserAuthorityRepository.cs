@@ -46,48 +46,38 @@ namespace IQSMART.Shared.Repository.MasterRepository.Admins
         {
             try
             {
-                var existing = await _db.UserAuthority
-                    .AsNoTracking()
-                    .FirstOrDefaultAsync(u => u.Id == obj.Id);
-
-                if (existing == null)
-                    return new UserAuthority();
-
-                var changes = new StringBuilder();
-
-                void LogIfChanged<T>(string propertyName, T? oldValue, T? newValue)
-                {
-                    if (!EqualityComparer<T>.Default.Equals(oldValue, newValue))
-                    {
-                        changes.AppendLine($"{propertyName}: '{oldValue}' → '{newValue}'");
-                    }
-                }
-
-                LogIfChanged(nameof(existing.IsPO), existing.IsPO, obj.IsPO);
-                LogIfChanged(nameof(existing.IsPOLevel), existing.IsPOLevel, obj.IsPOLevel);
-                LogIfChanged(nameof(existing.IsPR), existing.IsPR, obj.IsPR);
-                LogIfChanged(nameof(existing.IsPRLevel), existing.IsPRLevel, obj.IsPRLevel);
-                LogIfChanged(nameof(existing.IsRc), existing.IsRc, obj.IsRc);
-                LogIfChanged(nameof(existing.IsRcLevel), existing.IsRcLevel, obj.IsRcLevel);
-                LogIfChanged(nameof(existing.IsLeave), existing.IsLeave, obj.IsLeave);
-                LogIfChanged(nameof(existing.IsLeaveLevel), existing.IsLeaveLevel, obj.IsLeaveLevel);
-
-
-                if (changes.Length == 0)
-                    return existing;
-
-                var tracked = await _db.UserAuthority
-                    .FirstOrDefaultAsync(c => c.Id == obj.Id);
-
+                var tracked = await _db.UserAuthority.FirstOrDefaultAsync(c => c.Id == obj.Id);
                 if (tracked == null)
                     return new UserAuthority();
 
+                var entry = _db.Entry(tracked);
+                var originalValues = entry.OriginalValues.Clone();
+
                 _db.Entry(tracked).CurrentValues.SetValues(obj);
+
                 tracked.ModifiedDate = DateTime.Now;
                 tracked.ModifiedBy = await _currentUserService.GetUsernameAsync();
 
+                var changes = new StringBuilder();
+                foreach (var prop in entry.Properties)
+                {
+                    if (prop.IsModified)
+                    {
+                        var oldValue = originalValues[prop.Metadata.Name]?.ToString() ?? "null";
+                        var newValue = prop.CurrentValue?.ToString() ?? "null";
+
+                        if (oldValue != newValue)
+                        {
+                            changes.AppendLine($"{prop.Metadata.Name}: '{oldValue}' → '{newValue}'");
+                        }
+                    }
+                }
+
+                if (changes.Length == 0)
+                    return tracked;
+
                 await _loggingService.LogUserAction(
-                    UserName: await _currentUserService.GetUsernameAsync(),
+                    UserName: tracked.ModifiedBy,
                     Machine: _currentUserService.MachineName,
                     IP_Address: _currentUserService.IpAddress,
                     screen: "User Level Authorization",
@@ -96,7 +86,6 @@ namespace IQSMART.Shared.Repository.MasterRepository.Admins
                 );
 
                 return tracked;
-
             }
             catch (Exception ex)
             {
@@ -104,5 +93,6 @@ namespace IQSMART.Shared.Repository.MasterRepository.Admins
                 return new UserAuthority();
             }
         }
+
     }
 }

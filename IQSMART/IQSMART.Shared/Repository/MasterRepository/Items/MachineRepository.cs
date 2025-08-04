@@ -28,73 +28,48 @@ namespace IQSMART.Shared.Repository.MasterRepository.ItemsRepository
         {
             try
             {
-                var existing = await _db.Machine
-                    .AsNoTracking()
-                    .FirstOrDefaultAsync(m => m.MachineId == obj.MachineId);
-
-                if (existing == null)
+                var tracked = await _db.Machine.FirstOrDefaultAsync(m => m.MachineId == obj.MachineId);
+                if (tracked == null)
                     return new Machine();
 
+                var originalValues = _db.Entry(tracked).OriginalValues.Clone();
                 var changes = new StringBuilder();
 
-                void LogIfChanged<T>(string propertyName, T? oldVal, T? newVal)
+                // Apply updated values
+                _db.Entry(tracked).CurrentValues.SetValues(obj);
+
+                // Compare and log changes
+                foreach (var prop in _db.Entry(tracked).Properties)
                 {
-                    if (!EqualityComparer<T>.Default.Equals(oldVal, newVal))
+                    var oldVal = originalValues[prop.Metadata.Name]?.ToString() ?? "null";
+                    var newVal = prop.CurrentValue?.ToString() ?? "null";
+
+                    if (oldVal != newVal)
                     {
-                        changes.AppendLine($"{propertyName}: '{oldVal}' → '{newVal}'");
+                        changes.AppendLine($"{prop.Metadata.Name}: '{oldVal}' → '{newVal}'");
                     }
                 }
 
-                LogIfChanged(nameof(existing.MachineName), existing.MachineName, obj.MachineName);
-                LogIfChanged(nameof(existing.MachineCapacity), existing.MachineCapacity, obj.MachineCapacity);
-                LogIfChanged(nameof(existing.MachineModel), existing.MachineModel, obj.MachineModel);
-                LogIfChanged(nameof(existing.MachineAccuracy), existing.MachineAccuracy, obj.MachineAccuracy);
-                LogIfChanged(nameof(existing.OtherDetails), existing.OtherDetails, obj.OtherDetails);
-                LogIfChanged(nameof(existing.MachineHrRate), existing.MachineHrRate, obj.MachineHrRate);
-                LogIfChanged(nameof(existing.SerialNo), existing.SerialNo, obj.SerialNo);
-                LogIfChanged(nameof(existing.Identification), existing.Identification, obj.Identification);
-                LogIfChanged(nameof(existing.Location), existing.Location, obj.Location);
-                LogIfChanged(nameof(existing.Make), existing.Make, obj.Make);
-
                 if (changes.Length == 0)
-                    return existing;
+                    return tracked; // No changes detected
 
-                var tracked = await _db.Machine.FirstOrDefaultAsync(m => m.MachineId == obj.MachineId);
-                if (tracked != null)
-                {
-                    tracked.MachineName = obj.MachineName;
-                    tracked.MachineCapacity = obj.MachineCapacity;
-                    tracked.MachineModel = obj.MachineModel;
-                    tracked.MachineAccuracy = obj.MachineAccuracy;
-                    tracked.OtherDetails = obj.OtherDetails;
-                    tracked.MachineHrRate = obj.MachineHrRate;
-                    tracked.SerialNo = obj.SerialNo;
-                    tracked.Identification = obj.Identification;
-                    tracked.Location = obj.Location;
-                    tracked.Make = obj.Make;
+                // Preserve creation fields
+                tracked.CreatedBy = obj.CreatedBy ?? tracked.CreatedBy;
+                tracked.CreatedDate = obj.CreatedDate ?? tracked.CreatedDate;
 
-                    // Preserve creation info
-                    tracked.CreatedBy = obj.CreatedBy ?? tracked.CreatedBy;
-                    tracked.CreatedDate = obj.CreatedDate ?? tracked.CreatedDate;
+                tracked.ModifiedBy = obj.ModifiedBy;
+                tracked.ModifiedDate = DateTime.Now;
 
-                    tracked.ModifiedBy = obj.ModifiedBy;
-                    tracked.ModifiedDate = DateTime.Now;
+                await _loggingService.LogUserAction(
+                    UserName: await _currentUserService.GetUsernameAsync(),
+                    Machine: _currentUserService.MachineName,
+                    IP_Address: _currentUserService.IpAddress,
+                    screen: "Machine Master",
+                    action: "Machine data modified",
+                    additionalInfo: changes.ToString()
+                );
 
-                    await _db.SaveChangesAsync();
-
-                    await _loggingService.LogUserAction(
-                        UserName: await _currentUserService.GetUsernameAsync(),
-                        Machine: _currentUserService.MachineName,
-                        IP_Address: _currentUserService.IpAddress,
-                        screen: "Machine Master",
-                        action: "Machine data modified",
-                        additionalInfo: changes.ToString()
-                    );
-
-                    return tracked;
-                }
-
-                return existing;
+                return tracked;
             }
             catch (Exception ex)
             {
@@ -102,5 +77,7 @@ namespace IQSMART.Shared.Repository.MasterRepository.ItemsRepository
                 return new Machine();
             }
         }
+
+
     }
 }

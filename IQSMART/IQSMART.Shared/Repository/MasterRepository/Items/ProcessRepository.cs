@@ -28,57 +28,49 @@ namespace IQSMART.Shared.Repository.MasterRepository.ItemsRepository
         {
             try
             {
-                var existing = await _db.Process
-                    .AsNoTracking()
-                    .FirstOrDefaultAsync(f => f.ProcessId == obj.ProcessId);
+                var tracked = await _db.Process.FirstOrDefaultAsync(f => f.ProcessId == obj.ProcessId);
 
-                if (existing == null)
+                if (tracked == null)
                     return new Process();
+
+                var originalValues = _db.Entry(tracked).OriginalValues.Clone();
+
+                // Apply new values
+                _db.Entry(tracked).CurrentValues.SetValues(obj);
 
                 var changes = new StringBuilder();
 
-                void LogIfChanged<T>(string propertyName, T? oldValue, T? newValue)
+                foreach (var prop in _db.Entry(tracked).Properties)
                 {
-                    if (!EqualityComparer<T>.Default.Equals(oldValue, newValue))
+                    var oldVal = originalValues[prop.Metadata.Name]?.ToString() ?? "null";
+                    var newVal = prop.CurrentValue?.ToString() ?? "null";
+
+                    if (oldVal != newVal)
                     {
-                        changes.AppendLine($"{propertyName}: '{oldValue}' → '{newValue}'");
+                        changes.AppendLine($"{prop.Metadata.Name}: '{oldVal}' → '{newVal}'");
                     }
                 }
 
-                LogIfChanged(nameof(existing.ProcessName), existing.ProcessName, obj.ProcessName);
-                LogIfChanged(nameof(existing.HrlyRate), existing.HrlyRate, obj.HrlyRate);
-
                 if (changes.Length == 0)
-                    return existing;
+                    return tracked; // No changes
 
-                var tracked = await _db.Process.FirstOrDefaultAsync(f => f.ProcessId == obj.ProcessId);
-                if (tracked != null)
-                {
-                    tracked.ProcessName = obj.ProcessName;
-                    tracked.HrlyRate = obj.HrlyRate;
+                // Preserve original creation info if needed
+                tracked.CreatedBy = obj.CreatedBy ?? tracked.CreatedBy;
+                tracked.CreatedDate = obj.CreatedDate ?? tracked.CreatedDate;
 
-                    // Keep original creation info if not changed
-                    tracked.CreatedBy = obj.CreatedBy ?? tracked.CreatedBy;
-                    tracked.CreatedDate = obj.CreatedDate ?? tracked.CreatedDate;
+                tracked.ModifiedBy = obj.ModifiedBy;
+                tracked.ModifiedDate = DateTime.Now;
 
-                    tracked.ModifiedBy = obj.ModifiedBy;
-                    tracked.ModifiedDate = DateTime.Now;
+                await _loggingService.LogUserAction(
+                    UserName: await _currentUserService.GetUsernameAsync(),
+                    Machine: _currentUserService.MachineName,
+                    IP_Address: _currentUserService.IpAddress,
+                    screen: "Process Master",
+                    action: "Process data modified",
+                    additionalInfo: changes.ToString()
+                );
 
-                    await _db.SaveChangesAsync();
-
-                    await _loggingService.LogUserAction(
-                        UserName: await _currentUserService.GetUsernameAsync(),
-                        Machine: _currentUserService.MachineName,
-                        IP_Address: _currentUserService.IpAddress,
-                        screen: "Process Master",
-                        action: "Process data modified",
-                        additionalInfo: changes.ToString()
-                    );
-
-                    return tracked;
-                }
-
-                return existing;
+                return tracked;
             }
             catch (Exception ex)
             {
@@ -86,5 +78,6 @@ namespace IQSMART.Shared.Repository.MasterRepository.ItemsRepository
                 return new Process();
             }
         }
+
     }
 }

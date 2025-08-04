@@ -29,67 +29,58 @@ namespace IQSMART.Shared.Repository.MasterRepository.Accounts
         }
         public override async Task<Income> UpdateAsync(Income obj)
         {
-
             try
             {
-                var existing = await _db.Income
-                    .AsNoTracking()
-                    .FirstOrDefaultAsync(c => c.IncomeCode == obj.IncomeCode);
-
-                if (existing == null)
+                var tracked = await _db.Income.FirstOrDefaultAsync(c => c.IncomeCode == obj.IncomeCode);
+                if (tracked == null)
                     return new Income();
 
-                var changes = new StringBuilder();
+                var entry = _db.Entry(tracked);
+                var originalValues = entry.OriginalValues.Clone();
 
-                void LogIfChanged<T>(string propName, T? oldVal, T? newVal)
+                // Apply updated values
+                _db.Entry(tracked).CurrentValues.SetValues(obj);
+                tracked.ModifiedBy = await _currentUserService.GetUsernameAsync();
+                tracked.ModifiedDate = DateTime.Now;
+
+                // Detect changes
+                var changes = new StringBuilder();
+                foreach (var prop in entry.Properties)
                 {
-                    if (!EqualityComparer<T>.Default.Equals(oldVal, newVal))
+                    if (prop.IsModified)
                     {
-                        changes.AppendLine($"{propName}: '{oldVal}' → '{newVal}'");
+                        var oldValue = originalValues[prop.Metadata.Name]?.ToString() ?? "null";
+                        var newValue = prop.CurrentValue?.ToString() ?? "null";
+
+                        if (oldValue != newValue)
+                        {
+                            changes.AppendLine($"{prop.Metadata.Name}: '{oldValue}' → '{newValue}'");
+                        }
                     }
                 }
 
-                LogIfChanged(nameof(existing.IncomeCode), existing.IncomeCode, obj.IncomeCode);
-                LogIfChanged(nameof(existing.IncomeName), existing.IncomeName, obj.IncomeName);
-                LogIfChanged(nameof(existing.IncomeDesc), existing.IncomeDesc, obj.IncomeDesc);
-                LogIfChanged(nameof(existing.IsDirect), existing.IsDirect, obj.IsDirect);
-
                 if (changes.Length == 0)
-                    return existing;
+                    return tracked; // No changes detected
 
-                var tracked = await _db.Income.FirstOrDefaultAsync(c => c.IncomeCode == obj.IncomeCode);
-                if (tracked != null)
-                {
-                    tracked.IncomeCode = obj.IncomeCode;
-                    tracked.IncomeName = obj.IncomeName;
-                    tracked.IncomeDesc = obj.IncomeDesc;
-                    tracked.IsDirect = obj.IsDirect;
-                    tracked.ModifiedBy = obj.ModifiedBy;
-                    tracked.ModifiedDate = DateTime.Now;
+                // Log update
+                await _loggingService.LogUserAction(
+                    UserName: tracked.ModifiedBy,
+                    Machine: _currentUserService.MachineName,
+                    IP_Address: _currentUserService.IpAddress,
+                    screen: "Income Master",
+                    action: "Income updated",
+                    additionalInfo: changes.ToString()
+                );
 
-                    await _db.SaveChangesAsync();
-
-                    await _loggingService.LogUserAction(
-                        UserName: await _currentUserService.GetUsernameAsync(),
-                        Machine: _currentUserService.MachineName,
-                        IP_Address: _currentUserService.IpAddress,
-                        screen: "Income Master",
-                        action: "income updated",
-                        additionalInfo: changes.ToString()
-                    );
-
-                    return tracked;
-                }
-
-                return existing;
+                return tracked;
             }
             catch (Exception ex)
             {
                 await _loggingService.LogDeveloperError(ex, "Error in IncomeRepository.UpdateAsync");
                 return new Income();
             }
-
         }
+
 
     }
 }

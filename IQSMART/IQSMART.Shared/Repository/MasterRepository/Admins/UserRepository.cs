@@ -70,54 +70,61 @@ namespace IQSMART.Shared.Repository.MasterRepository.AdminRepository
         {
             try
             {
-                var existing = await _db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.UserId == model.UserId);
-                if (existing == null) return new User();
+                var trackedUser = await _db.Users.FirstOrDefaultAsync(u => u.UserId == model.UserId);
+                if (trackedUser == null) return new User();
 
+                var originalPassword = trackedUser.UserPassword;
+                var originalStateCodesCsv = trackedUser.StateCodesCsv;
+
+                _db.Entry(trackedUser).CurrentValues.SetValues(model);
+
+                bool passwordChanged = !string.IsNullOrWhiteSpace(model.UserPassword);
+                if (passwordChanged)
+                {
+                    trackedUser.UserPassword = _passwordHasher.HashPassword(trackedUser, model.UserPassword);
+                }
+                else
+                {
+                    trackedUser.UserPassword = originalPassword;
+                }
+
+                var newStateCodesCsv = string.Join(",", model.StateCodes);
+                trackedUser.StateCodesCsv = newStateCodesCsv;
+
+                trackedUser.ModifiedDate = DateTime.Now;
+                trackedUser.ModifiedBy = await _currentUserService.GetUsernameAsync();
+
+                var entry = _db.Entry(trackedUser);
                 var changes = new StringBuilder();
 
-                void LogIfChanged<T>(string propertyName, T? oldValue, T? newValue)
+                foreach (var prop in entry.Properties)
                 {
-                    if (!EqualityComparer<T>.Default.Equals(oldValue, newValue))
+                    if (prop.IsModified)
                     {
-                        changes.AppendLine($"{propertyName}: '{oldValue}' → '{newValue}'");
+                        string oldValue = prop.OriginalValue?.ToString() ?? "null";
+                        string newValue = prop.CurrentValue?.ToString() ?? "null";
+
+                        if (oldValue != newValue)
+                        {
+                            changes.AppendLine($"{prop.Metadata.Name}: '{oldValue}' → '{newValue}'");
+                        }
                     }
                 }
 
-                // Track changes
-                LogIfChanged(nameof(existing.UserName), existing.UserName, model.UserName);
-                LogIfChanged(nameof(existing.EmailId), existing.EmailId, model.EmailId);
-                LogIfChanged(nameof(existing.PhoneNumber), existing.PhoneNumber, model.PhoneNumber);
-                LogIfChanged(nameof(existing.Role), existing.Role, model.Role);
-                LogIfChanged(nameof(existing.EmailAppPassword), existing.EmailAppPassword, model.EmailAppPassword);
-                LogIfChanged(nameof(existing.EmailServerName), existing.EmailServerName, model.EmailServerName);
-                LogIfChanged(nameof(existing.EmailPortNo), existing.EmailPortNo, model.EmailPortNo);
-                LogIfChanged(nameof(existing.StateCodesCsv), existing.StateCodesCsv, string.Join(",", model.StateCodes));
-
-                if (!string.IsNullOrWhiteSpace(model.UserPassword))
+                if (passwordChanged)
                 {
                     changes.AppendLine("UserPassword: '[PROTECTED]' → '[PROTECTED]'");
                 }
 
+                if (originalStateCodesCsv != newStateCodesCsv)
+                {
+                    changes.AppendLine($"StateCodesCsv: '{originalStateCodesCsv}' → '{newStateCodesCsv}'");
+                }
+
                 if (changes.Length == 0)
-                    return existing;
-
-                var trackedUser = await _db.Users.FirstOrDefaultAsync(u => u.UserId == model.UserId);
-                if (trackedUser == null) return new User();
-
-                _db.Entry(trackedUser).CurrentValues.SetValues(model);
-
-                if (!string.IsNullOrWhiteSpace(model.UserPassword))
                 {
-                    trackedUser.UserPassword = _passwordHasher.HashPassword(trackedUser, model.UserPassword);
+                    return trackedUser;
                 }
-                else 
-                {
-                    trackedUser.UserPassword = existing.UserPassword;
-                }
-                trackedUser.StateCodesCsv = string.Join(",", model.StateCodes);
-                trackedUser.ModifiedDate = DateTime.UtcNow;
-                trackedUser.ModifiedBy = await _currentUserService.GetUsernameAsync();
-
 
                 await _loggingService.LogUserAction(
                     UserName: trackedUser.ModifiedBy,
@@ -136,6 +143,7 @@ namespace IQSMART.Shared.Repository.MasterRepository.AdminRepository
                 return new User();
             }
         }
+
 
 
         public async Task UpdateLevelAuthorizationAsync(int userId, bool isEnabled)

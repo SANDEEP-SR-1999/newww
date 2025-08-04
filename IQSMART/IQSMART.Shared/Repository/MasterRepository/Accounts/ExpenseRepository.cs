@@ -25,56 +25,48 @@ namespace IQSMART.Shared.Repository.MasterRepository.ExpenseRepository
         {
             try
             {
-                var existing = await _db.Expense
-                    .AsNoTracking()
-                    .FirstOrDefaultAsync(c => c.ExpenseCode == obj.ExpenseCode);
-
-                if (existing == null)
+                var tracked = await _db.Expense.FirstOrDefaultAsync(c => c.ExpenseCode == obj.ExpenseCode);
+                if (tracked == null)
                     return new Expense();
 
-                var changes = new StringBuilder();
+                var entry = _db.Entry(tracked);
+                var originalValues = entry.OriginalValues.Clone();
 
-                void LogIfChanged<T>(string propName, T? oldVal, T? newVal)
+                // Apply updated values
+                _db.Entry(tracked).CurrentValues.SetValues(obj);
+                tracked.ModifiedBy = await _currentUserService.GetUsernameAsync();
+                tracked.ModifiedDate = DateTime.Now;
+
+                // Detect changes
+                var changes = new StringBuilder();
+                foreach (var prop in entry.Properties)
                 {
-                    if (!EqualityComparer<T>.Default.Equals(oldVal, newVal))
+                    if (prop.IsModified)
                     {
-                        changes.AppendLine($"{propName}: '{oldVal}' → '{newVal}'");
+                        var oldValue = originalValues[prop.Metadata.Name]?.ToString() ?? "null";
+                        var newValue = prop.CurrentValue?.ToString() ?? "null";
+
+                        if (oldValue != newValue)
+                        {
+                            changes.AppendLine($"{prop.Metadata.Name}: '{oldValue}' → '{newValue}'");
+                        }
                     }
                 }
 
-                LogIfChanged(nameof(existing.ExpenseCode), existing.ExpenseCode, obj.ExpenseCode);
-                LogIfChanged(nameof(existing.ExpenseName), existing.ExpenseName, obj.ExpenseName);
-                LogIfChanged(nameof(existing.ExpenseDesc), existing.ExpenseDesc, obj.ExpenseDesc);
-                LogIfChanged(nameof(existing.IsDirect), existing.IsDirect, obj.IsDirect);
-
                 if (changes.Length == 0)
-                    return existing;
+                    return tracked; // No changes detected
 
-                var tracked = await _db.Expense.FirstOrDefaultAsync(c => c.ExpenseCode == obj.ExpenseCode);
-                if (tracked != null)
-                {
-                    tracked.ExpenseCode = obj.ExpenseCode;
-                    tracked.ExpenseName = obj.ExpenseName;
-                    tracked.ExpenseDesc = obj.ExpenseDesc;
-                    tracked.IsDirect = obj.IsDirect;
-                    tracked.ModifiedBy = obj.ModifiedBy;
-                    tracked.ModifiedDate = DateTime.Now;
+                // Log update
+                await _loggingService.LogUserAction(
+                    UserName: tracked.ModifiedBy,
+                    Machine: _currentUserService.MachineName,
+                    IP_Address: _currentUserService.IpAddress,
+                    screen: "Expense Master",
+                    action: "Expense updated",
+                    additionalInfo: changes.ToString()
+                );
 
-                    await _db.SaveChangesAsync();
-
-                    await _loggingService.LogUserAction(
-                        UserName: await _currentUserService.GetUsernameAsync(),
-                        Machine: _currentUserService.MachineName,
-                        IP_Address: _currentUserService.IpAddress,
-                        screen: "Expense Master",
-                        action: "Expense updated",
-                        additionalInfo: changes.ToString()
-                    );
-
-                    return tracked;
-                }
-
-                return existing;
+                return tracked;
             }
             catch (Exception ex)
             {
@@ -82,5 +74,6 @@ namespace IQSMART.Shared.Repository.MasterRepository.ExpenseRepository
                 return new Expense();
             }
         }
+
     }
 }

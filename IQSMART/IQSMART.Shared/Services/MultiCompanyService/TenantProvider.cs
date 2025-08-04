@@ -84,10 +84,10 @@ namespace IQSMART.Shared.Services.MultiCompanyService
             {
                 var config = LoadTenantConfigFromJson();
 
-                if (config == null || string.IsNullOrEmpty(config.LogoPath) || string.IsNullOrEmpty(config.CompanyName))
+                if (config == null || string.IsNullOrEmpty(config.ServerPath) || string.IsNullOrEmpty(config.CompanyName))
                     return string.Empty;
 
-                var fullPath = Path.Combine(config.LogoPath, config.CompanyName, "CompanyLogos");
+                var fullPath = Path.Combine(config.ServerPath, config.CompanyName, "CompanyLogos");
 
                 if (!Directory.Exists(fullPath))
                     Directory.CreateDirectory(fullPath);
@@ -107,10 +107,10 @@ namespace IQSMART.Shared.Services.MultiCompanyService
             {
                 var config = LoadTenantConfigFromJson();
 
-                if (config == null || string.IsNullOrEmpty(config.LogoPath) || string.IsNullOrEmpty(config.CompanyName))
+                if (config == null || string.IsNullOrEmpty(config.ServerPath) || string.IsNullOrEmpty(config.CompanyName))
                     return string.Empty;
 
-                var fullPath = Path.Combine(config.LogoPath, config.CompanyName, "Correspondences");
+                var fullPath = Path.Combine(config.ServerPath, config.CompanyName, "Correspondences");
 
                 if (!Directory.Exists(fullPath))
                     Directory.CreateDirectory(fullPath);

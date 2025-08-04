@@ -67,74 +67,45 @@ namespace IQSMART.Shared.Repository.MasterRepository.Items
         {
             try
             {
-                var existing = await _db.AssmblyDef
-                    .AsNoTracking()
-                    .FirstOrDefaultAsync(c => c.Id == obj.Id);
-
-                if (existing == null)
+                var tracked = await _db.AssmblyDef.FirstOrDefaultAsync(c => c.Id == obj.Id);
+                if (tracked == null)
                     return new AssmblyDef();
+
+                var entry = _db.Entry(tracked);
+                var originalValues = entry.OriginalValues.Clone();
+
+                entry.CurrentValues.SetValues(obj);
 
                 var changes = new StringBuilder();
 
-                void LogIfChanged<T>(string propertyName, T? oldValue, T? newValue)
+                foreach (var prop in entry.Properties)
                 {
-                    if (!EqualityComparer<T>.Default.Equals(oldValue, newValue))
+                    if (prop.IsModified)
                     {
-                        changes.AppendLine($"{propertyName}: '{oldValue}' → '{newValue}'");
+                        var oldVal = originalValues[prop.Metadata.Name]?.ToString() ?? "null";
+                        var newVal = prop.CurrentValue?.ToString() ?? "null";
+
+                        if (oldVal != newVal)
+                            changes.AppendLine($"{prop.Metadata.Name}: '{oldVal}' → '{newVal}'");
                     }
                 }
 
-                LogIfChanged(nameof(existing.AssmblyID), existing.AssmblyID, obj.AssmblyID);
-                LogIfChanged(nameof(existing.ItemId), existing.ItemId, obj.ItemId);
-                LogIfChanged(nameof(existing.UtilQty), existing.UtilQty, obj.UtilQty);
-                LogIfChanged(nameof(existing.SlNo), existing.SlNo, obj.SlNo);
-                LogIfChanged(nameof(existing.CostCentreID), existing.CostCentreID, obj.CostCentreID);
-                LogIfChanged(nameof(existing.BalQty), existing.BalQty, obj.BalQty);
-                LogIfChanged(nameof(existing.Cancel), existing.Cancel, obj.Cancel);
-                LogIfChanged(nameof(existing.ProcessId), existing.ProcessId, obj.ProcessId);
-                LogIfChanged(nameof(existing.Stock), existing.Stock, obj.Stock);
-                LogIfChanged(nameof(existing.PR), existing.PR, obj.PR);
-                LogIfChanged(nameof(existing.SubConPR), existing.SubConPR, obj.SubConPR);
-                LogIfChanged(nameof(existing.Completed), existing.Completed, obj.Completed);
-
                 if (changes.Length == 0)
-                    return existing; // No changes
+                    return tracked; // No changes to save
 
-                var tracked = await _db.AssmblyDef
-                    .FirstOrDefaultAsync(c => c.Id == obj.Id);
+                tracked.ModifiedDate = DateTime.UtcNow;
+                tracked.ModifiedBy = await _currentUserService.GetUsernameAsync();
 
-                if (tracked != null)
-                {
-                    tracked.AssmblyID = obj.AssmblyID;
-                    tracked.ItemId = obj.ItemId;
-                    tracked.UtilQty = obj.UtilQty;
-                    tracked.SlNo = obj.SlNo;
-                    tracked.CostCentreID = obj.CostCentreID;
-                    tracked.BalQty = obj.BalQty;
-                    tracked.Cancel = obj.Cancel;
-                    tracked.ProcessId = obj.ProcessId;
-                    tracked.Stock = obj.Stock;
-                    tracked.PR = obj.PR;
-                    tracked.SubConPR = obj.SubConPR;
-                    tracked.Completed = obj.Completed;
-                    tracked.ModifiedDate = DateTime.Now;
-                    tracked.ModifiedBy = await _currentUserService.GetUsernameAsync();
+                await _loggingService.LogUserAction(
+                    UserName: tracked.ModifiedBy,
+                    Machine: _currentUserService.MachineName,
+                    IP_Address: _currentUserService.IpAddress,
+                    screen: "BOM Master",
+                    action: "BOM data modified",
+                    additionalInfo: changes.ToString()
+                );
 
-                    await _db.SaveChangesAsync();
-
-                    await _loggingService.LogUserAction(
-                        UserName: tracked.ModifiedBy,
-                        Machine: _currentUserService.MachineName,
-                        IP_Address: _currentUserService.IpAddress,
-                        screen: "BOM Master",
-                        action: "BOM data modified",
-                        additionalInfo: changes.ToString()
-                    );
-
-                    return tracked;
-                }
-
-                return new AssmblyDef();
+                return tracked;
             }
             catch (Exception ex)
             {
@@ -142,6 +113,7 @@ namespace IQSMART.Shared.Repository.MasterRepository.Items
                 return new AssmblyDef();
             }
         }
+
 
     }
 }

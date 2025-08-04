@@ -29,67 +29,50 @@ namespace IQSMART.Shared.Repository.MasterRepository.Accounts
         {
             try
             {
-                var existing = await _db.Bank
-                    .AsNoTracking()
-                    .FirstOrDefaultAsync(c => c.BankId == obj.BankId);
-
-                if (existing == null)
+                var tracked = await _db.Bank.FirstOrDefaultAsync(c => c.BankId == obj.BankId);
+                if (tracked == null)
                     return new Banks();
 
-                var changes = new StringBuilder();
+                var entry = _db.Entry(tracked);
+                var originalValues = entry.OriginalValues.Clone();
 
-                void LogIfChanged<T>(string propName, T? oldVal, T? newVal)
+                // Apply updates
+                _db.Entry(tracked).CurrentValues.SetValues(obj);
+
+                // Track metadata
+                tracked.ModifiedBy = await _currentUserService.GetUsernameAsync();
+                tracked.ModifiedDate = DateTime.Now;
+
+                // Detect and log changes
+                var changes = new StringBuilder();
+                foreach (var prop in entry.Properties)
                 {
-                    if (!EqualityComparer<T>.Default.Equals(oldVal, newVal))
+                    if (prop.IsModified)
                     {
-                        changes.AppendLine($"{propName}: '{oldVal}' → '{newVal}'");
+                        var original = originalValues[prop.Metadata.Name]?.ToString() ?? "null";
+                        var current = prop.CurrentValue?.ToString() ?? "null";
+
+                        if (original != current)
+                        {
+                            changes.AppendLine($"{prop.Metadata.Name}: '{original}' → '{current}'");
+                        }
                     }
                 }
 
-                LogIfChanged(nameof(existing.BankId), existing.BankId, obj.BankId);
-                LogIfChanged(nameof(existing.BankName), existing.BankName, obj.BankName);
-                LogIfChanged(nameof(existing.AccountNo), existing.AccountNo, obj.AccountNo);
-                LogIfChanged(nameof(existing.IFSCCode), existing.IFSCCode, obj.IFSCCode);
-                LogIfChanged(nameof(existing.BankAddress), existing.BankAddress, obj.BankAddress);
-                LogIfChanged(nameof(existing.BranchName), existing.BranchName, obj.BranchName);
-                LogIfChanged(nameof(existing.BankState), existing.BankState, obj.BankState);
-                LogIfChanged(nameof(existing.BankOPBal), existing.BankOPBal, obj.BankOPBal);
-                LogIfChanged(nameof(existing.CreditLimit), existing.CreditLimit, obj.CreditLimit);
-
-
+                // No changes? Exit early
                 if (changes.Length == 0)
-                    return existing;
-
-                var tracked = await _db.Bank.FirstOrDefaultAsync(c => c.BankId == obj.BankId);
-                if (tracked != null)
-                {
-                    tracked.BankId = obj.BankId;
-                    tracked.BankName = obj.BankName;
-                    tracked.AccountNo = obj.AccountNo;
-                    tracked.BankAddress = obj.BankAddress;
-                    tracked.IFSCCode = obj.IFSCCode;
-                    tracked.BranchName = obj.BranchName;
-                    tracked.BankState = obj.BankState;
-                    tracked.BankOPBal = obj.BankOPBal;
-                    tracked.CreditLimit = obj.CreditLimit;
-                    tracked.ModifiedBy = obj.ModifiedBy;
-                    tracked.ModifiedDate = DateTime.Now;
-
-                    await _db.SaveChangesAsync();
-
-                    await _loggingService.LogUserAction(
-                        UserName: await _currentUserService.GetUsernameAsync(),
-                        Machine: _currentUserService.MachineName,
-                        IP_Address: _currentUserService.IpAddress,
-                        screen: "Bank Master",
-                        action: "Bank updated",
-                        additionalInfo: changes.ToString()
-                    );
-
                     return tracked;
-                }
 
-                return existing;
+                await _loggingService.LogUserAction(
+                    UserName: tracked.ModifiedBy,
+                    Machine: _currentUserService.MachineName,
+                    IP_Address: _currentUserService.IpAddress,
+                    screen: "Bank Master",
+                    action: "Bank updated",
+                    additionalInfo: changes.ToString()
+                );
+
+                return tracked;
             }
             catch (Exception ex)
             {
@@ -97,5 +80,6 @@ namespace IQSMART.Shared.Repository.MasterRepository.Accounts
                 return new Banks();
             }
         }
+
     }
 }
