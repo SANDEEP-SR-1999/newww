@@ -166,6 +166,24 @@ namespace IQSMART.Shared.Repository
         }
 
 
+        //Getting Name by passing Id Vender/ item/ Customer or etc.
+        public async Task<string> GetNameByIdAsync<TProperty>(int id, Expression<Func<T, int>> idSelector, Expression<Func<T, TProperty>> nameSelector)
+        {
+            var result = await _db.Set<T>()
+                .Where(BuildEqualsExpression(idSelector, id))
+                .Select(nameSelector)
+                .FirstOrDefaultAsync();
+
+            return result?.ToString() ?? "Unknown";
+        }
+        private static Expression<Func<T, bool>> BuildEqualsExpression(Expression<Func<T, int>> selector, int value)
+        {
+            var parameter = selector.Parameters[0];
+            var body = Expression.Equal(selector.Body, Expression.Constant(value));
+            return Expression.Lambda<Func<T, bool>>(body, parameter);
+        }
+        ////=======================================================
+
 
     }
 }

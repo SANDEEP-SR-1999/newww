@@ -27,5 +27,7 @@ namespace IQSMART.Shared.Repository.IRepository
         Task<IEnumerable<TResult>> GetAllProjectedAsync<TResult>(Expression<Func<T, TResult>> selector);
         Task<IEnumerable<TResult>> FindAllProjectedAsync<TResult>(Expression<Func<T, bool>> predicate,Expression<Func<T, TResult>> selector);
 
+        //Getting Name by passing Id Vender/ item/ Customer or etc.
+        Task<string> GetNameByIdAsync<TProperty>(int id, Expression<Func<T, int>> idSelector, Expression<Func<T, TProperty>> nameSelector);
     }
 }

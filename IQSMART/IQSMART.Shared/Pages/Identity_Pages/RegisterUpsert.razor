@@ -317,34 +317,34 @@ else
                             }
                         }
 
-
                         @if (activeTab == "levelAuthorization" && RegisterModel.LevelAuthorization)
                         {
                            <div class="border rounded p-3 bg-light shadow-sm mt-3">
                                 <h5 class="text-primary mb-3">User Level Authorization</h5>
 
                                 <!-- User Dropdown -->
+
                                 <div class="row mb-3">
                                     <div class="col-md-4">
                                         <div class="form-floating">
-                                            <InputSelect @bind-Value="UserAuthority.UserId"
-                                                            class="form-select"
-                                                            id="username"
-                                                            @onchange="OnUserNameChanged">
-                                                <option value="">-- Select User Name --</option>
+                                            <select id="UserId"
+                                                    class="form-select"
+                                                    value="@UserAuthority.UserId"
+                                                    @onchange="OnUserNameChanged">
+                                                <option value="">Select User Name</option>
                                                 @foreach (var user in Users)
                                                 {
                                                     <option value="@user.UserId">@user.UserName</option>
                                                 }
-                                            </InputSelect>
-                                            <label for="username">User Name</label>
+                                            </select>
+                                            <label for="username">User name</label>
                                         </div>
                                         <ValidationMessage For="@(() => UserAuthority.UserId)" />
                                     </div>
                                 </div>
+                               
 
                                 <div class="row g-3">
-
                                     <!-- PR Authorization -->
                                     <div class="col-md-6">
                                         <InputCheckbox @bind-Value="UserAuthority.IsPR" class="form-check-input" />
@@ -438,7 +438,17 @@ else
                                         </div>
                                     }
 
+
                                 </div>
+
+                                <div class="mt-4">
+                                    <button class="btn btn-success" @onclick="SaveUserAuthority">
+                                        <i class="bi bi-save me-1"></i>
+                                        @((UserAuthority.Id == 0 ? "Create" : "Update") + " User Level Authorization")
+                                    </button>
+                                </div>
+
+
 
                                  <!-- Existing User Authority Table -->
                                 <div class="mt-5">
@@ -465,16 +475,29 @@ else
                                                     @foreach (var auth in UserAuthoritiesList)
                                                     {
                                                         <tr>
-                                                            @* <td>@auth.UserName</td> *@
-                                                            <td>@(auth.IsPR ? "✔️" : "❌")</td>
+                                                            <td>@auth.User?.UserName</td>
+
+                                                            <td>@(auth.IsPR ? 
+                                                                (MarkupString)"<i class='bi bi-check-circle-fill text-success'></i>" : 
+                                                                (MarkupString)"<i class='bi bi-x-circle-fill text-danger'></i>")</td>
                                                             <td>@auth.IsPRLevel</td>
-                                                            <td>@(auth.IsPO ? "✔️" : "❌")</td>
+
+                                                            <td>@(auth.IsPO ? 
+                                                                (MarkupString)"<i class='bi bi-check-circle-fill text-success'></i>" : 
+                                                                (MarkupString)"<i class='bi bi-x-circle-fill text-danger'></i>")</td>
                                                             <td>@auth.IsPOLevel</td>
-                                                            <td>@(auth.IsRc ? "✔️" : "❌")</td>
+
+                                                            <td>@(auth.IsRc ? 
+                                                                (MarkupString)"<i class='bi bi-check-circle-fill text-success'></i>" : 
+                                                                (MarkupString)"<i class='bi bi-x-circle-fill text-danger'></i>")</td>
                                                             <td>@auth.IsRcLevel</td>
-                                                            <td>@(auth.IsLeave ? "✔️" : "❌")</td>
+
+                                                            <td>@(auth.IsLeave ? 
+                                                                (MarkupString)"<i class='bi bi-check-circle-fill text-success'></i>" : 
+                                                                (MarkupString)"<i class='bi bi-x-circle-fill text-danger'></i>")</td>
                                                             <td>@auth.IsLeaveLevel</td>
                                                         </tr>
+
                                                     }
                                                 }
                                                 else
@@ -723,16 +746,41 @@ else
     }
 
 
-     private async Task OnUserNameChanged(ChangeEventArgs e)
+    private async Task OnUserNameChanged(ChangeEventArgs e)
     {
         try
         {
-            //Items.MeasureUnit = e?.Value?.ToString();
+            if (e.Value != null && int.TryParse(e.Value.ToString(), out int userId))
+            {
+                var existingAuthority = await _unitOfWork.UserAuthorities.FirstOrDefaultAsync(ua => ua.UserId == userId);
+
+                if (existingAuthority != null)
+                {
+                    UserAuthority = existingAuthority;
+                    await _JS.ToastrSuccess($"Loaded authorization for user: {existingAuthority.User?.UserName}");
+                }
+                else
+                {
+                    UserAuthority = new UserAuthority { UserId = userId };
+                    await _JS.ToastrWarning("No existing authorization found. You can create a new one.");
+                }
+            }
+            else
+            {
+                UserAuthority = new UserAuthority();
+                await _JS.ToastrWarning("Please select a valid user.");
+            }
         }
         catch (Exception ex)
         {
+            await LoggingService.LogDeveloperError(ex, "Error loading user authority");
+            await _JS.ToastrError("Error loading user authority");
         }
+
+        await InvokeAsync(StateHasChanged);
     }
+
+
 
     private void OnStateCheckboxChanged(ChangeEventArgs e, int stateCode)
     {
@@ -831,7 +879,7 @@ else
 
     private async Task NavigateBack()
     {
-       
+
         if (currentUserRole == UserRole.Administrator)
         {
             _navigationManager.NavigateTo("/user");
@@ -842,4 +890,86 @@ else
         }
     }
 
+
+    private async Task SaveUserAuthority()
+    {
+        if (isProcessing) return;
+        isProcessing = true;
+
+        try
+        {
+            if (UserAuthority.UserId == null)
+            {
+                await _JS.InvokeVoidAsync("alert", "Please select a user.");
+                return;
+            }
+
+            var currentUserName = await currentUserService.GetUsernameAsync();
+            var ipAddress = currentUserService.IpAddress;
+            var machineName = currentUserService.MachineName;
+
+            var existing = await _unitOfWork.UserAuthorities
+                .FirstOrDefaultAsync(x => x.UserId == UserAuthority.UserId);
+
+            if (existing != null)
+            {
+                // Set required fields before update
+                UserAuthority.Id = existing.Id;
+                UserAuthority.ModifiedBy = currentUserName;
+                UserAuthority.ModifiedDate = DateTime.Now;
+
+                await _unitOfWork.UserAuthorities.UpdateAsync(UserAuthority);
+                await _unitOfWork.SaveAsync();
+                await _JS.ToastrSuccess("User Level Authorization saved successfully.");
+
+
+                string userName = await _unitOfWork.Users
+                    .GetNameByIdAsync(UserAuthority.Id, u => u.UserId, u => u.UserName);
+
+                await LoggingService.LogUserAction(
+                    UserName: currentUserName,
+                    Machine: machineName,
+                    IP_Address: ipAddress,
+                    screen: "User > User Authority",
+                    action: $"Updated User Authority for {userName}",
+                    additionalInfo: $"UserId: {UserAuthority.UserId}");
+            }
+            else
+            {
+                // Create
+                UserAuthority.CreatedBy = currentUserName;
+                UserAuthority.CreatedDate = DateTime.Now;
+
+                await _unitOfWork.UserAuthorities.CreateAsync(UserAuthority);
+                await _unitOfWork.SaveAsync();
+                await _JS.ToastrSuccess("User Level Authorization Modified successfully.");
+
+
+                string userName = await _unitOfWork.Users
+                    .GetNameByIdAsync(UserAuthority.Id, u => u.UserId, u => u.UserName);
+
+                await LoggingService.LogUserAction(
+                    UserName: currentUserName,
+                    Machine: machineName,
+                    IP_Address: ipAddress,
+                    screen: "User > User Authority",
+                    action: $"Created User Authority for {userName}",
+                    additionalInfo: $"UserId: {UserAuthority.UserId}");
+            }
+
+            await UserAuthList();
+            UserAuthority = new UserAuthority();
+
+            await _JS.InvokeVoidAsync("User Level Authorization saved successfully.");
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "User > User Authority");
+            await _JS.InvokeVoidAsync("alert", $"Error saving User Authority: {ex.Message}");
+        }
+        finally
+        {
+            isProcessing = false;
+        }
+    }
 }

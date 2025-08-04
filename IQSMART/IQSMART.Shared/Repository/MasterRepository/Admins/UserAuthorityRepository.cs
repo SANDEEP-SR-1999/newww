@@ -36,21 +36,11 @@ namespace IQSMART.Shared.Repository.MasterRepository.Admins
         public async Task<IEnumerable<UserAuthority>> GetAllWithUserAsync()
         {
             return await _db.UserAuthority
-                .Include(ua => ua.User) // Assuming navigation property to User exists
-                .Select(ua => new UserAuthority
-                {
-                   // UserName = ua.User.UserName,
-                    IsPR = ua.IsPR,
-                    IsPRLevel = ua.IsPRLevel,
-                    IsPO = ua.IsPO,
-                    IsPOLevel = ua.IsPOLevel,
-                    IsRc = ua.IsRc,
-                    IsRcLevel = ua.IsRcLevel,
-                    IsLeave = ua.IsLeave,
-                    IsLeaveLevel = ua.IsLeaveLevel
-                })
+                .Include(ua => ua.User)
+                .Where(ua => ua.User != null && ua.User.LevelAuthorization == true)
                 .ToListAsync();
         }
+
 
         public override async Task<UserAuthority> UpdateAsync(UserAuthority obj)
         {
