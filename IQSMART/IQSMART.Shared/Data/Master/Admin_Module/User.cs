@@ -1,5 +1,7 @@
 ﻿using IQSMART.Shared.Data.Enum;
+using IQSMART.Shared.Data.Master.Admin_Module;
 using IQSMART.Shared.Data.Master.General;
+using IQSMART.Shared.Data.Master.Inventory_module;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -31,7 +33,7 @@ namespace IQSMART.Shared.Data.Master.Admin
         [Required]
         public UserRole? Role { get; set; }
 
-        public bool LevelAuthorization { get; set; }
+        public bool LevelAuthorization { get; set; } = false;
 
         [EmailAddress]
         public string? EmailId { get; set; }
@@ -44,13 +46,12 @@ namespace IQSMART.Shared.Data.Master.Admin
 
         public string? StateCodesCsv { get; set; }
 
-        // This is what you work with in code — not stored directly
         [NotMapped]
         public List<int> StateCodes
         {
             get => string.IsNullOrWhiteSpace(StateCodesCsv)
                 ? new List<int>()
-                : StateCodesCsv.Split(',').Select(int.Parse).ToList();
+                : StateCodesCsv.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToList();
             set => StateCodesCsv = value != null && value.Any()
                 ? string.Join(",", value)
                 : null;
@@ -62,6 +63,7 @@ namespace IQSMART.Shared.Data.Master.Admin
         public DateTime? ModifiedDate { get; set; }
 
         public ICollection<UserRight> UserRights { get; set; } = new List<UserRight>();
+        public ICollection<UserAuthority> UserAuthorities { get; set; } = new List<UserAuthority>();
     }
 
 }

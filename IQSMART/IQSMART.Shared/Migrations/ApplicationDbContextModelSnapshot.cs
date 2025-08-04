@@ -700,6 +700,60 @@ namespace IQSMART.Shared.Migrations
                         });
                 });
 
+            modelBuilder.Entity("IQSMART.Shared.Data.Master.Admin_Module.UserAuthority", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsLeave")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("IsLeaveLevel")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsPO")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("IsPOLevel")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsPR")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("IsPRLevel")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsRc")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("IsRcLevel")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("UserAuthority");
+                });
+
             modelBuilder.Entity("IQSMART.Shared.Data.Master.Company_Module.Companydetails", b =>
                 {
                     b.Property<int>("CompanyId")
@@ -3499,7 +3553,7 @@ namespace IQSMART.Shared.Migrations
                             Id = 1,
                             Description = "If enabled, the system will check whether the Material Weight is properly assigned for each component when saving an item.",
                             Display = "Material Weight",
-                            Required = false,
+                            Required = true,
                             ScreenName = "Items",
                             Topic = "Enable this option to validate component weight before saving the item."
                         },
@@ -3508,7 +3562,7 @@ namespace IQSMART.Shared.Migrations
                             Id = 2,
                             Description = "Enable this option if you want to grant users the ability to manage or lead operations within a specific state or region.",
                             Display = "Assign State Leads",
-                            Required = false,
+                            Required = true,
                             ScreenName = "Users",
                             Topic = "Allow assigning specific users as state-level leads"
                         });
@@ -3807,6 +3861,17 @@ namespace IQSMART.Shared.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("IQSMART.Shared.Data.Master.Admin_Module.UserAuthority", b =>
+                {
+                    b.HasOne("IQSMART.Shared.Data.Master.Admin.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("IQSMART.Shared.Data.Master.Company_Module.Companydetails", b =>
                 {
                     b.HasOne("IQSMART.Shared.Data.Master.Accounts.Currency", "Currency")
@@ -3829,7 +3894,7 @@ namespace IQSMART.Shared.Migrations
             modelBuilder.Entity("IQSMART.Shared.Data.Master.General.ContactPerson", b =>
                 {
                     b.HasOne("IQSMART.Shared.Data.Master.General.Customer", "Customer")
-                        .WithMany()
+                        .WithMany("ContactPersons")
                         .HasForeignKey("CustId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -3859,7 +3924,7 @@ namespace IQSMART.Shared.Migrations
             modelBuilder.Entity("IQSMART.Shared.Data.Master.General.CustomerIndirect", b =>
                 {
                     b.HasOne("IQSMART.Shared.Data.Master.General.Customer", "Customer")
-                        .WithMany()
+                        .WithMany("CustomerIndirects")
                         .HasForeignKey("CustId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -3881,7 +3946,7 @@ namespace IQSMART.Shared.Migrations
             modelBuilder.Entity("IQSMART.Shared.Data.Master.General_Module.VendorContact", b =>
                 {
                     b.HasOne("IQSMART.Shared.Data.Master.General.Vendor", "Vendor")
-                        .WithMany()
+                        .WithMany("VendorContacts")
                         .HasForeignKey("VendorCode");
 
                     b.Navigation("Vendor");
@@ -3890,7 +3955,7 @@ namespace IQSMART.Shared.Migrations
             modelBuilder.Entity("IQSMART.Shared.Data.Master.General_Module.VendorInDirect", b =>
                 {
                     b.HasOne("IQSMART.Shared.Data.Master.General.Vendor", "Vendor")
-                        .WithMany()
+                        .WithMany("VendorInDirects")
                         .HasForeignKey("VendorCode");
 
                     b.Navigation("Vendor");
@@ -4103,12 +4168,20 @@ namespace IQSMART.Shared.Migrations
 
             modelBuilder.Entity("IQSMART.Shared.Data.Master.General.Customer", b =>
                 {
+                    b.Navigation("ContactPersons");
+
+                    b.Navigation("CustomerIndirects");
+
                     b.Navigation("ItemSubs");
                 });
 
             modelBuilder.Entity("IQSMART.Shared.Data.Master.General.Vendor", b =>
                 {
                     b.Navigation("ItemSubs");
+
+                    b.Navigation("VendorContacts");
+
+                    b.Navigation("VendorInDirects");
                 });
 
             modelBuilder.Entity("IQSMART.Shared.Data.Master.HumanResourceMaster_Module.IQSMART.Shared.Data.Master.HumanResourceMaster_Module.Staff", b =>

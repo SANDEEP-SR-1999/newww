@@ -4,6 +4,7 @@ using IQSMART.Shared.Repository.IRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccounts;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccountsRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAdminRepository;
+using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAdmins;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.ICompany;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IGeneralRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IGenerals;
@@ -14,6 +15,7 @@ using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItems;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IMasterSettings;
 using IQSMART.Shared.Repository.MasterRepository.Accounts;
 using IQSMART.Shared.Repository.MasterRepository.AdminRepository;
+using IQSMART.Shared.Repository.MasterRepository.Admins;
 using IQSMART.Shared.Repository.MasterRepository.Company;
 using IQSMART.Shared.Repository.MasterRepository.ExpenseRepository;
 using IQSMART.Shared.Repository.MasterRepository.GeneralRepository;
@@ -45,6 +47,7 @@ namespace IQSMART.Shared.Repository
         //users
         public IUserRepository Users { get; private set; }
         public IUserRightsRepository UserRights { get; private set; }
+        public IUserAuthorityRepository UserAuthorities { get; private set; }
 
 
         //Inventory
@@ -128,6 +131,7 @@ namespace IQSMART.Shared.Repository
             Companies = new CompanyRepository(db, loggingService, currentUserService);
             HolidayLists = new HolidayListRepository(db, loggingService, currentUserService);
             Staffs = new StaffRepository(db, loggingService, currentUserService);
+            UserAuthorities = new UserAuthorityRepository(db, loggingService, currentUserService);
         }
 
         public async Task<int> SaveAsync()

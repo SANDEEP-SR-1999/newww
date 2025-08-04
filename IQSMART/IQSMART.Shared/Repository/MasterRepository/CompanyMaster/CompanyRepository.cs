@@ -128,7 +128,7 @@ namespace IQSMART.Shared.Repository.MasterRepository.Company
                     return new Companydetails();
 
                 _db.Entry(tracked).CurrentValues.SetValues(obj);
-                tracked.ModifiedDate = DateTime.UtcNow;
+                tracked.ModifiedDate = DateTime.Now;
                 tracked.ModifiedBy = await _currentUserService.GetUsernameAsync();
 
                 await _loggingService.LogUserAction(

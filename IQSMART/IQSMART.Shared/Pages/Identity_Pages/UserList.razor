@@ -1,6 +1,5 @@
 ﻿@page "/user"
 @using IQSMART.Shared.Data.Master.Admin
-
 @inherits BaseUserRightsComponent
 
 @inject CurrentUserService currentUserService
@@ -18,66 +17,62 @@
 
 @if (isProcessing)
 {
-    <div class="position-absolute w-75 h-75 d-flex flex-column align-items-center bg-white justify-content-center">
+    <div class="position-fixed top-0 start-0 w-100 h-100 d-flex flex-column align-items-center bg-white justify-content-center" style="z-index: 9999;">
         <img src="/_content/IQSMART.Shared/images/loading.gif" alt="loading.." />
     </div>
 }
-else if(!CanView)
+else if (!CanView)
 {
     <RedirectToLogin />
-    return;
 }
 else
 {
-    <div class="container-fluid px-2 px-md-5 mt-3">
-        <div class="card shadow-sm border-0">
-            <div class="card-header bg-black bg-gradient py-3">
-                <h2 class="text-white text-center mb-0">User List</h2>
-            </div>
+    @if (currentUserRole == UserRole.Administrator)
+    {
+        <div class="container-fluid px-2 px-md-5 mt-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-black bg-gradient py-3">
+                    <h2 class="text-white text-center mb-0">User List</h2>
+                </div>
 
-            <div class="card-body">
-                <div class="row g-3 align-items-center mb-3">
-                    <div class="col-12 col-md-4">
-                        <input value="@searchTerm"
-                               @oninput="OnSearchChanged"
-                               class="form-control form-control-sm"
-                               placeholder="Search by Name, Email, or Role..." />
-                    </div>
+                <div class="card-body">
+                    <div class="row g-3 align-items-center mb-3">
+                        <div class="col-12 col-md-4">
+                            <input value="@searchTerm"
+                                   @oninput="OnSearchChanged"
+                                   class="form-control form-control-sm"
+                                   placeholder="Search by Name, Email, or Role..." />
+                        </div>
 
-                    <div class="col-6 col-md-2">
-                        <select class="form-select form-select-sm" @onchange="OnPageSizeChanged">
-                            <option value="5" selected>5</option>
-                            <option value="10">10</option>
-                            <option value="20">20</option>
-                            <option value="50">50</option>
-                        </select>
-                    </div>
+                        <div class="col-6 col-md-2">
+                            <select class="form-select form-select-sm" @onchange="OnPageSizeChanged">
+                                <option value="5" selected>10</option>
+                                <option value="10">10</option>
+                                <option value="20">20</option>
+                                <option value="50">50</option>
+                            </select>
+                        </div>
 
-                    <div class="col-12 col-md-6 text-md-end">
-                        @if (currentUserRole == UserRole.Administrator)
-                        {
+                        <div class="col-12 col-md-6 text-md-end">
                             <a href="/register" class="btn btn-success btn-sm d-block d-md-inline-block w-50 w-md-auto">
                                 <i class="bi bi-plus-square me-1"></i> Add New User
                             </a>
-                        }
+                        </div>
                     </div>
-                </div>
 
-                @if (filteredUsers.Any())
-                {
-                    <div class="table-responsive">
-                        <QuickGrid class="table table-striped table-bordered align-middle text-nowrap"
-                                   Items="filteredUsers.AsQueryable()"
-                                   ItemKey="@(u => u.UserId)"
-                                   Pagination="paginationState">
-                            <PropertyColumn Title="User Name" Property="@(u => u.UserName)" Sortable="true" />
-                            <PropertyColumn Title="Email" Property="@(u => u.EmailId)" Sortable="true" />
-                            <PropertyColumn Title="Phone" Property="@(u => u.PhoneNumber)" Sortable="true" />
-                            <PropertyColumn Title="Role" Property="@(u => u.Role)" Sortable="true" />
-                            <PropertyColumn Title="Active" Property="@(u => u.IsActive)" Sortable="true" />
-                            <TemplateColumn Title="Actions" Context="u">
-                                @if (currentUserRole == UserRole.Administrator) 
-                                {
+                    @if (filteredUsers.Any())
+                    {
+                        <div class="table-responsive">
+                            <QuickGrid class="table table-striped table-bordered align-middle text-nowrap"
+                                       Items="filteredUsers.AsQueryable()"
+                                       ItemKey="@(u => u.UserId)"
+                                       Pagination="paginationState">
+                                <PropertyColumn Title="User Name" Property="@(u => u.UserName)" Sortable="true" />
+                                <PropertyColumn Title="Email" Property="@(u => u.EmailId)" Sortable="true" />
+                                <PropertyColumn Title="Phone" Property="@(u => u.PhoneNumber)" Sortable="true" />
+                                <PropertyColumn Title="Role" Property="@(u => u.Role)" Sortable="true" />
+                                <PropertyColumn Title="Active" Property="@(u => u.IsActive)" Sortable="true" />
+                                <TemplateColumn Title="Actions" Context="u">
                                     <div class="d-flex gap-2 justify-content-center">
                                         <a href="@($"/user/update/{u.UserId}")" class="btn btn-sm btn-outline-primary">
                                             <i class="bi bi-pencil-square"></i>
@@ -86,35 +81,39 @@ else
                                             <i class="bi bi-trash3"></i>
                                         </button>
                                     </div>
-                                }
-                            </TemplateColumn>
-                        </QuickGrid>
-                    </div>
+                                </TemplateColumn>
+                            </QuickGrid>
+                        </div>
 
-                    <div class="card-footer bg-white border-0 mt-3">
-                        <Paginator State="paginationState" />
-                    </div>
-                }
-                else
-                {
-                    <p class="text-center text-muted mt-4">No users found.</p>
-                }
+                        <div class="card-footer bg-white border-0 mt-3">
+                            <Paginator State="paginationState" />
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-center text-muted mt-4">No users found.</p>
+                    }
+                </div>
             </div>
         </div>
-    </div>
+    }
+    else
+    {
+        _navigation.NavigateTo($"/user/update/{currentUserId}");
+    }
 }
 
 @code {
-    // User Rights
     protected override string ScreenName => "User";
 
     private bool isProcessing = true;
     private int DeleteUserId;
+    private int currentUserId;
     private IEnumerable<User> users = new List<User>();
     private IEnumerable<User> filteredUsers = new List<User>();
     private string searchTerm = string.Empty;
     private Timer? debounceTimer;
-    private PaginationState paginationState = new() { ItemsPerPage = 5 };
+    private PaginationState paginationState = new() { ItemsPerPage = 10 };
     private UserRole currentUserRole;
 
     protected override async Task OnInitializedAsync()
@@ -136,171 +135,178 @@ else
             {
                 var currentUser = await _unitOfWork.Users.GetUserByUserNameAsync(user.Identity.Name);
                 currentUserRole = currentUser?.Role ?? UserRole.User;
+                currentUserId = currentUser?.UserId ?? 0;
+
+                if (currentUserRole == UserRole.User)
+                {
+                    _navigation.NavigateTo($"/user/update/{currentUserId}");
+                    return;
+                }
             }
 
             await LoadUsers();
-            isProcessing = false;
         }
         catch (Exception ex)
         {
-            
-            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the UserList OnInitializedAsync() Method");
+            await LoggingService.LogDeveloperError(ex, "An error occurred in OnInitializedAsync()");
+        }
+        finally
+        {
+            isProcessing = false;
         }
     }
 
     private async Task LoadUsers()
     {
-       try
-       {
+        try
+        {
             users = await _unitOfWork.Users.GetAllAsync();
             ApplySearchFilter();
-       }
-       catch (Exception ex)
-       {
-            
-           await LoggingService.LogDeveloperError(ex, "An error occurred while handling the UserList LoadUsers() Method");
-       }
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "Error in LoadUsers()");
+        }
     }
 
-    private async Task ApplySearchFilter()
+    private void ApplySearchFilter()
     {
-       try
-       {
-            if (string.IsNullOrWhiteSpace(searchTerm))
-            {
-                filteredUsers = users;
-            }
-            else
-            {
-                var term = searchTerm.Trim().ToLower();
-                filteredUsers = users.Where(u =>
-                    (!string.IsNullOrWhiteSpace(u.UserName) && u.UserName.ToLower().Contains(term)) ||
-                    (!string.IsNullOrWhiteSpace(u.EmailId) && u.EmailId.ToLower().Contains(term)) ||
-                    (!string.IsNullOrWhiteSpace(u.Role?.ToString()) && u.Role.ToString().ToLower().Contains(term))
-                );
-            }
-               
-       }
-       catch (Exception ex)
-       {
-            
-           await LoggingService.LogDeveloperError(ex, "An error occurred while handling the UserList ApplySearchFilter() Method");
-       }
+        if (string.IsNullOrWhiteSpace(searchTerm))
+        {
+            filteredUsers = users;
+        }
+        else
+        {
+            var term = searchTerm.Trim().ToLower();
+            filteredUsers = users.Where(u =>
+                (!string.IsNullOrWhiteSpace(u.UserName) && u.UserName.ToLower().Contains(term)) ||
+                (!string.IsNullOrWhiteSpace(u.EmailId) && u.EmailId.ToLower().Contains(term)) ||
+                (!string.IsNullOrWhiteSpace(u.Role?.ToString()) && u.Role.ToString().ToLower().Contains(term))
+            );
+        }
     }
 
     private async Task OnSearchChanged(ChangeEventArgs e)
     {
-        try
-        {
-            searchTerm = e.Value?.ToString() ?? "";
+        searchTerm = e.Value?.ToString() ?? "";
 
-            debounceTimer?.Dispose();
-            debounceTimer = new Timer(async _ =>
-            {
-                await InvokeAsync(() =>
-                {
-                    ApplySearchFilter();
-                    StateHasChanged();
-                });
-            }, null, 300, Timeout.Infinite);
-        }
-        catch (Exception ex)
+        debounceTimer?.Dispose();
+        debounceTimer = new Timer(async _ =>
         {
-            
-            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the UserList OnSearchChanged() Event");
-        }
+            await InvokeAsync(() =>
+            {
+                ApplySearchFilter();
+                StateHasChanged();
+            });
+        }, null, 300, Timeout.Infinite);
     }
 
     private async Task OnPageSizeChanged(ChangeEventArgs e)
     {
-        try
+        if (int.TryParse(e.Value?.ToString(), out var pageSize))
         {
-            if (int.TryParse(e.Value?.ToString(), out var pageSize))
-            {
-                paginationState.ItemsPerPage = pageSize;
-            }
-        }
-        catch (Exception ex)
-        {
-            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the UserList OnPageSizeChanged() Event");
+            paginationState.ItemsPerPage = pageSize;
+            ApplySearchFilter();
+            await InvokeAsync(StateHasChanged);
         }
     }
 
-   private async void HandleDelete(int userId)
-   {
-       try
-       {
-           var SelectedUser = await _unitOfWork.Users.GetUsernameByIdAsync(userId);
+    private async void HandleDelete(int userId)
+    {
+        try
+        {
+            var selectedUser = await _unitOfWork.Users.GetUsernameByIdAsync(userId);
+            if (selectedUser == null)
+            {
+                await _JS.ToastrError("User not found.");
+                return;
+            }
+
             if (userId == 1)
             {
                 await _JS.ToastrError("Administrator or ERPAdmin cannot be deleted.");
-                 await LoggingService.LogUserAction(UserName: await currentUserService.GetUsernameAsync(), Machine: currentUserService.MachineName, IP_Address: currentUserService.IpAddress, 
-                 screen: "UserList", action: $"User try to delete for {SelectedUser.UserName}",
-                 additionalInfo: $"UserName: {SelectedUser.UserName}");
+                await LoggingService.LogUserAction(
+                    await currentUserService.GetUsernameAsync(),
+                    currentUserService.MachineName,
+                    currentUserService.IpAddress,
+                    "UserList",
+                    $"User tried to delete {selectedUser.UserName}",
+                    $"UserName: {selectedUser.UserName}");
                 return;
             }
 
             DeleteUserId = userId;
             await _JS.InvokeVoidAsync("ShowConfirmationModal");
-
-       }
-       catch (Exception ex)
-       {
-            
-            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the UserList HandleDelete() Method");
-       }
-   }
-
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "Error in HandleDelete()");
+        }
+    }
 
     private async Task confirmDelete_Click(bool isConfirmed)
     {
-        try
+        await _JS.InvokeVoidAsync("HideConfirmationModal");
+
+        if (isConfirmed && DeleteUserId != 0)
         {
-            await _JS.InvokeVoidAsync("HideConfirmationModal");
-           
-            if (isConfirmed && DeleteUserId != 0)
+            try
             {
-                var SelectedUser = await _unitOfWork.Users.GetUsernameByIdAsync(DeleteUserId);
+                var selectedUser = await _unitOfWork.Users.GetUsernameByIdAsync(DeleteUserId);
+
+                if (selectedUser == null)
+                {
+                    await _JS.ToastrError("User not found.");
+                    return;
+                }
+
                 if (currentUserRole != UserRole.Administrator)
                 {
                     await _JS.ToastrError("Access denied. Only Administrators can delete users.");
-                    await LoggingService.LogUserAction(UserName: await currentUserService.GetUsernameAsync(), Machine: currentUserService.MachineName, IP_Address: currentUserService.IpAddress, 
-                    screen: "UserList", action: $"Access denied. Only Administrators can delete users to {SelectedUser.UserName}",
-                    additionalInfo: $"UserName: {SelectedUser.UserName}");
+                    await LoggingService.LogUserAction(
+                        await currentUserService.GetUsernameAsync(),
+                        currentUserService.MachineName,
+                        currentUserService.IpAddress,
+                        "UserList",
+                        $"Access denied to delete {selectedUser.UserName}",
+                        $"UserName: {selectedUser.UserName}");
                     return;
                 }
-               
-            
+
                 isProcessing = true;
-                
 
                 var result = await _unitOfWork.Users.DeleteAsync(DeleteUserId);
                 if (result)
                 {
-                    await LoggingService.LogUserAction(UserName: await currentUserService.GetUsernameAsync(), Machine: currentUserService.MachineName, IP_Address: currentUserService.IpAddress, 
-                    screen: "UserList", action: $"User deleted successfully to {SelectedUser.UserName}",
-                    additionalInfo: $"UserName: {SelectedUser.UserName}");
+                    await LoggingService.LogUserAction(
+                        await currentUserService.GetUsernameAsync(),
+                        currentUserService.MachineName,
+                        currentUserService.IpAddress,
+                        "UserList",
+                        $"User deleted successfully: {selectedUser.UserName}",
+                        $"UserName: {selectedUser.UserName}");
 
                     await _unitOfWork.SaveAsync();
                     await _JS.ToastrSuccess("User deleted successfully.");
                 }
                 else
                 {
-                    await _JS.ToastrError("Error encountered while deleting the user.");
+                    await _JS.ToastrError("Error deleting the user.");
                 }
 
                 await LoadUsers();
+            }
+            catch (Exception ex)
+            {
+                await LoggingService.LogDeveloperError(ex, "Error in confirmDelete_Click()");
+            }
+            finally
+            {
                 isProcessing = false;
             }
-
-            DeleteUserId = 0;
-
         }
-        catch (Exception ex)
-        {
-            
-           await LoggingService.LogDeveloperError(ex, "An error occurred while handling the UserList confirmDelete_Click() Method");
-        }
+
+        DeleteUserId = 0;
     }
 
     public void Dispose()

@@ -83,6 +83,7 @@ namespace IQSMART.Shared.Repository.MasterRepository.AdminRepository
                     }
                 }
 
+                // Track changes
                 LogIfChanged(nameof(existing.UserName), existing.UserName, model.UserName);
                 LogIfChanged(nameof(existing.EmailId), existing.EmailId, model.EmailId);
                 LogIfChanged(nameof(existing.PhoneNumber), existing.PhoneNumber, model.PhoneNumber);
@@ -97,43 +98,37 @@ namespace IQSMART.Shared.Repository.MasterRepository.AdminRepository
                     changes.AppendLine("UserPassword: '[PROTECTED]' → '[PROTECTED]'");
                 }
 
-                if (changes.Length > 0)
+                if (changes.Length == 0)
+                    return existing;
+
+                var trackedUser = await _db.Users.FirstOrDefaultAsync(u => u.UserId == model.UserId);
+                if (trackedUser == null) return new User();
+
+                _db.Entry(trackedUser).CurrentValues.SetValues(model);
+
+                if (!string.IsNullOrWhiteSpace(model.UserPassword))
                 {
-                    var trackedUser = await _db.Users.FirstOrDefaultAsync(u => u.UserId == model.UserId);
-                    if (trackedUser != null)
-                    {
-                        trackedUser.UserName = model.UserName;
-                        trackedUser.EmailId = model.EmailId;
-                        trackedUser.PhoneNumber = model.PhoneNumber;
-                        trackedUser.Role = model.Role;
-                        trackedUser.EmailAppPassword = model.EmailAppPassword;
-                        trackedUser.EmailServerName = model.EmailServerName;
-                        trackedUser.EmailPortNo = model.EmailPortNo;
-                        trackedUser.StateCodes = model.StateCodes;
-                        trackedUser.ModifiedBy = await _currentUserService.GetUsernameAsync();
-                        trackedUser.ModifiedDate = DateTime.Now;
-
-                        if (!string.IsNullOrWhiteSpace(model.UserPassword))
-                        {
-                            trackedUser.UserPassword = _passwordHasher.HashPassword(trackedUser, model.UserPassword);
-                        }
-
-                        await _db.SaveChangesAsync();
-
-                        await _loggingService.LogUserAction(
-                            UserName: await _currentUserService.GetUsernameAsync(),
-                            Machine: _currentUserService.MachineName,
-                            IP_Address: _currentUserService.IpAddress,
-                            screen: "User Master",
-                            action: "User updated",
-                            additionalInfo: changes.ToString()
-                        );
-
-                        return trackedUser;
-                    }
+                    trackedUser.UserPassword = _passwordHasher.HashPassword(trackedUser, model.UserPassword);
                 }
+                else 
+                {
+                    trackedUser.UserPassword = existing.UserPassword;
+                }
+                trackedUser.StateCodesCsv = string.Join(",", model.StateCodes);
+                trackedUser.ModifiedDate = DateTime.UtcNow;
+                trackedUser.ModifiedBy = await _currentUserService.GetUsernameAsync();
 
-                return existing;
+
+                await _loggingService.LogUserAction(
+                    UserName: trackedUser.ModifiedBy,
+                    Machine: _currentUserService.MachineName,
+                    IP_Address: _currentUserService.IpAddress,
+                    screen: "User Master",
+                    action: "User updated",
+                    additionalInfo: changes.ToString()
+                );
+
+                return trackedUser;
             }
             catch (Exception ex)
             {
@@ -141,6 +136,7 @@ namespace IQSMART.Shared.Repository.MasterRepository.AdminRepository
                 return new User();
             }
         }
+
 
         public async Task UpdateLevelAuthorizationAsync(int userId, bool isEnabled)
         {

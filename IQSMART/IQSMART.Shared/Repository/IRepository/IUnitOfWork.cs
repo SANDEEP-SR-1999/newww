@@ -1,6 +1,7 @@
 ﻿using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccounts;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccountsRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAdminRepository;
+using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAdmins;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.ICompany;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IGeneralRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IGenerals;
@@ -32,6 +33,7 @@ namespace IQSMART.Shared.Repository.IRepository
         //Admin
         IUserRepository Users { get; }
         IUserRightsRepository UserRights { get; }
+        IUserAuthorityRepository UserAuthorities { get; }
 
 
         //Inventory - Item
