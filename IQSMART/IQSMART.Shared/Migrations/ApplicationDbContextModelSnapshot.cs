@@ -697,6 +697,39 @@ namespace IQSMART.Shared.Migrations
                             IsHide = false,
                             ScreenCode = 27,
                             UserId = 1
+                        },
+                        new
+                        {
+                            Id = 28,
+                            CanCreate = true,
+                            CanDelete = true,
+                            CanEdit = true,
+                            CanView = true,
+                            IsHide = false,
+                            ScreenCode = 28,
+                            UserId = 1
+                        },
+                        new
+                        {
+                            Id = 29,
+                            CanCreate = true,
+                            CanDelete = true,
+                            CanEdit = true,
+                            CanView = true,
+                            IsHide = false,
+                            ScreenCode = 29,
+                            UserId = 1
+                        },
+                        new
+                        {
+                            Id = 30,
+                            CanCreate = true,
+                            CanDelete = true,
+                            CanEdit = true,
+                            CanView = true,
+                            IsHide = false,
+                            ScreenCode = 30,
+                            UserId = 1
                         });
                 });
 
@@ -1863,6 +1896,56 @@ namespace IQSMART.Shared.Migrations
                     b.ToTable("VendorInDirect");
                 });
 
+            modelBuilder.Entity("IQSMART.Shared.Data.Master.HumanResourceMaster_Module.EmployeeLeaveBalance", b =>
+                {
+                    b.Property<int>("LeaveBalanceID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("LeaveBalanceID"));
+
+                    b.Property<decimal>("Balance")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("EmployeeID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("LeaveTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("LeavesTaken")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("OpeningBalance")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("Year")
+                        .HasColumnType("int");
+
+                    b.HasKey("LeaveBalanceID");
+
+                    b.HasIndex("EmployeeID");
+
+                    b.HasIndex("LeaveTypeId");
+
+                    b.ToTable("EmployeeLeaveBalance");
+                });
+
             modelBuilder.Entity("IQSMART.Shared.Data.Master.HumanResourceMaster_Module.HolidayList", b =>
                 {
                     b.Property<int>("Id")
@@ -2098,6 +2181,112 @@ namespace IQSMART.Shared.Migrations
                     b.HasKey("StaffID");
 
                     b.ToTable("Staff");
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.Master.HumanResourceMaster_Module.LeaveApplication", b =>
+                {
+                    b.Property<int>("LeaveAppID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("LeaveAppID"));
+
+                    b.Property<DateTime>("AppliedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ApprovalDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("ApprovedBy")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("BalDaysBeforeLeaveApp")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("EmployeeID")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("FromDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("LeaveTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ToDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("TotalDays")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("LeaveAppID");
+
+                    b.HasIndex("EmployeeID");
+
+                    b.HasIndex("LeaveTypeId");
+
+                    b.ToTable("LeaveApplication");
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.Master.HumanResourceMaster_Module.LeaveType", b =>
+                {
+                    b.Property<int>("LeaveTypeId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("LeaveTypeId"));
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsCarryForward")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsCashable")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("LeaveDescription")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("LeaveName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<decimal>("MaxAllowedPerYear")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("LeaveTypeId");
+
+                    b.ToTable("LeaveType");
                 });
 
             modelBuilder.Entity("IQSMART.Shared.Data.Master.HumanResourceMaster_Module.StaffEducation", b =>
@@ -3749,6 +3938,24 @@ namespace IQSMART.Shared.Migrations
                             Id = 27,
                             ScreenCode = 27,
                             ScreenName = "Staff"
+                        },
+                        new
+                        {
+                            Id = 28,
+                            ScreenCode = 28,
+                            ScreenName = "LeaveType"
+                        },
+                        new
+                        {
+                            Id = 29,
+                            ScreenCode = 29,
+                            ScreenName = "EmployeeLeaveBalance"
+                        },
+                        new
+                        {
+                            Id = 30,
+                            ScreenCode = 30,
+                            ScreenName = "LeaveApplication"
                         });
                 });
 
@@ -3864,7 +4071,7 @@ namespace IQSMART.Shared.Migrations
             modelBuilder.Entity("IQSMART.Shared.Data.Master.Admin_Module.UserAuthority", b =>
                 {
                     b.HasOne("IQSMART.Shared.Data.Master.Admin.User", "User")
-                        .WithMany()
+                        .WithMany("UserAuthorities")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -3959,6 +4166,44 @@ namespace IQSMART.Shared.Migrations
                         .HasForeignKey("VendorCode");
 
                     b.Navigation("Vendor");
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.Master.HumanResourceMaster_Module.EmployeeLeaveBalance", b =>
+                {
+                    b.HasOne("IQSMART.Shared.Data.Master.HumanResourceMaster_Module.IQSMART.Shared.Data.Master.HumanResourceMaster_Module.Staff", "Staff")
+                        .WithMany()
+                        .HasForeignKey("EmployeeID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("IQSMART.Shared.Data.Master.HumanResourceMaster_Module.LeaveType", "LeaveType")
+                        .WithMany()
+                        .HasForeignKey("LeaveTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("LeaveType");
+
+                    b.Navigation("Staff");
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.Master.HumanResourceMaster_Module.LeaveApplication", b =>
+                {
+                    b.HasOne("IQSMART.Shared.Data.Master.HumanResourceMaster_Module.IQSMART.Shared.Data.Master.HumanResourceMaster_Module.Staff", "Staff")
+                        .WithMany()
+                        .HasForeignKey("EmployeeID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("IQSMART.Shared.Data.Master.HumanResourceMaster_Module.LeaveType", "LeaveType")
+                        .WithMany()
+                        .HasForeignKey("LeaveTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("LeaveType");
+
+                    b.Navigation("Staff");
                 });
 
             modelBuilder.Entity("IQSMART.Shared.Data.Master.HumanResourceMaster_Module.StaffEducation", b =>
@@ -4163,6 +4408,8 @@ namespace IQSMART.Shared.Migrations
 
             modelBuilder.Entity("IQSMART.Shared.Data.Master.Admin.User", b =>
                 {
+                    b.Navigation("UserAuthorities");
+
                     b.Navigation("UserRights");
                 });
 

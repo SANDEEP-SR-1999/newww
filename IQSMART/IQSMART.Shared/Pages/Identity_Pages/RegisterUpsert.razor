@@ -465,7 +465,7 @@ else
                                                     @foreach (var auth in UserAuthoritiesList)
                                                     {
                                                         <tr>
-                                                            <td>@auth.UserName</td>
+                                                            @* <td>@auth.UserName</td> *@
                                                             <td>@(auth.IsPR ? "✔️" : "❌")</td>
                                                             <td>@auth.IsPRLevel</td>
                                                             <td>@(auth.IsPO ? "✔️" : "❌")</td>

@@ -87,7 +87,15 @@ namespace IQSMART.Shared.Repository
 
         //Human Resource
         public IStaffRepository Staffs { get; private set; }
+
+        public ILeaveTypeRepository LeaveTypes { get; private set; }
+        public IEmployeeLeaveBalanceRepository EmployeeLeaveBalances { get; private set; }
+        public ILeaveApplicationRepository LeaveApplications { get; private set; }
+
+
         public IHolidayListRepository HolidayLists { get; private set; }
+
+
 
         //Company
         public ICompanyRepository Companies { get; private set; }
@@ -132,6 +140,10 @@ namespace IQSMART.Shared.Repository
             HolidayLists = new HolidayListRepository(db, loggingService, currentUserService);
             Staffs = new StaffRepository(db, loggingService, currentUserService);
             UserAuthorities = new UserAuthorityRepository(db, loggingService, currentUserService);
+            LeaveTypes = new LeaveTypeRepository(db, loggingService, currentUserService);
+            EmployeeLeaveBalances = new EmployeeLeaveBalanceRepository(db, loggingService, currentUserService);
+            LeaveApplications = new LeaveApplicationRepository(db, loggingService, currentUserService);
+
         }
 
         public async Task<int> SaveAsync()

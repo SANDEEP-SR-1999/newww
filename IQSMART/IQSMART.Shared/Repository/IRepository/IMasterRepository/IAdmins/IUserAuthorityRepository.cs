@@ -9,5 +9,6 @@ namespace IQSMART.Shared.Repository.IRepository.IMasterRepository.IAdmins
 {
     public interface IUserAuthorityRepository : IRepository<UserAuthority>
     {
+        Task<IEnumerable<UserAuthority>> GetAllWithUserAsync();
     }
 }
