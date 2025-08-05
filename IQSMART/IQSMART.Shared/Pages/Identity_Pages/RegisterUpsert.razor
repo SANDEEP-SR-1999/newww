@@ -475,28 +475,36 @@ else
                                                 {
                                                     @foreach (var auth in UserAuthoritiesList)
                                                     {
-                                                        <tr>
+                                                       <tr>
                                                             <td>@auth.User?.UserName</td>
 
-                                                            <td>@(auth.IsPR ? 
-                                                                (MarkupString)"<i class='bi bi-check-circle-fill text-success'></i>" : 
-                                                                (MarkupString)"<i class='bi bi-x-circle-fill text-danger'></i>")</td>
-                                                            <td>@auth.IsPRLevel</td>
+                                                            <td>
+                                                                @(auth.IsPR 
+                                                                    ? (MarkupString)"<i class='bi bi-check-circle-fill text-success'></i>" 
+                                                                    : (MarkupString)"<i class='bi bi-x-circle-fill text-danger'></i>")
+                                                            </td>
+                                                            <td>@(auth.IsPR ? auth.IsPRLevel : "")</td>
 
-                                                            <td>@(auth.IsPO ? 
-                                                                (MarkupString)"<i class='bi bi-check-circle-fill text-success'></i>" : 
-                                                                (MarkupString)"<i class='bi bi-x-circle-fill text-danger'></i>")</td>
-                                                            <td>@auth.IsPOLevel</td>
+                                                            <td>
+                                                                @(auth.IsPO 
+                                                                    ? (MarkupString)"<i class='bi bi-check-circle-fill text-success'></i>" 
+                                                                    : (MarkupString)"<i class='bi bi-x-circle-fill text-danger'></i>")
+                                                            </td>
+                                                            <td>@(auth.IsPO ? auth.IsPOLevel : "")</td>
 
-                                                            <td>@(auth.IsRc ? 
-                                                                (MarkupString)"<i class='bi bi-check-circle-fill text-success'></i>" : 
-                                                                (MarkupString)"<i class='bi bi-x-circle-fill text-danger'></i>")</td>
-                                                            <td>@auth.IsRcLevel</td>
+                                                            <td>
+                                                                @(auth.IsRc 
+                                                                    ? (MarkupString)"<i class='bi bi-check-circle-fill text-success'></i>" 
+                                                                    : (MarkupString)"<i class='bi bi-x-circle-fill text-danger'></i>")
+                                                            </td>
+                                                            <td>@(auth.IsRc ? auth.IsRcLevel : "")</td>
 
-                                                            <td>@(auth.IsLeave ? 
-                                                                (MarkupString)"<i class='bi bi-check-circle-fill text-success'></i>" : 
-                                                                (MarkupString)"<i class='bi bi-x-circle-fill text-danger'></i>")</td>
-                                                            <td>@auth.IsLeaveLevel</td>
+                                                            <td>
+                                                                @(auth.IsLeave 
+                                                                    ? (MarkupString)"<i class='bi bi-check-circle-fill text-success'></i>" 
+                                                                    : (MarkupString)"<i class='bi bi-x-circle-fill text-danger'></i>")
+                                                            </td>
+                                                            <td>@(auth.IsLeave ? auth.IsLeaveLevel : "")</td>
                                                         </tr>
 
                                                     }
@@ -688,29 +696,30 @@ else
     }
 
     private async Task OnLevelAuthorizationChanged(bool newValue)
+{
+    try
     {
-        try
+        RegisterModel.LevelAuthorization = newValue;
+
+        await _unitOfWork.Users.UpdateFromRegisterModelAsync(RegisterModel);
+        await _unitOfWork.SaveAsync();
+
+        await _JS.ToastrSuccess($"User Level Authorization {(newValue ? "enabled" : "disabled")}. This change will be saved on form submission.");
+
+        if (newValue)
         {
-            RegisterModel.LevelAuthorization = newValue;
-
-            await _unitOfWork.Users.UpdateFromRegisterModelAsync(RegisterModel);
-            await _unitOfWork.SaveAsync();
-
-            await _JS.ToastrSuccess($"User Level Authorization {(newValue ? "enabled" : "disabled")}. This change will be saved on form submission.");
-
-            if (newValue)
-            {
-                SetTab("levelAuthorization");
-            }
-
-            StateHasChanged();
+            await SetTab("levelAuthorization");
         }
-        catch (Exception ex)
-        {
-            await LoggingService.LogDeveloperError(ex, "An error occurred while handling OnLevelAuthorizationChanged.");
-            await _JS.ToastrError("Failed to update level authorization. Please try again.");
-        }
+
+        StateHasChanged();
     }
+    catch (Exception ex)
+    {
+        await LoggingService.LogDeveloperError(ex, "An error occurred while handling OnLevelAuthorizationChanged.");
+        await _JS.ToastrError("Failed to update level authorization. Please try again.");
+    }
+}
+
 
 
     private async Task LoadStates()
