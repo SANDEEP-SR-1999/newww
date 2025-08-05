@@ -327,128 +327,129 @@ else
                                 <div class="row mb-3">
                                     <div class="col-md-4">
                                         <div class="form-floating">
-                                            <select id="UserId"
-                                                    class="form-select"
+                                            <select class="form-select"
                                                     value="@UserAuthority.UserId"
                                                     @onchange="OnUserNameChanged">
-                                                <option value="">Select User Name</option>
+                                                <option disabled selected value="">Select User Name</option>
                                                 @foreach (var user in Users)
                                                 {
                                                     <option value="@user.UserId">@user.UserName</option>
                                                 }
-                                            </select>
+</select>
+
+
                                             <label for="username">User name</label>
                                         </div>
                                         <ValidationMessage For="@(() => UserAuthority.UserId)" />
                                     </div>
                                 </div>
                                
+                                @if (UserAuthority.UserId != 0 && UserAuthority.UserId != null)
+                                {
+                                    <div class="row g-3">
+                                        <!-- PR Authorization -->
+                                        <div class="col-md-6">
+                                            <InputCheckbox @bind-Value="UserAuthority.IsPR" class="form-check-input" />
+                                            <label class="form-check-label ms-2">PR Authorization</label>
+                                        </div>
 
-                                <div class="row g-3">
-                                    <!-- PR Authorization -->
-                                    <div class="col-md-6">
-                                        <InputCheckbox @bind-Value="UserAuthority.IsPR" class="form-check-input" />
-                                        <label class="form-check-label ms-2">PR Authorization</label>
+                                        @if (UserAuthority.IsPR)
+                                        {
+                                            <div class="col-md-6">
+                                                <label>PR Level</label>
+                                                <InputSelect @bind-Value="UserAuthority.IsPRLevel" class="form-select">
+                                                    <option value="">Select Level</option>
+                                                    <option value="Level1">Level1</option>
+                                                    <option value="Level2">Level2</option>
+                                                    <option value="Level3">Level3</option>
+                                                </InputSelect>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="col-md-6">
+                                            </div>
+                                        }
+
+                                        <!-- PO Authorization -->
+                                        <div class="col-md-6">
+                                            <InputCheckbox @bind-Value="UserAuthority.IsPO" class="form-check-input" />
+                                            <label class="form-check-label ms-2">PO Authorization</label>
+                                        </div>
+                                        @if (UserAuthority.IsPO)
+                                        {
+                                            <div class="col-md-6">
+                                                <label>PO Level</label>
+                                                <InputSelect @bind-Value="UserAuthority.IsPOLevel" class="form-select">
+                                                    <option value="">Select Level</option>
+                                                    <option value="Level1">Level1</option>
+                                                    <option value="Level2">Level2</option>
+                                                    <option value="Level3">Level3</option>
+                                                </InputSelect>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="col-md-6">
+                                            </div>
+                                        }
+
+                                        <!-- RC Authorization -->
+                                        <div class="col-md-6">
+                                            <InputCheckbox @bind-Value="UserAuthority.IsRc" class="form-check-input" />
+                                            <label class="form-check-label ms-2">RC Authorization</label>
+                                        </div>
+                                        @if (UserAuthority.IsRc)
+                                        {
+                                            <div class="col-md-6">
+                                                <label>RC Level</label>
+                                                <InputSelect @bind-Value="UserAuthority.IsRcLevel" class="form-select">
+                                                    <option value="">Select Level</option>
+                                                    <option value="Level1">Level1</option>
+                                                    <option value="Level2">Level2</option>
+                                                    <option value="Level3">Level3</option>
+                                                </InputSelect>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="col-md-6">
+                                            </div>
+                                        }
+
+                                        <!-- Leave Authorization -->
+                                        <div class="col-md-6">
+                                            <InputCheckbox @bind-Value="UserAuthority.IsLeave" class="form-check-input" />
+                                            <label class="form-check-label ms-2">Leave Authorization</label>
+                                        </div>
+                                        @if (UserAuthority.IsLeave)
+                                        {
+                                            <div class="col-md-6">
+                                                <label>Leave Level</label>
+                                                <InputSelect @bind-Value="UserAuthority.IsLeaveLevel" class="form-select">
+                                                    <option value="">Select Level</option>
+                                                    <option value="Level1">Level1</option>
+                                                    <option value="Level2">Level2</option>
+                                                    <option value="Level3">Level3</option>
+                                                </InputSelect>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="col-md-6">
+                                            </div>
+                                        }
+
+
                                     </div>
 
-                                    @if (UserAuthority.IsPR)
-                                    {
-                                        <div class="col-md-6">
-                                            <label>PR Level</label>
-                                            <InputSelect @bind-Value="UserAuthority.IsPRLevel" class="form-select">
-                                                <option value="">Select Level</option>
-                                                <option value="Level1">Level1</option>
-                                                <option value="Level2">Level2</option>
-                                                <option value="Level3">Level3</option>
-                                            </InputSelect>
-                                        </div>
-                                    }
-                                    else
-                                    {
-                                        <div class="col-md-6">
-                                        </div>
-                                    }
-
-                                    <!-- PO Authorization -->
-                                    <div class="col-md-6">
-                                        <InputCheckbox @bind-Value="UserAuthority.IsPO" class="form-check-input" />
-                                        <label class="form-check-label ms-2">PO Authorization</label>
+                                    <div class="mt-4">
+                                        <button class="btn btn-success" @onclick="SaveUserAuthority">
+                                            <i class="bi bi-save me-1"></i>
+                                            @((UserAuthority.Id == 0 ? "Create" : "Update") + " User Level Authorization")
+                                        </button>
                                     </div>
-                                    @if (UserAuthority.IsPO)
-                                    {
-                                        <div class="col-md-6">
-                                            <label>PO Level</label>
-                                            <InputSelect @bind-Value="UserAuthority.IsPOLevel" class="form-select">
-                                                <option value="">Select Level</option>
-                                                <option value="Level1">Level1</option>
-                                                <option value="Level2">Level2</option>
-                                                <option value="Level3">Level3</option>
-                                            </InputSelect>
-                                        </div>
-                                    }
-                                    else
-                                    {
-                                        <div class="col-md-6">
-                                        </div>
-                                    }
-
-                                    <!-- RC Authorization -->
-                                    <div class="col-md-6">
-                                        <InputCheckbox @bind-Value="UserAuthority.IsRc" class="form-check-input" />
-                                        <label class="form-check-label ms-2">RC Authorization</label>
-                                    </div>
-                                    @if (UserAuthority.IsRc)
-                                    {
-                                        <div class="col-md-6">
-                                            <label>RC Level</label>
-                                            <InputSelect @bind-Value="UserAuthority.IsRcLevel" class="form-select">
-                                                <option value="">Select Level</option>
-                                                <option value="Level1">Level1</option>
-                                                <option value="Level2">Level2</option>
-                                                <option value="Level3">Level3</option>
-                                            </InputSelect>
-                                        </div>
-                                    }
-                                    else
-                                    {
-                                        <div class="col-md-6">
-                                        </div>
-                                    }
-
-                                    <!-- Leave Authorization -->
-                                    <div class="col-md-6">
-                                        <InputCheckbox @bind-Value="UserAuthority.IsLeave" class="form-check-input" />
-                                        <label class="form-check-label ms-2">Leave Authorization</label>
-                                    </div>
-                                    @if (UserAuthority.IsLeave)
-                                    {
-                                        <div class="col-md-6">
-                                            <label>Leave Level</label>
-                                            <InputSelect @bind-Value="UserAuthority.IsLeaveLevel" class="form-select">
-                                                <option value="">Select Level</option>
-                                                <option value="Level1">Level1</option>
-                                                <option value="Level2">Level2</option>
-                                                <option value="Level3">Level3</option>
-                                            </InputSelect>
-                                        </div>
-                                    }
-                                    else
-                                    {
-                                        <div class="col-md-6">
-                                        </div>
-                                    }
-
-
-                                </div>
-
-                                <div class="mt-4">
-                                    <button class="btn btn-success" @onclick="SaveUserAuthority">
-                                        <i class="bi bi-save me-1"></i>
-                                        @((UserAuthority.Id == 0 ? "Create" : "Update") + " User Level Authorization")
-                                    </button>
-                                </div>
-
-
+                                }
 
                                  <!-- Existing User Authority Table -->
                                 <div class="mt-5">
@@ -545,10 +546,6 @@ else
     private bool IsAssignStatesFeatureEnabled;
 
     private string activeTab = "details";
-    private void SetTab(string tabName)
-    {
-        activeTab = tabName;
-    }
 
     private bool isProcessing = true;
     private RegisterModel RegisterModel = new RegisterModel();
@@ -635,11 +632,6 @@ else
             }
 
             await LoadStates();
-
-            await LoaduserAuthority();
-            await LoadUsers();
-            await UserAuthList();
-
             IsAssignStatesFeatureEnabled = await _unitOfWork.ScreenManagements.IsFeatureEnabledAsync("Users", "Assign State Leads");
 
             isProcessing = false;
@@ -648,6 +640,18 @@ else
         {
             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the OnInitializedAsync() Method for User");
             isProcessing = false;
+        }
+    }
+
+    private async Task SetTab(string tabName)
+    {
+        activeTab = tabName;
+
+        if (activeTab == "levelAuthorization")
+        {
+            await LoadUsers();
+            await LoadUserAuthority();
+            await UserAuthList();
         }
     }
 
@@ -719,26 +723,24 @@ else
         UserAuthoritiesList = (await _unitOfWork.UserAuthorities.GetAllWithUserAsync()).ToList();
     }
 
-    private async Task LoaduserAuthority()
+    private async Task LoadUserAuthority()
     {
         if (RegisterModel != null && RegisterModel.UserId > 0)
         {
-            UserAuthority = await _unitOfWork.UserAuthorities.GetAsync(RegisterModel.UserId);
+            var result = await _unitOfWork.UserAuthorities
+                .FirstOrDefaultAsync(ua => ua.UserId == RegisterModel.UserId);
 
-            if (UserAuthority == null)
+            UserAuthority = result ?? new UserAuthority
             {
-                UserAuthority = new UserAuthority
-                {
-                    UserId = RegisterModel.UserId
-                };
-            }
+                UserId = RegisterModel.UserId
+            };
         }
         else
         {
-            // For new users or when UserId is not set
             UserAuthority = new UserAuthority();
         }
     }
+
 
     private async Task LoadUsers()
     {
@@ -748,37 +750,35 @@ else
 
     private async Task OnUserNameChanged(ChangeEventArgs e)
     {
-        try
+        if (int.TryParse(e.Value?.ToString(), out int userId))
         {
-            if (e.Value != null && int.TryParse(e.Value.ToString(), out int userId))
-            {
-                var existingAuthority = await _unitOfWork.UserAuthorities.FirstOrDefaultAsync(ua => ua.UserId == userId);
+            UserAuthority.UserId = userId;
 
-                if (existingAuthority != null)
-                {
-                    UserAuthority = existingAuthority;
-                    await _JS.ToastrSuccess($"Loaded authorization for user: {existingAuthority.User?.UserName}");
-                }
-                else
-                {
-                    UserAuthority = new UserAuthority { UserId = userId };
-                    await _JS.ToastrWarning("No existing authorization found. You can create a new one.");
-                }
+            var existingAuthority = await _unitOfWork.UserAuthorities
+                .FirstOrDefaultAsync(ua => ua.UserId == userId);
+
+            if (existingAuthority != null)
+            {
+                UserAuthority = existingAuthority;
+                await _JS.ToastrSuccess($"Loaded authorization for user: {existingAuthority.User?.UserName}");
             }
             else
             {
-                UserAuthority = new UserAuthority();
-                await _JS.ToastrWarning("Please select a valid user.");
+                UserAuthority = new UserAuthority { UserId = userId };
+                await _JS.ToastrWarning("No existing authorization found. You can create a new one.");
             }
         }
-        catch (Exception ex)
+        else
         {
-            await LoggingService.LogDeveloperError(ex, "Error loading user authority");
-            await _JS.ToastrError("Error loading user authority");
+            UserAuthority = new UserAuthority();
+            await _JS.ToastrWarning("Please select a valid user.");
         }
 
         await InvokeAsync(StateHasChanged);
     }
+
+
+
 
 
 

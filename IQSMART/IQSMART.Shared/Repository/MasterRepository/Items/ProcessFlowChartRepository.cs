@@ -1,4 +1,5 @@
 ﻿using IQSMART.Shared.Data;
+using IQSMART.Shared.Data.Master.Inventory;
 using IQSMART.Shared.Data.Master.Inventory_module;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItems;
 using IQSMART.Shared.Services;
@@ -63,12 +64,19 @@ namespace IQSMART.Shared.Repository.MasterRepository.Items
                         changes.AppendLine($"{prop.Metadata.Name}: '{oldVal}' → '{newVal}'");
                 }
 
-                // Fetch updated navigation properties for new values
                 var newProcess = await _db.Process.FirstOrDefaultAsync(p => p.ProcessId == obj.ProcId);
-                var newRawMaterial = await _db.RawMaterial.FirstOrDefaultAsync(r => r.RawMaterialId == obj.RawMaterialId);
+
+                RawMaterial? newRawMaterial = null;
+                if (obj.ScrapEndBit.HasValue)
+                {
+                    newRawMaterial = await _db.RawMaterial
+                        .FirstOrDefaultAsync(r => r.RMId == obj.ScrapEndBit.Value);
+                }
+
                 var newMachine = await _db.Machine.FirstOrDefaultAsync(m => m.MachineId == obj.MachId);
                 var newVendor = await _db.Vendor.FirstOrDefaultAsync(v => v.VendorCode == obj.VendorCode);
 
+                // Extract names safely
                 var newProcessName = newProcess?.ProcessName ?? "N/A";
                 var newRawMaterialName = newRawMaterial?.Materials ?? "N/A";
                 var newMachineName = newMachine?.MachineName ?? "N/A";
@@ -89,6 +97,7 @@ namespace IQSMART.Shared.Repository.MasterRepository.Items
 
                 if (changes.Length == 0)
                     return tracked; // No changes detected
+
 
                 await _loggingService.LogUserAction(
                     UserName: await _currentUserService.GetUsernameAsync(),
