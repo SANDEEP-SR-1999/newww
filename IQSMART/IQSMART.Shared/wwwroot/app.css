@@ -70,7 +70,7 @@ h1:focus {
 /*table header use this header colour font-face all*/
 
 thead.custom-blue th {
-    background-color: #276897 !important;
+    background-color: #1f7fb9 !important;
     color: white !important;
     text-align: left;
     vertical-align: middle !important; /* Vertical centering for header */
@@ -79,6 +79,14 @@ thead.custom-blue th {
 
 tbody.custom-size td {
     font-size: 12px;
+    text-align: left !important;
     vertical-align: middle !important; /* Vertical centering for body cells */
-    font-size: 12px !important;
+}
+
+.scroll-wrapper {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    border: 1px solid #ccc;
+    padding: 5px;
 }

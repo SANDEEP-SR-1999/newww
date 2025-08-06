@@ -36,8 +36,8 @@ namespace IQSMART.Shared.Repository.MasterRepository.Admins
         public async Task<IEnumerable<UserAuthority>> GetAllWithUserAsync()
         {
             return await _db.UserAuthority
-                .Include(ua => ua.User)
-                .Where(ua => ua.User != null && ua.User.LevelAuthorization == true)
+                //.Include(ua => ua.User)
+                //.Where(ua => ua.User != null && ua.User.LevelAuthorization == true)
                 .ToListAsync();
         }
 

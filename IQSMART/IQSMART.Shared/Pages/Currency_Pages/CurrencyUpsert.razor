@@ -74,6 +74,39 @@ else
                                 </div>
                             </div>
 
+                            @if (Currency.CurrId > 0)
+                            {
+                                <div class="row g-3 mt-2">
+                                    <div class="col-6 col-md-3">
+                                        <div class="form-floating">
+                                            <InputText @bind-Value="Currency.CreatedBy" class="form-control" id="CreatedBy" placeholder="Created By" CssClass="form-control" disabled />
+                                            <label for="CreatedBy">Created By</label>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-6 col-md-3">
+                                        <div class="form-floating">
+                                            <input class="form-control" id="CreatedDate" value="@Currency.CreatedDate?.ToString("dd/MM/yyyy")" disabled />
+                                            <label for="CreatedDate">Created Date</label>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-6 col-md-3">
+                                        <div class="form-floating">
+                                            <InputText @bind-Value="Currency.ModifiedBy" class="form-control" id="ModifiedBy" placeholder="Modified By" CssClass="form-control" disabled />
+                                            <label for="ModifiedBy">Modified By</label>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-6 col-md-3">
+                                        <div class="form-floating">
+                                            <input class="form-control" id="ModifiedDate" value="@Currency.ModifiedDate?.ToString("dd/MM/yyyy")" disabled />
+                                            <label for="ModifiedDate">Modified Date</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
                             @if (CanCreate || CanEdit)
                             {
                                 <div class="col-6 col-md-3 mt-3">

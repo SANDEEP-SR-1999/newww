@@ -14,6 +14,13 @@
 @inject IJSRuntime _JS
 @inject AuthenticationStateProvider AuthenticationStateProvider
 
+<BsModal OnModalConfirmation="confirmDelete_Click"
+         ButtonBootstrapStyle="btn-danger"
+         ButtonText="Delete"
+         Title="Are you sure you want to delete this user Level Authorization?">
+</BsModal>
+
+
 @if (isProcessing)
 {
     <div class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-white z-3">
@@ -319,13 +326,12 @@ else
 
                         @if (activeTab == "levelAuthorization" && RegisterModel.LevelAuthorization)
                         {
-                           <div class="border rounded p-3 bg-light shadow-sm mt-3">
+                            <div class="border rounded p-3 bg-light shadow-sm mt-3">
                                 <h5 class="text-primary mb-3">User Level Authorization</h5>
 
                                 <!-- User Dropdown -->
-
-                                <div class="row mb-3">
-                                    <div class="col-md-4">
+                                @* <div class="row mb-3">
+                                    <div class="col-12 col-md-6 col-lg-4">
                                         <div class="form-floating">
                                             <select class="form-select"
                                                     value="@UserAuthority.UserId"
@@ -335,28 +341,26 @@ else
                                                 {
                                                     <option value="@user.UserId">@user.UserName</option>
                                                 }
-</select>
-
-
+                                            </select>
                                             <label for="username">User name</label>
                                         </div>
                                         <ValidationMessage For="@(() => UserAuthority.UserId)" />
                                     </div>
                                 </div>
-                               
+
                                 @if (UserAuthority.UserId != 0 && UserAuthority.UserId != null)
-                                {
+                                { *@
                                     <div class="row g-3">
                                         <!-- PR Authorization -->
-                                        <div class="col-md-6">
+                                        <div class="col-12 col-sm-6">
                                             <InputCheckbox @bind-Value="UserAuthority.IsPR" class="form-check-input" />
                                             <label class="form-check-label ms-2">PR Authorization</label>
                                         </div>
 
                                         @if (UserAuthority.IsPR)
                                         {
-                                            <div class="col-md-6">
-                                                <label>PR Level</label>
+                                            <div class="col-12 col-sm-6">
+                                                <label>Purchase Requisition Level</label>
                                                 <InputSelect @bind-Value="UserAuthority.IsPRLevel" class="form-select">
                                                     <option value="">Select Level</option>
                                                     <option value="Level1">Level1</option>
@@ -367,19 +371,20 @@ else
                                         }
                                         else
                                         {
-                                            <div class="col-md-6">
+                                            <div class="col-12 col-sm-6">
                                             </div>
                                         }
 
                                         <!-- PO Authorization -->
-                                        <div class="col-md-6">
+                                        <div class="col-12 col-sm-6">
                                             <InputCheckbox @bind-Value="UserAuthority.IsPO" class="form-check-input" />
                                             <label class="form-check-label ms-2">PO Authorization</label>
                                         </div>
+
                                         @if (UserAuthority.IsPO)
                                         {
-                                            <div class="col-md-6">
-                                                <label>PO Level</label>
+                                            <div class="col-12 col-sm-6">
+                                                <label>Purchase Order Level</label>
                                                 <InputSelect @bind-Value="UserAuthority.IsPOLevel" class="form-select">
                                                     <option value="">Select Level</option>
                                                     <option value="Level1">Level1</option>
@@ -390,19 +395,20 @@ else
                                         }
                                         else
                                         {
-                                            <div class="col-md-6">
+                                            <div class="col-12 col-sm-6">
                                             </div>
                                         }
 
                                         <!-- RC Authorization -->
-                                        <div class="col-md-6">
+                                        <div class="col-12 col-sm-6">
                                             <InputCheckbox @bind-Value="UserAuthority.IsRc" class="form-check-input" />
                                             <label class="form-check-label ms-2">RC Authorization</label>
                                         </div>
+
                                         @if (UserAuthority.IsRc)
                                         {
-                                            <div class="col-md-6">
-                                                <label>RC Level</label>
+                                            <div class="col-12 col-sm-6">
+                                                <label>Route-Card Level</label>
                                                 <InputSelect @bind-Value="UserAuthority.IsRcLevel" class="form-select">
                                                     <option value="">Select Level</option>
                                                     <option value="Level1">Level1</option>
@@ -413,18 +419,19 @@ else
                                         }
                                         else
                                         {
-                                            <div class="col-md-6">
+                                            <div class="col-12 col-sm-6">
                                             </div>
                                         }
 
                                         <!-- Leave Authorization -->
-                                        <div class="col-md-6">
+                                        <div class="col-12 col-sm-6">
                                             <InputCheckbox @bind-Value="UserAuthority.IsLeave" class="form-check-input" />
                                             <label class="form-check-label ms-2">Leave Authorization</label>
                                         </div>
+
                                         @if (UserAuthority.IsLeave)
                                         {
-                                            <div class="col-md-6">
+                                            <div class="col-12 col-sm-6">
                                                 <label>Leave Level</label>
                                                 <InputSelect @bind-Value="UserAuthority.IsLeaveLevel" class="form-select">
                                                     <option value="">Select Level</option>
@@ -436,22 +443,31 @@ else
                                         }
                                         else
                                         {
-                                            <div class="col-md-6">
+                                            <div class="col-12 col-sm-6">
                                             </div>
                                         }
 
+                                        <!-- Action Buttons -->
+                                        <div class="col-12 col-sm-6 col-lg-3">
+                                            <button type="button" class="btn btn-success w-100" @onclick="SaveUserAuthority">
+                                                <i class="bi bi-save me-1"></i>
+                                                @((UserAuthority.Id == 0 ? "Create" : "Update") + " User Level Authorization")
+                                            </button>
+                                        </div>
 
+                                        @if (UserAuthority.Id > 0)
+                                        {
+                                            <div class="col-12 col-sm-6 col-lg-3">
+                                                <button type="button" class="btn btn-danger w-100" @onclick="() => HandleDelete(UserAuthority.Id)">
+                                                    <i class="bi bi-trash3 me-1"></i>
+                                                    Delete
+                                                </button>
+                                            </div>
+                                        }
                                     </div>
+                                @* } *@
 
-                                    <div class="mt-4">
-                                        <button class="btn btn-success" @onclick="SaveUserAuthority">
-                                            <i class="bi bi-save me-1"></i>
-                                            @((UserAuthority.Id == 0 ? "Create" : "Update") + " User Level Authorization")
-                                        </button>
-                                    </div>
-                                }
-
-                                 <!-- Existing User Authority Table -->
+                                <!-- Existing User Authority Table -->
                                 <div class="mt-5">
                                     <h6 class="text-secondary mb-3">Existing User Authorities</h6>
 
@@ -475,9 +491,8 @@ else
                                                 {
                                                     @foreach (var auth in UserAuthoritiesList)
                                                     {
-                                                       <tr>
-                                                            <td>@auth.User?.UserName</td>
-
+                                                        <tr>
+                                                            @* <td>@auth.User?.UserName</td> *@
                                                             <td>
                                                                 @(auth.IsPR 
                                                                     ? (MarkupString)"<i class='bi bi-check-circle-fill text-success'></i>" 
@@ -506,7 +521,6 @@ else
                                                             </td>
                                                             <td>@(auth.IsLeave ? auth.IsLeaveLevel : "")</td>
                                                         </tr>
-
                                                     }
                                                 }
                                                 else
@@ -522,20 +536,57 @@ else
                             </div>
                         }
 
-                        <div class="row mt-5">
-                            <div class="col-md-3">
-                                <button type="submit" class="btn btn-primary w-100" disabled="@isProcessing">
-                                    <i class="bi bi-save-fill me-1"></i> @(RegisterModel.UserId == 0 ? "Create" : "Update")
-                                </button>
+
+                        <div class="row g-3 mt-2">
+                            <div class="col-6 col-md-3">
+                                <div class="form-floating">
+                                    <InputText @bind-Value="RegisterModel.CreatedBy" class="form-control" id="CreatedBy" placeholder="Created By" CssClass="form-control" disabled />
+                                    <label for="CreatedBy">Created By</label>
+                                </div>
                             </div>
 
-                           <div class="col-md-3">
-                                <button type="button" class="btn btn-secondary w-100" @onclick="NavigateBack">
-                                    <i class="bi bi-arrow-left-circle me-1"></i> Back To List
-                                </button>
+                            <div class="col-6 col-md-3">
+                                <div class="form-floating">
+                                    <input class="form-control" id="CreatedDate" value="@RegisterModel.CreatedDate?.ToString("dd/MM/yyyy")" disabled />
+                                    <label for="CreatedDate">Created Date</label>
+                                </div>
                             </div>
+
+                            <div class="col-6 col-md-3">
+                                <div class="form-floating">
+                                    <InputText @bind-Value="RegisterModel.ModifiedBy" class="form-control" id="ModifiedBy" placeholder="Modified By" CssClass="form-control" disabled />
+                                    <label for="ModifiedBy">Modified By</label>
+                                </div>
+                            </div>
+
+                            <div class="col-6 col-md-3">
+                                <div class="form-floating">
+                                    <input class="form-control" id="ModifiedDate" value="@RegisterModel.ModifiedDate?.ToString("dd/MM/yyyy")" disabled />
+                                    <label for="ModifiedDate">Modified Date</label>
+                                </div>
+                            </div>
+                        </div>
+
+                       
+                        <div class="row mt-5">
+
+                            @if (activeTab=="details" || activeTab == "states")
+                            {
+                                <div class="col-md-3">
+                                    <button type="submit" class="btn btn-primary w-100" disabled="@isProcessing">
+                                        <i class="bi bi-save-fill me-1"></i> @(RegisterModel.UserId == 0 ? "Create" : "Update")
+                                    </button>
+                                </div>
+                            }
+                               <div class="col-md-3">
+                                    <button type="button" class="btn btn-secondary w-100" @onclick="NavigateBack">
+                                        <i class="bi bi-arrow-left-circle me-1"></i> Back To List
+                                    </button>
+                                </div>
+                            
 
                         </div>
+                        
                     </EditForm>
                 </div>
             </div>
@@ -551,6 +602,7 @@ else
     [Parameter]
     public int? UserId { get; set; }
 
+    private int DeleteUserAuthId;
     private bool IsAssignStatesFeatureEnabled;
 
     private string activeTab = "details";
@@ -696,29 +748,29 @@ else
     }
 
     private async Task OnLevelAuthorizationChanged(bool newValue)
-{
-    try
     {
-        RegisterModel.LevelAuthorization = newValue;
-
-        await _unitOfWork.Users.UpdateFromRegisterModelAsync(RegisterModel);
-        await _unitOfWork.SaveAsync();
-
-        await _JS.ToastrSuccess($"User Level Authorization {(newValue ? "enabled" : "disabled")}. This change will be saved on form submission.");
-
-        if (newValue)
+        try
         {
-            await SetTab("levelAuthorization");
-        }
+            RegisterModel.LevelAuthorization = newValue;
 
-        StateHasChanged();
+            await _unitOfWork.Users.UpdateFromRegisterModelAsync(RegisterModel);
+            await _unitOfWork.SaveAsync();
+
+            await _JS.ToastrSuccess($"User Level Authorization {(newValue ? "enabled" : "disabled")}. This change will be saved on form submission.");
+
+            if (newValue)
+            {
+                await SetTab("levelAuthorization");
+            }
+
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling OnLevelAuthorizationChanged.");
+            await _JS.ToastrError("Failed to update level authorization. Please try again.");
+        }
     }
-    catch (Exception ex)
-    {
-        await LoggingService.LogDeveloperError(ex, "An error occurred while handling OnLevelAuthorizationChanged.");
-        await _JS.ToastrError("Failed to update level authorization. Please try again.");
-    }
-}
 
 
 
@@ -736,13 +788,13 @@ else
     {
         if (RegisterModel != null && RegisterModel.UserId > 0)
         {
-            var result = await _unitOfWork.UserAuthorities
-                .FirstOrDefaultAsync(ua => ua.UserId == RegisterModel.UserId);
+            // var result = await _unitOfWork.UserAuthorities
+            //     .FirstOrDefaultAsync(ua => ua.us == RegisterModel.UserId);
 
-            UserAuthority = result ?? new UserAuthority
-            {
-                UserId = RegisterModel.UserId
-            };
+            // UserAuthority = result ?? new UserAuthority
+            // {
+            //     UserId = RegisterModel.UserId
+            // };
         }
         else
         {
@@ -761,21 +813,21 @@ else
     {
         if (int.TryParse(e.Value?.ToString(), out int userId))
         {
-            UserAuthority.UserId = userId;
+            // UserAuthority.UserId = userId;
 
-            var existingAuthority = await _unitOfWork.UserAuthorities
-                .FirstOrDefaultAsync(ua => ua.UserId == userId);
+            // var existingAuthority = await _unitOfWork.UserAuthorities
+            //     .FirstOrDefaultAsync(ua => ua.UserId == userId);
 
-            if (existingAuthority != null)
-            {
-                UserAuthority = existingAuthority;
-                await _JS.ToastrSuccess($"Loaded authorization for user: {existingAuthority.User?.UserName}");
-            }
-            else
-            {
-                UserAuthority = new UserAuthority { UserId = userId };
-                await _JS.ToastrWarning("No existing authorization found. You can create a new one.");
-            }
+            // if (existingAuthority != null)
+            // {
+            //     UserAuthority = existingAuthority;
+            //     await _JS.ToastrSuccess($"Loaded authorization for user: {existingAuthority.User?.UserName}");
+            // }
+            // else
+            // {
+            //     UserAuthority = new UserAuthority { UserId = userId };
+            //     await _JS.ToastrWarning("No existing authorization found. You can create a new one.");
+            // }
         }
         else
         {
@@ -902,14 +954,12 @@ else
 
     private async Task SaveUserAuthority()
     {
-        if (isProcessing) return;
         isProcessing = true;
 
         try
         {
-            if (UserAuthority.UserId == null)
+            if (!await ValidateUserAuthority())
             {
-                await _JS.InvokeVoidAsync("alert", "Please select a user.");
                 return;
             }
 
@@ -917,68 +967,185 @@ else
             var ipAddress = currentUserService.IpAddress;
             var machineName = currentUserService.MachineName;
 
-            var existing = await _unitOfWork.UserAuthorities
-                .FirstOrDefaultAsync(x => x.UserId == UserAuthority.UserId);
+            // var existing = await _unitOfWork.UserAuthorities
+            //     .FirstOrDefaultAsync(x => x.UserId == UserAuthority.UserId);
 
-            if (existing != null)
-            {
-                // Set required fields before update
-                UserAuthority.Id = existing.Id;
-                UserAuthority.ModifiedBy = currentUserName;
-                UserAuthority.ModifiedDate = DateTime.Now;
+            // if (existing != null)
+            // {
+            //     // Update
+            //     UserAuthority.Id = existing.Id;
+            //     UserAuthority.ModifiedBy = currentUserName;
+            //     UserAuthority.ModifiedDate = DateTime.Now;
 
-                await _unitOfWork.UserAuthorities.UpdateAsync(UserAuthority);
-                await _unitOfWork.SaveAsync();
-                await _JS.ToastrSuccess("User Level Authorization saved successfully.");
+            //     await _unitOfWork.UserAuthorities.UpdateAsync(UserAuthority);
+            //     await _unitOfWork.SaveAsync();
 
+            //     string userName = await _unitOfWork.Users
+            //         .GetNameByIdAsync(UserAuthority.UserId, u => u.UserId, u => u.UserName);
 
-                string userName = await _unitOfWork.Users
-                    .GetNameByIdAsync(UserAuthority.Id, u => u.UserId, u => u.UserName);
+            //     await _JS.ToastrSuccess("User Level Authorization updated successfully.");
 
-                await LoggingService.LogUserAction(
-                    UserName: currentUserName,
-                    Machine: machineName,
-                    IP_Address: ipAddress,
-                    screen: "User > User Authority",
-                    action: $"Updated User Authority for {userName}",
-                    additionalInfo: $"UserId: {UserAuthority.UserId}");
-            }
-            else
-            {
-                // Create
-                UserAuthority.CreatedBy = currentUserName;
-                UserAuthority.CreatedDate = DateTime.Now;
+            //     await LoggingService.LogUserAction(
+            //         UserName: currentUserName,
+            //         Machine: machineName,
+            //         IP_Address: ipAddress,
+            //         screen: "User > User Authority",
+            //         action: $"Updated User Authority for {userName}",
+            //         additionalInfo: $"UserId: {UserAuthority.UserId}");
+            // }
+            // else
+            // {
+            //     // Create
+            //     UserAuthority.CreatedBy = currentUserName;
+            //     UserAuthority.CreatedDate = DateTime.Now;
 
-                await _unitOfWork.UserAuthorities.CreateAsync(UserAuthority);
-                await _unitOfWork.SaveAsync();
-                await _JS.ToastrSuccess("User Level Authorization Modified successfully.");
+            //     await _unitOfWork.UserAuthorities.CreateAsync(UserAuthority);
+            //     await _unitOfWork.SaveAsync();
 
+            //     string userName = await _unitOfWork.Users
+            //         .GetNameByIdAsync(UserAuthority.UserId, u => u.UserId, u => u.UserName);
 
-                string userName = await _unitOfWork.Users
-                    .GetNameByIdAsync(UserAuthority.Id, u => u.UserId, u => u.UserName);
+            //     await _JS.ToastrSuccess("User Level Authorization created successfully.");
 
-                await LoggingService.LogUserAction(
-                    UserName: currentUserName,
-                    Machine: machineName,
-                    IP_Address: ipAddress,
-                    screen: "User > User Authority",
-                    action: $"Created User Authority for {userName}",
-                    additionalInfo: $"UserId: {UserAuthority.UserId}");
-            }
+            //     await LoggingService.LogUserAction(
+            //         UserName: currentUserName,
+            //         Machine: machineName,
+            //         IP_Address: ipAddress,
+            //         screen: "User > User Authority",
+            //         action: $"Created User Authority for {userName}",
+            //         additionalInfo: $"UserId: {UserAuthority.UserId}");
+            // }
 
             await UserAuthList();
             UserAuthority = new UserAuthority();
-
-            await _JS.InvokeVoidAsync("User Level Authorization saved successfully.");
         }
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "User > User Authority");
-            await _JS.InvokeVoidAsync("alert", $"Error saving User Authority: {ex.Message}");
+            await _JS.ToastrError("Error saving User Authority");
         }
         finally
         {
             isProcessing = false;
         }
     }
+
+    private async Task<bool> ValidateUserAuthority()
+    {
+        // if (UserAuthority.UserId == null || UserAuthority.UserId == 0)
+        // {
+        //     await _JS.ToastrError("Please select a user.");
+        //     return false;
+        // }
+
+        if (UserAuthority.IsPR && string.IsNullOrWhiteSpace(UserAuthority.IsPRLevel))
+        {
+            await _JS.ToastrError("Please select Purchase Requisition Level.");
+            return false;
+        }
+
+        if (UserAuthority.IsPO && string.IsNullOrWhiteSpace(UserAuthority.IsPOLevel))
+        {
+            await _JS.ToastrError("Please select Purchase Order Level.");
+            return false;
+        }
+
+        if (UserAuthority.IsRc && string.IsNullOrWhiteSpace(UserAuthority.IsRcLevel))
+        {
+            await _JS.ToastrError("Please select Route-Card Level.");
+            return false;
+        }
+
+        if (UserAuthority.IsLeave && string.IsNullOrWhiteSpace(UserAuthority.IsLeaveLevel))
+        {
+            await _JS.ToastrError("Please select Leave Level.");
+            return false;
+        }
+
+        return true;
+    }
+
+
+    private async void HandleDelete(int Id)
+    {
+        try
+        {
+            DeleteUserAuthId = Id;
+            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "Error in HandleDelete()");
+        }
+    }
+
+    private async Task confirmDelete_Click(bool isConfirmed)
+    {
+        await _JS.InvokeVoidAsync("HideConfirmationModal");
+
+        if (isConfirmed && DeleteUserAuthId != 0)
+        {
+            try
+            {
+                if (currentUserRole != UserRole.Administrator)
+                {
+                    await _JS.ToastrError("Access denied. Only Administrators can delete users' Authorization Levels.");
+
+                    await LoggingService.LogUserAction(
+                        await currentUserService.GetUsernameAsync(),
+                        currentUserService.MachineName,
+                        currentUserService.IpAddress,
+                        "UserAuthorization",
+                        $"Access denied to delete authorization for UserId: {DeleteUserAuthId}",
+                        $"UserId: {DeleteUserAuthId}");
+
+                    return;
+                }
+
+                isProcessing = true;
+
+                var result = await _unitOfWork.UserAuthorities.DeleteAsync(DeleteUserAuthId);
+
+                if (result)
+                {
+                    await LoggingService.LogUserAction(
+                        await currentUserService.GetUsernameAsync(),
+                        currentUserService.MachineName,
+                        currentUserService.IpAddress,
+                        "UserAuthorization",
+                        $"Deleted User Level Authorization for UserId: {DeleteUserAuthId}",
+                        $"UserId: {DeleteUserAuthId}");
+
+                    await _unitOfWork.SaveAsync();
+
+                    await _JS.ToastrSuccess("User level Authorization deleted successfully");
+
+                    UserAuthority = new();
+                    DeleteUserAuthId = 0;
+
+                    // Reload data
+                    await LoadUsers();
+                    await LoadUserAuthority();
+
+                    await SetTab("levelAuthorization");
+                }
+                else
+                {
+                    await _JS.ToastrError("Error deleting the User level Authorization");
+                }
+            }
+            catch (Exception ex)
+            {
+                await LoggingService.LogDeveloperError(ex, "Error in confirmDelete_Click()");
+                await _JS.ToastrError("Unexpected error occurred while deleting");
+            }
+            finally
+            {
+                isProcessing = false;
+            }
+        }
+
+        DeleteUserAuthId = 0; // always reset this
+    }
+
 }

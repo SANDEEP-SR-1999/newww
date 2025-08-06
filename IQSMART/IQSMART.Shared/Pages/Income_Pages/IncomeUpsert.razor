@@ -75,6 +75,40 @@ else
                                 </InputRadioGroup>
                                 <ValidationMessage For="@(() => Income.IsDirect)" />
                             </div>
+
+                            @if (Income.IncomeCode > 0)
+                            {
+                                <div class="row g-3 mt-2">
+                                    <div class="col-6 col-md-3">
+                                        <div class="form-floating">
+                                            <InputText @bind-Value="Income.CreatedBy" class="form-control" id="CreatedBy" placeholder="Created By" CssClass="form-control" disabled />
+                                            <label for="CreatedBy">Created By</label>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-6 col-md-3">
+                                        <div class="form-floating">
+                                                <input class="form-control" id="CreatedDate" value="@Income.CreatedDate?.ToString("dd/MM/yyyy")" disabled />
+                                            <label for="CreatedDate">Created Date</label>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-6 col-md-3">
+                                        <div class="form-floating">
+                                                <InputText @bind-Value="Income.ModifiedBy" class="form-control" id="ModifiedBy" placeholder="Modified By" CssClass="form-control" disabled />
+                                            <label for="ModifiedBy">Modified By</label>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-6 col-md-3">
+                                        <div class="form-floating">
+                                                <input class="form-control" id="ModifiedDate" value="@Income.ModifiedDate?.ToString("dd/MM/yyyy")" disabled />
+                                            <label for="ModifiedDate">Modified Date</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
                             @if (CanCreate || CanEdit)
                             {
                                 <div class="col-6 col-md-3 mt-3">

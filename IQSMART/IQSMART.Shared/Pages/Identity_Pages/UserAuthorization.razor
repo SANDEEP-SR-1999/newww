@@ -1,0 +1,421 @@
+﻿@page "/userLevelAuthorization/create"
+@page "/userLevelAuthorization/update/{Id:int}"
+
+@inherits BaseUserRightsComponent
+
+@inject ILoggingService LoggingService
+@inject CurrentUserService currentUserService
+@inject IUnitOfWork _unitOfWork
+@inject NavigationManager _navigationManager
+@inject IJSRuntime _JS
+
+@if (isProcessing)
+{
+    <div class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-white z-3">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+}
+else if (!CanView)
+{
+    <RedirectToLogin />
+}
+else
+{
+    <div class="card shadow-lg border-0 rounded-4">
+        <div class="card-header bg-dark text-white text-center py-4 rounded-top-4">
+            <h2 class="mb-0 fw-bold">@(UserAuthority.Id > 0 ? "Update" : "Create") User Level Authorization</h2>
+        </div>
+
+        <div class="card-body p-4 p-md-5">
+            <EditForm Model="UserAuthority" OnValidSubmit="UpsertUserAuthority">
+                <DataAnnotationsValidator />
+                <ValidationSummary class="alert alert-danger" />
+
+                <div class="mb-4">
+                    <label for="UserId" class="form-label fw-bold">Select User</label>
+                    <select id="UserId" class="form-select form-select-lg" value="@selectedUserId" @onchange="OnUserChanged">
+                        <option value="0">-- Select User --</option>
+                        @foreach (var user in Users)
+                        {
+                            <option value="@user.UserId">@user.UserName</option>
+                        }
+                    </select>
+                </div>
+
+                @if (!string.IsNullOrEmpty(UserAuthority.UserName))
+                {
+                    <div class="row g-4">
+                        <div class="col-12 col-md-6">
+                            <div class="card h-100 bg-light border-0 shadow-sm">
+                                <div class="card-body d-flex flex-column">
+                                    <div class="form-check form-switch mb-3">
+                                        <InputCheckbox @bind-Value="UserAuthority.IsPR" class="form-check-input" id="prSwitch" />
+                                        <label class="form-check-label fw-bold text-primary" for="prSwitch">PR Authorization</label>
+                                    </div>
+                                    @if (UserAuthority.IsPR)
+                                    {
+                                        <div>
+                                            <label class="form-label">Purchase Requisition Level</label>
+                                            <InputSelect @bind-Value="UserAuthority.IsPRLevel" class="form-select">
+                                                <option value="">Select Level</option>
+                                                <option value="Level1">Level1</option>
+                                                <option value="Level2">Level2</option>
+                                                <option value="Level3">Level3</option>
+                                            </InputSelect>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <div class="card h-100 bg-light border-0 shadow-sm">
+                                <div class="card-body d-flex flex-column">
+                                    <div class="form-check form-switch mb-3">
+                                        <InputCheckbox @bind-Value="UserAuthority.IsPO" class="form-check-input" id="poSwitch" />
+                                        <label class="form-check-label fw-bold text-primary" for="poSwitch">PO Authorization</label>
+                                    </div>
+                                    @if (UserAuthority.IsPO)
+                                    {
+                                        <div>
+                                            <label class="form-label">Purchase Order Level</label>
+                                            <InputSelect @bind-Value="UserAuthority.IsPOLevel" class="form-select">
+                                                <option value="">Select Level</option>
+                                                <option value="Level1">Level1</option>
+                                                <option value="Level2">Level2</option>
+                                                <option value="Level3">Level3</option>
+                                            </InputSelect>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <div class="card h-100 bg-light border-0 shadow-sm">
+                                <div class="card-body d-flex flex-column">
+                                    <div class="form-check form-switch mb-3">
+                                        <InputCheckbox @bind-Value="UserAuthority.IsRc" class="form-check-input" id="rcSwitch" />
+                                        <label class="form-check-label fw-bold text-primary" for="rcSwitch">RC Authorization</label>
+                                    </div>
+                                    @if (UserAuthority.IsRc)
+                                    {
+                                        <div>
+                                            <label class="form-label">Route-Card Level</label>
+                                            <InputSelect @bind-Value="UserAuthority.IsRcLevel" class="form-select">
+                                                <option value="">Select Level</option>
+                                                <option value="Level1">Level1</option>
+                                                <option value="Level2">Level2</option>
+                                                <option value="Level3">Level3</option>
+                                            </InputSelect>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <div class="card h-100 bg-light border-0 shadow-sm">
+                                <div class="card-body d-flex flex-column">
+                                    <div class="form-check form-switch mb-3">
+                                        <InputCheckbox @bind-Value="UserAuthority.IsLeave" class="form-check-input" id="leaveSwitch" />
+                                        <label class="form-check-label fw-bold text-primary" for="leaveSwitch">Leave Authorization</label>
+                                    </div>
+                                    @if (UserAuthority.IsLeave)
+                                    {
+                                        <div>
+                                            <label class="form-label">Leave Level</label>
+                                            <InputSelect @bind-Value="UserAuthority.IsLeaveLevel" class="form-select">
+                                                <option value="">Select Level</option>
+                                                <option value="Level1">Level1</option>
+                                                <option value="Level2">Level2</option>
+                                                <option value="Level3">Level3</option>
+                                            </InputSelect>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mt-4">
+                        @if (CanCreate || CanEdit)
+                        {
+                            <div class="col-6 col-md-3">
+                                <button type="submit" class="btn btn-primary btn-lg w-100 d-flex align-items-center justify-content-center" disabled="@isProcessing">
+                                    @if (isProcessing)
+                                    {
+                                        <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                                    }
+                                    <i class="bi bi-floppy2-fill me-2"></i> @(UserAuthority.Id > 0 ? "Update" : "Create")
+                                </button>
+                            </div>
+                        }
+
+                        <div class="col-6 col-md-3">
+                            <a href="/userLevelAuthorization" class="btn btn-secondary btn-lg w-100 d-flex align-items-center justify-content-center" disabled="@isProcessing">
+                                <i class="bi bi-arrow-bar-left me-2"></i> Back To List
+                            </a>
+                        </div>
+                    </div>
+                }
+            </EditForm>
+        </div>
+    </div>
+}
+
+@code {
+    protected override string ScreenName => "UserLevelAuthorization";
+
+    [Parameter]
+    public int? Id { get; set; }
+
+    private bool isProcessing = true;
+    private UserAuthority UserAuthority { get; set; } = new();
+    private List<User> Users = new();
+    private int selectedUserId = 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            await LoadRightsAsync();
+
+            if (!CanView)
+            {
+                _navigationManager.NavigateTo("/access-denied");
+                return;
+            }
+
+            await LoadUsers();
+            await LoadUserAuthority();
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "Error initializing UserLevelAuthorization page.");
+            await _JS.ToastrError("An error occurred while loading the page.");
+        }
+        finally
+        {
+            isProcessing = false;
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private async Task LoadUsers()
+    {
+        try
+        {
+            Users = (await _unitOfWork.Users.GetAllAsync(u => u.LevelAuthorization == true))?.ToList() ?? new List<User>();
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, $"LoadUsers failed. {ex.Message}");
+            await _JS.ToastrError("An error occurred while loading the users.");
+        }
+    }
+
+    private async Task LoadUserAuthority()
+    {
+        try
+        {
+            if (Id.HasValue && Id.Value > 0)
+            {
+                var existing = await _unitOfWork.UserAuthorities.GetAsync(Id.Value);
+                UserAuthority = existing ?? new UserAuthority();
+
+                if (UserAuthority != null && !string.IsNullOrEmpty(UserAuthority.UserName))
+                {
+                    var user = Users.FirstOrDefault(u => u.UserName == UserAuthority.UserName);
+                    if (user != null)
+                    {
+                        selectedUserId = user.UserId;
+                    }
+                }
+            }
+            else
+            {
+                UserAuthority = new UserAuthority();
+            }
+        }
+        catch (Exception ex)
+        {
+            UserAuthority = new UserAuthority();
+            await LoggingService.LogDeveloperError(ex, $"LoadUserAuthority failed. {ex.Message}");
+            await _JS.ToastrError("An error occurred while loading the user authority.");
+        }
+    }
+
+    private async Task OnUserChanged(ChangeEventArgs e)
+    {
+        isProcessing = true;
+        try
+        {
+            if (int.TryParse(e.Value?.ToString(), out int userId) && userId > 0)
+            {
+                selectedUserId = userId;
+                var selectedUser = Users.FirstOrDefault(u => u.UserId == userId);
+
+                if (selectedUser != null)
+                {
+                    var existingAuthority = await _unitOfWork.UserAuthorities
+                        .FirstOrDefaultAsync(ua => ua.UserName == selectedUser.UserName);
+
+                    if (existingAuthority != null)
+                    {
+                        UserAuthority = existingAuthority;
+                        await _JS.ToastrSuccess($"Loaded authorization for user: {existingAuthority.UserName}");
+                    }
+                    else
+                    {
+                        UserAuthority = new UserAuthority
+                            {
+                                UserName = selectedUser.UserName
+                            };
+                        await _JS.ToastrWarning("No existing authorization found. You can create a new one.");
+                    }
+                }
+                else
+                {
+                    UserAuthority = new UserAuthority();
+                    selectedUserId = 0;
+                }
+            }
+            else
+            {
+                UserAuthority = new UserAuthority();
+                selectedUserId = 0;
+            }
+        }
+        catch (Exception ex)
+        {
+            UserAuthority = new UserAuthority();
+            await LoggingService.LogDeveloperError(ex, "OnUserChanged failed.");
+            await _JS.ToastrError("An error occurred while selecting the user.");
+        }
+        finally
+        {
+            isProcessing = false;
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private async Task UpsertUserAuthority()
+    {
+        isProcessing = true;
+
+        try
+        {
+            if (!await ValidateUserAuthority())
+            {
+                isProcessing = false;
+                return;
+            }
+
+            var currentUserName = await currentUserService.GetUsernameAsync();
+            var ipAddress = currentUserService.IpAddress;
+            var machineName = currentUserService.MachineName;
+
+            if (UserAuthority.Id == 0)
+            {
+                UserAuthority.CreatedBy = currentUserName;
+                UserAuthority.CreatedDate = DateTime.Now;
+
+                await _unitOfWork.UserAuthorities.CreateAsync(UserAuthority);
+                await _unitOfWork.SaveAsync();
+
+                await _JS.ToastrSuccess("User Level Authorization created successfully.");
+
+                await LoggingService.LogUserAction(
+                    UserName: currentUserName,
+                    Machine: machineName,
+                    IP_Address: ipAddress,
+                    screen: "User > User Authority",
+                    action: $"Created User Authority for {UserAuthority.UserName}",
+                    additionalInfo: $"User Level Authorization created successfully.");
+            }
+            else
+            {
+                UserAuthority.ModifiedBy = currentUserName;
+                UserAuthority.ModifiedDate = DateTime.Now;
+
+                await _unitOfWork.UserAuthorities.UpdateAsync(UserAuthority);
+                await _unitOfWork.SaveAsync();
+
+                await _JS.ToastrSuccess("User Level Authorization updated successfully.");
+
+                await LoggingService.LogUserAction(
+                    UserName: currentUserName,
+                    Machine: machineName,
+                    IP_Address: ipAddress,
+                    screen: "User > User Authority",
+                    action: $"Updated User Authority for {UserAuthority.UserName}",
+                    additionalInfo: $"User Level Authorization updated successfully.");
+            }
+            _navigationManager.NavigateTo("/userLevelAuthorization");
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "User Authority upsert failed.");
+            await _JS.ToastrError("Error saving User Authority");
+        }
+        finally
+        {
+            isProcessing = false;
+        }
+    }
+
+    private async Task<bool> ValidateUserAuthority()
+    {
+        if (selectedUserId == 0)
+        {
+            await _JS.ToastrError("Please select a user.");
+            return false;
+        }
+        
+        // This validation logic is now more robust and clears levels if checkboxes are unchecked.
+        if (UserAuthority.IsPR && string.IsNullOrWhiteSpace(UserAuthority.IsPRLevel))
+        {
+            await _JS.ToastrError("Please select Purchase Requisition Level.");
+            return false;
+        }
+        else if (!UserAuthority.IsPR)
+        {
+            UserAuthority.IsPRLevel = null;
+        }
+
+        if (UserAuthority.IsPO && string.IsNullOrWhiteSpace(UserAuthority.IsPOLevel))
+        {
+            await _JS.ToastrError("Please select Purchase Order Level.");
+            return false;
+        }
+        else if (!UserAuthority.IsPO)
+        {
+            UserAuthority.IsPOLevel = null;
+        }
+
+        if (UserAuthority.IsRc && string.IsNullOrWhiteSpace(UserAuthority.IsRcLevel))
+        {
+            await _JS.ToastrError("Please select Route-Card Level.");
+            return false;
+        }
+        else if (!UserAuthority.IsRc)
+        {
+            UserAuthority.IsRcLevel = null;
+        }
+
+        if (UserAuthority.IsLeave && string.IsNullOrWhiteSpace(UserAuthority.IsLeaveLevel))
+        {
+            await _JS.ToastrError("Please select Leave Level.");
+            return false;
+        }
+        else if (!UserAuthority.IsLeave)
+        {
+            UserAuthority.IsLeaveLevel = null;
+        }
+
+        return true;
+    }
+}

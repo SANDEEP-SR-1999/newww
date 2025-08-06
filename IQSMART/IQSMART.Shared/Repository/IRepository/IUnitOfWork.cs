@@ -71,6 +71,8 @@ namespace IQSMART.Shared.Repository.IRepository
         IIncomeRepository Incomes { get; }
         ICurrencyTodayRepository CurrencyTodays { get; }
         IBanksRepository Banks { get; }
+        IProjectTypeMasterRepository ProjectTypeMasters { get; }
+        ICostCenterRepository CostCenters { get; }
 
         //Human Resource
         IStaffRepository Staffs { get; }

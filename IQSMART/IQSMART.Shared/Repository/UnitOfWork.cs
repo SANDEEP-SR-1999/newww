@@ -84,6 +84,8 @@ namespace IQSMART.Shared.Repository
         public IIncomeRepository Incomes { get; private set; }
         public ICurrencyTodayRepository CurrencyTodays { get; private set; }
         public IBanksRepository Banks { get; private set; }
+        public IProjectTypeMasterRepository ProjectTypeMasters { get; private set; }
+        public ICostCenterRepository CostCenters { get; private set; }
 
         //Human Resource
         public IStaffRepository Staffs { get; private set; }
@@ -143,6 +145,8 @@ namespace IQSMART.Shared.Repository
             LeaveTypes = new LeaveTypeRepository(db, loggingService, currentUserService);
             EmployeeLeaveBalances = new EmployeeLeaveBalanceRepository(db, loggingService, currentUserService);
             LeaveApplications = new LeaveApplicationRepository(db, loggingService, currentUserService);
+            ProjectTypeMasters = new ProjectTypeMasterRepository(db, loggingService, currentUserService);
+            CostCenters = new CostCenterRepository(db, loggingService, currentUserService);
 
         }
 

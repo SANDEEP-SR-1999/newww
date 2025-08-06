@@ -15,10 +15,7 @@ namespace IQSMART.Shared.Data.Master.Admin_Module
         public int Id { get; set; }
 
         [Required(ErrorMessage ="User Name is required")]
-        public int UserId { get; set; }
-
-        [ForeignKey(nameof(UserId))]
-        public User User { get; set; }
+        public string UserName { get; set; }
         public bool IsPR { get; set; } = false;
         public string? IsPRLevel { get; set; }
         public bool IsPO { get; set; } = false;
