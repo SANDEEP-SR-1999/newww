@@ -23,145 +23,176 @@ else if (!CanView)
 }
 else
 {
-    <div class="card shadow-lg border-0 rounded-4">
-        <div class="card-header bg-dark text-white text-center py-4 rounded-top-4">
-            <h2 class="mb-0 fw-bold">@(UserAuthority.Id > 0 ? "Update" : "Create") User Level Authorization</h2>
-        </div>
 
-        <div class="card-body p-4 p-md-5">
-            <EditForm Model="UserAuthority" OnValidSubmit="UpsertUserAuthority">
-                <DataAnnotationsValidator />
-                <ValidationSummary class="alert alert-danger" />
+    <div class="container-fluid px-2 px-md-5 mt-4">
+        <div class="card shadow-sm border-1">
 
-                <div class="mb-4">
-                    <label for="UserId" class="form-label fw-bold">Select User</label>
-                    <select id="UserId" class="form-select form-select-lg" value="@selectedUserId" @onchange="OnUserChanged">
-                        <option value="0">-- Select User --</option>
-                        @foreach (var user in Users)
-                        {
-                            <option value="@user.UserId">@user.UserName</option>
-                        }
-                    </select>
+            <div class="card-header text-white rounded-top-1 py-3 px-4" style="background: #6b2220; font-family: Georgia;">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+                    <!-- Breadcrumbs -->
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0 bg-transparent p-0 align-items-center">
+                            <li class="breadcrumb-item d-flex align-items-center">
+                                <i class="bi bi-house-door-fill me-1 text-warning"></i>
+                                <a href="/" class="text-white text-decoration-none fw-semibold">Home</a>
+                            </li>
+                            <li class="px-2 text-warning"><i class="bi bi-arrow-right"></i></li>
+                            <li class="breadcrumb-item text-white fw-semibold">Master</li>
+                            <li class="px-2 text-warning"><i class="bi bi-arrow-right"></i></li>
+                            <li class="breadcrumb-item text-white fw-semibold">Admin</li>
+                            <li class="px-2 text-warning"><i class="bi bi-arrow-right"></i></li>
+                            <li class="breadcrumb-item active fw-bold text-white" aria-current="page">User Authority</li>
+                        </ol>
+                    </nav>
+
+                    <!-- Title Badge -->
+                    <div class="d-flex align-items-center">
+                        <h5 class="mb-0 fw-bold">
+                            <span class="badge bg-warning text-dark fs-6">
+                                <i class="bi bi-person"></i> @(UserAuthority.Id > 0 ? "Update" : "Create") User Level Authorization
+                            </span>
+                        </h5>
+                    </div>
                 </div>
+            </div>
+    
 
-                @if (!string.IsNullOrEmpty(UserAuthority.UserName))
-                {
-                    <div class="row g-4">
-                        <div class="col-12 col-md-6">
-                            <div class="card h-100 bg-light border-0 shadow-sm">
-                                <div class="card-body d-flex flex-column">
-                                    <div class="form-check form-switch mb-3">
-                                        <InputCheckbox @bind-Value="UserAuthority.IsPR" class="form-check-input" id="prSwitch" />
-                                        <label class="form-check-label fw-bold text-primary" for="prSwitch">PR Authorization</label>
-                                    </div>
-                                    @if (UserAuthority.IsPR)
-                                    {
-                                        <div>
-                                            <label class="form-label">Purchase Requisition Level</label>
-                                            <InputSelect @bind-Value="UserAuthority.IsPRLevel" class="form-select">
-                                                <option value="">Select Level</option>
-                                                <option value="Level1">Level1</option>
-                                                <option value="Level2">Level2</option>
-                                                <option value="Level3">Level3</option>
-                                            </InputSelect>
-                                        </div>
-                                    }
-                                </div>
-                            </div>
-                        </div>
+            <div class="card-body p-4 p-md-5">
+                <EditForm Model="UserAuthority" OnValidSubmit="UpsertUserAuthority">
+                    <DataAnnotationsValidator />
+                    <ValidationSummary class="alert alert-danger" />
 
-                        <div class="col-12 col-md-6">
-                            <div class="card h-100 bg-light border-0 shadow-sm">
-                                <div class="card-body d-flex flex-column">
-                                    <div class="form-check form-switch mb-3">
-                                        <InputCheckbox @bind-Value="UserAuthority.IsPO" class="form-check-input" id="poSwitch" />
-                                        <label class="form-check-label fw-bold text-primary" for="poSwitch">PO Authorization</label>
-                                    </div>
-                                    @if (UserAuthority.IsPO)
-                                    {
-                                        <div>
-                                            <label class="form-label">Purchase Order Level</label>
-                                            <InputSelect @bind-Value="UserAuthority.IsPOLevel" class="form-select">
-                                                <option value="">Select Level</option>
-                                                <option value="Level1">Level1</option>
-                                                <option value="Level2">Level2</option>
-                                                <option value="Level3">Level3</option>
-                                            </InputSelect>
-                                        </div>
-                                    }
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="col-12 col-md-6">
-                            <div class="card h-100 bg-light border-0 shadow-sm">
-                                <div class="card-body d-flex flex-column">
-                                    <div class="form-check form-switch mb-3">
-                                        <InputCheckbox @bind-Value="UserAuthority.IsRc" class="form-check-input" id="rcSwitch" />
-                                        <label class="form-check-label fw-bold text-primary" for="rcSwitch">RC Authorization</label>
-                                    </div>
-                                    @if (UserAuthority.IsRc)
-                                    {
-                                        <div>
-                                            <label class="form-label">Route-Card Level</label>
-                                            <InputSelect @bind-Value="UserAuthority.IsRcLevel" class="form-select">
-                                                <option value="">Select Level</option>
-                                                <option value="Level1">Level1</option>
-                                                <option value="Level2">Level2</option>
-                                                <option value="Level3">Level3</option>
-                                            </InputSelect>
-                                        </div>
-                                    }
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="col-12 col-md-6">
-                            <div class="card h-100 bg-light border-0 shadow-sm">
-                                <div class="card-body d-flex flex-column">
-                                    <div class="form-check form-switch mb-3">
-                                        <InputCheckbox @bind-Value="UserAuthority.IsLeave" class="form-check-input" id="leaveSwitch" />
-                                        <label class="form-check-label fw-bold text-primary" for="leaveSwitch">Leave Authorization</label>
-                                    </div>
-                                    @if (UserAuthority.IsLeave)
-                                    {
-                                        <div>
-                                            <label class="form-label">Leave Level</label>
-                                            <InputSelect @bind-Value="UserAuthority.IsLeaveLevel" class="form-select">
-                                                <option value="">Select Level</option>
-                                                <option value="Level1">Level1</option>
-                                                <option value="Level2">Level2</option>
-                                                <option value="Level3">Level3</option>
-                                            </InputSelect>
-                                        </div>
-                                    }
-                                </div>
-                            </div>
-                        </div>
+                    <div class="mb-4">
+                        <label for="UserId" class="form-label fw-bold">Select User</label>
+                        <select id="UserId" class="form-select form-select-lg" value="@selectedUserId" @onchange="OnUserChanged">
+                            <option value="0">-- Select User --</option>
+                            @foreach (var user in Users)
+                            {
+                                <option value="@user.UserId">@user.UserName</option>
+                            }
+                        </select>
                     </div>
 
-                    <div class="row g-3 mt-4">
-                        @if (CanCreate || CanEdit)
-                        {
+                    @if (!string.IsNullOrEmpty(UserAuthority.UserName))
+                    {
+                        <div class="row g-4">
+                            <div class="col-12 col-md-6">
+                                <div class="card h-100 bg-light border-0 shadow-sm">
+                                    <div class="card-body d-flex flex-column">
+                                        <div class="form-check form-switch mb-3">
+                                            <InputCheckbox @bind-Value="UserAuthority.IsPR" class="form-check-input" id="prSwitch" />
+                                            <label class="form-check-label fw-bold text-primary" for="prSwitch">PR Authorization</label>
+                                        </div>
+                                        @if (UserAuthority.IsPR)
+                                        {
+                                            <div>
+                                                <label class="form-label">Purchase Requisition Level</label>
+                                                <InputSelect @bind-Value="UserAuthority.IsPRLevel" class="form-select">
+                                                    <option value="">Select Level</option>
+                                                    <option value="Level1">Level1</option>
+                                                    <option value="Level2">Level2</option>
+                                                    <option value="Level3">Level3</option>
+                                                </InputSelect>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                                <div class="card h-100 bg-light border-0 shadow-sm">
+                                    <div class="card-body d-flex flex-column">
+                                        <div class="form-check form-switch mb-3">
+                                            <InputCheckbox @bind-Value="UserAuthority.IsPO" class="form-check-input" id="poSwitch" />
+                                            <label class="form-check-label fw-bold text-primary" for="poSwitch">PO Authorization</label>
+                                        </div>
+                                        @if (UserAuthority.IsPO)
+                                        {
+                                            <div>
+                                                <label class="form-label">Purchase Order Level</label>
+                                                <InputSelect @bind-Value="UserAuthority.IsPOLevel" class="form-select">
+                                                    <option value="">Select Level</option>
+                                                    <option value="Level1">Level1</option>
+                                                    <option value="Level2">Level2</option>
+                                                    <option value="Level3">Level3</option>
+                                                </InputSelect>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                                <div class="card h-100 bg-light border-0 shadow-sm">
+                                    <div class="card-body d-flex flex-column">
+                                        <div class="form-check form-switch mb-3">
+                                            <InputCheckbox @bind-Value="UserAuthority.IsRc" class="form-check-input" id="rcSwitch" />
+                                            <label class="form-check-label fw-bold text-primary" for="rcSwitch">RC Authorization</label>
+                                        </div>
+                                        @if (UserAuthority.IsRc)
+                                        {
+                                            <div>
+                                                <label class="form-label">Route-Card Level</label>
+                                                <InputSelect @bind-Value="UserAuthority.IsRcLevel" class="form-select">
+                                                    <option value="">Select Level</option>
+                                                    <option value="Level1">Level1</option>
+                                                    <option value="Level2">Level2</option>
+                                                    <option value="Level3">Level3</option>
+                                                </InputSelect>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                                <div class="card h-100 bg-light border-0 shadow-sm">
+                                    <div class="card-body d-flex flex-column">
+                                        <div class="form-check form-switch mb-3">
+                                            <InputCheckbox @bind-Value="UserAuthority.IsLeave" class="form-check-input" id="leaveSwitch" />
+                                            <label class="form-check-label fw-bold text-primary" for="leaveSwitch">Leave Authorization</label>
+                                        </div>
+                                        @if (UserAuthority.IsLeave)
+                                        {
+                                            <div>
+                                                <label class="form-label">Leave Level</label>
+                                                <InputSelect @bind-Value="UserAuthority.IsLeaveLevel" class="form-select">
+                                                    <option value="">Select Level</option>
+                                                    <option value="Level1">Level1</option>
+                                                    <option value="Level2">Level2</option>
+                                                    <option value="Level3">Level3</option>
+                                                </InputSelect>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mt-4">
+                            @if (CanCreate || CanEdit)
+                            {
+                                <div class="col-6 col-md-3">
+                                    <button type="submit" class="btn btn-primary btn-lg w-100 d-flex align-items-center justify-content-center" disabled="@isProcessing">
+                                        @if (isProcessing)
+                                        {
+                                            <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                                        }
+                                        <i class="bi bi-floppy2-fill me-2"></i> @(UserAuthority.Id > 0 ? "Update" : "Create")
+                                    </button>
+                                </div>
+                            }
+
                             <div class="col-6 col-md-3">
-                                <button type="submit" class="btn btn-primary btn-lg w-100 d-flex align-items-center justify-content-center" disabled="@isProcessing">
-                                    @if (isProcessing)
-                                    {
-                                        <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                                    }
-                                    <i class="bi bi-floppy2-fill me-2"></i> @(UserAuthority.Id > 0 ? "Update" : "Create")
-                                </button>
+                                <a href="/userLevelAuthorization" class="btn btn-secondary btn-lg w-100 d-flex align-items-center justify-content-center" disabled="@isProcessing">
+                                    <i class="bi bi-arrow-bar-left me-2"></i> Back To List
+                                </a>
                             </div>
-                        }
-
-                        <div class="col-6 col-md-3">
-                            <a href="/userLevelAuthorization" class="btn btn-secondary btn-lg w-100 d-flex align-items-center justify-content-center" disabled="@isProcessing">
-                                <i class="bi bi-arrow-bar-left me-2"></i> Back To List
-                            </a>
                         </div>
-                    </div>
-                }
-            </EditForm>
+                    }
+                </EditForm>
+            </div>
         </div>
     </div>
 }
