@@ -1,42 +1,54 @@
 ﻿@using MudBlazor
 @inherits LayoutComponentBase
 
-@* Required *@
-<MudThemeProvider />
-<MudPopoverProvider />
+<MudThemeProvider Theme="@MyTheme" />
 
-@* Needed for dialogs *@
-<MudDialogProvider />
+    <MudLayout>
+        <MudAppBar Elevation="1">
+            <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@DrawerToggle" />
+            <div class="d-flex align-items-center ml-3">
+                <img src="/_content/IQSMART.Shared/images/BSPLLOGO.jpg" alt="BSPL Logo" style="height:40px; width:auto; margin-right:10px;" />
+                <MudText Typo="Typo.h5" Style="color: #800080; font-family: Georgia; font-weight: bold;">
+                    Bhargavi Soft-Tech Pvt Ltd
+                </MudText>
 
-@* Needed for snackbars *@
-<MudSnackbarProvider />
+            </div>
 
-<div class="page">
-    <div class="sidebar">
-        <NavMenu />
-    </div>
+            <MudSpacer />
+            <MudIconButton Icon="@Icons.Material.Filled.MoreVert" Color="Color.Inherit" Edge="Edge.End" />
+        </MudAppBar>
 
-    <main>
-        <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
-            <AuthorizeView>
-                <NotAuthorized>
-                    <a href="/login">Log In</a>
-                </NotAuthorized>
-                <Authorized>
-                    <a href="/logout">Log Out</a>
-                </Authorized>
-            </AuthorizeView>
-        </div>
+        <MudDrawer @bind-Open="_drawerOpen" ClipMode="DrawerClipMode.Always" Elevation="2">
+            <NavMenu />
+        </MudDrawer>
 
-        <article class="content px-4">
+        <MudMainContent>
             @Body
-        </article>
-    </main>
-</div>
+        </MudMainContent>
+    </MudLayout>
 
-<div id="blazor-error-ui">
-    An unhandled error has occurred.
-    <a href="." class="reload">Reload</a>
-    <span class="dismiss">🗙</span>
-</div>
+
+@code {
+    private bool _drawerOpen = true;
+
+    private void DrawerToggle()
+    {
+        _drawerOpen = !_drawerOpen;
+    }
+
+    private MudTheme MyTheme = new MudTheme()
+    {
+        PaletteLight = new PaletteLight()
+        {
+            Primary = "#009ca6",           // Teal-ish
+            Secondary = "#800080",         // Purple
+            AppbarBackground = "#009ca6",  // Matches header
+            AppbarText = "#ffffff",
+            DrawerBackground = "#0f172a",  // Very dark blue  0f172a
+            DrawerText = "#ffffff",
+            Surface = "#f5f5f5",           // Page background
+            Background = "#f8f9fa",
+            TextPrimary = "#1f2937"        // Dark grey text
+        }
+    };
+}

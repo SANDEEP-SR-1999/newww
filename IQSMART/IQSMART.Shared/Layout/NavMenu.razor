@@ -1,148 +1,86 @@
-﻿<div class="top-row ps-3 navbar navbar-dark">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="">Bspl ERP</a>
-    </div>
-</div>
-
-<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
-
-@* <div class="nav-scrollable"> *@
-<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()"> 
-    <nav class="flex-column">
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
-            </NavLink>
-        </div>
-
-        <AuthorizeView Roles="Administrator,ERPAdmin,User">
-            <Authorized>
-                <div class="nav-item px-3">
-                    <a class="nav-link collapsed" data-bs-toggle="collapse" href="#masterSubMenu">
-                        Master
-                    </a>
-                    <div class="collapse" id="masterSubMenu">
-                        <!-- Admin -->
-                        <div class="ps-3">
-                            <a class="nav-link collapsed" data-bs-toggle="collapse" href="#adminSubMenu">
-                                Admin
-                            </a>
-                            <div class="collapse" id="adminSubMenu">
-                                <div class="ps-3">
-                                    <NavLink class="nav-link" href="user">Users</NavLink>
-                                    <NavLink class="nav-link" href="userRights">User Rights</NavLink>
-                                    <NavLink class="nav-link" href="userLevelAuthorization">User Authority</NavLink>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Inventory -->
-                        <div class="ps-3">
-                            <a class="nav-link collapsed" data-bs-toggle="collapse" href="#inventorySubMenu">
-                                Inventory
-                            </a>
-                            <div class="collapse" id="inventorySubMenu">
-
-                                <NavLink class="nav-link" href="category">Category</NavLink>
-                                <NavLink class="nav-link" href="bomList">BOM</NavLink>
-                                <NavLink class="nav-link" href="uom">Unit Of Measurement</NavLink>
-                                <NavLink class="nav-link" href="stores">Stores</NavLink>
-                                <NavLink class="nav-link" href="hsnMaster">HSN Master</NavLink>
-                                <NavLink class="nav-link" href="itemList">Item-Master</NavLink>
-                                <NavLink class="nav-link" href="rawMaterialList">Raw-Material</NavLink>
-                                <NavLink class="nav-link" href="factorlist">Factors</NavLink>
-                                <NavLink class="nav-link" href="processList">Process</NavLink>
-                                <NavLink class="nav-link" href="groupingList">Grouping</NavLink>
-                            </div>
-                        </div>
-
-                        <!-- General -->
-                        <div class="ps-3">
-                            <a class="nav-link collapsed" data-bs-toggle="collapse" href="#generalSubMenu">
-                                General
-                            </a>
-                            <div class="collapse" id="generalSubMenu">
-                                <NavLink class="nav-link" href="state">States</NavLink>
-                                <NavLink class="nav-link" href="customer">Customer</NavLink>
-                                <NavLink class="nav-link" href="machineList">Machine</NavLink>
-                                <NavLink class="nav-link" href="vendor">Vendor</NavLink>
-                                <NavLink class="nav-link" href="master-upload">Master Upload</NavLink>
-                            </div>
-                        </div>
-
-                        <!-- Account -->
-                        <div class="ps-3">
-                            <a class="nav-link collapsed" data-bs-toggle="collapse" href="#AccountSubMenu">
-                                Account
-                            </a>
-                            <div class="collapse" id="AccountSubMenu">
-                                <NavLink class="nav-link ps-4" href="expense">Expense</NavLink>
-                                <NavLink class="nav-link ps-4" href="income">Income</NavLink>
-                                <NavLink class="nav-link" href="currency">Currency</NavLink>
-                                <NavLink class="nav-link" href="currency_today">CurrencyToday</NavLink>
-                                <NavLink class="nav-link ps-4" href="bank">Bank Details</NavLink>
-                                <NavLink class="nav-link" href="project-type-master">ProjectTypeMaster</NavLink>
-                                <NavLink class="nav-link" href="costCenter">CostCenter</NavLink>
-                            </div>
-                        </div>
-
-                        <!-- Human Resource -->
-                        <div class="ps-3">
-                            <a class="nav-link collapsed" data-bs-toggle="collapse" href="#HRMasterSubMenu">
-                                Human Resource
-                            </a>
-                            <div class="collapse" id="HRMasterSubMenu">
-                                <NavLink class="nav-link ps-4" href="hrMaster/holidayList">Holiday List</NavLink>
-                                <NavLink class="nav-link ps-4" href="Staff">Employee Entry</NavLink>
-
-                                <NavLink class="nav-link ps-4" href="leaveType">LeaveType</NavLink>
-                                <NavLink class="nav-link ps-4" href="employeeLeaveBalance">EmployeeLeaveBalance</NavLink>
-                                <NavLink class="nav-link ps-4" href="leaveApplication">LeaveApplication</NavLink>
-
-                            </div>
-
-                          
-
-                        </div>
-
-                        <!--Company details-->
-                        <div class="ps-3">
-                            <NavLink class="nav-link" href="myCompany">
-                                My Company Details
-                            </NavLink>
-                        </div>
-
-                        <!--Settings-->
-                        <div class="ps-3">
-                            <a class="nav-link collapsed" data-bs-toggle="collapse" href="#settingsSubMenu">
-                                Settings
-                            </a>
-                            <div class="collapse" id="settingsSubMenu">
-                                <div class="ps-3">
-                                    <NavLink class="nav-link" href="screenManagement">Screen Management</NavLink>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!--Utilities-->
-                        <div class="ps-3">
-                            <a class="nav-link collapsed" data-bs-toggle="collapse" href="#utilitiesSubMenu">
-                                Utilities
-                            </a>
-                            <div class="collapse" id="utilitiesSubMenu">
-                                <div class="ps-3">
-                                    <NavLink class="nav-link" href="correspondenceList">
-                                        Correspondence
-                                    </NavLink>
-                                </div>
-                            </div>
-                        </div>
+﻿@using MudBlazor
 
 
-                    </div>
-                </div>
-            </Authorized>
-        </AuthorizeView>
-    </nav>
-</div>
+<MudNavMenu>
 
+    <MudNavLink Href="/" Match="NavLinkMatch.All">
+        <MudIcon Icon="@Icons.Material.Filled.Home" /> Home
+    </MudNavLink>
+
+    <AuthorizeView Roles="Administrator,ERPAdmin,User">
+        <Authorized>
+            <MudNavGroup Title="Master" Icon="@Icons.Material.Filled.MenuBook">
+
+                <!-- Admin -->
+                <MudNavGroup Title="Admin">
+                    <MudNavLink Href="user">Users</MudNavLink>
+                    <MudNavLink Href="userRights">User Rights</MudNavLink>
+                    <MudNavLink Href="userLevelAuthorization">User Authority</MudNavLink>
+                </MudNavGroup>
+
+                <!-- Inventory -->
+                <MudNavGroup Title="Inventory">
+                    <MudNavLink Href="category">Category</MudNavLink>
+                    <MudNavLink Href="bomList">BOM</MudNavLink>
+                    <MudNavLink Href="uom">Unit Of Measurement</MudNavLink>
+                    <MudNavLink Href="stores">Stores</MudNavLink>
+                    <MudNavLink Href="hsnMaster">HSN Master</MudNavLink>
+                    <MudNavLink Href="itemList">Item-Master</MudNavLink>
+                    <MudNavLink Href="rawMaterialList">Raw-Material</MudNavLink>
+                    <MudNavLink Href="factorlist">Factors</MudNavLink>
+                    <MudNavLink Href="processList">Process</MudNavLink>
+                    <MudNavLink Href="groupingList">Grouping</MudNavLink>
+                </MudNavGroup>
+
+                <!-- General -->
+                <MudNavGroup Title="General">
+                    <MudNavLink Href="state">States</MudNavLink>
+                    <MudNavLink Href="customer">Customer</MudNavLink>
+                    <MudNavLink Href="machineList">Machine</MudNavLink>
+                    <MudNavLink Href="vendor">Vendor</MudNavLink>
+                    <MudNavLink Href="master-upload">Master Upload</MudNavLink>
+                </MudNavGroup>
+
+                <!-- Account -->
+                <MudNavGroup Title="Account">
+                    <MudNavLink Href="expense">Expense</MudNavLink>
+                    <MudNavLink Href="income">Income</MudNavLink>
+                    <MudNavLink Href="currency">Currency</MudNavLink>
+                    <MudNavLink Href="currency_today">Currency Today</MudNavLink>
+                    <MudNavLink Href="bank">Bank Details</MudNavLink>
+                    <MudNavLink Href="project-type-master">Project Type Master</MudNavLink>
+                    <MudNavLink Href="costCenter">Cost Center</MudNavLink>
+                </MudNavGroup>
+
+                <!-- Human Resource -->
+                <MudNavGroup Title="Human Resource">
+                    <MudNavLink Href="hrMaster/holidayList">Holiday List</MudNavLink>
+                    <MudNavLink Href="Staff">Employee Entry</MudNavLink>
+                    <MudNavLink Href="leaveType">Leave Type</MudNavLink>
+                    <MudNavLink Href="employeeLeaveBalance">Employee Leave Balance</MudNavLink>
+                    <MudNavLink Href="leaveApplication">Leave Application</MudNavLink>
+                </MudNavGroup>
+
+                <!-- Company Details -->
+                <MudNavLink Href="myCompany">My Company Details</MudNavLink>
+
+                <!-- Settings -->
+                <MudNavGroup Title="Settings">
+                    <MudNavLink Href="screenManagement">Screen Management</MudNavLink>
+                </MudNavGroup>
+
+                <!-- Utilities -->
+                <MudNavGroup Title="Utilities">
+                    <MudNavLink Href="correspondenceList">Correspondence</MudNavLink>
+                </MudNavGroup>
+
+            </MudNavGroup>
+        </Authorized>
+
+        <NotAuthorized>
+            <MudNavLink Href="login">Login</MudNavLink>
+        </NotAuthorized>
+
+    </AuthorizeView>
+
+</MudNavMenu>
