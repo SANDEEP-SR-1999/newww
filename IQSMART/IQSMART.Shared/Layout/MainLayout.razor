@@ -1,7 +1,17 @@
 ﻿@using MudBlazor
 @inherits LayoutComponentBase
 
+
+
+@* Required: Do not remove this block. *@
+@* These providers are essential for certain pages or components (e.g., Item BOM, etc.). Removing them will affect functionality. *@
+@* /==================================/ *@
 <MudThemeProvider Theme="@MyTheme" />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+@* /==================================/ *@
+@* Required: Do not remove this block. *@
 
     <MudLayout>
         <MudAppBar Elevation="1">

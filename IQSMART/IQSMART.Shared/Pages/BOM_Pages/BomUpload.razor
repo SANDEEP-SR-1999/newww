@@ -74,7 +74,7 @@ else
                     @if (BomList.Any())
                     {
                        <div class="my-4" style="max-height: 500px; overflow-y: auto; overflow-x: auto;">
-                            <table class="table table-bordered" style="table-layout: fixed; width: 3200px; font-size: 14px;">
+                            <table class="table table-bordered" style="table-layout: fixed; width: 3200px; font-size: 16px;">
                                 <thead style="position: sticky; top: 0; z-index: 1;">
                                     <tr>
                                         <th style="width: 60px; background-color:#2883c1; color: white;">Sl.No</th>
@@ -513,40 +513,40 @@ else
             }
 
             return new BomUploadRowViewModel
-        {
-            SlNo = slNo,
-            MainAssembly = Get("Main Assy"),
-            SubAssembly1 = Get("Sub Assy1"),
-            SubAssembly2 = Get("Sub Assy2"),
-            SubAssembly3 = Get("Sub Assy3"),
-            Category = Get("CATEGORY"),
-            PartNumber = Get("PART NUMBER"),
-            PartName = Get("PART NAME"),
-            Specification = Get("Specification"),
-            Qty = (decimal)GetDecimal("QTY"),
-            UOM = Get("UOM"),
-            Rate = GetDecimal("Rate"),
-            ROL = GetDecimal("ROL"),
-            HSNCode = Get("HSN Code"),
-            SACCode = Get("SAC Code"),
-            ItemType = Get("Item Type"),
-            Shape = Get("Shape"),
-            Material = Get("Material"),
-            MaterialGrade = Get("Mtl.Grade"),
-            Density = GetDecimal("Density"),
-            ODLengthComp = GetDecimal("OD/Length"),
-            IDWidthComp = GetDecimal("ID/Width"),
-            ThicknessLengthHeightComp = GetDecimal("Thickness/Length/Height"),
-            WallThicknessComp = GetDecimal("Wall Thickness"),
-            ODLength_RM = GetDecimal("OD/Length RM"),
-            IDWidth_RM = GetDecimal("ID/Width RM"),
-            ThicknessLengthHeight_RM = GetDecimal("Thickness/Length/Height RM"),
-            WallThickness_RM = GetDecimal("Wall Thickness RM"),
-            RMUOM = Get("RM UOM"),
-            RMQty = GetDecimal("RM Qty"),
-            RMWt = GetDecimal("RM Wt."),
-            Remarks = Get("Remarks")
-        };
+            {
+                SlNo = slNo,
+                MainAssembly = Get("Main Assy"),
+                SubAssembly1 = Get("Sub Assy1"),
+                SubAssembly2 = Get("Sub Assy2"),
+                SubAssembly3 = Get("Sub Assy3"),
+                Category = Get("CATEGORY"),
+                PartNumber = Get("PART NUMBER"),
+                PartName = Get("PART NAME"),
+                Specification = Get("Specification"),
+                Qty = (decimal)GetDecimal("QTY"),
+                UOM = Get("UOM"),
+                Rate = GetDecimal("Rate"),
+                ROL = GetDecimal("ROL"),
+                HSNCode = Get("HSN Code"),
+                SACCode = Get("SAC Code"),
+                ItemType = Get("Item Type"),
+                Shape = Get("Shape"),
+                Material = Get("Material"),
+                MaterialGrade = Get("Mtl.Grade"),
+                Density = GetDecimal("Density"),
+                ODLengthComp = GetDecimal("OD/Length"),
+                IDWidthComp = GetDecimal("ID/Width"),
+                ThicknessLengthHeightComp = GetDecimal("Thickness/Length/Height"),
+                WallThicknessComp = GetDecimal("Wall Thickness"),
+                ODLength_RM = GetDecimal("OD/Length RM"),
+                IDWidth_RM = GetDecimal("ID/Width RM"),
+                ThicknessLengthHeight_RM = GetDecimal("Thickness/Length/Height RM"),
+                WallThickness_RM = GetDecimal("Wall Thickness RM"),
+                RMUOM = Get("RM UOM"),
+                RMQty = GetDecimal("RM Qty"),
+                RMWt = GetDecimal("RM Wt."),
+                Remarks = Get("Remarks")
+            };
         }
         catch (Exception ex)
         {
