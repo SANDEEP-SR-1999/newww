@@ -18,174 +18,166 @@ namespace IQSMART.Shared.Data.Master.HumanResourceMaster_Module
             [Key]
             public int StaffID { get; set; }
 
-            // 1. Basic Details
-            [Required(ErrorMessage = "Please enter Employee ID/Biometric ID.")]
-            [StringLength(150, ErrorMessage = "Biometric ID cannot exceed 150 characters.")]
+            [StringLength(150, ErrorMessage = "Employee BioMetricId cannot exceed 150 characters.")]
             public string? BioMetricId { get; set; }
 
-            [Required(ErrorMessage = "Please enter the full name.")]
-            [StringLength(150, ErrorMessage = "Name cannot exceed 150 characters.")]
-            public string? StaffName { get; set; }
+            [Required(ErrorMessage = "Please enter Employee ID.")]
+            [StringLength(150)]
+            public string? StaffRefId { get; set; }
 
-            [Required(ErrorMessage = "Please enter the Date of Birth.")]
+            [Required(ErrorMessage = "Please enter full name.")]
+            [StringLength(150, ErrorMessage = "Employee StaffName cannot exceed 150 characters.")]
+            public string? StaffName { get; set; }
+            [Required(ErrorMessage = "Please enter Employee Date Of Birth.")]
             public DateTime? DOB { get; set; }
 
-            [Required(ErrorMessage = "Please select the gender.")]
-            [StringLength(25, ErrorMessage = "Gender cannot exceed 25 characters.")]
+            [Required(ErrorMessage = "Please select gender.")]
+            [StringLength(25)]
             public string? Gender { get; set; }
 
-            [Required(ErrorMessage = "Please select the Designation.")]
-            [StringLength(150, ErrorMessage = "Designation cannot exceed 150 characters.")]
+            [Required(ErrorMessage = "Please select Employee Designation.")]
+            [StringLength(150, ErrorMessage = "Employee Designation cannot exceed 150 characters.")]
             public string? Designation { get; set; }
 
-            [Required(ErrorMessage = "Please select the Department.")]
-            [StringLength(150, ErrorMessage = "Department cannot exceed 150 characters.")]
+            [Required(ErrorMessage = "Please select Employee Department.")]
+            [StringLength(150, ErrorMessage = "Employee Department cannot exceed 150 characters.")]
             public string? Department { get; set; }
 
-            [Required(ErrorMessage = "Please enter the Date of Joining.")]
+            [Required(ErrorMessage = "Please enter Employee Date of Joining.")]
             public DateTime? DOJ { get; set; }
 
-            [Required(ErrorMessage = "Please select the Status.")]
-            [StringLength(15, ErrorMessage = "Status cannot exceed 15 characters.")]
-            public string? Status { get; set; }
-
-            // 2. Contact Details
-            [Required(ErrorMessage = "Please enter the mobile number.")]
-            [StringLength(13, ErrorMessage = "Mobile number cannot exceed 13 characters.")]
-            [RegularExpression(@"^(\+?\d{1,4}[- ]?)?\d{6,14}$", ErrorMessage = "Please enter a valid mobile number.")]
-            public string? PhoneNo { get; set; }
+            [Required(ErrorMessage = "Please enter Employee mobile number.")]
+            [StringLength(13)]
+            [RegularExpression(@"^(\+?\d{1,4}[- ]?)?\d{6,14}$", ErrorMessage = "Enter a valid mobile number.")]
+            public string? PhoneNo { get; set; } // phone number
 
             [StringLength(50)]
-            [RegularExpression(@"^[a-zA-Z0-9._%+-]+@gmail\.com$", ErrorMessage = "Please enter a valid Gmail address.")]
-            public string? Email { get; set; }
+            [RegularExpression(@"^[a-zA-Z0-9._%+-]+@gmail\.com$", ErrorMessage = "Enter the valid gmail...")]
+            public string? Gmail { get; set; }    // mail
 
-            [Required(ErrorMessage = "Please enter the present address.")]
-            [StringLength(250, ErrorMessage = "Present address cannot exceed 250 characters.")]
-            public string? PresentAddress { get; set; }
+            [Required(ErrorMessage = "Please enter Employee present address.")]
+            [StringLength(250, ErrorMessage = "Employee present address cannot exceed 250 characters.")]
+            public string? presentAddr { get; set; } /// present address
 
-            [StringLength(250, ErrorMessage = "Permanent address cannot exceed 250 characters.")]
-            public string? PermanentAddress { get; set; }
+            [StringLength(250, ErrorMessage = "Employee permnent address cannot exceed 250 characters.")]
+            public string? permnentAddr { get; set; } ///permnent address
 
-            [Required(ErrorMessage = "Please enter the City.")]
-            [StringLength(150, ErrorMessage = "City name cannot exceed 150 characters.")]
-            public string? City { get; set; }
 
-            // 3. Family / Personal Info
-            [StringLength(50, ErrorMessage = "Relation type cannot exceed 50 characters.")]
+            [Required(ErrorMessage = "Please select Employee RelationType")]
+            [StringLength(100)]
             public string? RelationType { get; set; }
 
-            [StringLength(150, ErrorMessage = "Relation name cannot exceed 150 characters.")]
-            [RegularExpression(@"^[a-zA-Z\s]+$", ErrorMessage = "Only alphabets are allowed in relation name.")]
-            public string? RelationName { get; set; }
+            [StringLength(150, ErrorMessage = "Employee Father/HusbName cannot exceed 150 characters.")]
+            [RegularExpression(@"^[a-zA-Z\s]+$", ErrorMessage = "Only alphabets are allowed.")]
+            public string? FatherHusbName { get; set; }
 
-            // 4. Language & Reporting
-            [Required(ErrorMessage = "Please select the reporting person.")]
-            [StringLength(25, ErrorMessage = "Reporting field cannot exceed 25 characters.")]
-            public string? Reporting { get; set; }
+            [Required(ErrorMessage = "Please enter Employee City.")]
+            [StringLength(150, ErrorMessage = "Employee City cannot exceed 150 characters.")]
+            public string? City { get; set; }
 
-            [StringLength(250, ErrorMessage = "Languages Read field cannot exceed 250 characters.")]
-            public string? LanguagesRead { get; set; }
+            [Range(0, float.MaxValue, ErrorMessage = "Height must be a positive number.")]
+            public float Height { get; set; }
+            [StringLength(50)]
+            public string? BloodGroup { get; set; }
 
-            [StringLength(250, ErrorMessage = "Languages Write field cannot exceed 250 characters.")]
-            public string? LanguagesWrite { get; set; }
-
-            [StringLength(250, ErrorMessage = "Languages Speak field cannot exceed 250 characters.")]
-            public string? LanguagesSpeak { get; set; }
-
-            // 5. Experience & Skills
-            [Range(0, float.MaxValue, ErrorMessage = "Total experience must be a positive number.")]
-            public float TotalExp { get; set; }
-
-            [Range(0, float.MaxValue, ErrorMessage = "Relevant experience must be a positive number.")]
-            public float ReleventExp { get; set; }
-
-            [StringLength(25, ErrorMessage = "Criteria field cannot exceed 25 characters.")]
+            [StringLength(25)]
             public string? Critieria { get; set; }
 
-            // 6. Work Time Config
-            [StringLength(20)]
-            [RegularExpression(@"^([0-1][0-9]|2[0-3]):[0-5][0-9]$", ErrorMessage = "Working hours must be in HH:mm format (00:00 to 23:59).")]
-            public string? WorkingHrs { get; set; }
+            [Required(ErrorMessage = "Please Select Employee Reporting.")]
+            [StringLength(25)]
+            public string? Reporting { get; set; }
+
+            [StringLength(250, ErrorMessage = "Employee language read cannot exceed 250 characters.")]
+            public string? LRead { get; set; }
+            [StringLength(250)]
+            public string? LWrite { get; set; }
+            [StringLength(250)]
+            public string? LSpeek { get; set; }
+
+            [Range(0, float.MaxValue, ErrorMessage = "Total experience must be a positive number.")]
+            public float TotExp { get; set; }
+
+            [Range(0, float.MaxValue, ErrorMessage = "Relevant experience must be a positive number.")]
+            public float RelExp { get; set; }
+
+            [StringLength(15)]
+            [Required(ErrorMessage = "Please select Status.")]
+            public string? Status { get; set; }
+
 
             [StringLength(20)]
-            [RegularExpression(@"^([0-1][0-9]|2[0-3]):[0-5][0-9]$", ErrorMessage = "Grace hours must be in HH:mm format (00:00 to 23:59).")]
+            [RegularExpression(@"^([0-1][0-9]|2[0-3]):[0-5][0-9]$", ErrorMessage = "Grace Hours must be in HH:mm format (00:00 to 23:59).")]
+            public string? WorkingHrs { get; set; }
+
+
+            [StringLength(20)]
+            [RegularExpression(@"^([0-1][0-9]|2[0-3]):[0-5][0-9]$", ErrorMessage = "Grace Hours must be in HH:mm format (00:00 to 23:59).")]
             public string? GraceHrs { get; set; }
 
             public bool OtCount { get; set; }
+            public bool IsUser { get; set; }
 
-            // 7. Health Info
-            [Range(0, float.MaxValue, ErrorMessage = "Height must be a positive number.")]
-            public float Height { get; set; }
+            public string? OtherDet { get; set; }
 
-            [StringLength(50, ErrorMessage = "Blood group cannot exceed 50 characters.")]
-            public string? BloodGroup { get; set; }
+            public byte[]? Img { get; set; }
 
-            // 8. Image & Notes
-            public string? OtherDetails { get; set; }
-            public byte[]? ImgUrl { get; set; }
 
-            // 9. Government IDs
+
             [StringLength(25)]
             [RegularExpression(@"^\d{12}$", ErrorMessage = "UAN must be a 12-digit number.")]
+
             public string? UANNo { get; set; }
 
             [StringLength(25)]
-            [RegularExpression(@"^\d{12}$", ErrorMessage = "Aadhaar must be a 12-digit number.")]
+            [RegularExpression(@"^\d{12}$", ErrorMessage = "Aadhaar must be a 12-digit number.(eg.456541755057)")]
             public string? Aadhaar { get; set; }
 
             [StringLength(25)]
-            [RegularExpression(@"^[A-Z]{5}[0-9]{4}[A-Z]{1}$", ErrorMessage = "Invalid PAN number format.")]
+            [RegularExpression(@"^[A-Z]{5}[0-9]{4}[A-Z]{1}$", ErrorMessage = "Invalid PAN card number.(eg.KOIPS6386P)")]
             public string? PAN { get; set; }
-
             [StringLength(250)]
-            [RegularExpression(@"^\d{10}$", ErrorMessage = "ESIC number must be a 10-digit number.")]
+            [RegularExpression(@"^\d{10}$", ErrorMessage = "ESIC must be a 10-digit number.(eg.3214567890)")]
             public string? ESICodeNo { get; set; }
-
             [StringLength(250)]
-            [RegularExpression(@"^[A-Z]{2,5}[0-9]{2,7}[A-Z0-9]{1,10}$", ErrorMessage = "Invalid PF number format.")]
+            [RegularExpression(@"^[A-Z]{2,5}[0-9]{2,7}[A-Z0-9]{1,10}$", ErrorMessage = "Invalid PF number.(eg:IN1234567XY)")]
             public string? PFCodeNo { get; set; }
 
-            // 10. Bank Info
+            [StringLength(150)]
+            public string? Password { get; set; }
+
             [StringLength(25)]
-            [RegularExpression(@"^\d{9,18}$", ErrorMessage = "Account number must be between 9 and 18 digits.")]
+
+            [RegularExpression(@"^\d{9,18}$", ErrorMessage = "Account number must be between 9 and 18 digits.(eg.0530108039858)")]
             public string? AccNo { get; set; }
 
             [StringLength(50)]
-            [RegularExpression(@"^[A-Z]{4}0[A-Z0-9]{6}$", ErrorMessage = "Invalid IFSC code format.")]
+            [RegularExpression(@"^[A-Z]{4}0[A-Z0-9]{6}$", ErrorMessage = "Enter Valid IFSC Code..(eg.CNRB0000530)")]
             public string? IFSC { get; set; }
 
-            [StringLength(150)]
-            [RegularExpression(@"^[a-zA-Z\s]+$", ErrorMessage = "Bank name should contain only alphabets.")]
+            [StringLength(150, ErrorMessage = "Employee Bank Name cannot exceed 150 characters.")]
+            [RegularExpression(@"^[a-zA-Z\s]+$", ErrorMessage = "Only alphabets are allowed.(eg.CANARA BANK)")]
             public string? BankName { get; set; }
 
-            [StringLength(250, ErrorMessage = "Branch name cannot exceed 250 characters.")]
+            [StringLength(250, ErrorMessage = "Employee Branch Name cannot exceed 250 characters.")]
             public string? BranchName { get; set; }
 
-            [StringLength(250, ErrorMessage = "Bank address cannot exceed 250 characters.")]
+            [StringLength(250, ErrorMessage = "Employee Bank Address cannot exceed 250 characters.")]
             public string? BankAddress { get; set; }
 
-            [StringLength(50, ErrorMessage = "Bank state cannot exceed 50 characters.")]
+
+            [StringLength(50, ErrorMessage = "Employee BankState cannot exceed 50 characters.")]
             public string? BankState { get; set; }
 
-            // 11. Login/Password
-            [StringLength(150, ErrorMessage = "Password cannot exceed 150 characters.")]
-            public string? Password { get; set; }
-
-            // 12. Audit Info
-            [StringLength(40, ErrorMessage = "CreatedBy cannot exceed 40 characters.")]
+            [StringLength(40)]
             public string? CreatedBy { get; set; }
 
             public DateTime? CreatedDate { get; set; }
 
-            [StringLength(40, ErrorMessage = "ModifiedBy cannot exceed 40 characters.")]
+            [StringLength(40)]
             public string? ModifiedBy { get; set; }
 
             public DateTime? ModifiedDate { get; set; }
 
-            // 13. Related Sub-Collections
-            public List<StaffEmergency> EmergencyContacts { get; set; } = new();
-            public List<StaffFamilyDetails> FamilyMembers { get; set; } = new();
-            public List<StaffEducation> EducationHistory { get; set; } = new();
         }
 
     }

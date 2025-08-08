@@ -21,6 +21,9 @@ namespace IQSMART.Shared.ViewModels
         {
             public int UserId { get; set; } = 0;
 
+            [ForeignKey("Staff")]
+            public int StaffId { get; set; }
+
             [Required(ErrorMessage = "User Name is required")]
             [MinLength(3, ErrorMessage = "User Name must be at least 3 characters long")]
             public string? UserName { get; set; }

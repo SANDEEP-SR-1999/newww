@@ -19,6 +19,9 @@ namespace IQSMART.Shared.Data.Master.Admin
 
         [Required]
         [MaxLength(50)]
+
+        [ForeignKey("Staff")]
+        public int StaffId { get; set; }
         public string UserName { get; set; }
 
         [Required]

@@ -1,5 +1,6 @@
 ﻿using IQSMART.Shared.Data;
 using IQSMART.Shared.Data.Master.Admin;
+using IQSMART.Shared.Data.Master.HumanResourceMaster_Module;
 using IQSMART.Shared.Repository.IRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccounts;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccountsRepository;
@@ -89,6 +90,10 @@ namespace IQSMART.Shared.Repository
 
         //Human Resource
         public IStaffRepository Staffs { get; private set; }
+        public IStaffFamilyDetailRepository StaffFamilyDetails { get; private set; }
+        public IStaffEducationRepository StaffEducations { get; private set; }
+        public IStaffEmergencyRepository StaffEmergencys { get; private set; }
+
 
         public ILeaveTypeRepository LeaveTypes { get; private set; }
         public IEmployeeLeaveBalanceRepository EmployeeLeaveBalances { get; private set; }
@@ -139,14 +144,20 @@ namespace IQSMART.Shared.Repository
             ProcessFlowCharts = new ProcessFlowChartRepository(db, loggingService, currentUserService);
             Correspondances= new CorrespondanceRepository(db, loggingService, currentUserService);
             Companies = new CompanyRepository(db, loggingService, currentUserService);
+
             HolidayLists = new HolidayListRepository(db, loggingService, currentUserService);
             Staffs = new StaffRepository(db, loggingService, currentUserService);
+            StaffEmergencys = new StaffEmergencyRepository(db, loggingService, currentUserService);
+            StaffFamilyDetails = new StaffFamilyDetailRepository(db, loggingService, currentUserService);
+            StaffEducations = new StaffEducationRepository(db, loggingService, currentUserService);
+
             UserAuthorities = new UserAuthorityRepository(db, loggingService, currentUserService);
             LeaveTypes = new LeaveTypeRepository(db, loggingService, currentUserService);
             EmployeeLeaveBalances = new EmployeeLeaveBalanceRepository(db, loggingService, currentUserService);
             LeaveApplications = new LeaveApplicationRepository(db, loggingService, currentUserService);
             ProjectTypeMasters = new ProjectTypeMasterRepository(db, loggingService, currentUserService);
             CostCenters = new CostCenterRepository(db, loggingService, currentUserService);
+
 
         }
 

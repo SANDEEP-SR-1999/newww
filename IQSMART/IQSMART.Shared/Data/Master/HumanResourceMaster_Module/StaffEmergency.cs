@@ -14,7 +14,6 @@ namespace IQSMART.Shared.Data.Master.HumanResourceMaster_Module
         [Key]
         public int SlNo { get; set; } // Assuming this is the primary key
 
-
         [ForeignKey("Staff")]
         public int StaffID { get; set; } ///ForeignKey
 

@@ -11,8 +11,7 @@ namespace IQSMART.Shared.Repository.IRepository.IMasterRepository.IHumanResource
 {
     public interface IStaffRepository : IRepository<Staff>
     {
-        Task<Staff> SaveAsync(Staff staff);
-        Task<IEnumerable<Staff>> GetAllIncludingAsync(params Expression<Func<Staff, object>>[] includes);
+        Task<bool> ExistsByNameAsync(string staffRefId, int? excludeId = null);
 
     }
 }

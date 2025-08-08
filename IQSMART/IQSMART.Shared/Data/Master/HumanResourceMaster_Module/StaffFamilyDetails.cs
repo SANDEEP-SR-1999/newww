@@ -34,5 +34,6 @@ namespace IQSMART.Shared.Data.Master.HumanResourceMaster_Module
         [StringLength(20)]
         [RegularExpression(@"^(\+?\d{1,4}[- ]?)?\d{6,14}$", ErrorMessage = "Enter a valid mobile number.")]
         public string? Mobno { get; set; }
+
     }
 }

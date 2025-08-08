@@ -75,7 +75,13 @@ namespace IQSMART.Shared.Repository.IRepository
         ICostCenterRepository CostCenters { get; }
 
         //Human Resource
+
         IStaffRepository Staffs { get; }
+
+        IStaffEducationRepository StaffEducations { get; }
+        IStaffEmergencyRepository StaffEmergencys { get; }
+        IStaffFamilyDetailRepository StaffFamilyDetails { get; }
+
         IHolidayListRepository HolidayLists { get; }
 
         ILeaveTypeRepository LeaveTypes { get; }

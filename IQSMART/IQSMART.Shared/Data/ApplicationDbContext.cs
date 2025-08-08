@@ -79,7 +79,7 @@ namespace IQSMART.Shared.Data
         //Human Resources
 
         public DbSet<Staff> Staff { get; set; }
-        public DbSet<StaffFamilyDetails> StaffFamilyDetails { get; set; }
+        public DbSet<StaffFamilyDetails> StaffFamilyDetail { get; set; }
         public DbSet<StaffEducation> StaffEducation { get; set; }
         public DbSet<StaffEmergency> StaffEmergency { get; set; }
 
