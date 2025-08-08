@@ -974,10 +974,12 @@ else
                     if (indirect.AltCustId == 0)
                     {
                         await _unitOfWork.CustomerIndirects.CreateAsync(indirect);
+
                     }
                     else
                     {
                         await _unitOfWork.CustomerIndirects.UpdateAsync(indirect);
+
                     }
                 }
 

@@ -20,11 +20,6 @@ namespace IQSMART.Shared.Repository.MasterRepository.GeneralRepository
             _currentUserService = currentUserService;
         }
 
-        public async Task<bool> ExistsByNameAsync(string AltCustName, int? excludeId = null)
-        {
-            return await _db.CustomerIndirect.AnyAsync(c => c.AltCustName == AltCustName && (!excludeId.HasValue || c.AltCustId != excludeId.Value));
-        }
-
         public override async Task<CustomerIndirect> UpdateAsync(CustomerIndirect obj)
         {
             try
