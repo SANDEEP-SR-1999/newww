@@ -28,12 +28,13 @@ namespace IQSMART.Shared.Data.Master.Accounts_Module
         [Required(ErrorMessage = "Sorry Cost Center/Project Name should not be empty.")]
         [StringLength(150, ErrorMessage = "Cost Center/Project Name must be less than 150 characters.")]
         public string CostCenterName { get; set; }
-
-        [Required(ErrorMessage = "Please select customer first?.")]
-        public int CustId { get; set; }
+        [Required(ErrorMessage = "Please select a customer.")]
+        [Range(1, int.MaxValue, ErrorMessage = "Please select a valid customer.")]
+        public int? CustId { get; set; }
 
         [ForeignKey("CustId")]
-        public Customer Customer { get; set; }
+        public Customer? Customer { get; set; }
+
 
         [Precision(18, 2)]
         public decimal AllocatedBudget { get; set; }

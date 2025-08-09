@@ -32,159 +32,182 @@ else if (showForm)
     }
     else
     {
-        <div class="container my-5">
-            <div class="row justify-content-center">
-                <div class="col-lg-9 col-md-10">
-                    <div class="card shadow border-0 rounded-4 overflow-hidden">
-                        <div class="card-header bg-dark text-white text-center py-3">
-                            <h4 class="mb-0">
-                                <i class="bi bi-bank2 me-2"></i> @(BankId == 0 || BankId == null ? "Create Bank" : "Update Bank")
-                            </h4>
-                        </div>
 
-                        <div class="card-body bg-white">
-                            <EditForm Model="Banks" OnValidSubmit="UpsertBank">
-                                <DataAnnotationsValidator />
-                                <ValidationSummary />
+        <div class="container-fluid px-2 px-md-5 mt-4">
+            <div class="card shadow-sm border-1">
+                <!-- Card Header -->
+                <div class="card-header text-white rounded-top-1 py-3 px-4" style="background: #6b2220; font-family: Georgia;">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
 
-                                 <div class="row g-1">
+                        <!-- Breadcrumbs -->
+                        <nav aria-label="breadcrumb">
+                            <ol class="breadcrumb mb-0 bg-transparent p-0 align-items-center">
+                                <li class="breadcrumb-item d-flex align-items-center">
+                                    <i class="bi bi-house-door-fill me-1 text-warning"></i>
+                                    <a href="/" class="text-white text-decoration-none fw-semibold">Home</a>
+                                </li>
+                                <li class="px-2 text-warning"><i class="bi bi-arrow-right"></i></li>
+                                <li class="breadcrumb-item text-white fw-semibold">Master</li>
+                                <li class="px-2 text-warning"><i class="bi bi-arrow-right"></i></li>
+                                <li class="breadcrumb-item text-white fw-semibold">Account</li>
+                                <li class="px-2 text-warning"><i class="bi bi-arrow-right"></i></li>
+                                <li class="breadcrumb-item active fw-bold text-white" aria-current="page">Bank Details</li>
+                            </ol>
+                        </nav>
 
-                                        @if (Banks != null && Banks.BankId > 0 && !string.IsNullOrWhiteSpace(Banks.BankName))
-                                        {
-                                            <CorrespondenceStatus ReferenceType="Banks"
-                                                                  ReferenceId="@Banks.BankId"
-                                                                  ReferenceTypeName="@Banks.BankName" />
-                                        }
-                        
-                                        <div class="col-md-6">
-                                            <label for="AccountNo" class="form-label fw-semibold">
-                                
-                                                <i class="bi bi-credit-card-2-front me-1"></i> Account Number
-                                            </label>
-                                            <InputText @bind-Value="Banks.AccountNo"
-                                                        class="form-control shadow-sm"
-                                                       id="AccountNo"
-                                                       placeholder="e.g. 0530108039585" />
-                                            <ValidationMessage For="@(() => Banks.AccountNo)" />
-                                        </div>
-
-                                        <div class="col-md-6">
-                                            <label for="IFSCCode" class="form-label fw-semibold">
-                                                <i class="bi bi-upc-scan me-1"></i> IFSC Code
-                                            </label>
-                                            <InputText @bind-Value="Banks.IFSCCode"
-                                                       @oninput="async e => await OnIfscInout(e.Value?.ToString())"
-                                                       class="form-control shadow-sm"
-                                                       id="IFSCCode"
-                                                       placeholder="e.g. CNRB0000530" />
-                                            <ValidationMessage For="@(() => Banks.IFSCCode)" />
-                                        </div>
-
-                                         <div class="col-md-6">
-                                            <label for="BankName" class="form-label fw-semibold">
-                                                <i class="bi bi-bank  me-1"></i> Bank Name
-                                            </label>
-                                            <InputText @bind-Value="Banks.BankName"
-                                                      class="form-control shadow-sm"
-                                                       id="BankName"
-                                                       placeholder="Enter bank name" />
-                                            <ValidationMessage For="@(() => Banks.BankName)" />
-                                        </div>
-
-                                          <div class="col-md-6">
-                                            <label for="BranchName" class="form-label fw-semibold">
-                                                <i class="bi bi-geo-alt  me-1"></i> Branch Name
-                                            </label>
-                                            <InputText @bind-Value="Banks.BranchName"
-                                                      class="form-control shadow-sm"
-                                                       id="BranchName"
-                                                       placeholder="Enter branch name" />
-                                            <ValidationMessage For="@(() => Banks.BranchName)" />
-                                        </div>
-                   
-                                        <div class="col-md-6">
-                                            <label for="BankAddress" class="form-label fw-semibold">
-                                                <i class="bi bi-signpost-2 me-1"></i> Bank Address
-                                            </label>
-                                            <InputTextArea @bind-Value="Banks.BankAddress" class="form-control shadow-sm" id="BankAddress" placeholder="Enter full address" />
-                                            <ValidationMessage For="@(() => Banks.BankAddress)" />
-                                        </div>
-
-
-                                         <div class="col-md-6">
-                                            <label for="State" class="form-label fw-semibold">
-                                
-                                                <i class="bi bi-flag  me-1"></i> State
-                                            </label>
-                                            <InputText @bind-Value="Banks.BankState"
-                                                        class="form-control shadow-sm"
-                                                       id="BankState"
-                                                       placeholder="e.g. Bank State" />
-                                            <ValidationMessage For="@(() => Banks.BankState)" />
-                                        </div>
-
-                          
-                                        <div class="col-md-6">
-                                            <label for="BankOPBal" class="form-label fw-semibold">
-                                                <i class="bi bi-wallet2 me-1"></i> Opening Balance
-                                            </label>
-                                            <input type="text"
-                                                           class="form-control shadow-sm" id="BankOPBal"
-                                                           @bind="Banks.BankOPBal"
-                                                           onkeypress="return isNumericWithDot(event)" />
-                                        
-                                            <ValidationMessage For="@(() => Banks.BankOPBal)" />
-                                        </div>
-
-                                        <div class="col-md-6">
-                                            <label for="CreditLimit" class="form-label fw-semibold">
-                                                <i class="bi bi-cash-coin me-1"></i> Credit Limit
-                                            </label>
-                                            <input type="text"
-                                                           class="form-control shadow-sm" id="CreditLimit"
-                                                           @bind="Banks.CreditLimit"
-                                                           onkeypress="return isNumericWithDot(event)" />
-
-                                            <ValidationMessage For="@(() => Banks.CreditLimit)" />
-                                        </div>
-
-                                        <div class="col-12">
-                                            <label class="form-label fw-semibold d-block">
-                                                <i class="bi bi-arrow-left-right me-1"></i> Bank Type
-                                            </label>
-                                            <InputRadioGroup @bind-Value="Banks.IsDebit">
-                                                <div class="d-flex gap-4">
-                                                    <div class="form-check">
-                                                        <InputRadio id="Credit" class="form-check-input" Value="false" />
-                                                        <label for="Credit" class="form-check-label">Credit</label>
-                                                    </div>
-                                                    <div class="form-check">
-                                                        <InputRadio id="Debit" class="form-check-input" Value="true" />
-                                                        <label for="Debit" class="form-check-label">Debit</label>
-                                                    </div>
-                                                </div>
-                                            </InputRadioGroup>
-                                            <ValidationMessage For="@(() => Banks.IsDebit)" />
-                                        </div>
-
-                           
-                                        <div class="col-12 d-flex justify-content-end gap-3 pt-4">
-                                            @if (CanCreate || CanEdit)
-                                            {
-                                                <button type="submit" class="btn btn-success px-4" disabled="@isProcessing">
-                                                    <i class="bi bi-check-circle-fill me-1"></i> @(BankId == 0 || BankId == null ? "Create" : "Update")
-                                                </button>
-                                            }
-
-                                            <button type="button" class="btn btn-outline-secondary px-4" @onclick="BackToList" disabled="@isProcessing">
-                                                <i class="bi bi-arrow-bar-left me-1"></i> Back to List
-                                            </button>
-                                        </div>
-
-                                    </div>
-                            </EditForm>
+                        <!-- Title Badge -->
+                        <div class="d-flex align-items-center">
+                            <h5 class="mb-0 fw-bold">
+                                <span class="badge bg-warning text-dark fs-6">
+                                    <i class="bi bi-bank2 me-2"></i> @(BankId == 0 || BankId == null ? "Create Bank" : "Update Bank")
+                                </span>
+                            </h5>
                         </div>
                     </div>
+                </div>
+
+   
+                <div class="card-body bg-white">
+                    <EditForm Model="Banks" OnValidSubmit="UpsertBank">
+                        <DataAnnotationsValidator />
+                        <ValidationSummary />
+
+                            <div class="row g-1">
+
+                                @if (Banks != null && Banks.BankId > 0 && !string.IsNullOrWhiteSpace(Banks.BankName))
+                                {
+                                    <CorrespondenceStatus ReferenceType="Banks"
+                                                            ReferenceId="@Banks.BankId"
+                                                            ReferenceTypeName="@Banks.BankName" />
+                                }
+                        
+                                <div class="col-md-6">
+                                    <label for="AccountNo" class="form-label fw-semibold">
+                                
+                                        <i class="bi bi-credit-card-2-front me-1"></i> Account Number
+                                    </label>
+                                    <InputText @bind-Value="Banks.AccountNo"
+                                                class="form-control shadow-sm"
+                                                id="AccountNo"
+                                                placeholder="e.g. 0530108039585" />
+                                    <ValidationMessage For="@(() => Banks.AccountNo)" />
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="IFSCCode" class="form-label fw-semibold">
+                                        <i class="bi bi-upc-scan me-1"></i> IFSC Code
+                                    </label>
+                                    <InputText @bind-Value="Banks.IFSCCode"
+                                                @oninput="async e => await OnIfscInout(e.Value?.ToString())"
+                                                class="form-control shadow-sm"
+                                                id="IFSCCode"
+                                                placeholder="e.g. CNRB0000530" />
+                                    <ValidationMessage For="@(() => Banks.IFSCCode)" />
+                                </div>
+
+                                    <div class="col-md-6">
+                                    <label for="BankName" class="form-label fw-semibold">
+                                        <i class="bi bi-bank  me-1"></i> Bank Name
+                                    </label>
+                                    <InputText @bind-Value="Banks.BankName"
+                                                class="form-control shadow-sm"
+                                                id="BankName"
+                                                placeholder="Enter bank name" />
+                                    <ValidationMessage For="@(() => Banks.BankName)" />
+                                </div>
+
+                                    <div class="col-md-6">
+                                    <label for="BranchName" class="form-label fw-semibold">
+                                        <i class="bi bi-geo-alt  me-1"></i> Branch Name
+                                    </label>
+                                    <InputText @bind-Value="Banks.BranchName"
+                                                class="form-control shadow-sm"
+                                                id="BranchName"
+                                                placeholder="Enter branch name" />
+                                    <ValidationMessage For="@(() => Banks.BranchName)" />
+                                </div>
+                   
+                                <div class="col-md-6">
+                                    <label for="BankAddress" class="form-label fw-semibold">
+                                        <i class="bi bi-signpost-2 me-1"></i> Bank Address
+                                    </label>
+                                    <InputTextArea @bind-Value="Banks.BankAddress" class="form-control shadow-sm" id="BankAddress" placeholder="Enter full address" />
+                                    <ValidationMessage For="@(() => Banks.BankAddress)" />
+                                </div>
+
+
+                                    <div class="col-md-6">
+                                    <label for="State" class="form-label fw-semibold">
+                                
+                                        <i class="bi bi-flag  me-1"></i> State
+                                    </label>
+                                    <InputText @bind-Value="Banks.BankState"
+                                                class="form-control shadow-sm"
+                                                id="BankState"
+                                                placeholder="e.g. Bank State" />
+                                    <ValidationMessage For="@(() => Banks.BankState)" />
+                                </div>
+
+                          
+                                <div class="col-md-6">
+                                    <label for="BankOPBal" class="form-label fw-semibold">
+                                        <i class="bi bi-wallet2 me-1"></i> Opening Balance
+                                    </label>
+                                    <input type="text"
+                                                    class="form-control shadow-sm" id="BankOPBal"
+                                                    @bind="Banks.BankOPBal"
+                                                    onkeypress="return isNumericWithDot(event)" />
+                                        
+                                    <ValidationMessage For="@(() => Banks.BankOPBal)" />
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="CreditLimit" class="form-label fw-semibold">
+                                        <i class="bi bi-cash-coin me-1"></i> Credit Limit
+                                    </label>
+                                    <input type="text"
+                                                    class="form-control shadow-sm" id="CreditLimit"
+                                                    @bind="Banks.CreditLimit"
+                                                    onkeypress="return isNumericWithDot(event)" />
+
+                                    <ValidationMessage For="@(() => Banks.CreditLimit)" />
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold d-block">
+                                        <i class="bi bi-arrow-left-right me-1"></i> Bank Type
+                                    </label>
+                                    <InputRadioGroup @bind-Value="Banks.IsDebit">
+                                        <div class="d-flex gap-4">
+                                            <div class="form-check">
+                                                <InputRadio id="Credit" class="form-check-input" Value="false" />
+                                                <label for="Credit" class="form-check-label">Credit</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <InputRadio id="Debit" class="form-check-input" Value="true" />
+                                                <label for="Debit" class="form-check-label">Debit</label>
+                                            </div>
+                                        </div>
+                                    </InputRadioGroup>
+                                    <ValidationMessage For="@(() => Banks.IsDebit)" />
+                                </div>
+
+                           
+                                <div class="col-12 d-flex justify-content-end gap-3 pt-4">
+                                    @if (CanCreate || CanEdit)
+                                    {
+                                        <button type="submit" class="btn btn-success px-4" disabled="@isProcessing">
+                                            <i class="bi bi-check-circle-fill me-1"></i> @(BankId == 0 || BankId == null ? "Create" : "Update")
+                                        </button>
+                                    }
+
+                                    <button type="button" class="btn btn-outline-secondary px-4" @onclick="BackToList" disabled="@isProcessing">
+                                        <i class="bi bi-arrow-bar-left me-1"></i> Back to List
+                                    </button>
+                                </div>
+
+                            </div>
+                    </EditForm>
                 </div>
             </div>
         </div>
@@ -208,28 +231,65 @@ else
              Title="Are you sure you want to delete this Bank?">
     </BsModal>
 
-    <div class="container-fluid mt-2">
-        <div class="card shadow border-0">
-           
-            <div class="card-header bg-dark text-white text-center py-3">
-                    <h4 class="mb-0">
-                        <i class="bi bi-bank2 me-2"></i> Banks List
-                    </h4>
+    <div class="container-fluid px-2 px-md-5 mt-4">
+        <div class="card shadow-sm border-1">
+            <!-- Card Header -->
+            <div class="card-header text-white rounded-top-1 py-3 px-4" style="background: #6b2220; font-family: Georgia;">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+                    <!-- Breadcrumbs -->
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0 bg-transparent p-0 align-items-center">
+                            <li class="breadcrumb-item d-flex align-items-center">
+                                <i class="bi bi-house-door-fill me-1 text-warning"></i>
+                                <a href="/" class="text-white text-decoration-none fw-semibold">Home</a>
+                            </li>
+                            <li class="px-2 text-warning"><i class="bi bi-arrow-right"></i></li>
+                            <li class="breadcrumb-item text-white fw-semibold">Master</li>
+                            <li class="px-2 text-warning"><i class="bi bi-arrow-right"></i></li>
+                            <li class="breadcrumb-item text-white fw-semibold">Account</li>
+                            <li class="px-2 text-warning"><i class="bi bi-arrow-right"></i></li>
+                            <li class="breadcrumb-item active fw-bold text-white" aria-current="page">Bank Details</li>
+                        </ol>
+                    </nav>
+
+                    <!-- Title Badge -->
+                    <div class="d-flex align-items-center">
+                        <h5 class="mb-0 fw-bold">
+                            <span class="badge bg-warning text-dark fs-6">
+                                <i class="bi bi-bank2 me-2"></i> Banks List
+                            </span>
+                        </h5>
+                    </div>
                 </div>
+            </div>
 
             <div class="card-body">
-                <div class="row g-3 align-items-center justify-content-between mb-3">
+
+                <div class="row g-3 align-items-center mb-3">
                     <div class="col-12 col-md-4">
-                        <InputText class="form-control form-control-sm"
-                                       placeholder="Search By... Bank Name,Account Number,Address"
-                                   @bind-Value="searchText"
-                                   @oninput="e => searchText = e.Value?.ToString()" />
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text bg-white border-end-0">
+                                <i class="bi bi-search text-muted"></i>
+                            </span>
+                            <InputText
+                                    class="form-control border-start-0"
+                                    placeholder="Search By... Bank Name,Account Number,Address"
+                                    @bind-Value="searchText"
+                                    @oninput="e => searchText = e.Value?.ToString()" />
+                        </div>
                     </div>
-                    <div class="col-12 col-md-2 text-md-end">
-                        <button class="btn btn-sm text-white w-100 bg-success" @onclick="ShowCreateForm">
-                            <i class="bi bi-plus-square"></i> Add New Banks
-                        </button>
-                    </div>
+
+                    @if (CanCreate)
+                    {
+                        <div class="col-12 col-md-2 ms-md-auto text-end">
+                            <button
+                                class="btn btn-success btn-sm shadow-sm d-block d-md-inline-block w-100 w-md-auto"
+                                title="Add a new Bank" @onclick="ShowCreateForm"> 
+                                <i class="bi bi-plus-square me-1"></i> Add New Banks
+                            </button>
+                        </div>
+                    }
                 </div>
 
                 @if (FilteredBank.Any())

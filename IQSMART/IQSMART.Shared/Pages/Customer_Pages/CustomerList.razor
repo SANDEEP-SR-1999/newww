@@ -24,62 +24,106 @@
         <img src="/_content/IQSMART.Shared/images/loading.gif" alt="loading.." />
     </div>
 }
+else if (!CanView)
+{
+    <RedirectToLogin />
+    return;
+}
 else
-    if (!CanView)
-    {
-        <RedirectToLogin />
-        return;
-    }
-    else
-    {
-        <div class="card shadow border-0 mt-2">
-            <div class="card-header bg-black bg-gradient ml-0 py-2">
-                <div class="row">
-                    <div class="col-12 text-center">
-                        <h3 class="text-white">Customer List</h3>
+{
+    <div class="container-fluid px-2 px-md-5 mt-4">
+        <div class="card shadow-sm border-1">
+            <div class="card-header text-white rounded-top-1 py-3 px-4" style="background: #6b2220; font-family: Georgia;">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0 bg-transparent p-0 align-items-center">
+                            <li class="breadcrumb-item d-flex align-items-center">
+                                <i class="bi bi-house-door-fill me-1 text-warning"></i>
+                                <a href="/" class="text-white text-decoration-none fw-semibold">Home</a>
+                            </li>
+                            <li class="px-2 text-warning"><i class="bi bi-arrow-right"></i></li>
+                            <li class="breadcrumb-item text-white fw-semibold">Master</li>
+                            <li class="px-2 text-warning"><i class="bi bi-arrow-right"></i></li>
+                            <li class="breadcrumb-item text-white fw-semibold">General</li>
+                            <li class="px-2 text-warning"><i class="bi bi-arrow-right"></i></li>
+                            <li class="breadcrumb-item active fw-bold text-white" aria-current="page">Customer</li>
+                        </ol>
+                    </nav>
+
+                    <div class="d-flex align-items-center">
+                        <h5 class="mb-0 fw-bold">
+                            <span class="badge bg-warning text-dark fs-6">
+                                <i class="bi bi-person-badge-fill me-1"></i> Customer List
+                            </span>
+                        </h5>
                     </div>
                 </div>
             </div>
+
             <div class="card-body p-4">
-                <div class="row g-3 align-items-center justify-content-between mb-3">
-                    <div class="col-6 col-md-3">
+
+                <div class="row g-3 align-items-center mb-3">
+
+                    <div class="col-12 col-md-3">
                         <ColumnMenu Columns="Columns" ScreenName="CustomerList" UserId="@UserName" MaxVisible="8" OnChanged="HandleColumnChange" />
                     </div>
-                    <div class="col-6 col-md-3">
-                        <InputText class="form-control form-control-sm"
-                                   placeholder="Search Data Here"
-                                   @bind-Value="searchText"
-                                   @oninput="e => searchText = e.Value?.ToString()" title="Filter data by Customer, State Name, Location, GST No, Business Type, and Customer Type."/>
+
+                    <div class="col-12 col-md-3">
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text bg-white border-end-0">
+                                <i class="bi bi-search text-muted"></i>
+                            </span>
+                            <InputText type="text"
+                                       class="form-control border-start-0"
+                                       placeholder="Search data here"
+                                       @bind-Value="searchText"
+                                       @oninput="e => searchText = e.Value?.ToString()" title="Filter data by Customer, State Name, Location, GST No, Business Type, and Customer Type." />
+                        </div>
                     </div>
 
-                    <div class="col-6 col-md-3">
-                        <select class="form-select form-select-sm w-auto" style="min-width: 100px;" @onchange="OnPageSizeChanged">
-                            <option value="5">5</option>
-                            <option value="10" selected>10</option>
-                            <option value="20">20</option>
-                            <option value="50">50</option>
+                    <div class="col-6 col-md-2">
+                        <select class="form-select form-select-sm shadow-sm"
+                                @onchange="OnPageSizeChanged"
+                                title="Select number of records per page">
+                            <option value="10" selected>10 per page</option>
+                            <option value="20">20 per page</option>
+                            <option value="50">50 per page</option>
                         </select>
                     </div>
 
-                
+                    <div class="col-6 col-md-2">
+                        <select class="form-select form-select-sm shadow-sm"
+                                value="@selectedStatus"
+                                @onchange="OnStatusChanged"
+                                title="Select customer status">
+                            <option value="">All Customers</option>
+                            <option value="Active">Active Customers</option>
+                            <option value="Inactive">Inactive Customers</option>
+                        </select>
+                    </div>
+
+
                     @if (CanCreate)
                     {
-                        <div class="col-6 col-md-3 text-md-end">
-                            <a href="customer/create" class="btn btn-sm text-white w-100 w-md-auto bg-success">
-                                <i class="bi bi-plus-square"></i> Add New Customer
+                        <div class="col-12 col-md-2 ms-md-auto text-end">
+                            <a href="customer/create"
+                               class="btn btn-success btn-sm shadow-sm d-block d-md-inline-block w-100 w-md-auto"
+                               title="Create New Customer">
+                                <i class="bi-people"></i> Add New Customer
                             </a>
                         </div>
                     }
-            </div>
+                </div>
 
-                @if (customer.Any())
+                @if (filteredCustomers.Any())
                 {
                     <div class="table-responsive">
-                       <QuickGrid Items="FilteredCurrency.AsQueryable()"
-                                   Pagination="@pagination"
-                                   Class="quickgrid table table-bordered text-wrap">
+                       <QuickGrid Items="filteredCustomers.AsQueryable()"
+                                  Pagination="@pagination"
+                                  Class="quickgrid table table-bordered text-wrap">
 
-                           @if (Columns.Count(c => c.IsVisible) >= 1)
+                            @if (Columns.Count(c => c.IsVisible) >= 1)
                             {
                                 foreach (var col in Columns.Where(c => c.IsVisible))
                                 {
@@ -165,7 +209,7 @@ else
                                                 <PropertyColumn Title="Reject Retract" Property="@(c => c.RejectRetrac)" />
                                                 break;
                                             case "CurrId":
-                                                <PropertyColumn Title="Currency ID" Property="@(c => c.CurrId)" />
+                                                <PropertyColumn Title="Currency Id" Property="@(c => c.CurrId)" />
                                                 break;
                                             case "TDS":
                                                 <PropertyColumn Title="TDS" Property="@(c => c.TDS)" />
@@ -213,13 +257,11 @@ else
                                     </div>
                                 }
                             }
-
                             else
                             {
-                                // Default fallback columns (you can change as needed)
                                 <PropertyColumn Title="Customer Name" Property="@(c => c.CustName)" Sortable="true" />
                                 <PropertyColumn Title="Customer Address" Property="@(c => c.CustAddr)" Sortable="true" />
-                                if (!IsHidden)
+                                @if (!IsHidden)
                                 {
                                     <PropertyColumn Title="Customer GST No." Property="@(c => c.GSTNo)" Sortable="true" />
                                 }
@@ -233,7 +275,7 @@ else
                                 <div class="d-flex gap-2">
                                     @if (CanEdit)
                                     {
-                                        <a href="@($"customer/update/{c.CustId}")" 
+                                        <a href="@($"customer/update/{c.CustId}")"
                                            class="btn btn-sm btn-outline-primary"
                                            title="Edit Customer">
                                             <i class="bi bi-pencil-square"></i>
@@ -241,7 +283,7 @@ else
                                     }
                                     @if (CanDelete)
                                     {
-                                        <button class="btn btn-sm btn-outline-danger" 
+                                        <button class="btn btn-sm btn-outline-danger"
                                                 title="Delete Customer"
                                                 @onclick="() => HandleDelete(c.CustId)">
                                             <i class="bi bi-trash3"></i>
@@ -249,8 +291,6 @@ else
                                     }
                                 </div>
                             </TemplateColumn>
-
-
                         </QuickGrid>
                     </div>
 
@@ -264,7 +304,8 @@ else
                 }
             </div>
         </div>
-    }
+    </div>
+}
 
 @code {
     // User Rights
@@ -275,14 +316,23 @@ else
     private string? UserName;
     private int DeleteCustID = 0;
     private string searchText = string.Empty;
-    private IEnumerable<Customer> customer = new List<Customer>();
+    private IEnumerable<Customer> customers = new List<Customer>();
     private PaginationState pagination = new() { ItemsPerPage = 10 };
 
-    
+    private string selectedStatus = "";
 
-    private string selectedStatus = "All";
+    private IEnumerable<Customer> filteredCustomers => customers
+        .Where(c => string.IsNullOrWhiteSpace(selectedStatus) || (selectedStatus == "Active" && !c.Inactive) || (selectedStatus == "Inactive" && c.Inactive))
+        .Where(c => string.IsNullOrWhiteSpace(searchText) ||
+                    (c.CustName ?? "").Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
+                    (c.GSTNo ?? "").Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
+                    (c.StateName ?? "").Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
+                    (c.BusiType ?? "").Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
+                    (c.Location ?? "").Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
+                    (c.SupTyp ?? "").Contains(searchText, StringComparison.OrdinalIgnoreCase))
+        .ToList();
+
     public List<GridColumn> Columns { get; set; }
-    private string? _searchText;
 
     public async Task InitializeColumns(bool Hidden)
     {
@@ -290,24 +340,24 @@ else
         {
             Columns = new List<GridColumn>
             {
-                new() { Title = "Customer Code", Field = "CustId", IsVisible = false },
-                new() { Title = "Customer Name", Field = "CustName", IsVisible = false },
+                new() { Title = "Customer Code", Field = "CustId", IsVisible = true }, // Set a few to visible by default
+                new() { Title = "Customer Name", Field = "CustName", IsVisible = true },
                 new() { Title = "Customer Address", Field = "CustAddr", IsVisible = false },
-                new() { Title = "State Name", Field = "StateName", IsVisible = false },
+                new() { Title = "State Name", Field = "StateName", IsVisible = true },
                 new() { Title = "Created By", Field = "CreatedBy", IsVisible = false },
                 new() { Title = "Created Date", Field = "CreatedDate", IsVisible = false },
                 new() { Title = "Modified By", Field = "ModifiedBy", IsVisible = false },
                 new() { Title = "Modified Date", Field = "ModifiedDate", IsVisible = false },
                 new() { Title = "Pin Code", Field = "PinCode", IsVisible = false },
                 new() { Title = "Distance", Field = "Distance", IsVisible = false },
-                new() { Title = "Location", Field = "Location", IsVisible = false },
-                new() { Title = "Business Type", Field = "BusiType", IsVisible = false },
+                new() { Title = "Location", Field = "Location", IsVisible = true },
+                new() { Title = "Business Type", Field = "BusiType", IsVisible = true },
                 new() { Title = "Vendor Code", Field = "VendorCode", IsVisible = false },
                 new() { Title = "State Code", Field = "StateId", IsVisible = false },
                 new() { Title = "Opening Balance", Field = "OpenBal", IsVisible = false },
                 new() { Title = "Opening Balance Pending", Field = "OpenBalPndg", IsVisible = false },
                 new() { Title = "Opening Balance Date", Field = "OpenBalDate", IsVisible = false },
-                new() { Title = "Inactive", Field = "Inactive", IsVisible = false },
+                new() { Title = "Inactive", Field = "Inactive", IsVisible = true },
                 new() { Title = "Remark", Field = "Remark", IsVisible = false },
                 new() { Title = "Scope", Field = "Scope", IsVisible = false },
                 new() { Title = "TAN No", Field = "TanNo", IsVisible = false },
@@ -315,7 +365,7 @@ else
                 new() { Title = "Rejection Retract", Field = "RejectRetrac", IsVisible = false },
                 new() { Title = "Currency Id", Field = "CurrId", IsVisible = false },
                 new() { Title = "TDS", Field = "TDS", IsVisible = false },
-                new() { Title = "Customer Type", Field = "SupTyp", IsVisible = false },
+                new() { Title = "Customer Type", Field = "SupTyp", IsVisible = true },
                 new() { Title = "TDS Exempted Amount", Field = "TDSExmptdAmt", IsVisible = false },
                 new() { Title = "TDS Bill Value", Field = "TDSBillval", IsVisible = false },
                 new() { Title = "TDS Deduct %", Field = "TDSDeductper", IsVisible = false },
@@ -329,38 +379,24 @@ else
             {
                 Columns.AddRange(new[]
                 {
-                new GridColumn { Title = "Customer GST No.", Field = "GSTNo", IsVisible = false },
-                new GridColumn { Title = "Customer PAN No.", Field = "PANNo", IsVisible = false },
-                new GridColumn { Title = "Email", Field = "Email", IsVisible = false },
-                new GridColumn { Title = "Contact No", Field = "ContactNo", IsVisible = false },
-                new GridColumn { Title = "Bank Details", Field = "BankDetails", IsVisible = false },
-            });
+                    new GridColumn { Title = "Customer GST No.", Field = "GSTNo", IsVisible = false },
+                    new GridColumn { Title = "Customer PAN No.", Field = "PANNo", IsVisible = false },
+                    new GridColumn { Title = "Email", Field = "Email", IsVisible = false },
+                    new GridColumn { Title = "Contact No", Field = "ContactNo", IsVisible = false },
+                    new GridColumn { Title = "Bank Details", Field = "BankDetails", IsVisible = false },
+                });
             }
         }
         catch (Exception ex)
         {
-
             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CustomerList InitializeColumns() Method");
         }
     }
-
-
-    private IEnumerable<Customer> FilteredCurrency =>
-        string.IsNullOrWhiteSpace(searchText)
-            ? customer
-            : customer.Where(c =>
-                (c.CustName ?? "").Contains(searchText, StringComparison.OrdinalIgnoreCase) || 
-                (c.GSTNo ?? "").Contains(searchText, StringComparison.OrdinalIgnoreCase)||
-                (c.StateName ?? "").Contains(searchText, StringComparison.OrdinalIgnoreCase)||
-                (c.BusiType ?? "").Contains(searchText, StringComparison.OrdinalIgnoreCase)||
-                (c.Location ?? "").Contains(searchText, StringComparison.OrdinalIgnoreCase)||
-                (c.SupTyp ?? "").Contains(searchText, StringComparison.OrdinalIgnoreCase));
 
     protected override async Task OnInitializedAsync()
     {
         try
         {
-
             await LoadRightsAsync();
 
             if (!CanView)
@@ -368,12 +404,13 @@ else
                 _navigation.NavigateTo("/access-denied");
                 return;
             }
-            // //UserRights HiddenColumns
+            
             InitializeColumns(IsHidden);
 
-            UserName = await _userService.GetUsernameAsync();
-            await loadCustomers();
-            var saved = await PreferenceService.LoadPreferencesAsync("CustomerList",UserName);
+            UserName = await CurrentUserService.GetUsernameAsync();
+            await loadAllCustomers();
+
+            var saved = await PreferenceService.LoadPreferencesAsync("CustomerList", UserName);
             if (saved?.Any() == true)
             {
                 foreach (var col in Columns)
@@ -387,12 +424,10 @@ else
             isProcessing = false;
             preferencesLoaded = true;
         }
-         
-         catch (Exception ex)
-         {
-             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CustomerList OnInitializedAsync() Method");
-
-         }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CustomerList OnInitializedAsync() Method");
+        }
     }
 
     private async Task HandleColumnChange(List<GridColumn> updated)
@@ -404,90 +439,52 @@ else
         }
         catch (Exception ex)
         {
-
             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CustomerList HandleColumnChange() Method");
         }
     }
 
     private async Task OnPageSizeChanged(ChangeEventArgs e)
     {
-       try
+        try
         {
             if (e.Value is not null)
             {
-                pagination.ItemsPerPage = int.Parse((string)e.Value);
-                await loadCustomers();
+                pagination.ItemsPerPage = int.Parse(e.Value.ToString());
+                await InvokeAsync(StateHasChanged); // Re-render the grid
             }
         }
         catch (Exception ex)
         {
-
             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CustomerList OnPageSizeChanged() Event");
         }
     }
-
-    private async Task loadCustomers()
+    
+    // We now have a single method to load ALL customers, and the filtering happens in the computed property.
+    private async Task loadAllCustomers()
     {
-
-         try
+        try
         {
-            var allCustomers = await _unitOfWork.Customers.GetAllAsync();
-            customer = allCustomers
+            customers = (await _unitOfWork.Customers.GetAllAsync())
                 .OrderByDescending(c => c.CreatedDate)
                 .ToList();
         }
         catch (Exception ex)
         {
-
-            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CustomerList loadCustomers() Method");
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CustomerList loadAllCustomers() Method");
         }
-
     }
-    private async Task OnFilterChanged()
+
+    private async Task OnStatusChanged(ChangeEventArgs e)
     {
         try
         {
-            var allCustomers = await _unitOfWork.Customers.GetAllAsync(); // Refresh full list before filtering
-
-            if (selectedStatus == "Active")
-            {
-                customer = allCustomers.Where(c => c.Inactive == false).ToList();
-                await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: CurrentUserService.MachineName,IP_Address: CurrentUserService.IpAddress,
-                screen: "Customer List",action: "Filtering Active or Inactive Customer",
-                additionalInfo: $"User selected Active: Customer"
-                );
-            }
-            else if (selectedStatus == "Inactive")
-            {
-                customer = allCustomers.Where(c => c.Inactive == true).ToList();
-        
-                await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: CurrentUserService.MachineName,IP_Address: CurrentUserService.IpAddress,
-                screen: "Customer List",action: "Filtering Active or Inactive Customer",
-                additionalInfo: $"User selected Inactive: Customer"
-                );
-            }
-            else
-            {
-                customer = allCustomers; // All
-            }
+            selectedStatus = e.Value?.ToString() ?? "";
+            await InvokeAsync(StateHasChanged);
         }
         catch (Exception ex)
         {
-            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CustomerList OnFilterChanged() Event");
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CustomerList OnStatusChanged() Event");
         }
-    }
-    private async Task OnStatusChanged(ChangeEventArgs e)
-    {
-         try
-         {
-               selectedStatus = e.Value?.ToString() ?? "All";
-               await OnFilterChanged(); // ✅ Now works, no parameter required
-         }
-         catch (Exception ex)
-         {
-      
-              await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CustomerList OnStatusChanged() Event");
-         }
     }
 
 
@@ -501,19 +498,26 @@ else
     {
         try
         {
-             await _JS.InvokeVoidAsync("HideConfirmationModal");
+            await _JS.InvokeVoidAsync("HideConfirmationModal");
 
             if (isConfirmed && DeleteCustID != 0)
             {
                 isProcessing = true;
 
+                var customerToDelete = await _unitOfWork.Customers.GetAsync(DeleteCustID);
                 var deleted = await _unitOfWork.Customers.DeleteAsync(DeleteCustID);
+                
                 if (deleted)
                 {
                     await _unitOfWork.SaveAsync();
-                    await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: CurrentUserService.MachineName,IP_Address: CurrentUserService.IpAddress,
-                        screen: "Customer List",action: "Deleted Customer",
-                        additionalInfo: $"Customer:{(await _unitOfWork.Customers.GetAsync(DeleteCustID))?.CustName ?? "Unknown"}");
+                    await LoggingService.LogUserAction(
+                        UserName: await CurrentUserService.GetUsernameAsync(),
+                        Machine: CurrentUserService.MachineName,
+                        IP_Address: CurrentUserService.IpAddress,
+                        screen: "Customer List",
+                        action: "Deleted Customer",
+                        additionalInfo: $"Customer: {customerToDelete?.CustName ?? "Unknown"}"
+                    );
                     await _JS.ToastrSuccess("Customer deleted successfully.");
                 }
                 else
@@ -521,7 +525,7 @@ else
                     await _JS.ToastrError("Error encountered while deleting Customer.");
                 }
 
-                await loadCustomers();
+                await loadAllCustomers();
                 isProcessing = false;
             }
             DeleteCustID = 0;
@@ -529,7 +533,6 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CustomerList confirmDelete_Click() Method");
-    
         }
     }
 }

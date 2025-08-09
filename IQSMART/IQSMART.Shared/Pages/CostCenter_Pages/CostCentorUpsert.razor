@@ -1,8 +1,5 @@
-﻿@page "/costcenter/create"
-@page "/costcenter/update/{Id:int}"
-@using IQSMART.Shared.Data.Master.Accounts_Module
-@using IQSMART.Shared.Data.Master.Admin
-@using IQSMART.Shared.Data.Master.General
+﻿@page "/costCenter/create"
+@page "/costCenter/update/{Id:int}"
 
 @inherits BaseUserRightsComponent
 
@@ -28,17 +25,39 @@ else
     }
     else
     {
-        <div class="container my-4">
+        <div class="container-fluid px-2 px-md-5 mt-4">
+            <div class="card shadow-sm border-1">
 
-            <div class="card shadow border-0">
+                <div class="card-header text-white rounded-top-1 py-3 px-4" style="background: #6b2220; font-family: Georgia;">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
 
-                <div class="card-header bg-dark text-white text-center py-2">
-                    <h4 class="m-0">
-                        <i class="bi @(Id == 0 || Id == null ? "bi-plus-circle" : "bi-pencil-square") me-2"></i>
-                        @(Id == 0 || Id == null ? "Create" : "Update") Project / Cost Center
-                    </h4>
+                        <!-- Breadcrumbs -->
+                        <nav aria-label="breadcrumb">
+                            <ol class="breadcrumb mb-0 bg-transparent p-0 align-items-center">
+                                <li class="breadcrumb-item d-flex align-items-center">
+                                    <i class="bi bi-house-door-fill me-1 text-warning"></i>
+                                    <a href="/" class="text-white text-decoration-none fw-semibold">Home</a>
+                                </li>
+                                <li class="px-2 text-warning"><i class="bi bi-arrow-right"></i></li>
+                                <li class="breadcrumb-item text-white fw-semibold">Master</li>
+                                <li class="px-2 text-warning"><i class="bi bi-arrow-right"></i></li>
+                                <li class="breadcrumb-item text-white fw-semibold">Account</li>
+                                <li class="px-2 text-warning"><i class="bi bi-arrow-right"></i></li>
+                                <li class="breadcrumb-item active fw-bold text-white" aria-current="page">Cost Center</li>
+                            </ol>
+                        </nav>
+
+                        <!-- Title Badge -->
+                        <div class="d-flex align-items-center">
+                            <h5 class="mb-0 fw-bold">
+                                <span class="badge bg-warning text-dark fs-6">
+                                    <i class="bi @(Id == 0 || Id == null ? "bi-plus-circle" : "bi-pencil-square") me-2"></i>
+                                                 @(Id == 0 || Id == null ? "Create" : "Update") Project / Cost Center
+                                </span>
+                            </h5>
+                        </div>
+                    </div>
                 </div>
-
 
                 <div class="card-body">
                     <EditForm Model="CostCenter" OnValidSubmit="UpsertCostCenter">
@@ -46,12 +65,19 @@ else
                         <ValidationSummary />
                         <div class="row g-3">
 
+                            @if (CostCenter != null && CostCenter.Id > 0 && !string.IsNullOrWhiteSpace(CostCenter.ProjectNo))
+                            {
+                                <CorrespondenceStatus ReferenceType="CostCenter"
+                                                      ReferenceId="@CostCenter.Id"
+                                                      ReferenceTypeName="@CostCenter.ProjectNo" />
+                            }
+
                             <div class="col-md-6">
                                 <div class="form-floating">
                                     <select class="form-select" id="ProjectTypeId"
                                             value="@CostCenter.ProjectTypeId"
                                             @onchange="OnProjectTypeChanged">
-                                        <option disabled value="">-- Select Type Of Project --</option>
+                                        <option value="">-- Select Type Of Project --</option>
                                         @foreach (var sta in type)
                                         {
                                             <option value="@sta.Id">@sta.TypeOfProject</option>
@@ -62,9 +88,6 @@ else
                                 <ValidationMessage For="@(() => CostCenter.ProjectTypeId)" />
                             </div>
 
-
-
-
                             <div class="col-md-6">
                                 <div class="form-floating">
                                     <TrimmedInputText @bind-Value="CostCenter.ProjectNo" id="ProjectNo" class="form-control" placeholder="Project No" CssClass="form-control" readonly />
@@ -73,22 +96,22 @@ else
                                 <ValidationMessage For="@(() => CostCenter.ProjectNo)" />
                             </div>
 
-
-                            <div class="col-md-6">
-
-                                <div class="form-floating">
-                                    <select class="form-select" id="Customer" name="Customer"
-                                            @bind="CostCenter.CustId">
-                                        <option disabled value="">--Select Customer--</option>
-                                        @foreach (var cust in Customer)
-                                        {
-                                            <option value="@cust.CustId">@cust.CustName</option>
-                                        }
-                                    </select>
-                                    <label for="Customer">Customer</label>
-                                </div>
-                                <ValidationMessage For="@(() => CostCenter.CustId)" />
+                          <div class="col-md-6">
+                            <div class="form-floating">
+                                <select class="form-select" id="Customer" name="Customer"
+                                        @bind="CostCenter.CustId">
+                                    <option value="">--Select Customer--</option>
+                                    @foreach (var cust in Customer)
+                                    {
+                                        <option value="@cust.CustId">@cust.CustName</option>
+                                    }
+                                </select>
+                                <label for="Customer">Customer</label>
                             </div>
+                            <ValidationMessage For="@(() => CostCenter.CustId)" />
+                        </div>
+
+
 
                             <div class="col-md-6">
                                 <div class="form-floating">
@@ -131,7 +154,7 @@ else
                                     <select class="form-select"
                                             value="@SelectedUserId"
                                             @onchange="OnUserIdChanged">
-                                        <option disabled value="">--Select Project Manager--</option>
+                                        <option value="">--Select Project Manager--</option>
                                         @foreach (var User in User)
                                         {
                                             <option value="@User.UserId">@User.UserName</option>

@@ -80,7 +80,9 @@ else
 
 
                         <div class="col-6 col-md-2">
-                            <select class="form-select form-select-sm shadow-sm" @onchange="OnPageSizeChanged">
+                            <select class="form-select form-select-sm shadow-sm" 
+                                @onchange="OnPageSizeChanged"
+                                title="Select number of records per page">
                                 <option value="10" selected>10 per page</option>
                                 <option value="20">20 per page</option>
                                 <option value="50">50 per page</option>
@@ -98,7 +100,7 @@ else
                             <div class="col-12 col-md-2 ms-md-auto text-end">
                                 <a href="/bom/create"
                                     class="btn btn-success btn-sm shadow-sm d-block d-md-inline-block w-100 w-md-auto"
-                                    title="Add a new user">
+                                    title="Create a new BOM">
                                     <i class="bi bi-plus-square me-1"></i> Create New
                                 </a>
                             </div>

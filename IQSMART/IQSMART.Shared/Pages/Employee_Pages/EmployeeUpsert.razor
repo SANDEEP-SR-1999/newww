@@ -66,6 +66,7 @@
         }
 
   </style>
+
     @if (isProcessing)
     {
         <div class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-white z-3">
@@ -81,173 +82,210 @@
         }
        else
        {
-            <div class="container mt-4">
+           <div class="container-fluid px-2 px-md-5 mt-4">
+                <div class="card shadow-sm border-1">
+                    <div class="card-header text-white rounded-top-1 py-3 px-4" style="background: #6b2220; font-family: Georgia;">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                            <!-- Breadcrumbs -->
+                            <nav aria-label="breadcrumb">
+                                <ol class="breadcrumb mb-0 bg-transparent p-0 align-items-center">
+                                    <li class="breadcrumb-item d-flex align-items-center">
+                                        <i class="bi bi-house-door-fill me-1 text-warning"></i>
+                                        <a href="/" class="text-white text-decoration-none fw-semibold">Home</a>
+                                    </li>
+                                    <li class="px-2 text-warning"><i class="bi bi-arrow-right"></i></li>
+                                    <li class="breadcrumb-item text-white fw-semibold">Master</li>
+                                    <li class="px-2 text-warning"><i class="bi bi-arrow-right"></i></li>
+                                    <li class="breadcrumb-item text-white fw-semibold">Human Resource</li>
+                                    <li class="px-2 text-warning"><i class="bi bi-arrow-right"></i></li>
+                                    <li class="breadcrumb-item active fw-bold text-white" aria-current="page">Employee Entry</li>
+                                </ol>
+                            </nav>
 
+                            <!-- Title Badge -->
+                            <div class="d-flex align-items-center">
+                                <h5 class="mb-0 fw-bold">
+                                    <span class="badge bg-warning text-dark fs-6">
+                                        <i class="bi @(StaffID == 0 || StaffID == null ? "bi-person-plus" : "bi-person-lines-fill") me-1">
 
-                 <div class="card shadow border-0">
-                        <div class="card-header bg-dark text-white text-center py-2">
-                            <h4 class="m-0">@(StaffID == 0 || StaffID == null ? "Create" : "Update") Employee Details</h4>
+                                        </i>
+                                         @(StaffID == 0 || StaffID == null ? "Create" : "Update") Employee
+
+                                    </span>
+                                </h5>
+                            </div>
                         </div>
-                   <div class="card-body">
-                       <EditForm Model="Employee" OnValidSubmit="HandleSubmit">
+                    </div>
+
+                    <div class="card-body">
+                        <EditForm Model="Employee" OnValidSubmit="HandleSubmit">
                             <DataAnnotationsValidator />
-                              <ValidationSummary />
-                           <!-- 📝 Basic Information -->
-                            <div class="row g-3">
-                                    <div class="col-md-9">
-                                        <div class="row g-4">
-                                                <div class="col-md-4">
-                                                    <div class="form-floating">
-                                                        <InputText id="EmployeeId" @bind-Value="Employee.StaffRefId" class="form-control" placeholder="Employee ID" CssClass="form-control" />
-                                                        <label for="EmployeeId">Emplyee ID</label>
-                                                            <ValidationMessage For="@(() => Employee.StaffRefId)" />
-                                                        </div>
-                                                </div>
-                                                <div class="col-md-4">
-                                                    <div class="form-floating">
-                                                        <TrimmedInputText id="EmployeeName" @bind-Value="Employee.StaffName" class="form-control" placeholder="Full Name" CssClass="form-control" />
-                                                        <label for="EmployeeName">Employee Full Name</label>
-                                                            <ValidationMessage For="@(() =>Employee.StaffName)" />
-                                                    </div>
-                                                </div>
-                                                    <div class="col-md-4">
-                                                    <div class="form-floating">
-                                                        <InputDate id="DateOfBirth" @bind-Value="Employee.DOB" class="form-control" CssClass="form-control"/>
-                                                        <label for="DateOfBirth">Date of Birth</label>
-                                                            <ValidationMessage For="@(() =>Employee.DOB)" />
-                                                    </div>
-                                                </div>
-                                                    @* <div class="col-md-3 d-flex flex-column align-items-center text-center"> *@
-                                            
+                            <ValidationSummary />
+                            <!-- Basic Information -->
+                            <div class="row g-4">
 
-                                                <div class="col-md-4">
-                                                    <div class="form-floating">
-                                                        <InputSelect id="Gender" @bind-Value="Employee.Gender" class="form-select" CssClass="form-control">
-                                                                <option value="">-- Select Gender --</option>
-                                                            @foreach (var sex in GenderList)
-                                                            {
-                                                                <option value="@sex">@sex</option>
-                                                            }
-                                                        </InputSelect>
-                                                        <label for="Gender">Gender</label>
-                                                        <ValidationMessage For="@(() =>Employee.Gender)" />
-                                                    </div>
-                                                </div>
-                                            <!-- Department -->
-                                                                                       
-                                                <div class="col-md-4">
-                                                    <div class="form-floating">
-                                                        <input list="departmentList"
-                                                                class="form-control"
-                                                                id="Department"
-                                                                @bind="Employee.Department"
-                                                                @onkeydown="HandleDepartmentEnter"
-                                                                       
-                                                                placeholder="Type or select department" />
-                                                        <label for="Department">Department</label>
+                                 @if (Employee != null && Employee.StaffID > 0 && !string.IsNullOrWhiteSpace(Employee.StaffName))
+                                {
+                                    <CorrespondenceStatus ReferenceType="Employee"
+                                                          ReferenceId="@Employee.StaffID"
+                                                          ReferenceTypeName="@Employee.StaffName" />
+                                }
 
-                                                        <datalist id="departmentList">
-                                                            @foreach (var item in DepartmentList)
-                                                            {
-                                                                <option value="@item" />
-                                                            }
-                                                        </datalist>
-
-                                                        <ValidationMessage For="@(() => Employee.Department)" />
-                                                    </div>
-                                                </div>
-
-                                            <!-- Designation Field -->
-                                                <div class="col-md-4">
-                                                    <div class="form-floating">
-                                                        <input list="designationList"
-                                                                class="form-control"
-                                                                id="Designation"
-                                                                @bind="Employee.Designation"
-                                                                @onkeydown="HandleEnter" 
-                                                                placeholder="Type or select designation" />
-                                                        <label for="Designation">Designation</label>
-                                                        <datalist id="designationList">
-                                                            @foreach (var item in DesignationList)
-                                                            {
-                                                                <option value="@item" />
-                                                            }
-                                                        </datalist>
-                                                        <ValidationMessage For="@(() => Employee.Designation)" />
-                                                    </div>
-                                                </div>
-
-                                                <div class="col-md-4">
-                                                    <div class="form-floating">
-                                                        <InputDate id="DateOfJoining" @bind-Value="Employee.DOJ" class="form-control" CssClass="form-control"/>
-                                                        <label for="DateOfJoining">Date of Joining</label>
-                                                            <ValidationMessage For="@(() =>Employee.DOJ)"/>
-                                                    </div>
-                                                </div>
-
-                                                <div class="col-md-4">
-                                                    <div class="form-floating">
-                                                        <TrimmedInputText id="Phone" @bind-Value="Employee.PhoneNo" class="form-control" placeholder="Phone" CssClass="form-control"   maxlength="13" inputmode="tel" onkeypress="return (event.charCode >= 48 && event.charCode <= 57) || (event.charCode == 43 && this.selectionStart == 0)"/>
-                                                        <label for="Phone">Phone</label>
-                                                        <ValidationMessage For="@(()=>Employee.PhoneNo)"/>
-
-                                                    </div>
-                                                </div>
-                                                <div class="col-md-4">
-                                                    <div class="form-floating">
-                                                        <TrimmedInputText id="Email" @bind-Value="Employee.Gmail" class="form-control" placeholder="Email" @onblur="ValidateGmail" CssClass="form-control" />
-                                                        <label for="Email">Email</label>
-                                                        <ValidationMessage For="@(() => Employee.Gmail)" />
-                                                        @if (!string.IsNullOrEmpty(EmailError))
-                                                        {
-                                                            <div class="text-danger mt-1">@EmailError</div>
-                                                        }
-                                                    </div>
-                                                </div>
+                                <div class="col-lg-9">
+                                    <div class="row g-4">
+                                        <div class="col-md-4">
+                                            <div class="form-floating">
+                                                <InputText id="StaffRefId" @bind-Value="Employee.StaffRefId" class="form-control" placeholder="Employee ID" />
+                                                <label for="StaffRefId">Employee ID</label>
+                                                <ValidationMessage For="@(() => Employee.StaffRefId)" />
                                             </div>
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <div class="form-floating">
+                                                <TrimmedInputText id="StaffName" @bind-Value="Employee.StaffName" CssClass="form-control" placeholder="Full Name" />
+                                                <label for="StaffName">Full Name</label>
+                                                <ValidationMessage For="@(() => Employee.StaffName)" />
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <div class="form-floating">
+                                                <InputDate id="DOB" @bind-Value="Employee.DOB" class="form-control" />
+                                                <label for="DOB">Date of Birth</label>
+                                                <ValidationMessage For="@(() => Employee.DOB)" />
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <div class="form-floating">
+                                                <InputSelect id="Gender" @bind-Value="Employee.Gender" class="form-select">
+                                                    <option value="">-- Select Gender --</option>
+                                                    @foreach (var sex in GenderList)
+                                                    {
+                                                        <option value="@sex">@sex</option>
+                                                    }
+                                                </InputSelect>
+                                                <label for="Gender">Gender</label>
+                                                <ValidationMessage For="@(() => Employee.Gender)" />
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <div class="form-floating">
+                                                <input list="departmentList" class="form-control" id="Department" @bind="Employee.Department"
+                                                        placeholder="Type or select department" @onkeydown="HandleDepartmentEnter" />
+                                                <label for="Department">Department</label>
+                                                <datalist id="departmentList">
+                                                    @foreach (var item in DepartmentList)
+                                                    {
+                                                        <option value="@item" />
+                                                    }
+                                                </datalist>
+                                                <ValidationMessage For="@(() => Employee.Department)" />
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <div class="form-floating">
+                                                <input list="designationList" class="form-control" id="Designation" @bind="Employee.Designation"
+                                                        placeholder="Type or select designation" @onkeydown="HandleEnter" />
+                                                <label for="Designation">Designation</label>
+                                                <datalist id="designationList">
+                                                    @foreach (var item in DesignationList)
+                                                    {
+                                                        <option value="@item" />
+                                                    }
+                                                </datalist>
+                                                <ValidationMessage For="@(() => Employee.Designation)" />
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <div class="form-floating">
+                                                <InputDate id="DOJ" @bind-Value="Employee.DOJ" class="form-control" />
+                                                <label for="DOJ">Date of Joining</label>
+                                                <ValidationMessage For="@(() => Employee.DOJ)" />
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <div class="form-floating">
+                                                <TrimmedInputText id="Phone" @bind-Value="Employee.PhoneNo" CssClass="form-control" placeholder="Phone"
+                                                                maxlength="13" inputmode="tel" onkeypress="return (event.charCode >= 48 && event.charCode <= 57) || (event.charCode == 43 && this.selectionStart == 0)" />
+                                                <label for="Phone">Phone</label>
+                                                <ValidationMessage For="@(()=>Employee.PhoneNo)" />
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <div class="form-floating">
+                                                <TrimmedInputText id="Gmail" @bind-Value="Employee.Gmail" CssClass="form-control" placeholder="Email" @onblur="ValidateGmail" />
+                                                <label for="Gmail">Email</label>
+                                                <ValidationMessage For="@(() => Employee.Gmail)" />
+                                                @if (!string.IsNullOrEmpty(EmailError))
+                                                {
+                                                    <div class="text-danger mt-1">@EmailError</div>
+                                                }
+                                            </div>
+                                        </div>
                                     </div>
-                                <div class="col-md-3 d-flex flex-column align-items-center text-center">
+                                </div>
+
+                                <div class="col-lg-3 d-flex flex-column align-items-center text-center mt-5">
+
                                     @if (Employee.Img != null)
                                     {
-                                        <img src="data:image/png;base64,@Convert.ToBase64String(Employee.Img)"
-                                                class="rounded-circle shadow mb-3"
-                                                style="width: 90px; height: 90px; object-fit: cover;" />
+                                        <!-- Display Uploaded Photo -->
+                                        <div class="rounded-circle bg-light shadow-sm border"
+                                             style="width: 120px; height: 120px; overflow: hidden;">
+                                            <img src="data:image/png;base64,@Convert.ToBase64String(Employee.Img)"
+                                                 alt="Employee Photo"
+                                                 class="w-100 h-100"
+                                                 style="object-fit: cover;" />
+                                        </div>
 
-                                        <button type="button"
-                                                class="btn btn-danger btn-sm d-flex align-items-center gap-2 px-3 py-2 shadow-sm rounded-pill mb-2"
-                                                @onclick="DeletePhoto"
-                                                title="Delete Photo">
-                                            <i class="bi bi-trash-fill"></i>
-                                            <span>Delete</span>
-                                        </button>
+                                        <!-- Delete Photo Button -->
+                                        <div class="mt-3">
+                                            <button type="button"
+                                                    class="btn btn-outline-danger btn-sm"
+                                                    title="Delete uploaded photo"
+                                                    @onclick="DeletePhoto">
+                                                <i class="bi bi-trash"></i> Delete Photo
+                                            </button>
+                                        </div>
                                     }
                                     else
                                     {
-                                        <div class="rounded-circle border border-2 border-dashed d-flex justify-content-center align-items-center mb-2"
-                                                style="width: 90px; height: 90px; border-color: #ccc; background-color: #f8f9fa;">
-                                            <i class="bi bi-person fs-1 text-secondary"></i>
-                                        </div>
-
+                                        <!-- Upload Photo Placeholder -->
                                         <label for="photoInput"
-                                                class="w-100 text-center p-3 border border-dashed rounded shadow-sm"
-                                                style="cursor: pointer; border-color: #cfd8dc; background-color: #f9f9f9;">
-                                            <i class="bi bi-cloud-upload fs-4 text-primary"></i><br />
-                                            <strong class="text-secondary">Upload your profile picture</strong><br />
-                                            <small class="text-muted">Upload a 300x300 JPG/PNG (max 400KB)</small>
+                                               class="rounded-circle bg-light border d-flex flex-column justify-content-center align-items-center shadow-sm"
+                                               style="width: 120px; height: 120px; cursor: pointer;"
+                                               title="Click to upload photo">
+                                            <i class="bi bi-person-circle fs-1 text-secondary"></i>
+                                            <small class="text-muted">Upload</small>
                                         </label>
 
+                                        <!-- Hidden File Input -->
                                         <InputFile id="photoInput"
-                                                    class="d-none"
-                                                    accept="image/jpeg,image/png"
-                                                    OnChange="HandlePhotoUpload" />
+                                                   class="d-none"
+                                                   accept="image/jpeg,image/png"
+                                                   OnChange="HandlePhotoUpload" />
 
+                                        <!-- File Info -->
+                                        <div class="text-muted small mt-2">Max size: 200 KB (JPG/PNG)</div>
+
+                                        <!-- Error Message -->
                                         @if (!string.IsNullOrEmpty(PhotoError))
                                         {
-                                            <div class="alert alert-warning mt-2 py-2 px-3 w-100 text-center">@PhotoError</div>
+                                            <div class="text-danger small mt-1">@PhotoError</div>
                                         }
                                     }
                                 </div>
-                                          
+                            </div>
+
+
+                            <div class="row g-4 mt-3">
                                 <div class="col-md-12 mt-3 mb-0">
                                     <div class="border rounded p-3 bg-light shadow-sm d-flex align-items-center">
                                         <div class="form-check d-flex align-items-center m-0">
@@ -494,14 +532,14 @@
                             </div>
 
                                    
-                               <div class="tab-content mt-3">
+                                <div class="tab-content mt-3">
                                     <!-- 📜 Legal Identifiers -->
-                                      @if (activeTab == "Legal Identifiers")
-                                      {   
-                                          <div class="card mb-3">
+                                        @if (activeTab == "Legal Identifiers")
+                                        {   
+                                            <div class="card mb-3">
                                                 <div class="card-header bg-rose text-white d-flex align-items-center gap-2">
-                                              <i class="bi bi-person-badge fs-5"></i>
-                                              <h5 class="mb-0 text-white">Legal Identifiers</h5>
+                                                <i class="bi bi-person-badge fs-5"></i>
+                                                <h5 class="mb-0 text-white">Legal Identifiers</h5>
                                             </div>
 
                                              
@@ -509,11 +547,11 @@
                                                     
                                                     <div class="row g-3">
 
-                                                         <div class="col-md-4 form-floating">
+                                                            <div class="col-md-4 form-floating">
                                                             <TrimmedInputText id="EmployeeAadhaar" @bind-Value="Employee.Aadhaar" class="form-control" placeholder="Aadhaar" CssClass="form-control" maxlength="12" inputmode="numeric"onkeypress="return (event.charCode >=48 && event.charCode<=57)"/>
                                                             <label for="EmployeeAadhaar">Aadhaar Number</label>
                                                             <ValidationMessage For="@(()=>Employee.Aadhaar)"/>
-                                                         </div>
+                                                            </div>
 
                                                         <div class="col-md-4 form-floating">
                                                             <TrimmedInputText id="EmployeePan" @bind-Value="Employee.PAN" class="form-control" placeholder="PAN" CssClass="form-control"/>
@@ -531,7 +569,7 @@
                                                         <div class="col-md-4 form-floating">
                                                             <TrimmedInputText id="EmployeePF" @bind-Value="Employee.PFCodeNo" class="form-control" placeholder="PF Code" CssClass="form-control"/>
                                                             <label for="EmployeePF">PF Code</label>
-                                                             <ValidationMessage For="@(()=>Employee.PFCodeNo)"/>
+                                                                <ValidationMessage For="@(()=>Employee.PFCodeNo)"/>
                                                         </div>
 
                                                         <div class="col-md-4 form-floating">
@@ -542,16 +580,16 @@
 
                                                     </div>
                                                 </div>
-                                           </div>
+                                            </div>
                                
-                                      }
-                                     else if(activeTab == "Education")
-                                     {
-                                         <!-- 🎓 Education Details Card -->
+                                        }
+                                        else if(activeTab == "Education")
+                                        {
+                                            <!-- 🎓 Education Details Card -->
                                                 <div class="card mb-3">
                                                     <div class="card-header bg-info text-white d-flex align-items-center gap-2">
-                                                       <i class="bi bi-mortarboard fs-6"> </i>
-                                                       <h5 class="mb-0 text-white">Education Details </h5>
+                                                        <i class="bi bi-mortarboard fs-6"> </i>
+                                                        <h5 class="mb-0 text-white">Education Details </h5>
                                                     </div>
 
                                                     <div class="card-body">
@@ -559,38 +597,38 @@
                                                         {
                                                             <div class="row g-2 mb-3">
                                                               
-                                                                 <div class="col-md-4 form-floating">
+                                                                    <div class="col-md-4 form-floating">
                                                                         <TrimmedInputText id="School" class="form-control"
                                                                                             @bind-Value="edu.Institution"
                                                                                             placeholder="School / College Name" CssClass="form-control" />
                                                                         <label for="School">School / College Name</label>
 
-                                                                 </div>
+                                                                    </div>
 
-                                                                 <div class="col-md-3 form-floating">
-                                                                     <TrimmedInputText Id="Qualification" class="form-control"
-                                                                       @bind-Value="edu.Degree" CssClass="form-control" Placeholder="Qualification (e.g., SSLC, PUC, B.Sc, ITI)"/>
-                                                                       <ValidationMessage For="@(()=>edu.Degree)"/>
-                                                                       <label for="Qualification">Qualification (e.g., SSLC, PUC, B.Sc, ITI)</label>
-                                                                  </div>
+                                                                    <div class="col-md-3 form-floating">
+                                                                        <TrimmedInputText Id="Qualification" class="form-control"
+                                                                        @bind-Value="edu.Degree" CssClass="form-control" Placeholder="Qualification (e.g., SSLC, PUC, B.Sc, ITI)"/>
+                                                                        <ValidationMessage For="@(()=>edu.Degree)"/>
+                                                                        <label for="Qualification">Qualification (e.g., SSLC, PUC, B.Sc, ITI)</label>
+                                                                    </div>
 
 
                                                                 <div class="col-md-2  form-floating">
-                                                                     <TrimmedInputText id="From" class="form-control"
-                                                                                      placeholder="From Year"
-                                                                                      @bind-Value="edu.FromYear"
-                                                                                      CssClass="form-control" />
+                                                                        <TrimmedInputText id="From" class="form-control"
+                                                                                        placeholder="From Year"
+                                                                                        @bind-Value="edu.FromYear"
+                                                                                        CssClass="form-control" />
                                                                     <ValidationMessage For="@(() => edu.FromYear)" />
-                                                                         <label for="From">From Year</label>
+                                                                            <label for="From">From Year</label>
                                                                 </div>
 
                                                                 <div class="col-md-2 form-floating">
                                                                     <TrimmedInputText id="To" class="form-control"
-                                                                                      placeholder="To Year"
-                                                                                      @bind-Value="edu.ToYear"
-                                                                                      CssClass="form-control" />
+                                                                                        placeholder="To Year"
+                                                                                        @bind-Value="edu.ToYear"
+                                                                                        CssClass="form-control" />
                                                                     <ValidationMessage For="@(() => edu.ToYear)" />
-                                                                         <label for="To" >To Year</label>
+                                                                            <label for="To" >To Year</label>
                                                                 </div>
 
                                                                 <div class="col-md-1 d-flex align-items-center form-floating">
@@ -609,14 +647,14 @@
                                                     </div>
                                                 </div>
 
-                                     }
+                                        }
                                     else if(activeTab == "Accounting")
                                     {
                                         <!-- 💳 Accounting Details Card -->
                                                 <div class="card mb-3">
-                                                  <div class="card-header bg-rose text-white d-flex align-items-center gap-2">
-                                                      <i class="bi bi-bank fs-6"></i>
-                                                      <h5 class="mb-0 text-white">Accounting Details</h5>
+                                                    <div class="card-header bg-rose text-white d-flex align-items-center gap-2">
+                                                        <i class="bi bi-bank fs-6"></i>
+                                                        <h5 class="mb-0 text-white">Accounting Details</h5>
                                                     </div>
                                                     <div class="card-body">
                                                         <div class="row g-3">
@@ -682,11 +720,11 @@
                                     else if(activeTab == "Family")
                                     {
                                         <!-- 🚨 Family Contacts -->
-                                          <div class="card-mb-3">
+                                            <div class="card-mb-3">
                                               
-                                             <div class="card-header bg-info text-white d-flex align-items-center gap-2">
-                                              <i class="bi bi-people fs-5"></i>
-                                              <h5 class="mb-0 text-white">Family Contacts</h5>
+                                                <div class="card-header bg-info text-white d-flex align-items-center gap-2">
+                                                <i class="bi bi-people fs-5"></i>
+                                                <h5 class="mb-0 text-white">Family Contacts</h5>
                                             </div>
 
 
@@ -705,44 +743,44 @@
                                                             </div>
                                                             <div class="col-md-2 form-floating">
                                                                 <TrimmedInputText  id="FLandLine" class="form-control" placeholder="LandLine" @bind-Value="member.Landline" CssClass="form-control" maxlength="13" inputmode="tel" onkeypress="return (event.charCode >= 48 && event.charCode <= 57) || (event.charCode == 43 && this.selectionStart == 0)" />
-                                                                 <label for="FLandLine">LandLine Number</label>
+                                                                    <label for="FLandLine">LandLine Number</label>
                                                             </div>
                                                             <div class="col-md-2 form-floating">
                                                                 <TrimmedInputText id="FMobile" class="form-control" placeholder="Mobile" @bind-Value="member.Mobno" CssClass="form-control" maxlength="13" inputmode="tel" onkeypress="return (event.charCode >= 48 && event.charCode <= 57) || (event.charCode == 43 && this.selectionStart == 0)" />
                                                                 <label for="FMobile">Mobile Number</label>
-                                                             </div>
+                                                                </div>
                                                             <div class="col-md-1 d-flex align-items-center form-floating">
                                                                 <button type="button" class="btn btn-danger btn-sm w-100" @onclick="() => AskToRemoveAsync(member,FamilyType)" CssClass="form-control" title="Delete this FamilyMembers">
-                                                                       <i class="bi bi-trash3"></i>
-                                                                 </button>
+                                                                        <i class="bi bi-trash3"></i>
+                                                                    </button>
                                            
                                                             </div>
                                                         </div>
                                                     }
-                                                     <button type="button" class="btn btn-sm btn-outline-success mb-2" @onclick="AddFamilyMember">
+                                                        <button type="button" class="btn btn-sm btn-outline-success mb-2" @onclick="AddFamilyMember">
                                                         <i class="bi bi-plus-circle"></i> Add Member
                                                     </button>
                                                 </div>
-                                           </div>
+                                            </div>
                                
                                     }
                                     else if(activeTab == "Emergency")
                                     {
                                             <!-- 🚨 Emergency Contacts -->
-                                       <div class="card-mb-3 shadow">
+                                        <div class="card-mb-3 shadow">
                                               
-                                           <div class="card-header bg-rose text-white d-flex align-items-center gap-2">
+                                            <div class="card-header bg-rose text-white d-flex align-items-center gap-2">
                                                 <i class="bi bi-exclamation-triangle fs-5"></i>
                                                 <h5 class="mb-0 text-white">Emergency Contacts</h5>
                                             </div>
 
-                                                 <div class="card-body">
-                                                   @foreach (var contact in EmergencyContacts.ToList())
+                                                    <div class="card-body">
+                                                    @foreach (var contact in EmergencyContacts.ToList())
                                                     {
                                                         <div class="row g-2 mb-2">
                                                             <div class="col-md-4 form-floating">
                                                                 <TrimmedInputText  id="EcName" class="form-control" placeholder="Name" @bind-Value="contact.Name" CssClass="form-control"/>
-                                                                 <label for="EmName">Name</label>
+                                                                    <label for="EmName">Name</label>
                                                             </div>
                                                             <div class="col-md-3 form-floating">
                                                                 <TrimmedInputText  id="Relation" class="form-control" placeholder="Relation" @bind-Value="contact.Relation" CssClass="form-control"/>
@@ -752,14 +790,14 @@
                                                                 <TrimmedInputText id="Landline" class="form-control" placeholder="Landline" @bind-Value="contact.Landline" CssClass="form-control" maxlength="13" inputmode="tel" onkeypress="return (event.charCode >= 48 && event.charCode <= 57) || (event.charCode == 43 && this.selectionStart == 0)" />
                                                                 <label for="Landline">Landline Number</label>
                                                             </div>
-                                                           <div class="col-md-2 form-floating">
-                                                              <TrimmedInputText id="MobileNo" class="form-control" placeholder="Mobile" @bind-Value="contact.MobileNo" CssClass="form-control" maxlength="13" inputmode="tel" onkeypress="return (event.charCode >= 48 && event.charCode <= 57) || (event.charCode == 43 && this.selectionStart == 0)" />
-                                                              <label for="MobileNo">Mobile Number</label>
+                                                            <div class="col-md-2 form-floating">
+                                                                <TrimmedInputText id="MobileNo" class="form-control" placeholder="Mobile" @bind-Value="contact.MobileNo" CssClass="form-control" maxlength="13" inputmode="tel" onkeypress="return (event.charCode >= 48 && event.charCode <= 57) || (event.charCode == 43 && this.selectionStart == 0)" />
+                                                                <label for="MobileNo">Mobile Number</label>
                                                             </div>
 
                                                             <div class="col-md-1 d-flex align-items-center form-floating">
-                                                               <button type="button" class="btn btn-danger btn-sm w-100" @onclick="() => AskToRemoveAsync(contact, EmergencyType)" CssClass="form-control  " title="Delete this EmergencyContacts" >
-                                                                     <i class="bi bi-trash3"></i>
+                                                                <button type="button" class="btn btn-danger btn-sm w-100" @onclick="() => AskToRemoveAsync(contact, EmergencyType)" CssClass="form-control  " title="Delete this EmergencyContacts" >
+                                                                        <i class="bi bi-trash3"></i>
                                                                 </button>
                                                             </div>
                                                         </div>
@@ -769,12 +807,12 @@
                                                     <button type="button" class="btn btn-sm btn-outline-success mb-2" @onclick="AddEmergencyContact">
                                                         <i class="bi bi-plus-circle"></i> Add Contact
                                                     </button>
-                                               </div>
+                                                </div>
                                             </div>
                                     }
-                               </div>
+                                </div>
 
-                               <div class="row mt-4">
+                                <div class="row mt-4">
                         
                                     @if (CanCreate || CanEdit)
                                     {
@@ -785,8 +823,8 @@
                                         </div>
                                     }
 
-                                     @if (StaffID > 0)
-                                     {
+                                        @if (StaffID > 0)
+                                        {
                                         <div class="col-md-3">
                                                 <button type="button"
                                                     class="btn w-100 @(Employee.Status == "Active" ? "btn-danger" : "btn-success")"
@@ -796,17 +834,18 @@
                                                 @(Employee.Status == "Active" ? "Quit" : "Revoke")
                                             </button>
                                         </div>
-                                     }
+                                        }
                                     <div class="col-md-3">
                                         <a href="/Staff" class="btn btn-secondary w-100" disabled="@isProcessing">
                                             <i class="bi bi-arrow-bar-left me-1"></i> Back To List
                                         </a>
                                     </div>
-                              </div>
+                                </div>
                         </EditForm>
                     </div>
+                    </div>
                 </div>
-            </div>
+
    
        }
 
@@ -1205,9 +1244,9 @@
         {
             var file = e.File;
 
-            if (file == null || file.Size > 400 * 1024) // 400 KB max
+            if (file == null || file.Size > 200 * 1024) // 200 KB max
             {
-                PhotoError = "Image must be smaller than 400KB.";
+                PhotoError = "Image must be smaller than 200KB.";
                 Employee.Img = null;
                 return;
             }

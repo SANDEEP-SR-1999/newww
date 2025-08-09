@@ -81,7 +81,9 @@ else
 
 
                         <div class="col-6 col-md-2">
-                            <select class="form-select form-select-sm shadow-sm" @onchange="OnPageSizeChanged">
+                            <select class="form-select form-select-sm shadow-sm" 
+                                @onchange="OnPageSizeChanged"
+                                title="Select number of records per page">
                                 <option value="10" selected>10 per page</option>
                                 <option value="20">20 per page</option>
                                 <option value="50">50 per page</option>
@@ -91,7 +93,8 @@ else
                         <div class="col-6 col-md-2">
                             <select class="form-select form-select-sm shadow-sm"
                                     value="@statusFilter"
-                                    @onchange="OnStatusChanged">
+                                    @onchange="OnStatusChanged"
+                                    title="Select user status">
                                 <option value="">All Users</option>
                                 <option value="Active">Active Users</option>
                                 <option value="Inactive">Inactive Users</option>

@@ -25,11 +25,37 @@ else
     }
     else
     {
-        <div class="container my-4">
-            <div class="card shadow border-0 mt-2">
+        <div class="container-fluid px-2 px-md-5 mt-4">
+            <div class="card shadow-sm border-1">
 
-                <div class="card-header bg-dark text-white text-center bg-gradient ml-0 py-2">
-                    <h3>@(CurrId == 0 || CurrId == null ? "Create" : "Update") Currency</h3>
+                <div class="card-header text-white rounded-top-1 py-3 px-4" style="background: #6b2220; font-family: Georgia;">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+                        <!-- Breadcrumbs -->
+                        <nav aria-label="breadcrumb">
+                            <ol class="breadcrumb mb-0 bg-transparent p-0 align-items-center">
+                                <li class="breadcrumb-item d-flex align-items-center">
+                                    <i class="bi bi-house-door-fill me-1 text-warning"></i>
+                                    <a href="/" class="text-white text-decoration-none fw-semibold">Home</a>
+                                </li>
+                                <li class="px-2 text-warning"><i class="bi bi-arrow-right"></i></li>
+                                <li class="breadcrumb-item text-white fw-semibold">Master</li>
+                                <li class="px-2 text-warning"><i class="bi bi-arrow-right"></i></li>
+                                <li class="breadcrumb-item text-white fw-semibold">Account</li>
+                                <li class="px-2 text-warning"><i class="bi bi-arrow-right"></i></li>
+                                <li class="breadcrumb-item active fw-bold text-white" aria-current="page">Currency</li>
+                            </ol>
+                        </nav>
+
+                        <!-- Title Badge -->
+                        <div class="d-flex align-items-center">
+                            <h5 class="mb-0 fw-bold">
+                                <span class="badge bg-warning text-dark fs-6">
+                                    <i class="bi-cash-coin"></i> @(CurrId == 0 || CurrId == null ? "Create" : "Update") Currency
+                                </span>
+                            </h5>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="card-body">

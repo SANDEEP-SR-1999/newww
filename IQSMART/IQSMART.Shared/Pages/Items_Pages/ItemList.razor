@@ -59,10 +59,8 @@ else
             </div>
 
             <div class="card-body">
-
                 <div class="row g-3 align-items-center mb-3">
-
-                    <div class="col-12 col-md-3">
+                    <div class="col-12 col-md-3" title="Select Columns to Display">
                         <ColumnMenu Columns="Columns"
                                     ScreenName="Items"
                                     UserId="@UserName"
@@ -70,7 +68,7 @@ else
                                     OnChanged="HandleColumnChange" />
                     </div>
 
-                    <div class="col-12 col-md-3">
+                    <div class="col-12 col-md-3" title="Search by Item Code or Item Name">
                         <div class="input-group input-group-sm">
                             <span class="input-group-text bg-white border-end-0">
                                 <i class="bi bi-search text-muted"></i>
@@ -83,8 +81,7 @@ else
                         </div>
                     </div>
 
-
-                    <div class="col-6 col-md-2">
+                    <div class="col-6 col-md-2" title="Select Items Per Page">
                         <select class="form-select form-select-sm shadow-sm" @onchange="OnPageSizeChanged">
                             <option value="10" selected>10 per page</option>
                             <option value="20">20 per page</option>
@@ -92,27 +89,28 @@ else
                         </select>
                     </div>
 
-                     <div class="col-6 col-md-2">
+                    <div class="col-6 col-md-2" title="Filter by Item Status">
                         <select class="form-select form-select-sm shadow-sm"
                                 value="@selectedStatus"
                                 @onchange="OnStatusChanged">
                             <option value="All Items">All Items</option>
-                            <option value="Active Items">Active Items</option>     @* Hide == false *@
-                            <option value="Inactive Items">Inactive Items</option> @* Hide == true *@
+                            <option value="Active Items">Active Items</option>
+                            <option value="Inactive Items">Inactive Items</option>
                         </select>
                     </div>
 
-                   @if (CanCreate)
-                   {
-                        <div class="col-12 col-md-2 ms-md-auto text-end">
+                    @if (CanCreate)
+                    {
+                        <div class="col-12 col-md-2 ms-md-auto text-end" title="Add New Item">
                             <a href="/item/create"
                                 class="btn btn-success btn-sm shadow-sm d-block d-md-inline-block w-100 w-md-auto"
-                                title="Add a new user">
+                                title="Add a new item">
                                 <i class="bi bi-plus-square me-1"></i> Add New Item
                             </a>
                         </div>
-                   }
-                   </div>
+                    }
+                </div>
+
 
                 @if (Items.Any())
                 {

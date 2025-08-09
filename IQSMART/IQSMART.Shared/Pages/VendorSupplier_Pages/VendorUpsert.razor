@@ -25,11 +25,39 @@ else
     }
     else
     {
-        <div class="container my-4">
-            <div class="card shadow border-0">
-                <div class="card-header bg-dark text-white text-center py-2">
-                    <h4 class="m-0">@(VendorCode == 0 || VendorCode == null ? "Create" : "Update") Vendor/Supplier</h4>
+        <div class="container-fluid px-2 px-md-5 mt-4">
+            <div class="card shadow-sm border-1">
+
+                <div class="card-header text-white rounded-top-1 py-3 px-4" style="background: #6b2220; font-family: Georgia;">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+                        <!-- Breadcrumbs -->
+                        <nav aria-label="breadcrumb">
+                            <ol class="breadcrumb mb-0 bg-transparent p-0 align-items-center">
+                                <li class="breadcrumb-item d-flex align-items-center">
+                                    <i class="bi bi-house-door-fill me-1 text-warning"></i>
+                                    <a href="/" class="text-white text-decoration-none fw-semibold">Home</a>
+                                </li>
+                                <li class="px-2 text-warning"><i class="bi bi-arrow-right"></i></li>
+                                <li class="breadcrumb-item text-white fw-semibold">Master</li>
+                                <li class="px-2 text-warning"><i class="bi bi-arrow-right"></i></li>
+                                <li class="breadcrumb-item text-white fw-semibold">General</li>
+                                <li class="px-2 text-warning"><i class="bi bi-arrow-right"></i></li>
+                                <li class="breadcrumb-item active fw-bold text-white" aria-current="page">Vendor/Supplier</li>
+                            </ol>
+                        </nav>
+
+                        <!-- Title Badge -->
+                        <div class="d-flex align-items-center">
+                            <h5 class="mb-0 fw-bold">
+                                <span class="badge bg-warning text-dark fs-6">
+                                    <i class="bi-person-badge"></i> @(VendorCode == 0 || VendorCode == null ? "Create" : "Update") Vendor/Supplier
+                                </span>
+                            </h5>
+                        </div>
+                    </div>
                 </div>
+
                 <div class="card-body">
                     <EditForm Model="Vendor" OnValidSubmit="UpsertVendor">
                         <DataAnnotationsValidator />
@@ -282,7 +310,7 @@ else
                             @if (activeTab == "contacts")
                             {
                                 <!-- Contacts Table -->
-                                <div class="container my-4">
+                                <div class="container-fluid my-4">
                                     <div class="card shadow border-0">
                                         <div class="bg-secondary text-center py-2 card-header">
                                             <h5 class="text-white">Vendor Contact Details</h5>
@@ -341,7 +369,7 @@ else
                             else if (activeTab == "consignee")
                             {
                                 <!-- Consignee Table -->
-                                <div class="container my-4">
+                                <div class="container-fluid my-4">
                                     <div class="card shadow border-0">
                                         <div class="bg-secondary text-center py-2 card-header">
                                             <h5 class="text-white">Consignee Details</h5>
@@ -454,7 +482,7 @@ else
                             else if (activeTab == "tds")
                             {
 
-                                <div class="container my-4">
+                                <div class="container-fluid my-4">
                                     <div class="card shadow border-0">
                                         <div class="bg-secondary text-center py-2 card-header">
                                             <h5 class="text-white">TDS Details</h5>
@@ -498,7 +526,7 @@ else
                             else if (activeTab == "bank")
                             {
                                 <!-- Bank Details -->
-                                <div class="container my-4">
+                                <div class="container-fluid my-4">
                                     <div class="card shadow border-0">
                                         <div class="bg-secondary text-center py-2 card-header">
                                             <h5 class="text-white">BANK Details</h5>
@@ -542,7 +570,7 @@ else
                             }
                             else if (activeTab == "more")
                             {
-                                <div class="container my-4">
+                                <div class="container-fluid my-4">
                                     <div class="card shadow border-0">
                                         <div class="bg-secondary text-center py-2 card-header">
                                             <h5 class="text-white">More Details</h5>
@@ -713,6 +741,7 @@ else
                                 </div>
                             }
                         </div>
+
                         <!-- Buttons -->
                         @if (Vendor.VendorCode > 0)
                         {
