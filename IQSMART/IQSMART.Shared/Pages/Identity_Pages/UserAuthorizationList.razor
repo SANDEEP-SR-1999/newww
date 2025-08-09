@@ -30,11 +30,9 @@ else
 
     <div class="container-fluid px-2 px-md-5 mt-4">
         <div class="card shadow-sm border-1">
-            <!-- Card Header -->
             <div class="card-header text-white rounded-top-1 py-3 px-4" style="background: #6b2220; font-family: Georgia;">
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
 
-                    <!-- Breadcrumbs -->
                     <nav aria-label="breadcrumb">
                         <ol class="breadcrumb mb-0 bg-transparent p-0 align-items-center">
                             <li class="breadcrumb-item d-flex align-items-center">
@@ -50,7 +48,6 @@ else
                         </ol>
                     </nav>
 
-                    <!-- Title Badge -->
                     <div class="d-flex align-items-center">
                         <h5 class="mb-0 fw-bold">
                             <span class="badge bg-warning text-dark fs-6">
@@ -61,116 +58,185 @@ else
                 </div>
             </div>
 
-            <!-- Card Body -->
             <div class="card-body p-4 p-md-4">
-                <!-- Search & Controls -->
-
-                 <!-- Filter Controls -->
-                   <div class="row g-3 align-items-center mb-3">
-                       <div class="col-12 col-md-4">
-                            <div class="input-group input-group-sm">
-                                <span class="input-group-text bg-white border-end-0">
-                                    <i class="bi bi-search text-muted"></i>
-                                </span>
-                                <input type="text"
-                                       class="form-control border-start-0"
-                                       placeholder="Search by User Name or Description..."
-                                       value="@userNameFilter"
-                                       @oninput="OnSearchChanged"/>
-                            </div>
+                <div class="row g-3 align-items-center mb-3">
+                    <div class="col-12 col-md-4">
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text bg-white border-end-0">
+                                <i class="bi bi-search text-muted"></i>
+                            </span>
+                            <input type="text"
+                                   class="form-control border-start-0"
+                                   placeholder="Search by User Name or Description..."
+                                   value="@userNameFilter"
+                                   @oninput="OnSearchChanged" />
                         </div>
-
-
-                        <div class="col-6 col-md-2">
-                            <select class="form-select form-select-sm shadow-sm" 
-                                @onchange="OnPageSizeChanged"
-                                title="Select number of records per page">
-                                <option value="10" selected>10 per page</option>
-                                <option value="20">20 per page</option>
-                                <option value="50">50 per page</option>
-                            </select>
-                        </div>
-                        
-                        @if (CanCreate)
-                        {
-                            <div class="col-12 col-md-2 ms-md-auto text-end">
-                                <a href="/userLevelAuthorization/create"
-                                    class="btn btn-success btn-sm shadow-sm d-block d-md-inline-block w-100 w-md-auto"
-                                    title="Add a new user">
-                                    <i class="bi bi-plus-square me-1"></i> Add New
-                                </a>
-                            </div>
-                        }
                     </div>
 
-                <!-- Data Table -->
+
+                    <div class="col-6 col-md-2">
+                        <select class="form-select form-select-sm shadow-sm"
+                                @onchange="OnPageSizeChanged"
+                                title="Select number of records per page">
+                            <option value="10" selected>10 per page</option>
+                            <option value="20">20 per page</option>
+                            <option value="50">50 per page</option>
+                        </select>
+                    </div>
+
+                    @if (CanCreate)
+                    {
+                        <div class="col-12 col-md-2 ms-md-auto text-end">
+                            <a href="/userLevelAuthorization/create"
+                               class="btn btn-success btn-sm shadow-sm d-block d-md-inline-block w-100 w-md-auto"
+                               title="Add a new user">
+                                <i class="bi bi-plus-square me-1"></i> Add New
+                            </a>
+                        </div>
+                    }
+                </div>
+
                 @if (userAuthorities.Any())
                 {
-                    <div class="table-responsive">
-                        <table class="table table-bordered table-sm align-middle text-center" style="table-layout: fixed; width: 100%;">
+                    <div class="table-scroll-container">
+                        <table class="table table-bordered table-sm align-middle text-center">
                             <thead class="custom-blue">
                                 <tr>
                                     <th>User Name</th>
-                                    <th>PR</th>
-                                    <th>PR Level</th>
-                                    <th>PO</th>
-                                    <th>PO Level</th>
-                                    <th>RC</th>
-                                    <th>RC Level</th>
+                                    <th>Mfg. Quotation</th>
+                                    <th>Mfg. Quotation Level</th>
+                                    <th>P. Requisition</th>
+                                    <th>P. Requisition Level</th>
+                                    <th>P. Order</th>
+                                    <th>P. Order Level</th>
+                                    <th>P. SCN</th>
+                                    <th>P. SCN Level</th>
+                                    <th>Sub-Contract SCN</th>
+                                    <th>Sub-Contract SCN Level</th>
+                                    <th>Prod. Assembly SCN</th>
+                                    <th>Prod. Assembly SCN Level</th>
+                                    <th>Prod. Component SCN</th>
+                                    <th>Prod. Component SCN Level</th>
+                                    <th>Labour Work SCN</th>
+                                    <th>Labour Work SCN Level</th>
+                                    <th>Route-Card</th>
+                                    <th>Route-Card Level</th>
                                     <th>Leave</th>
                                     <th>Leave Level</th>
-                                    <th>Action</th>
+                                    <th class="sticky-action-header">Action</th>
                                 </tr>
                             </thead>
-                            <tbody class="custom-size">
-                                @foreach (var auth in userAuthorities)
-                                {
-                                    <tr>
-                                        <td>@auth.UserName</td>
-                                        <td>
-                                            @(auth.IsPR
-                                                ? (MarkupString)"<i class='bi bi-check-circle-fill text-success'></i>"
-                                                : (MarkupString)"<i class='bi bi-x-circle-fill text-danger'></i>")
-                                        </td>
-                                        <td>@(auth.IsPR ? auth.IsPRLevel : "")</td>
 
-                                        <td>
-                                            @(auth.IsPO
-                                                ? (MarkupString)"<i class='bi bi-check-circle-fill text-success'></i>"
-                                                : (MarkupString)"<i class='bi bi-x-circle-fill text-danger'></i>")
-                                        </td>
-                                        <td>@(auth.IsPO ? auth.IsPOLevel : "")</td>
+                            <tbody>
+                            @foreach (var auth in userAuthorities)
+                            {
+                                <tr style="font-size:12px">
+                                    <td class="text-start">@auth.UserName</td>
+            
+                                    <td class="text-center align-middle">
+                                        @(auth.IsMfgQuote
+                                            ? (MarkupString)"<i class='bi bi-check-circle-fill text-success'></i>"
+                                            : (MarkupString)"<i class='bi bi-x-circle-fill text-danger'></i>")
+                                    </td>
+            
+                                    <td class="text-center">@(auth.IsMfgQuote ? auth.IsMfgQuoteLevel : "")</td>
 
-                                        <td>
-                                            @(auth.IsRc
-                                                ? (MarkupString)"<i class='bi bi-check-circle-fill text-success'></i>"
-                                                : (MarkupString)"<i class='bi bi-x-circle-fill text-danger'></i>")
-                                        </td>
-                                        <td>@(auth.IsRc ? auth.IsRcLevel : "")</td>
+                                    <td class="text-center align-middle">
+                                        @(auth.IsPR
+                                            ? (MarkupString)"<i class='bi bi-check-circle-fill text-success'></i>"
+                                            : (MarkupString)"<i class='bi bi-x-circle-fill text-danger'></i>")
+                                    </td>
+            
+                                    <td class="text-center">@(auth.IsPR ? auth.IsPRLevel : "")</td>
 
-                                        <td>
-                                            @(auth.IsLeave
-                                                ? (MarkupString)"<i class='bi bi-check-circle-fill text-success'></i>"
-                                                : (MarkupString)"<i class='bi bi-x-circle-fill text-danger'></i>")
-                                        </td>
-                                        <td>@(auth.IsLeave ? auth.IsLeaveLevel : "")</td>
+                                    <td class="text-center align-middle">
+                                        @(auth.IsPO
+                                            ? (MarkupString)"<i class='bi bi-check-circle-fill text-success'></i>"
+                                            : (MarkupString)"<i class='bi bi-x-circle-fill text-danger'></i>")
+                                    </td>
+            
+                                    <td class="text-center">@(auth.IsPO ? auth.IsPOLevel : "")</td>
 
-                                        <td>
-                                            @if (CanDelete)
-                                            {
-                                                <button class="btn btn-danger btn-sm"
-                                                        @onclick="() => HandleDelete(auth.Id)">
-                                                    <i class="bi bi-trash3"></i>
-                                                </button>
-                                            }
-                                        </td>
-                                    </tr>
-                                }
-                            </tbody>
+                                    <td class="text-center align-middle">
+                                        @(auth.IsPurchSCN
+                                            ? (MarkupString)"<i class='bi bi-check-circle-fill text-success'></i>"
+                                            : (MarkupString)"<i class='bi bi-x-circle-fill text-danger'></i>")
+                                    </td>
+            
+                                    <td class="text-center">@(auth.IsPurchSCN ? auth.IsPurchSCNLevel : "")</td>
+
+                                    <td class="text-center align-middle">
+                                        @(auth.IsSubConSCN
+                                            ? (MarkupString)"<i class='bi bi-check-circle-fill text-success'></i>"
+                                            : (MarkupString)"<i class='bi bi-x-circle-fill text-danger'></i>")
+                                    </td>
+            
+                                    <td class="text-center">@(auth.IsSubConSCN ? auth.IsSubConSCNLevel : "")</td>
+
+                                    <td class="text-center align-middle">
+                                        @(auth.IsProdAssySCN
+                                            ? (MarkupString)"<i class='bi bi-check-circle-fill text-success'></i>"
+                                            : (MarkupString)"<i class='bi bi-x-circle-fill text-danger'></i>")
+                                    </td>
+            
+                                    <td class="text-center">@(auth.IsProdAssySCN ? auth.IsProdAssySCNLevel : "")</td>
+
+                                    <td class="text-center align-middle">
+                                        @(auth.IsProdCompSCN
+                                            ? (MarkupString)"<i class='bi bi-check-circle-fill text-success'></i>"
+                                            : (MarkupString)"<i class='bi bi-x-circle-fill text-danger'></i>")
+                                    </td>
+            
+                                    <td class="text-center">@(auth.IsProdCompSCN ? auth.IsProdCompSCNLevel : "")</td>
+
+                                    <td class="text-center align-middle">
+                                        @(auth.IsLabourSCN
+                                            ? (MarkupString)"<i class='bi bi-check-circle-fill text-success'></i>"
+                                            : (MarkupString)"<i class='bi bi-x-circle-fill text-danger'></i>")
+                                    </td>
+            
+                                    <td class="text-center">@(auth.IsLabourSCN ? auth.IsLabourSCNLevel : "")</td>
+
+                                    <td class="text-center align-middle">
+                                        @(auth.IsRc
+                                            ? (MarkupString)"<i class='bi bi-check-circle-fill text-success'></i>"
+                                            : (MarkupString)"<i class='bi bi-x-circle-fill text-danger'></i>")
+                                    </td>
+            
+                                    <td class="text-center">@(auth.IsRc ? auth.IsRcLevel : "")</td>
+
+                                    <td class="text-center align-middle">
+                                        @(auth.IsLeave
+                                            ? (MarkupString)"<i class='bi bi-check-circle-fill text-success'></i>"
+                                            : (MarkupString)"<i class='bi bi-x-circle-fill text-danger'></i>")
+                                    </td>
+            
+                                    <td class="text-center">@(auth.IsLeave ? auth.IsLeaveLevel : "")</td>
+
+                                   <td class="sticky-action-cell text-center align-middle action-buttons-cell">
+                                        @if (CanEdit)
+                                        {
+                                            <a type="button" class="btn btn-info btn-sm me-1"
+                                               href="@($"userLevelAuthorization/update/{auth.Id}")"
+                                               title="Edit User Level Authorization">
+                                                <i class="bi bi-pencil-square"></i>
+                                            </a>
+                                        }
+
+                                        @if (CanDelete)
+                                        {
+                                            <button type="button" class="btn btn-danger btn-sm" 
+                                                    @onclick="() => HandleDelete(auth.Id)" title="Delete Permanentaly User Level Authorization"> 
+                                                <i class="bi bi-trash3"></i>
+                                            </button>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
                         </table>
                     </div>
 
-                    <!-- Pagination -->
                     <div class="card-footer bg-white border-0 mt-3">
                         <Paginator State="paginationState" />
                     </div>
@@ -184,6 +250,55 @@ else
     </div>
 
 }
+
+<style>
+    .table-scroll-container {
+        max-height: 400px; /* Adjust this value as needed for vertical scrolling */
+        overflow: auto;
+        border: 1px solid #dee2e6;
+    }
+
+    .table-scroll-container table {
+        width: 100%;
+        min-width: 2500px;
+    }
+
+    .table-scroll-container thead {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+    }
+
+    .sticky-action-header {
+        position: sticky;
+        right: 0;
+        z-index: 25;
+        background-color: #6c757d;
+    }
+
+    .sticky-action-cell {
+        position: sticky;
+        right: 0;
+        z-index: 15;
+        background-color: white;
+    }
+
+    .table-scroll-container tbody tr:hover .sticky-action-cell {
+        background-color: #f5f5f5;
+    }
+
+    .action-buttons-cell {
+        width: 80px; /* Adjust as needed */
+        white-space: nowrap;
+    }
+
+    .action-buttons-cell .btn {
+        width: 32px;
+        height: 32px;
+        padding: 0;
+    }
+
+</style>
 
 @code {
     // User Rights

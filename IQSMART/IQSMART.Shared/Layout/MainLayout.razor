@@ -14,19 +14,31 @@
 @* Required: Do not remove this block. *@
 
     <MudLayout>
-        <MudAppBar Elevation="1">
-            <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@DrawerToggle" />
-            <div class="d-flex align-items-center ml-3">
-                <img src="/_content/IQSMART.Shared/images/BSPLLOGO.jpg" alt="BSPL Logo" style="height:40px; width:auto; margin-right:10px;" />
-                <MudText Typo="Typo.h5" Style="color: #800080; font-family: Georgia; font-weight: bold;">
-                    Bhargavi Soft-Tech Pvt Ltd
-                </MudText>
+    <MudAppBar Elevation="1" Style="min-height:25px; padding:0 8px;">
+        <MudIconButton Icon="@Icons.Material.Filled.Menu"
+                       Size="Size.Small"
+                       Color="Color.Inherit"
+                       Edge="Edge.Start"
+                       OnClick="@DrawerToggle" />
 
-            </div>
+        <div class="d-flex align-items-center ml-2">
+            <img src="/_content/IQSMART.Shared/images/BSPLLOGO.jpg"
+                 alt="BSPL Logo"
+                 style="height:28px; width:auto; margin-right:8px;" />
+            <MudText Typo="Typo.subtitle1"
+                     Style="color: #800080; font-family: Georgia; font-weight: bold;">
+                Bhargavi Soft-Tech Pvt Ltd
+            </MudText>
+        </div>
 
-            <MudSpacer />
-            <MudIconButton Icon="@Icons.Material.Filled.MoreVert" Color="Color.Inherit" Edge="Edge.End" />
-        </MudAppBar>
+        <MudSpacer />
+
+        <MudIconButton Icon="@Icons.Material.Filled.MoreVert"
+                       Size="Size.Small"
+                       Color="Color.Inherit"
+                       Edge="Edge.End" />
+    </MudAppBar>
+
 
         <MudDrawer @bind-Open="_drawerOpen" ClipMode="DrawerClipMode.Always" Elevation="2">
             <NavMenu />

@@ -1041,10 +1041,22 @@ namespace IQSMART.Shared.Migrations
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<bool>("IsLabourSCN")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("IsLabourSCNLevel")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool>("IsLeave")
                         .HasColumnType("bit");
 
                     b.Property<string>("IsLeaveLevel")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsMfgQuote")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("IsMfgQuoteLevel")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsPO")
@@ -1059,10 +1071,34 @@ namespace IQSMART.Shared.Migrations
                     b.Property<string>("IsPRLevel")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("IsProdAssySCN")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("IsProdAssySCNLevel")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsProdCompSCN")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("IsProdCompSCNLevel")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsPurchSCN")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("IsPurchSCNLevel")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool>("IsRc")
                         .HasColumnType("bit");
 
                     b.Property<string>("IsRcLevel")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsSubConSCN")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("IsSubConSCNLevel")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("ModifiedBy")

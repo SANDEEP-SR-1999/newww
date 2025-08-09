@@ -166,9 +166,11 @@ else
                                     </div>
                                 }
 
+
                                 <div class="col-md-6">
                                     <div class="form-floating">
-                                        <InputText @bind-Value="RegisterModel.PhoneNumber" class="form-control" id="PhoneNumber" placeholder="Phone Number" />
+                                        <TrimmedInputText @bind-Value="RegisterModel.PhoneNumber" CssClass="form-control" id="PhoneNumber" placeholder="Phone Number"
+                                        maxlength="13" inputmode="mobile" onkeypress="return (event.charCode >= 48 && event.charCode <= 57) || (event.charCode == 43 && this.selectionStart == 0)"/>
                                         <label for="PhoneNumber">Phone Number</label>
                                     </div>
                                     <ValidationMessage For="@(() => RegisterModel.PhoneNumber)" />

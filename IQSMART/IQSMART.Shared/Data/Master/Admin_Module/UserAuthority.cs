@@ -16,14 +16,47 @@ namespace IQSMART.Shared.Data.Master.Admin_Module
 
         [Required(ErrorMessage ="User Name is required")]
         public string UserName { get; set; }
+
+        // Sales Quotation
+        public bool IsMfgQuote { get; set; } = false;
+        public string? IsMfgQuoteLevel { get; set; }
+
+        //Purchase Requisition 
         public bool IsPR { get; set; } = false;
         public string? IsPRLevel { get; set; }
+
+        // Purchase PO
         public bool IsPO { get; set; } = false;
         public string? IsPOLevel { get; set; }
+
+        //Purchase SCN
+        public bool IsPurchSCN { get; set; } = false;
+        public string? IsPurchSCNLevel { get; set; }
+
+        //Sub-Con SCN
+        public bool IsSubConSCN { get; set; } = false;
+        public string? IsSubConSCNLevel { get; set; }
+
+        //Production Assembly SCN
+        public bool IsProdAssySCN { get; set; } = false;
+        public string? IsProdAssySCNLevel { get; set; }
+
+        //Production Component SCN
+        public bool IsProdCompSCN { get; set; } = false;
+        public string? IsProdCompSCNLevel { get; set; }
+
+        //Labour SCN
+        public bool IsLabourSCN { get; set; } = false;
+        public string? IsLabourSCNLevel { get; set; }
+
+        //Leave Application
         public bool IsLeave { get; set; } = false;
         public string? IsLeaveLevel { get; set; }
+
+        // Route-Card
         public bool IsRc { get; set; } = false;
         public string? IsRcLevel { get; set; }
+
         public string? CreatedBy { get; set; }
         public DateTime CreatedDate { get; set; } = DateTime.Now;
         public string? ModifiedBy { get; set; }
