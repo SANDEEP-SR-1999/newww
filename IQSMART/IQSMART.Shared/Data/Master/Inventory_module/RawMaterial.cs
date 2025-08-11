@@ -1,11 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace IQSMART.Shared.Data.Master.Inventory
 {
@@ -20,14 +14,14 @@ namespace IQSMART.Shared.Data.Master.Inventory
 
         [Required(ErrorMessage = "Grade is required")]
         [StringLength(50, ErrorMessage = "Grade cannot exceed 50 characters")]
-        public string Grade { get; set; } 
+        public string Grade { get; set; }
 
-        
+
         [StringLength(250, ErrorMessage = "Specification cannot exceed 250 characters")]
         public string? Specification { get; set; }
 
         [Required(ErrorMessage = "Density is required")]
-        [Precision(18,3)]
+        [Precision(18, 3)]
         [Range(0, 9999999.999, ErrorMessage = "Density must be a valid positive number")]
         public decimal Density { get; set; }
 

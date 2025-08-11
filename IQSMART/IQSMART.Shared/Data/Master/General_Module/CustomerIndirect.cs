@@ -1,10 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace IQSMART.Shared.Data.Master.General
 {
@@ -18,7 +13,7 @@ namespace IQSMART.Shared.Data.Master.General
 
         public Customer Customer { get; set; } // Navigation property
 
-        [StringLength(150,ErrorMessage = "Alternate Customer cannot exceed 150 characters.")]
+        [StringLength(150, ErrorMessage = "Alternate Customer cannot exceed 150 characters.")]
         public string? AltCustName { get; set; }
 
         [StringLength(250, ErrorMessage = "Alternate Customer Address cannot exceed 250 characters.")]

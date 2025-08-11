@@ -1,15 +1,9 @@
 ﻿using IQSMART.Shared.Data;
-using IQSMART.Shared.Data.Master.Accounts;
 using IQSMART.Shared.Data.Master.Accounts_Module;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccounts;
 using IQSMART.Shared.Services;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Text;
-using System.Threading.Channels;
-using System.Threading.Tasks;
 
 namespace IQSMART.Shared.Repository.MasterRepository.Accounts
 {

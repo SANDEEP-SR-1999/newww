@@ -13,13 +13,6 @@ using IQSMART.Shared.Data.Master.Inventory_module;
 using IQSMART.Shared.Data.Master.MasterScreeenManagement;
 using IQSMART.Shared.Data.Utilities.Correspondence;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Reflection.Emit;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace IQSMART.Shared.Data
 {
@@ -126,6 +119,7 @@ namespace IQSMART.Shared.Data
                 new User
                 {
                     UserId = 1,
+                    StaffId = null, // Assuming no staff assigned for the admin user
                     UserName = "Administrator",
                     UserPassword = "AQAAAAIAAYagAAAAEBDHR4whgjIYMVkEU8I4FUjARxtH1DI/eoKgzld07jJ5NSwY+iIDLIiFRt7Q1YxcYQ==",
                     EmailId = "admin@example.com",

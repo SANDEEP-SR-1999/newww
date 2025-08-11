@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq.Expressions;
-using System.Threading.Tasks;
+﻿using System.Linq.Expressions;
 
 namespace IQSMART.Shared.Repository.IRepository
 {
@@ -23,9 +20,9 @@ namespace IQSMART.Shared.Repository.IRepository
         Task<T?> FirstOrDefaultAsync(Expression<Func<T, bool>> predicate);
         Task<IEnumerable<T>> FindAsync(Expression<Func<T, bool>> predicate);
         Task<bool> ExistsByNameAsync(string propertyName, string value, string keyPropertyName = "Id", int? excludeId = null);
-        Task<TResult?> GetPropertyByIdAsync<TResult>(Expression<Func<T, bool>> predicate,Expression<Func<T, TResult>> selector);
+        Task<TResult?> GetPropertyByIdAsync<TResult>(Expression<Func<T, bool>> predicate, Expression<Func<T, TResult>> selector);
         Task<IEnumerable<TResult>> GetAllProjectedAsync<TResult>(Expression<Func<T, TResult>> selector);
-        Task<IEnumerable<TResult>> FindAllProjectedAsync<TResult>(Expression<Func<T, bool>> predicate,Expression<Func<T, TResult>> selector);
+        Task<IEnumerable<TResult>> FindAllProjectedAsync<TResult>(Expression<Func<T, bool>> predicate, Expression<Func<T, TResult>> selector);
 
         //Getting Name by passing Id Vender/ item/ Customer or etc.
         Task<string> GetNameByIdAsync<TProperty>(int id, Expression<Func<T, int>> idSelector, Expression<Func<T, TProperty>> nameSelector);

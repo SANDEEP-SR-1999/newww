@@ -1,11 +1,12 @@
 ﻿using DocumentFormat.OpenXml.InkML;
 using IQSMART.Shared.Data;
 using IQSMART.Shared.Data.Master.Admin;
+using IQSMART.Shared.Data.Master.HumanResourceMaster_Module.IQSMART.Shared.Data.Master.HumanResourceMaster_Module;
+using IQSMART.Shared.Pages.Master_Module_pages.UserRights_Pages;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAdminRepository;
 using IQSMART.Shared.Services;
 using IQSMART.Shared.ViewModels;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using System.Text;
 
@@ -35,36 +36,74 @@ namespace IQSMART.Shared.Repository.MasterRepository.AdminRepository
         {
             return await _db.Users.FirstOrDefaultAsync(u => u.UserName == username);
         }
-
-        public async Task<User> RegisterUserAsync(RegisterModel model)
+        public async Task<User?> RegisterUserAsync(RegisterModel model)
         {
-            var user = new User
+            using var transaction = await _db.Database.BeginTransactionAsync();
+
+            try
             {
-                UserName = model.UserName,
-                EmailId = model.EmailId,
-                PhoneNumber = model.PhoneNumber,
-                Role = model.Role,
-                IsActive = true,
-                EmailAppPassword = model.EmailAppPassword,
-                EmailServerName = model.EmailServerName,
-                EmailPortNo = model.EmailPortNo,
-                StateCodes = model.StateCodes,
-                CreatedBy = model.CreatedBy ?? await _currentUserService.GetUsernameAsync(),
-                CreatedDate = DateTime.Now,
+                var user = new User
+                {
+                    UserName = model.UserName,
+                    StaffId = model.StaffId,
+                    IsViewOnly = model.IsViewOnly,
+                    EmailId = model.EmailId,
+                    PhoneNumber = model.PhoneNumber,
+                    Role = model.Role,
+                    IsActive = true,
+                    EmailAppPassword = model.EmailAppPassword,
+                    EmailServerName = model.EmailServerName,
+                    EmailPortNo = model.EmailPortNo,
+                    StateCodes = model.StateCodes,
+                    CreatedBy = model.CreatedBy ?? await _currentUserService.GetUsernameAsync(),
+                    CreatedDate = DateTime.Now,
+                    UserPassword = _passwordHasher.HashPassword(null!, model.UserPassword)
+                };
 
-                UserPassword = _passwordHasher.HashPassword(null!, model.UserPassword)
-            };
+                await _db.Users.AddAsync(user);
+                await _db.SaveChangesAsync();
 
-            await _db.Users.AddAsync(user);
-            await _db.SaveChangesAsync();
+                if (model.IsViewOnly)
+                {
+                    var allScreens = await _db.Screens.Select(s => s.ScreenCode).ToListAsync();
 
-            return user;
+                    var defaultUserRights = allScreens.Select(screenCode => new UserRight
+                    {
+                        UserId = user.UserId,
+                        ScreenCode = screenCode,
+                        CanView = true,
+                        CanCreate = false,
+                        CanEdit = false,
+                        CanDelete = false,
+                        IsHide = false,
+                        CreatedDate = DateTime.Now,
+                        CreatedBy = user.CreatedBy,
+                        Remarks = "Default rights assigned on user creation"
+                    }).ToList();
+
+                    await _db.UserRights.AddRangeAsync(defaultUserRights);
+                    await _db.SaveChangesAsync();
+                }
+
+                await transaction.CommitAsync();
+
+                return user;
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                await _loggingService.LogDeveloperError(ex, $"An error occurred in {nameof(RegisterUserAsync)}.");
+                return null;
+            }
         }
+
+
 
         public async Task<User?> GetUsernameByIdAsync(int userId)
         {
             return await _db.Users.FirstOrDefaultAsync(u => u.UserId == userId);
         }
+
 
         public async Task<User> UpdateFromRegisterModelAsync(RegisterModel model)
         {

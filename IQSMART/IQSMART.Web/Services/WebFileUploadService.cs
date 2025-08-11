@@ -1,7 +1,6 @@
 ﻿using IQSMART.Shared.Services;
 using IQSMART.Shared.Services.Extensions;
 using Microsoft.AspNetCore.Components.Forms;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.JSInterop;
 
 namespace IQSMART.Web.Services

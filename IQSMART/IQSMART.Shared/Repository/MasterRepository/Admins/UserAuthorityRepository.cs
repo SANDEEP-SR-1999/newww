@@ -1,18 +1,9 @@
 ﻿using IQSMART.Shared.Data;
-using IQSMART.Shared.Data.Master.Admin;
 using IQSMART.Shared.Data.Master.Admin_Module;
-using IQSMART.Shared.Data.Master.Company_Module;
-using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAdminRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAdmins;
 using IQSMART.Shared.Services;
-using IQSMART.Shared.ViewModels;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
 
 namespace IQSMART.Shared.Repository.MasterRepository.Admins
 {

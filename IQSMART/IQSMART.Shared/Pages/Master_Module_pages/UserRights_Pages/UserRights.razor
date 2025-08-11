@@ -74,15 +74,15 @@ else
                     {
                         <div class="table-responsive">
                             <table class="table table-bordered align-middle text-center">
-                                <thead>
+                                <thead class="custom-blue">
                                     <tr>
-                                        <th style="background-color: #1f7fb9; color: white;">Screen Name</th>
-                                        <th style="background-color: #1f7fb9; color: white;">Can View</th>
-                                        <th style="background-color: #1f7fb9; color: white;">Can Create</th>
-                                        <th style="background-color: #1f7fb9; color: white;">Can Edit</th>
-                                        <th style="background-color: #1f7fb9; color: white;">Can Delete</th>
-                                        <th style="background-color: #1f7fb9; color: white;">Is Hidden</th>
-                                        <th style="background-color: #1f7fb9; color: white;">All</th>
+                                        <th>Screen Name</th>
+                                        <th>Can View</th>
+                                        <th>Can Create</th>
+                                        <th>Can Edit</th>
+                                        <th>Can Delete</th>
+                                        <th>Is Hidden</th>
+                                        <th>All</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -93,42 +93,48 @@ else
 
                                         <tr>
                                             <td class="text-start">@screen.ScreenName</td>
+
                                             <td>
                                                 <div class="form-check form-switch d-flex justify-content-center">
-                                                    <input type="checkbox" class="form-check-input" @bind="right.CanView"
+                                                    <input type="checkbox"
+                                                           class="form-check-input"
+                                                           checked="@(right.CanView || right.CanCreate || right.CanEdit || right.CanDelete || right.IsHide)"
                                                            disabled="@( !IsAdminWithEditRights || selectedUserId == 1 )" />
                                                 </div>
                                             </td>
+
+
                                             <td>
                                                 <div class="form-check form-switch d-flex justify-content-center">
                                                     <input type="checkbox" class="form-check-input" @bind="right.CanCreate"
-                                                           disabled="@( !IsAdminWithEditRights || selectedUserId == 1 )" />
+                                                           disabled="@( !IsAdminWithEditRights || selectedUserId == 1 || isUserReadOnly )" />
                                                 </div>
                                             </td>
                                             <td>
                                                 <div class="form-check form-switch d-flex justify-content-center">
                                                     <input type="checkbox" class="form-check-input" @bind="right.CanEdit"
-                                                           disabled="@( !IsAdminWithEditRights || selectedUserId == 1 )" />
+                                                           disabled="@( !IsAdminWithEditRights || selectedUserId == 1 || isUserReadOnly  )" />
                                                 </div>
                                             </td>
                                             <td>
                                                 <div class="form-check form-switch d-flex justify-content-center">
                                                     <input type="checkbox" class="form-check-input" @bind="right.CanDelete"
-                                                           disabled="@( !IsAdminWithEditRights || selectedUserId == 1 )" />
+                                                           disabled="@( !IsAdminWithEditRights || selectedUserId == 1 || isUserReadOnly )" />
                                                 </div>
                                             </td>
                                             <td>
                                                 <div class="form-check form-switch d-flex justify-content-center">
                                                     <input type="checkbox" class="form-check-input" @bind="right.IsHide"
-                                                           disabled="@( !IsAdminWithEditRights || selectedUserId == 1 )" />
+                                                           disabled="@( !IsAdminWithEditRights || selectedUserId == 1 || isUserReadOnly)" />
                                                 </div>
                                             </td>
+
                                             <td>
                                                 <div class="form-check form-switch d-flex justify-content-center">
                                                     <input type="checkbox" class="form-check-input"
                                                            @onchange="e => ToggleRowAll(right, (bool)e.Value!)"
                                                            checked="@(right.CanView && right.CanCreate && right.CanEdit && right.CanDelete)"
-                                                           disabled="@( !IsAdminWithEditRights || selectedUserId == 1 )" />
+                                                           disabled="@( !IsAdminWithEditRights || selectedUserId == 1 || isUserReadOnly )" />
                                                 </div>
                                             </td>
                                         </tr>
@@ -141,7 +147,7 @@ else
                                                 <div class="form-check form-switch mb-0 me-2">
                                                     <input type="checkbox" class="form-check-input"
                                                            @bind="SelectAll"
-                                                           disabled="@( !IsAdminWithEditRights || selectedUserId == 1 )" />
+                                                           disabled="@( !IsAdminWithEditRights || selectedUserId == 1 || isUserReadOnly)" />
                                                 </div>
                                                 <label class="form-check-label fw-semibold">Toggle All Permissions</label>
                                             </div>
@@ -173,6 +179,7 @@ else
     private bool isProcessing = true;
     private int selectedUserId;
     private bool selectAll;
+    private bool isUserReadOnly = false;
 
     private List<User> users = new();
     private List<Screens> screens = new();
@@ -243,6 +250,17 @@ else
     {
         try
         {
+            // Get selected user details including IsViewOnly
+            var User = (await _unitOfWork.Users.FindAsync(u => u.UserId == selectedUserId)).FirstOrDefault();
+            if(User!= null)
+            {
+                isUserReadOnly = User.IsViewOnly;
+            }
+            else
+            {
+                isUserReadOnly = false;
+            }
+
             var rightsFromDb = (await _unitOfWork.UserRights.FindAsync(r => r.UserId == selectedUserId)).ToList();
 
             userRights = screens.Select(screen =>

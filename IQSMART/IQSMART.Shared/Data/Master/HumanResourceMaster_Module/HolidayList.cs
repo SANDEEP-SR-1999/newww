@@ -1,10 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace IQSMART.Shared.Data.Master.HumanResourceMaster_Module
 {
@@ -17,18 +12,18 @@ namespace IQSMART.Shared.Data.Master.HumanResourceMaster_Module
         [StringLength(100, ErrorMessage = "Holiday Name cannot exceed 100 characters.")]
         public string HolidayName { get; set; } = string.Empty;
 
-        [Required(ErrorMessage="Please Select Holiday Date")]
+        [Required(ErrorMessage = "Please Select Holiday Date")]
         [DataType(DataType.Date, ErrorMessage = "Invalid date format.")]
         public DateTime HolidayDate { get; set; } = DateTime.Now;
 
         [Required(ErrorMessage = "Holiday Day is required.")]
         [StringLength(20, ErrorMessage = "Holiday Day cannot exceed 20 characters.")]
-        public string  HolidayDay { get; set; }
+        public string HolidayDay { get; set; }
 
-        [StringLength (500, ErrorMessage = "Description cannot exceed 500 characters.")]
+        [StringLength(500, ErrorMessage = "Description cannot exceed 500 characters.")]
         public string? Description { get; set; } = string.Empty;
 
-        [StringLength (100, ErrorMessage = "CreatedBy cannot exceed 100 characters.")]
+        [StringLength(100, ErrorMessage = "CreatedBy cannot exceed 100 characters.")]
         public string CreatedBy { get; set; } = string.Empty;
         public DateTime CreatedDate { get; set; } = DateTime.Now;
         public string? ModifiedBy { get; set; } = null;

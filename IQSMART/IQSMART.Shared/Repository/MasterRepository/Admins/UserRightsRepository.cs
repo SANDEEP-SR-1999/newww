@@ -3,15 +3,10 @@ using IQSMART.Shared.Data.Master.Admin;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAdminRepository;
 using IQSMART.Shared.Services;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace IQSMART.Shared.Repository.MasterRepository.AdminRepository
 {
-    public class UserRightsRepository :  Repository<UserRight>, IUserRightsRepository
+    public class UserRightsRepository : Repository<UserRight>, IUserRightsRepository
     {
         private readonly ApplicationDbContext _db;
         private readonly ILoggingService _loggingService;

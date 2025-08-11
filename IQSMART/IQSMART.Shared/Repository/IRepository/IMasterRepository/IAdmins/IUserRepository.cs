@@ -1,10 +1,6 @@
 ﻿using IQSMART.Shared.Data.Master.Admin;
+using IQSMART.Shared.Data.Master.HumanResourceMaster_Module.IQSMART.Shared.Data.Master.HumanResourceMaster_Module;
 using IQSMART.Shared.ViewModels;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace IQSMART.Shared.Repository.IRepository.IMasterRepository.IAdminRepository
 {
@@ -17,6 +13,7 @@ namespace IQSMART.Shared.Repository.IRepository.IMasterRepository.IAdminReposito
         Task<User?> GetUsernameByIdAsync(int userId);
 
         Task UpdateLevelAuthorizationAsync(int userId, bool isEnabled);
+
     }
 
 }

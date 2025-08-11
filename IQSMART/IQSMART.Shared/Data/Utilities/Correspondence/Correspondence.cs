@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace IQSMART.Shared.Data.Utilities.Correspondence
 {
@@ -12,7 +7,7 @@ namespace IQSMART.Shared.Data.Utilities.Correspondence
         [Key]
         public int Id { get; set; }
 
-        [Required(ErrorMessage ="File Name is Required")]
+        [Required(ErrorMessage = "File Name is Required")]
         [StringLength(100, ErrorMessage = "File Name cannot exceed 100 characters.")]
         public string FileName { get; set; }
 
@@ -20,9 +15,9 @@ namespace IQSMART.Shared.Data.Utilities.Correspondence
         public string FilePath { get; set; }
         public string? FileSize { get; set; }
         public string? FileType { get; set; }
-        public DateTime? UploadedOn { get; set; }=DateTime.Now;
+        public DateTime? UploadedOn { get; set; } = DateTime.Now;
         public string? UploadedBy { get; set; }
-        public string? ReferenceType { get; set; } 
+        public string? ReferenceType { get; set; }
         public string? ReferenceTypeName { get; set; }
         public int? ReferenceId { get; set; }
 

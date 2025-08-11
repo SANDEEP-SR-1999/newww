@@ -3,11 +3,7 @@ using IQSMART.Shared.Data.Master.General_Module;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IGenerals;
 using IQSMART.Shared.Services;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
 
 namespace IQSMART.Shared.Repository.MasterRepository.Generals
 {

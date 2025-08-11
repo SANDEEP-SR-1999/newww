@@ -1,13 +1,8 @@
 ﻿using IQSMART.Shared.Data.Master.General_Module;
 using IQSMART.Shared.Data.Master.Inventory_module;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace IQSMART.Shared.Data.Master.General
 {
@@ -17,7 +12,7 @@ namespace IQSMART.Shared.Data.Master.General
         public int VendorCode { get; set; } // int
 
         [Required(ErrorMessage = "Please enter Supplier Name")]
-        [StringLength(100,ErrorMessage = "Vendor/Supplier Name cannot exceed 100 characters.")]
+        [StringLength(100, ErrorMessage = "Vendor/Supplier Name cannot exceed 100 characters.")]
         public string VendorName { get; set; }
         [Required(ErrorMessage = "Please enter Supplier Address")]
         [StringLength(250, ErrorMessage = "Vendor/Supplier Address cannot exceed 250 characters.")]
@@ -27,17 +22,17 @@ namespace IQSMART.Shared.Data.Master.General
         public string? PANNo { get; set; }
 
 
-        [StringLength(15,ErrorMessage ="Contact No should not be exceed 15 characters.")]
+        [StringLength(15, ErrorMessage = "Contact No should not be exceed 15 characters.")]
         public string? ContactNo { get; set; }
 
-        [StringLength(250,ErrorMessage ="Scope of should not be exceed 250 characters.")]
+        [StringLength(250, ErrorMessage = "Scope of should not be exceed 250 characters.")]
         public string? Scope { get; set; }
 
         [Required(ErrorMessage = "Please enter GSTNo.")]
-        [StringLength(15,ErrorMessage ="GST No. should not exceed 15 characters.")]
+        [StringLength(15, ErrorMessage = "GST No. should not exceed 15 characters.")]
         public string GSTNo { get; set; }
 
-        [StringLength(15,ErrorMessage ="Customer code should not be exceed 15 characters.")]
+        [StringLength(15, ErrorMessage = "Customer code should not be exceed 15 characters.")]
         public string? CustomerCode { get; set; }
 
         [Range(0, double.MaxValue, ErrorMessage = "Open Balance must be non-negative")]
@@ -52,7 +47,7 @@ namespace IQSMART.Shared.Data.Master.General
 
 
         [EmailAddress(ErrorMessage = "Enter valid Email Address")]
-        [StringLength(100,ErrorMessage ="Email address should not be exceed 100 characters.")]
+        [StringLength(100, ErrorMessage = "Email address should not be exceed 100 characters.")]
         public string? Email { get; set; }
 
         [StringLength(50)]
@@ -69,7 +64,7 @@ namespace IQSMART.Shared.Data.Master.General
 
         public DateTime? ModifiedDate { get; set; }
 
-        [StringLength(100,ErrorMessage = "Bank Details should not be exceed 100 characters.")]
+        [StringLength(100, ErrorMessage = "Bank Details should not be exceed 100 characters.")]
         public string? BankName { get; set; }
 
         [StringLength(20, MinimumLength = 5, ErrorMessage = "Account number must be between 5 and 20 characters.")]
@@ -109,7 +104,7 @@ namespace IQSMART.Shared.Data.Master.General
         public bool IsitPurch { get; set; } = true;
         public bool IsitSubCon { get; set; } = true;
 
-        [StringLength(500,ErrorMessage ="Remarks should not be exceed 500 characters.")]
+        [StringLength(500, ErrorMessage = "Remarks should not be exceed 500 characters.")]
         public string? Remarks { get; set; }
 
         [StringLength(50, ErrorMessage = "TAN No. should not be exceed 50 characters.")]
@@ -134,7 +129,7 @@ namespace IQSMART.Shared.Data.Master.General
         [StringLength(50, ErrorMessage = "Year Of Established  should not be exceed 50 characters.")]
         public string? YearOfEstd { get; set; }
 
-        [StringLength(50,ErrorMessage = "Previous Year Turnover should not be exceed 50 characters.")]
+        [StringLength(50, ErrorMessage = "Previous Year Turnover should not be exceed 50 characters.")]
         public string? PreviousYearTurnover { get; set; }
 
         [Range(0, double.MaxValue, ErrorMessage = "No of Employee must be non-negative")]
@@ -143,22 +138,22 @@ namespace IQSMART.Shared.Data.Master.General
 
         [StringLength(50)]
         public string? ProdMfg { get; set; }
-       
+
         public string? MajorCust { get; set; }
-       
+
         public string? MfgFacility { get; set; }
-       
+
         public string? InspectionFacility { get; set; }
-       
+
         public string? AnyQualSysFoll { get; set; }
 
-        
+
         public string? AnyProdApprvl { get; set; }
 
         [StringLength(5)]
         public string? CouldMeetQuantityReq { get; set; }
 
-        [StringLength(50,ErrorMessage = "Company Type should not be exceed 50 characters.")]
+        [StringLength(50, ErrorMessage = "Company Type should not be exceed 50 characters.")]
         public string? CompnyType { get; set; }
 
         [StringLength(5)]

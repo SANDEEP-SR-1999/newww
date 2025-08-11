@@ -3,11 +3,6 @@ using IQSMART.Shared.Data.Master.HumanResourceMaster_Module;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IHumanResourceMaster;
 using IQSMART.Shared.Services;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace IQSMART.Shared.Repository.MasterRepository.HumanResourceMaster
 {
@@ -17,7 +12,7 @@ namespace IQSMART.Shared.Repository.MasterRepository.HumanResourceMaster
         private readonly ILoggingService _loggingService;
         private readonly CurrentUserService _currentUserService;
         public ShiftAllocationRepository(ApplicationDbContext db, ILoggingService loggingService, CurrentUserService currentUserService)
-                    : base(db,loggingService)
+                    : base(db, loggingService)
         {
             _db = db;
             _loggingService = loggingService;

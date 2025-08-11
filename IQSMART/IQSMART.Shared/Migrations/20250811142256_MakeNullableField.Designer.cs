@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace IQSMART.Shared.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20250811061518_initialCreate")]
-    partial class initialCreate
+    [Migration("20250811142256_MakeNullableField")]
+    partial class MakeNullableField
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -559,6 +559,9 @@ namespace IQSMART.Shared.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsViewOnly")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("LevelAuthorization")
                         .HasColumnType("bit");
 
@@ -574,8 +577,7 @@ namespace IQSMART.Shared.Migrations
                     b.Property<int>("Role")
                         .HasColumnType("int");
 
-                    b.Property<int>("StaffId")
-                        .HasMaxLength(50)
+                    b.Property<int?>("StaffId")
                         .HasColumnType("int");
 
                     b.Property<string>("StateCodesCsv")
@@ -592,6 +594,8 @@ namespace IQSMART.Shared.Migrations
 
                     b.HasKey("UserId");
 
+                    b.HasIndex("StaffId");
+
                     b.ToTable("Users");
 
                     b.HasData(
@@ -600,10 +604,10 @@ namespace IQSMART.Shared.Migrations
                             UserId = 1,
                             EmailId = "admin@example.com",
                             IsActive = true,
+                            IsViewOnly = false,
                             LevelAuthorization = false,
                             PhoneNumber = "9999999999",
                             Role = 0,
-                            StaffId = 0,
                             UserName = "Administrator",
                             UserPassword = "AQAAAAIAAYagAAAAEBDHR4whgjIYMVkEU8I4FUjARxtH1DI/eoKgzld07jJ5NSwY+iIDLIiFRt7Q1YxcYQ=="
                         });
@@ -4421,7 +4425,7 @@ namespace IQSMART.Shared.Migrations
                     b.ToTable("UserPreferences");
                 });
 
-            modelBuilder.Entity("IQSMART.Shared.Data.Master.MasterScreeenManagement_Module.Correspondence", b =>
+            modelBuilder.Entity("IQSMART.Shared.Data.Utilities.Correspondence.Correspondence", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -4506,6 +4510,15 @@ namespace IQSMART.Shared.Migrations
                         .IsRequired();
 
                     b.Navigation("Currency");
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.Master.Admin.User", b =>
+                {
+                    b.HasOne("IQSMART.Shared.Data.Master.HumanResourceMaster_Module.IQSMART.Shared.Data.Master.HumanResourceMaster_Module.Staff", "Staff")
+                        .WithMany()
+                        .HasForeignKey("StaffId");
+
+                    b.Navigation("Staff");
                 });
 
             modelBuilder.Entity("IQSMART.Shared.Data.Master.Admin.UserRight", b =>

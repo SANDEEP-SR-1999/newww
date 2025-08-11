@@ -11,13 +11,7 @@ using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItemRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItems;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IMasterSettings;
 using IQSMART.Shared.Repository.IRepository.IUtilitiesRepository;
-using IQSMART.Shared.Services;
 using Microsoft.EntityFrameworkCore.Storage;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace IQSMART.Shared.Repository.IRepository
 {
@@ -29,6 +23,8 @@ namespace IQSMART.Shared.Repository.IRepository
         //Screen management
         IScreenManagementRepository ScreenManagements { get; }
         IScreenRepository Screens { get; }
+
+        //Correspondance
         ICorrespondanceRepository Correspondances { get; }
 
         //Admin

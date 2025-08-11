@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace IQSMART.Shared.Data.Master.General
 {
@@ -15,4 +10,3 @@ namespace IQSMART.Shared.Data.Master.General
         public bool IsSystemDefined { get; set; } = false;
     }
 }
-    

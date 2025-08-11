@@ -1,6 +1,4 @@
 ﻿using IQSMART.Shared.Services;
-using IQSMART.Shared.Services.Extensions;
-using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 
 namespace IQSMART.Web.Services

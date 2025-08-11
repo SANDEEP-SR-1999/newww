@@ -1,13 +1,8 @@
 ﻿using IQSMART.Shared.Data.Master.General;
 using IQSMART.Shared.Data.Master.Inventory;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace IQSMART.Shared.Data.Master.Inventory_module
 {
@@ -17,7 +12,7 @@ namespace IQSMART.Shared.Data.Master.Inventory_module
         public int Id { get; set; }
         public int ItemId { get; set; }
 
-        [ForeignKey (nameof(ItemId))]
+        [ForeignKey(nameof(ItemId))]
         public Item? Item { get; set; }
 
         public int CompId { get; set; }
@@ -75,7 +70,7 @@ namespace IQSMART.Shared.Data.Master.Inventory_module
         [Precision(18, 2)]
         public decimal SettingTime { get; set; }
 
-        public bool BOM { get; set; }=false;
+        public bool BOM { get; set; } = false;
         public bool Inspection { get; set; } = false;
         public bool ProcessSkip { get; set; } = false;
 

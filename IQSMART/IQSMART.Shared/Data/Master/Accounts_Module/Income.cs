@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace IQSMART.Shared.Data.Master.Accounts_Module
 {
@@ -14,7 +9,7 @@ namespace IQSMART.Shared.Data.Master.Accounts_Module
 
         [Required(ErrorMessage = "Income Name is required.")]
         [StringLength(250, ErrorMessage = "Income Name cannot exceed 250 characters.")]
-        [RegularExpression(@"^[a-zA-Z0-9\s\-_.()]*$",ErrorMessage = "Income Name can only contain letters, numbers, spaces, and basic symbols (- _ . ( )).")]
+        [RegularExpression(@"^[a-zA-Z0-9\s\-_.()]*$", ErrorMessage = "Income Name can only contain letters, numbers, spaces, and basic symbols (- _ . ( )).")]
         public string IncomeName { get; set; }
 
         [StringLength(250, ErrorMessage = "Description cannot exceed 250 characters.")]

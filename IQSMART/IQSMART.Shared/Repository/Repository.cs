@@ -1,13 +1,8 @@
-﻿using DocumentFormat.OpenXml.InkML;
-using IQSMART.Shared.Data;
+﻿using IQSMART.Shared.Data;
 using IQSMART.Shared.Repository.IRepository;
 using IQSMART.Shared.Services;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Linq.Expressions;
-using System.Threading.Tasks;
 
 namespace IQSMART.Shared.Repository
 {
@@ -142,7 +137,7 @@ namespace IQSMART.Shared.Repository
         }
 
 
-        public virtual async Task<TResult?> GetPropertyByIdAsync<TResult>(Expression<Func<T, bool>> predicate,Expression<Func<T, TResult>> selector)
+        public virtual async Task<TResult?> GetPropertyByIdAsync<TResult>(Expression<Func<T, bool>> predicate, Expression<Func<T, TResult>> selector)
         {
             return await _dbSet
                 .Where(predicate)

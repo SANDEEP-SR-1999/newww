@@ -1,14 +1,7 @@
 ﻿using IQSMART.Shared.Data;
-using IQSMART.Shared.Services.Extensions;
 using IQSMART.Shared.ViewModels;
 using Microsoft.AspNetCore.Http;
-using Microsoft.JSInterop;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.Text.Json;
-using System.Threading.Tasks;
 
 namespace IQSMART.Shared.Services.MultiCompanyService
 {

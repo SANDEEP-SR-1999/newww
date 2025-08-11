@@ -1,16 +1,9 @@
-﻿using DocumentFormat.OpenXml.InkML;
-using IQSMART.Shared.Data;
-using IQSMART.Shared.Data.Master.Inventory;
+﻿using IQSMART.Shared.Data;
 using IQSMART.Shared.Data.Master.Inventory_module;
-using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItemRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItems;
 using IQSMART.Shared.Services;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
 
 namespace IQSMART.Shared.Repository.MasterRepository.Items
 {

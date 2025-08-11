@@ -1,15 +1,8 @@
 ﻿using IQSMART.Shared.Data.Enum;
 using IQSMART.Shared.Data.Master.Admin_Module;
-using IQSMART.Shared.Data.Master.General;
 using IQSMART.Shared.Data.Master.HumanResourceMaster_Module.IQSMART.Shared.Data.Master.HumanResourceMaster_Module;
-using IQSMART.Shared.Data.Master.Inventory_module;
-using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace IQSMART.Shared.Data.Master.Admin
 {
@@ -18,13 +11,10 @@ namespace IQSMART.Shared.Data.Master.Admin
         [Key]
         public int UserId { get; set; }
 
-        [Required]
-        [MaxLength(50)]
-
-        public int StaffId { get; set; }
+        public int? StaffId { get; set; }
 
         [ForeignKey(nameof(StaffId))]
-        public Staff Staff { get; set; }
+        public Staff? Staff { get; set; }
         public string UserName { get; set; }
 
         [Required]
@@ -63,6 +53,7 @@ namespace IQSMART.Shared.Data.Master.Admin
                 : null;
         }
 
+        public bool IsViewOnly { get; set; } = false;
         public string? CreatedBy { get; set; }
         public DateTime? CreatedDate { get; set; }
         public string? ModifiedBy { get; set; }

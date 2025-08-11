@@ -1,6 +1,4 @@
 ﻿using IQSMART.Shared.Data.Master.Admin;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace IQSMART.Shared.Shared
 {

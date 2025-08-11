@@ -1,10 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace IQSMART.Shared.Data.Master.Accounts_Module
 {
@@ -28,11 +23,11 @@ namespace IQSMART.Shared.Data.Master.Accounts_Module
         public string IFSCCode { get; set; }
 
         [Required(ErrorMessage = "Please Enter IFSC Code..")]
-        [StringLength(100,ErrorMessage ="Branch Name Cannot Be Exceed 100 Characters")]
+        [StringLength(100, ErrorMessage = "Branch Name Cannot Be Exceed 100 Characters")]
         public string BranchName { get; set; }
 
         [Required(ErrorMessage = "Please Bank Address")]
-        [StringLength(250,ErrorMessage ="Bank Address Cannot be Exceed 250 Characters")]
+        [StringLength(250, ErrorMessage = "Bank Address Cannot be Exceed 250 Characters")]
         public string BankAddress { get; set; }
 
         [StringLength(100, ErrorMessage = "Bank State cannot be Exceed 100 Characters")]
@@ -46,14 +41,14 @@ namespace IQSMART.Shared.Data.Master.Accounts_Module
 
         public string BankType => IsDebit ? "Debit" : "Credit";
 
-        [Precision(18,2)]
+        [Precision(18, 2)]
         public decimal CreditLimit { get; set; }
 
 
         [StringLength(250)]
         public string? CreatedBy { get; set; }
 
-        public DateTime? CreatedDate { get; set; }= DateTime.Now;
+        public DateTime? CreatedDate { get; set; } = DateTime.Now;
 
         [StringLength(250)]
         public string? ModifiedBy { get; set; }

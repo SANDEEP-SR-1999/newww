@@ -1,5 +1,4 @@
-﻿using System;
-using Microsoft.EntityFrameworkCore.Migrations;
+﻿using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
@@ -495,34 +494,6 @@ namespace IQSMART.Shared.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Users",
-                columns: table => new
-                {
-                    UserId = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    StaffId = table.Column<int>(type: "int", maxLength: 50, nullable: false),
-                    UserName = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    UserPassword = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: false),
-                    PhoneNumber = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    IsActive = table.Column<bool>(type: "bit", nullable: false),
-                    Role = table.Column<int>(type: "int", nullable: false),
-                    LevelAuthorization = table.Column<bool>(type: "bit", nullable: false),
-                    EmailId = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    EmailAppPassword = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    EmailServerName = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    EmailPortNo = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    StateCodesCsv = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    ModifiedDate = table.Column<DateTime>(type: "datetime2", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Users", x => x.UserId);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "CurrencyToday",
                 columns: table => new
                 {
@@ -721,6 +692,39 @@ namespace IQSMART.Shared.Migrations
                         principalTable: "Staff",
                         principalColumn: "StaffID",
                         onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Users",
+                columns: table => new
+                {
+                    UserId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    StaffId = table.Column<int>(type: "int", maxLength: 50, nullable: true),
+                    UserName = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    UserPassword = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: false),
+                    PhoneNumber = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false),
+                    Role = table.Column<int>(type: "int", nullable: false),
+                    LevelAuthorization = table.Column<bool>(type: "bit", nullable: false),
+                    EmailId = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    EmailAppPassword = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    EmailServerName = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    EmailPortNo = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    StateCodesCsv = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ModifiedDate = table.Column<DateTime>(type: "datetime2", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Users", x => x.UserId);
+                    table.ForeignKey(
+                        name: "FK_Users_Staff_StaffId",
+                        column: x => x.StaffId,
+                        principalTable: "Staff",
+                        principalColumn: "StaffID");
                 });
 
             migrationBuilder.CreateTable(
@@ -1679,7 +1683,7 @@ namespace IQSMART.Shared.Migrations
             migrationBuilder.InsertData(
                 table: "Users",
                 columns: new[] { "UserId", "CreatedBy", "CreatedDate", "EmailAppPassword", "EmailId", "EmailPortNo", "EmailServerName", "IsActive", "LevelAuthorization", "ModifiedBy", "ModifiedDate", "PhoneNumber", "Role", "StaffId", "StateCodesCsv", "UserName", "UserPassword" },
-                values: new object[] { 1, null, null, null, "admin@example.com", null, null, true, false, null, null, "9999999999", 0, 0, null, "Administrator", "AQAAAAIAAYagAAAAEBDHR4whgjIYMVkEU8I4FUjARxtH1DI/eoKgzld07jJ5NSwY+iIDLIiFRt7Q1YxcYQ==" });
+                values: new object[] { 1, null, null, null, "admin@example.com", null, null, true, false, null, null, "9999999999", 0, null, null, "Administrator", "AQAAAAIAAYagAAAAEBDHR4whgjIYMVkEU8I4FUjARxtH1DI/eoKgzld07jJ5NSwY+iIDLIiFRt7Q1YxcYQ==" });
 
             migrationBuilder.InsertData(
                 table: "UserRights",
@@ -1919,6 +1923,11 @@ namespace IQSMART.Shared.Migrations
                 column: "UserId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Users_StaffId",
+                table: "Users",
+                column: "StaffId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Vendor_StateCode",
                 table: "Vendor",
                 column: "StateCode");
@@ -2049,9 +2058,6 @@ namespace IQSMART.Shared.Migrations
                 name: "Process");
 
             migrationBuilder.DropTable(
-                name: "Staff");
-
-            migrationBuilder.DropTable(
                 name: "Screens");
 
             migrationBuilder.DropTable(
@@ -2065,6 +2071,9 @@ namespace IQSMART.Shared.Migrations
 
             migrationBuilder.DropTable(
                 name: "Item");
+
+            migrationBuilder.DropTable(
+                name: "Staff");
 
             migrationBuilder.DropTable(
                 name: "State");

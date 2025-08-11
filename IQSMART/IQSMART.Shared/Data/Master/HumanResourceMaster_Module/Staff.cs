@@ -1,14 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace IQSMART.Shared.Data.Master.HumanResourceMaster_Module
+﻿namespace IQSMART.Shared.Data.Master.HumanResourceMaster_Module
 {
     using System;
-    using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
 
     namespace IQSMART.Shared.Data.Master.HumanResourceMaster_Module
@@ -19,7 +11,7 @@ namespace IQSMART.Shared.Data.Master.HumanResourceMaster_Module
             public int StaffID { get; set; }
 
             [Required(ErrorMessage = "Please enter Employee ID. or Bio-Metric Id")]
-            [StringLength(150,ErrorMessage = "Employee StaffRefId cannot exceed 150 characters.")]
+            [StringLength(150, ErrorMessage = "Employee StaffRefId cannot exceed 150 characters.")]
             public string? StaffRefId { get; set; }
 
             [Required(ErrorMessage = "Please enter full name.")]

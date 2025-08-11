@@ -1,11 +1,6 @@
 ﻿
 using IQSMART.Shared.Data.Master.Accounts_Module;
-using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace IQSMART.Shared.Data.Master.Accounts
 {
@@ -17,7 +12,7 @@ namespace IQSMART.Shared.Data.Master.Accounts
         [Required(ErrorMessage = "Please Enter Currency Name")]
         public string? CurrName { get; set; }
 
-        [Required(ErrorMessage ="Please Enter PatCurrencyName")]
+        [Required(ErrorMessage = "Please Enter PatCurrencyName")]
         public string? CurrSub { get; set; }
 
         [Required(ErrorMessage = "Please Enter Symbol")]

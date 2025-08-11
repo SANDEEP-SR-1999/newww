@@ -1,13 +1,8 @@
 ﻿using IQSMART.Shared.Data.Master.Accounts;
 using IQSMART.Shared.Data.Master.General;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace IQSMART.Shared.Data.Master.Company_Module
 {
@@ -162,7 +157,7 @@ namespace IQSMART.Shared.Data.Master.Company_Module
         public string? IFSCCode { get; set; }
 
         [StringLength(300)]
-        public string? BankAddress  { get; set; }
+        public string? BankAddress { get; set; }
 
         public string? BankCity { get; set; }
         public string? BankState { get; set; }

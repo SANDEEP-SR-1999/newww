@@ -3,9 +3,6 @@ using IQSMART.Shared.Services.Extensions;
 using IQSMART.Shared.Services.MultiCompanyService;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.JSInterop;
-using System;
-using System.IO;
-using System.Threading.Tasks;
 
 namespace IQSMART.Services
 {

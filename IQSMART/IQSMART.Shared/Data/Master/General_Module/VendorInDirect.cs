@@ -1,11 +1,6 @@
 ﻿using IQSMART.Shared.Data.Master.General;
-using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace IQSMART.Shared.Data.Master.General_Module
 {
@@ -18,8 +13,8 @@ namespace IQSMART.Shared.Data.Master.General_Module
 
         [ForeignKey(nameof(VendorCode))]
         public Vendor? Vendor { get; set; }
-        [Required(ErrorMessage="Alt Vender Name required")]
-        [StringLength(100,ErrorMessage ="Alternate vendor name should not be exceed 100 characters.")]
+        [Required(ErrorMessage = "Alt Vender Name required")]
+        [StringLength(100, ErrorMessage = "Alternate vendor name should not be exceed 100 characters.")]
         public string AltVendorName { get; set; }
         [StringLength(250, ErrorMessage = "Alternate vendor address1 should not be exceed 250 characters.")]
         public string? AltVendorAddr1 { get; set; }
@@ -52,7 +47,7 @@ namespace IQSMART.Shared.Data.Master.General_Module
         [StringLength(50, ErrorMessage = "Contact Person should not be exceed 50 characters.")]
         public string? ContactPerson { get; set; }
 
-        [StringLength(10,ErrorMessage ="Contact no. should not be exceed 10 characters. ")]
+        [StringLength(10, ErrorMessage = "Contact no. should not be exceed 10 characters. ")]
         public string? ContactNo { get; set; }
 
     }

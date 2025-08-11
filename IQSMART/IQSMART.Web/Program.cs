@@ -28,7 +28,6 @@ using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using MudBlazor.Services;
-using System;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -91,7 +90,7 @@ builder.Services.AddScoped<ICustomerIndirectRepository, CustomerIndirectReposito
 builder.Services.AddScoped<IContactPersonRepository, ContactPersonRepository>();
 
 builder.Services.AddScoped<IAssemblyRepository, AssemblyRepository>();
-builder .Services.AddScoped<IItemRepository, ItemRepository>();
+builder.Services.AddScoped<IItemRepository, ItemRepository>();
 
 builder.Services.AddScoped<IVendorRepository, VendorRepository>();
 builder.Services.AddScoped<IVendorContactRepository, VendorContactRepository>();
