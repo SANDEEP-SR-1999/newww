@@ -1,6 +1,7 @@
 ﻿using IQSMART.Shared.Data.Enum;
 using IQSMART.Shared.Data.Master.Admin_Module;
 using IQSMART.Shared.Data.Master.General;
+using IQSMART.Shared.Data.Master.HumanResourceMaster_Module.IQSMART.Shared.Data.Master.HumanResourceMaster_Module;
 using IQSMART.Shared.Data.Master.Inventory_module;
 using System;
 using System.Collections.Generic;
@@ -20,8 +21,10 @@ namespace IQSMART.Shared.Data.Master.Admin
         [Required]
         [MaxLength(50)]
 
-        [ForeignKey("Staff")]
         public int StaffId { get; set; }
+
+        [ForeignKey(nameof(StaffId))]
+        public Staff Staff { get; set; }
         public string UserName { get; set; }
 
         [Required]

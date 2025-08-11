@@ -1,8 +1,7 @@
 ﻿using IQSMART.Shared.Data;
 using IQSMART.Shared.Data.Master.General;
-using IQSMART.Shared.Data.Master.MasterScreeenManagement_Module;
-using IQSMART.Shared.Repository;
-using IQSMART.Shared.Repository.IRepository.IMasterRepository.IMasterSettings;
+using IQSMART.Shared.Data.Utilities.Correspondence;
+using IQSMART.Shared.Repository.IRepository.IUtilitiesRepository;
 using IQSMART.Shared.Services;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -11,7 +10,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace IQSMART.Shared.Repository.MasterRepository.MasterSettings
+namespace IQSMART.Shared.Repository.UtilitiesRepository
 {
     public class CorrespondanceRepository : Repository<Correspondence>, ICorrespondanceRepository
     {

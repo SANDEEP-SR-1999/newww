@@ -1,6 +1,5 @@
 ﻿using IQSMART.Shared.Data;
 using IQSMART.Shared.Data.Master.Admin;
-using IQSMART.Shared.Data.Master.HumanResourceMaster_Module;
 using IQSMART.Shared.Repository.IRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccounts;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccountsRepository;
@@ -14,6 +13,7 @@ using IQSMART.Shared.Repository.IRepository.IMasterRepository.IHumanResourceMast
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItemRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItems;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IMasterSettings;
+using IQSMART.Shared.Repository.IRepository.IUtilitiesRepository;
 using IQSMART.Shared.Repository.MasterRepository.Accounts;
 using IQSMART.Shared.Repository.MasterRepository.AdminRepository;
 using IQSMART.Shared.Repository.MasterRepository.Admins;
@@ -25,6 +25,7 @@ using IQSMART.Shared.Repository.MasterRepository.HumanResourceMaster;
 using IQSMART.Shared.Repository.MasterRepository.Items;
 using IQSMART.Shared.Repository.MasterRepository.ItemsRepository;
 using IQSMART.Shared.Repository.MasterRepository.MasterSettings;
+using IQSMART.Shared.Repository.UtilitiesRepository;
 using IQSMART.Shared.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore.Storage;

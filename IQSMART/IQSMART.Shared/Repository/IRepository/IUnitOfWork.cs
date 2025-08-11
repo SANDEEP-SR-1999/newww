@@ -10,6 +10,7 @@ using IQSMART.Shared.Repository.IRepository.IMasterRepository.IHumanResourceMast
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItemRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItems;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IMasterSettings;
+using IQSMART.Shared.Repository.IRepository.IUtilitiesRepository;
 using IQSMART.Shared.Services;
 using Microsoft.EntityFrameworkCore.Storage;
 using System;

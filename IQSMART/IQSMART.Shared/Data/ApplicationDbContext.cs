@@ -11,7 +11,7 @@ using IQSMART.Shared.Data.Master.HumanResourceMaster_Module.IQSMART.Shared.Data.
 using IQSMART.Shared.Data.Master.Inventory;
 using IQSMART.Shared.Data.Master.Inventory_module;
 using IQSMART.Shared.Data.Master.MasterScreeenManagement;
-using IQSMART.Shared.Data.Master.MasterScreeenManagement_Module;
+using IQSMART.Shared.Data.Utilities.Correspondence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using System;
@@ -32,6 +32,8 @@ namespace IQSMART.Shared.Data
         public DbSet<UserPreference> UserPreferences { get; set; }
         public DbSet<ScreenManagement> ScreenManagements { get; set; }
         public DbSet<Screens> Screens { get; set; }
+
+        //Correspondence
         public DbSet<Correspondence> Correspondences { get; set; }
 
         //Users

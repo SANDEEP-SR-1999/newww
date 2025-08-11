@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace IQSMART.Shared.Data.Master.MasterScreeenManagement_Module
+namespace IQSMART.Shared.Data.Utilities.Correspondence
 {
     public class Correspondence
     {
