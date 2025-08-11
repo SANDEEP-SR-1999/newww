@@ -21,16 +21,11 @@ namespace IQSMART.Shared.Repository.MasterRepository.HumanResourceMaster
         private readonly CurrentUserService _currentUserService;
 
         public StaffRepository(ApplicationDbContext db, ILoggingService loggingService, CurrentUserService currentUserService)
-            : base(db)
+            : base(db, loggingService)
         {
             _db = db;
             _loggingService = loggingService;
             _currentUserService = currentUserService;
-        }
-
-        public async Task<bool> ExistsByNameAsync(string staffRefId, int? excludeId = null)
-        {
-            return await _db.Staff.AnyAsync(c => c.StaffRefId == staffRefId && (!excludeId.HasValue || c.StaffID != excludeId.Value));
         }
 
         public override async Task<Staff> UpdateAsync(Staff obj)

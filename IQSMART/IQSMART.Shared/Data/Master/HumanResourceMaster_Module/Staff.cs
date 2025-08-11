@@ -18,11 +18,8 @@ namespace IQSMART.Shared.Data.Master.HumanResourceMaster_Module
             [Key]
             public int StaffID { get; set; }
 
-            [StringLength(150, ErrorMessage = "Employee BioMetricId cannot exceed 150 characters.")]
-            public string? BioMetricId { get; set; }
-
-            [Required(ErrorMessage = "Please enter Employee ID.")]
-            [StringLength(150)]
+            [Required(ErrorMessage = "Please enter Employee ID. or Bio-Metric Id")]
+            [StringLength(150,ErrorMessage = "Employee StaffRefId cannot exceed 150 characters.")]
             public string? StaffRefId { get; set; }
 
             [Required(ErrorMessage = "Please enter full name.")]
@@ -51,7 +48,7 @@ namespace IQSMART.Shared.Data.Master.HumanResourceMaster_Module
             [RegularExpression(@"^(\+?\d{1,4}[- ]?)?\d{6,14}$", ErrorMessage = "Enter a valid mobile number.")]
             public string? PhoneNo { get; set; } // phone number
 
-            [StringLength(50)]
+            [StringLength(50, ErrorMessage = "Employee Gmail cannot exceed 50 characters.")]
             [RegularExpression(@"^[a-zA-Z0-9._%+-]+@gmail\.com$", ErrorMessage = "Enter the valid gmail...")]
             public string? Gmail { get; set; }    // mail
 
@@ -60,7 +57,7 @@ namespace IQSMART.Shared.Data.Master.HumanResourceMaster_Module
             public string? presentAddr { get; set; } /// present address
 
             [StringLength(250, ErrorMessage = "Employee permnent address cannot exceed 250 characters.")]
-            public string? permnentAddr { get; set; } ///permnent address
+            public string? permanentAddr { get; set; } ///permnent address
 
 
             [Required(ErrorMessage = "Please select Employee RelationType")]
@@ -81,18 +78,18 @@ namespace IQSMART.Shared.Data.Master.HumanResourceMaster_Module
             public string? BloodGroup { get; set; }
 
             [StringLength(25)]
-            public string? Critieria { get; set; }
+            public string? Criteria { get; set; }
 
             [Required(ErrorMessage = "Please Select Employee Reporting.")]
             [StringLength(25)]
             public string? Reporting { get; set; }
 
             [StringLength(250, ErrorMessage = "Employee language read cannot exceed 250 characters.")]
-            public string? LRead { get; set; }
+            public string? LngRead { get; set; }
             [StringLength(250)]
-            public string? LWrite { get; set; }
+            public string? LngWrite { get; set; }
             [StringLength(250)]
-            public string? LSpeek { get; set; }
+            public string? LngSpeak { get; set; }
 
             [Range(0, float.MaxValue, ErrorMessage = "Total experience must be a positive number.")]
             public float TotExp { get; set; }

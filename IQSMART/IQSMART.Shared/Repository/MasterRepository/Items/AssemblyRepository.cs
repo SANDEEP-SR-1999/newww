@@ -23,7 +23,7 @@ namespace IQSMART.Shared.Repository.MasterRepository.Items
         public AssemblyRepository(
          ApplicationDbContext db,
          ILoggingService loggingService,
-         CurrentUserService currentUserService) : base(db)
+         CurrentUserService currentUserService) : base(db, loggingService)
         {
             _db = db;
             _loggingService = loggingService;

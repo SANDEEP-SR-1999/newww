@@ -14,7 +14,7 @@ namespace IQSMART.Shared.Repository.MasterRepository.GeneralRepository
         private readonly CurrentUserService _currentUserService;
 
         public ContactPersonRepository(ApplicationDbContext db, ILoggingService loggingService, CurrentUserService currentUserService)
-            : base(db)
+            : base(db, loggingService)
         {
             _db = db;
             _loggingService = loggingService;

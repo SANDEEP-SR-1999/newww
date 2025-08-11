@@ -87,6 +87,7 @@ namespace IQSMART.Shared.Data
         public DbSet<EmployeeLeaveBalance> EmployeeLeaveBalance { get; set; }
         public DbSet<LeaveApplication> LeaveApplication { get; set; }
         public DbSet<HolidayList> HolidayList { get; set; }
+        public DbSet<ShiftAllocation> ShiftAllocation { get; set; }
 
         //Comapny Details
         public DbSet<Companydetails> Company { get; set; }
@@ -166,7 +167,8 @@ namespace IQSMART.Shared.Data
                 new Screens { Id = 30, ScreenCode = 30, ScreenName = "LeaveApplication" },
                 new Screens { Id = 31, ScreenCode = 31, ScreenName = "ProjectTypeMaster" },
                 new Screens { Id = 32, ScreenCode = 32, ScreenName = "CostCenter" },
-                new Screens { Id = 33, ScreenCode = 33, ScreenName = "UserLevelAuthorization" }
+                new Screens { Id = 33, ScreenCode = 33, ScreenName = "UserLevelAuthorization" },
+                new Screens { Id = 34, ScreenCode = 34, ScreenName = "ShiftAllocation" }
             );
 
             builder.Entity<UserRight>().HasData(
@@ -202,7 +204,8 @@ namespace IQSMART.Shared.Data
                 new UserRight { Id = 30, UserId = 1, ScreenCode = 30, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
                 new UserRight { Id = 31, UserId = 1, ScreenCode = 31, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
                 new UserRight { Id = 32, UserId = 1, ScreenCode = 32, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
-                new UserRight { Id = 33, UserId = 1, ScreenCode = 33, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true }
+                new UserRight { Id = 33, UserId = 1, ScreenCode = 33, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
+                new UserRight { Id = 34, UserId = 1, ScreenCode = 34, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true }
 
             );
 

@@ -18,11 +18,6 @@
     /* Sticky Header */
     table thead th {
         position: sticky;
-        top: 0;
-        background-color: darkolivegreen !important;
-        color: white !important;
-        font-size: 14px;
-        z-index: 10;
     }
 
     /* Sticky Last Column (both th and td) */
@@ -104,10 +99,10 @@ else
 
                     <EditForm Model="@holidayList">
                         <DataAnnotationsValidator />
-                        <div class="mt-2 my-3">
+                        <div class="mt-2 my-3 mx-3">
                             <div class="table-responsive">
                                 <table class="table table-bordered table-sm align-middle text-center" style="table-layout: fixed; width: 100%;">
-                                    <thead>
+                                    <thead class="custom-blue">
                                         <tr>
                                             <th style="width: 250px;">Holiday Name</th>
                                             <th style="width: 130px;">Holiday Date</th>
@@ -124,18 +119,18 @@ else
                                         @foreach (var list in holidayList)
                                         {
                                             <tr>
-                                                <td>
+                                                <td class="align-middle">
                                                     @if (list.IsEditable)
                                                     {
-                                                        <InputText class="form-control form-control-sm" @bind-Value="list.HolidayName" />
+                                                        <InputText class="form-control form-control-sm text-truncate" @bind-Value="list.HolidayName" />
                                                         <ValidationMessage For="@(() => list.HolidayName)" />
                                                     }
                                                     else
                                                     {
-                                                        <span>@list.HolidayName</span>
+                                                        <span class="d-block text-truncate">@list.HolidayName</span>
                                                     }
                                                 </td>
-                                                <td>
+                                                <td class="align-middle">
                                                     @if (list.IsEditable)
                                                     {
                                                         <InputDate TValue="DateTime"
@@ -149,26 +144,25 @@ else
                                                         <span>@list.HolidayDate.ToShortDateString()</span>
                                                     }
                                                 </td>
-                                                <td>
+                                                <td class="align-middle">
                                                     <span>@list.HolidayDay</span>
                                                 </td>
-                                                <td>
+                                                <td class="align-middle">
                                                     @if (list.IsEditable)
                                                     {
-                                                        <InputTextArea class="form-control form-control-sm" @bind-Value="list.Description" />
+                                                        <InputTextArea class="form-control form-control-sm" rows="1" @bind-Value="list.Description" />
                                                         <ValidationMessage For="@(() => list.Description)" />
                                                     }
                                                     else
                                                     {
-                                                        <span>@list.Description</span>
+                                                        <span class="d-block text-truncate">@list.Description</span>
                                                     }
                                                 </td>
-                                                <td><span>@list.CreatedBy</span></td>
-                                                <td><span>@list.CreatedDate.ToString("dd/MM/yyyy")</span></td>
-                                                <td><span>@list.ModifiedBy</span></td>
-                                                <td><span>@list.ModifiedDate?.ToString("dd/MM/yyyy")</span></td>
-
-                                                <td>
+                                                <td class="align-middle"><span>@list.CreatedBy</span></td>
+                                                <td class="align-middle"><span>@list.CreatedDate.ToString("dd/MM/yyyy")</span></td>
+                                                <td class="align-middle"><span>@list.ModifiedBy</span></td>
+                                                <td class="align-middle"><span>@list.ModifiedDate?.ToString("dd/MM/yyyy")</span></td>
+                                                <td class="align-middle">
                                                     @if (list.IsEditable)
                                                     {
                                                         <button type="button" class="btn btn-sm btn-outline-success me-1" @onclick="() => ValidateAndSaveRow(list)">
@@ -177,11 +171,11 @@ else
                                                     }
                                                     else
                                                     {
-                                                        <button type="button" class="btn btn-sm btn-outline-info me-1" @onclick="() => EditRow(list)">
+                                                        <button type="button" class="btn btn-sm btn-info me-1" @onclick="() => EditRow(list)">
                                                             <i class="bi bi-pencil-square"></i>
                                                         </button>
                                                     }
-                                                    <button type="button" class="btn btn-sm btn-outline-danger" @onclick="() => DeleteRow(list)">
+                                                    <button type="button" class="btn btn-sm btn-danger" @onclick="() => DeleteRow(list)">
                                                         <i class="bi bi-trash"></i>
                                                     </button>
                                                 </td>
@@ -191,21 +185,8 @@ else
                                 </table>
                             </div>
                         </div>
-
-                        <div class="px-3 mt-3">
-                            <div class="text-end text-muted fst-italic small">
-                                Total Rows: @holidayList.Count
-                            </div>
-                        </div>
-
-                        <div class="row mt-4 px-3">
-                            <div class="col-md-3 mb-2">
-                                <button type="button" class="btn btn-outline-dark w-100 d-flex align-items-center justify-content-center" @onclick="AddNewRow">
-                                    <i class="bi bi-plus-circle me-2"></i> Add Row
-                                </button>
-                            </div>
-                        </div>
                     </EditForm>
+
                 </div>
             </div>
         </div>
@@ -359,17 +340,16 @@ else
                 list.ModifiedDate = DateTime.Now;
                 await _unitOfWork.HolidayLists.UpdateAsync(list);
             }
-
-            await LoggingService.LogUserAction(
-                UserName: await _userService.GetUsernameAsync(),
-                Machine: _userService.MachineName,
-                IP_Address: _userService.IpAddress,
-                screen: "Holiday List",
-                action: list.Id == 0
-                    ? $"Created Holiday List: {list.HolidayName}"
-                    : $"Updated Holiday List: {list.HolidayName}"
-            );
             await _unitOfWork.SaveAsync();
+            await LoggingService.LogUserAction(
+              UserName: await _userService.GetUsernameAsync(),
+              Machine: _userService.MachineName,
+              IP_Address: _userService.IpAddress,
+              screen: "Holiday List",
+              action: list.Id == 0
+                  ? $"Created Holiday List: {list.HolidayName}"
+                  : $"Updated Holiday List: {list.HolidayName}"
+          );
             await _JS.ToastrSuccess("Saved successfully.");
         }
         catch (Exception ex)

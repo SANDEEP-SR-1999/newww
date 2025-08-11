@@ -14,7 +14,7 @@ namespace IQSMART.Shared.Repository.MasterRepository.ItemsRepository
         private readonly CurrentUserService _currentUserService;
 
         public RawMaterialRepository(ApplicationDbContext db, ILoggingService loggingService, CurrentUserService currentUserService)
-            : base(db)
+            : base(db, loggingService)
         {
             _db = db;
             _loggingService = loggingService;

@@ -11,15 +11,15 @@ namespace IQSMART.Shared.Repository.MasterRepository.GeneralRepository
     public class CustomerRepository : Repository<Customer>, ICustomerRepository
     {
         private readonly ApplicationDbContext _db;
-        private readonly ILoggingService _loggingService;
         private readonly CurrentUserService _currentUserService;
+        private readonly ILoggingService _loggingService;
 
-        public CustomerRepository(ApplicationDbContext db, ILoggingService loggingService, CurrentUserService currentUserService)
-            : base(db)
+        public CustomerRepository(ApplicationDbContext db, CurrentUserService currentUserService, ILoggingService loggingService)
+            : base(db, loggingService)
         {
             _db = db;
-            _loggingService = loggingService;
             _currentUserService = currentUserService;
+            _loggingService = loggingService;
         }
 
         public async Task<bool> ExistsByNameAsync(string CustName, int? excludeId = null)

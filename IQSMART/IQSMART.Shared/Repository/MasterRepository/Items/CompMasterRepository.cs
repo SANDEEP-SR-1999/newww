@@ -16,7 +16,7 @@ namespace IQSMART.Shared.Repository.MasterRepository.Items
         private readonly ILoggingService _loggingService;
         private readonly CurrentUserService _currentUserService;
 
-        public CompMasterRepository(ApplicationDbContext db,ILoggingService loggingService,CurrentUserService currentUserService) : base(db)
+        public CompMasterRepository(ApplicationDbContext db,ILoggingService loggingService,CurrentUserService currentUserService) : base(db, loggingService)
         {
             _db = db;
             _loggingService = loggingService;

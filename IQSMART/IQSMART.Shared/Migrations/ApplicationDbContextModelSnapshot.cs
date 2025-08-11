@@ -1024,6 +1024,17 @@ namespace IQSMART.Shared.Migrations
                             IsHide = false,
                             ScreenCode = 33,
                             UserId = 1
+                        },
+                        new
+                        {
+                            Id = 34,
+                            CanCreate = true,
+                            CanDelete = true,
+                            CanEdit = true,
+                            CanView = true,
+                            IsHide = false,
+                            ScreenCode = 34,
+                            UserId = 1
                         });
                 });
 
@@ -2352,10 +2363,6 @@ namespace IQSMART.Shared.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
-                    b.Property<string>("BioMetricId")
-                        .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
-
                     b.Property<string>("BloodGroup")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
@@ -2376,7 +2383,7 @@ namespace IQSMART.Shared.Migrations
                     b.Property<DateTime?>("CreatedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("Critieria")
+                    b.Property<string>("Criteria")
                         .HasMaxLength(25)
                         .HasColumnType("nvarchar(25)");
 
@@ -2430,15 +2437,15 @@ namespace IQSMART.Shared.Migrations
                     b.Property<bool>("IsUser")
                         .HasColumnType("bit");
 
-                    b.Property<string>("LRead")
+                    b.Property<string>("LngRead")
                         .HasMaxLength(250)
                         .HasColumnType("nvarchar(250)");
 
-                    b.Property<string>("LSpeek")
+                    b.Property<string>("LngSpeak")
                         .HasMaxLength(250)
                         .HasColumnType("nvarchar(250)");
 
-                    b.Property<string>("LWrite")
+                    b.Property<string>("LngWrite")
                         .HasMaxLength(250)
                         .HasColumnType("nvarchar(250)");
 
@@ -2511,7 +2518,7 @@ namespace IQSMART.Shared.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
-                    b.Property<string>("permnentAddr")
+                    b.Property<string>("permanentAddr")
                         .HasMaxLength(250)
                         .HasColumnType("nvarchar(250)");
 
@@ -2539,8 +2546,8 @@ namespace IQSMART.Shared.Migrations
                     b.Property<DateTime?>("ApprovalDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int?>("ApprovedBy")
-                        .HasColumnType("int");
+                    b.Property<string>("ApprovedBy")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal>("BalDaysBeforeLeaveApp")
                         .HasPrecision(18, 2)
@@ -2552,11 +2559,20 @@ namespace IQSMART.Shared.Migrations
                     b.Property<DateTime?>("CreatedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Department")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("EmployeeID")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("FromDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<byte[]>("ImageURL")
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("LeaveStatus")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("LeaveTypeId")
                         .HasColumnType("int");
@@ -2629,6 +2645,61 @@ namespace IQSMART.Shared.Migrations
                     b.HasKey("LeaveTypeId");
 
                     b.ToTable("LeaveType");
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.Master.HumanResourceMaster_Module.ShiftAllocation", b =>
+                {
+                    b.Property<int>("ShiftId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ShiftId"));
+
+                    b.Property<TimeSpan>("BreakEndTime")
+                        .HasColumnType("time");
+
+                    b.Property<TimeSpan>("BreakStartTime")
+                        .HasColumnType("time");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("EarlyLeaveAllowed")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("LateMarkAllowed")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("OverTimeAllowed")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ShiftCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<TimeSpan>("ShiftEndTime")
+                        .HasColumnType("time");
+
+                    b.Property<string>("ShiftName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<TimeSpan>("ShiftStartTime")
+                        .HasColumnType("time");
+
+                    b.Property<TimeSpan>("TotalWorkingHours")
+                        .HasColumnType("time");
+
+                    b.HasKey("ShiftId");
+
+                    b.ToTable("ShiftAllocation");
                 });
 
             modelBuilder.Entity("IQSMART.Shared.Data.Master.HumanResourceMaster_Module.StaffEducation", b =>
@@ -4316,6 +4387,12 @@ namespace IQSMART.Shared.Migrations
                             Id = 33,
                             ScreenCode = 33,
                             ScreenName = "UserLevelAuthorization"
+                        },
+                        new
+                        {
+                            Id = 34,
+                            ScreenCode = 34,
+                            ScreenName = "ShiftAllocation"
                         });
                 });
 

@@ -81,12 +81,12 @@ namespace IQSMART.Shared.Repository.IRepository
         IStaffEducationRepository StaffEducations { get; }
         IStaffEmergencyRepository StaffEmergencys { get; }
         IStaffFamilyDetailRepository StaffFamilyDetails { get; }
-
         IHolidayListRepository HolidayLists { get; }
 
         ILeaveTypeRepository LeaveTypes { get; }
         IEmployeeLeaveBalanceRepository EmployeeLeaveBalances { get; }
         ILeaveApplicationRepository LeaveApplications { get; }
+        IShiftAllocationRepository ShiftAllocations { get; }
 
         //Company
         ICompanyRepository Companies { get; }

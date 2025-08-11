@@ -23,7 +23,7 @@ namespace IQSMART.Shared.Repository.MasterRepository.AdminRepository
             IPasswordHasher<User> passwordHasher,
             ILoggingService loggingService,
             CurrentUserService currentUserService)
-            : base(db)
+            : base(db, loggingService)
         {
             _db = db;
             _passwordHasher = passwordHasher;

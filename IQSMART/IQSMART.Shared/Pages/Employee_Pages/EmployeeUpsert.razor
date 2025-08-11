@@ -1,23 +1,14 @@
 ﻿@page "/employee-details/create"
 @page "/employee-details/update/{StaffID:int}"
 
-@using System.ComponentModel.DataAnnotations
-@using System.Text.Json
-@using System.Text.RegularExpressions
-@using static System.Net.WebRequestMethods
-@using IQSMART.Shared.Data.Master.Admin
-@using Microsoft.AspNetCore.Components.Forms
 @inject HttpClient Http
-@using IQSMART.Shared.Shared
-@using Microsoft.AspNetCore.Identity
-@using Microsoft.EntityFrameworkCore
+
 @inherits BaseUserRightsComponent
 @inject CurrentUserService CurrentUserService
 @inject ILoggingService loggingService
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
 @inject IJSRuntime _JS
-@using System.Collections.Generic;
 
 <BsModal OnModalConfirmation="confirmDelete_Click"
          Title="@ModalTitle"
@@ -300,7 +291,7 @@
                                     </div>
                                 </div>
 
-                                    <div class="col-md-4">
+                                    <div class="col-md-6">
 
                                         <div class="form-floating">
                                             <InputTextArea id="PresentAddress"
@@ -314,12 +305,12 @@
                                       
                                     </div>
                                             
-                                    <div class="col-md-4">
+                                    <div class="col-md-6">
                                         <div class="form-floating">
                                             <InputTextArea id="PermanentAddress"
                                                             class="form-control"
                                                             placeholder="Permanent Address"
-                                                            @bind-Value="Employee.permnentAddr"
+                                                            @bind-Value="Employee.permanentAddr"
                                                             disabled="@SameAsPresentAddress" CssClass="form-control" />
                                             <label for="PermanentAddress">Permanent Address</label>
                                         </div>
@@ -380,14 +371,14 @@
 
                                     <div class="col-md-4">
                                         <div class="form-floating">
-                                            <InputSelect id="Critieria" @bind-Value="Employee.Critieria" class="form-select">
-                                                <option value="">-- Critieria --</option>
-                                                @foreach (var c in CritieriaList)
+                                            <InputSelect id="Criteria" @bind-Value="Employee.Criteria" class="form-select">
+                                                <option value="">-- Criteria --</option>
+                                                @foreach (var c in CriteriaList)
                                                 {
                                                     <option value="@c">@c</option>
                                                 }
                                             </InputSelect>
-                                            <label for="Critieria">Critieria</label>
+                                            <label for="Criteria">Criteria</label>
 
                                         </div>
                                     </div>
@@ -408,21 +399,21 @@
                                     <!-- Languages -->
                                     <div class="col-md-4">
                                         <div class="form-floating">
-                                            <TrimmedInputText id="LanguagesToRead" @bind-Value="Employee.LRead" class="form-control" placeholder="Languages to Read" CssClass="form-control" />
+                                            <TrimmedInputText id="LanguagesToRead" @bind-Value="Employee.LngRead" class="form-control" placeholder="Languages to Read" CssClass="form-control" />
                                             <label for="LanguagesToRead">Languages to Read</label>
                                         </div>
                                     </div>
 
                                     <div class="col-md-4">
                                         <div class="form-floating">
-                                            <TrimmedInputText id="LanguagesToWrite" @bind-Value="Employee.LWrite" class="form-control" mul placeholder="Languages to Write" CssClass="form-control"/>
+                                            <TrimmedInputText id="LanguagesToWrite" @bind-Value="Employee.LngWrite" class="form-control" mul placeholder="Languages to Write" CssClass="form-control"/>
                                             <label for="LanguagesToWrite">Languages to Write</label>
                                         </div>
                                     </div>
 
                                     <div class="col-md-4">
                                         <div class="form-floating">
-                                            <TrimmedInputText id="LanguagesToSpeak" @bind-Value="Employee.LSpeek" class="form-control" placeholder="Languages to Speak" CssClass="form-control"/>
+                                            <TrimmedInputText id="LanguagesToSpeak" @bind-Value="Employee.LngSpeak" class="form-control" placeholder="Languages to Speak" CssClass="form-control"/>
                                             <label for="LanguagesToSpeak">Languages to Speak</label>
                                         </div>
                                     </div>
@@ -473,19 +464,23 @@
                                         <label for="GraceHours">Grace Hours (HH:mm)</label>
                                         <ValidationMessage For="@(()=>Employee.GraceHrs)"/>
                                     </div>
-                                        <div class="col-md-4 d-flex align-items-center mt-4">
-                                            <InputCheckbox @bind-Value="Employee.OtCount" class="form-check-input me-2" id="OtRequired" />
-                                            <label for="OtRequired" class="form-check-label">OT Hours Required</label>
 
-                                        </div>
+                                       
 
-                                    <div class="col-md-8 form-floating">
-                                        <InputTextArea id="OtherRemarks" class="form-control"
+                                    <div class="col-md-4 form-floating">
+                                        <InputTextArea id="OtherRemarks" class="form-control text-danger"
                                                             @bind-Value="Employee.OtherDet"
                                                             placeholder="Other Details" CssClass="form-control" />
                                         <label for="OtherRemarks">Other Details</label>
 
                                     </div>
+
+                                    <div class="col-md-4 d-flex align-items-center mt-4">
+                                        <InputCheckbox @bind-Value="Employee.OtCount" class="form-check-input me-2 text-info" id="OtRequired" />
+                                        <label for="OtRequired" class="form-check-label">OT Hours Required</label>
+
+                                    </div>
+
                                     @if (!IsStaffUserExists)
                                     {
                                         <div class="col-md-4 d-flex align-items-center mt-4">
@@ -493,6 +488,7 @@
                                             <label for="IsUser" class="form-check-label">Employee As User</label>
                                         </div>
                                     }
+                                    
 
                                 </div>
 
@@ -1008,7 +1004,7 @@
                 _sameAsPresentAddress = value;
                 if (value)
                 {
-                    Employee.permnentAddr = Employee.presentAddr;
+                    Employee.permanentAddr = Employee.presentAddr;
                 }
             }
         }
@@ -1026,7 +1022,7 @@
         Employee.presentAddr = e?.Value?.ToString();
         if (SameAsPresentAddress)
         {
-            Employee.permnentAddr = Employee.presentAddr;
+            Employee.permanentAddr = Employee.presentAddr;
         }
     }
 
@@ -1278,149 +1274,165 @@
             await loggingService.LogDeveloperError(ex, "An Error Occured while handling the  Employee HandlePhotoUpload() Method");
         }
     }
+
     private async Task HandleSubmit()
     {
+        isProcessing = true;
+
+        await using var transaction = await _unitOfWork.BeginTransactionAsync();
         try
         {
-            isProcessing = true;
-            bool isDuplicate = await _unitOfWork.Staffs.ExistsByNameAsync(
-            Employee.StaffRefId,
-            Employee.StaffID == 0 ? null : Employee.StaffID);
+              bool isDuplicate = await _unitOfWork.Staffs.ExistsByNameAsync("StaffRefId", Employee.StaffRefId?.Trim(), "StaffID", Employee.StaffID == 0 ? null : Employee.StaffID);
 
             if (isDuplicate)
             {
-                await _JS.ToastrError("Employee name already exists.");
+                await _JS.ToastrError("Employee RefId/ Bio-Metric name already exists.");
                 isProcessing = false;
+                await transaction.RollbackAsync();
                 return;
             }
 
             EmergencyContacts = EmergencyContacts
-                .Where(c =>
-                    !string.IsNullOrWhiteSpace(c.Name) ||
-                    !string.IsNullOrWhiteSpace(c.Relation) ||
-                    !string.IsNullOrWhiteSpace(c.Landline) ||
-                    !string.IsNullOrWhiteSpace(c.MobileNo))
+                .Where(c => !string.IsNullOrWhiteSpace(c.Name) ||
+                            !string.IsNullOrWhiteSpace(c.Relation) ||
+                            !string.IsNullOrWhiteSpace(c.Landline) ||
+                            !string.IsNullOrWhiteSpace(c.MobileNo))
                 .ToList();
 
             EducationHistory = EducationHistory
-                .Where(c =>
-                    !string.IsNullOrWhiteSpace(c.Degree) ||
-                    !string.IsNullOrWhiteSpace(c.Institution) ||
-                    !string.IsNullOrWhiteSpace(c.FromYear) ||
-                    !string.IsNullOrWhiteSpace(c.ToYear))
+                .Where(c => !string.IsNullOrWhiteSpace(c.Degree) ||
+                            !string.IsNullOrWhiteSpace(c.Institution) ||
+                            !string.IsNullOrWhiteSpace(c.FromYear) ||
+                            !string.IsNullOrWhiteSpace(c.ToYear))
                 .ToList();
 
             FamilyMembers = FamilyMembers
-                .Where(c =>
-                    !string.IsNullOrWhiteSpace(c.Name) ||
-                    !string.IsNullOrWhiteSpace(c.Relation) ||
-                    !string.IsNullOrWhiteSpace(c.Landline) ||
-                    !string.IsNullOrWhiteSpace(c.Mobno))
+                .Where(c => !string.IsNullOrWhiteSpace(c.Name) ||
+                            !string.IsNullOrWhiteSpace(c.Relation) ||
+                            !string.IsNullOrWhiteSpace(c.Landline) ||
+                            !string.IsNullOrWhiteSpace(c.Mobno))
                 .ToList();
 
-
             bool isCreate = Employee.StaffID == 0;
-            Employee.BioMetricId = Employee.StaffRefId;
-            string empName = Employee.StaffName;
 
-            if (Employee.StaffID == 0)
+            if (isCreate)
             {
+                // Create new employee
                 Employee.CreatedBy = UserName;
                 Employee.CreatedDate = DateTime.Now;
-
 
                 await _unitOfWork.Staffs.CreateAsync(Employee);
                 await _unitOfWork.SaveAsync();
 
+                // Add details
                 foreach (var emergency in EmergencyContacts)
                 {
                     emergency.StaffID = Employee.StaffID;
-
                     await _unitOfWork.StaffEmergencys.CreateAsync(emergency);
                 }
 
-                foreach (var Family in FamilyMembers)
+                foreach (var family in FamilyMembers)
                 {
-                    Family.StaffID = Employee.StaffID;
-                    await _unitOfWork.StaffFamilyDetails.CreateAsync(Family);
+                    family.StaffID = Employee.StaffID;
+                    await _unitOfWork.StaffFamilyDetails.CreateAsync(family);
                 }
+
                 foreach (var edu in EducationHistory)
                 {
                     edu.StaffID = Employee.StaffID;
                     await _unitOfWork.StaffEducations.CreateAsync(edu);
                 }
+
                 await _unitOfWork.SaveAsync();
 
-                // var hasher = new PasswordHasher<User>();
-                // User newUser = new User
-                //         {
-                //             StaffId = Employee.StaffID,
-                //             UserName = Employee.StaffName,
-                //             EmailId = Employee.Gmail,
-                //             PhoneNumber = Employee.PhoneNo,
-                //             Role = UserRole.User,
+                // Logs
+                await loggingService.LogUserAction(UserName, _userService.MachineName, _userService.IpAddress,
+                    screen: "Employee", action: $"Created Employee: {Employee.StaffName}",
+                    additionalInfo: $"StaffID: {Employee.StaffID}");
 
-                //         };
-                // newUser.UserPassword = hasher.HashPassword(newUser,"User@123");
-                // await _unitOfWork.Users.CreateAsync(newUser);
-                // await _unitOfWork.SaveAsync();
+                if (EmergencyContacts.Any())
+                    await loggingService.LogUserAction(UserName, _userService.MachineName, _userService.IpAddress,
+                        screen: "Employee Emergency Contacts", action: "Added Emergency Contacts",
+                        additionalInfo: $"{EmergencyContacts.Count} records for StaffID: {Employee.StaffID}");
 
-                await loggingService.LogUserAction(UserName: UserName, Machine: _userService.MachineName, IP_Address: _userService.IpAddress, screen: "Employee", action: $"Employee Modified to {Employee.StaffName}",
-                additionalInfo: $"EmployeeName: {Employee.StaffName}");
+                if (FamilyMembers.Any())
+                    await loggingService.LogUserAction(UserName, _userService.MachineName, _userService.IpAddress,
+                        screen: "Employee Family Details", action: "Added Family Details",
+                        additionalInfo: $"{FamilyMembers.Count} records for StaffID: {Employee.StaffID}");
+
+                if (EducationHistory.Any())
+                    await loggingService.LogUserAction(UserName, _userService.MachineName, _userService.IpAddress,
+                        screen: "Employee Education History", action: "Added Education History",
+                        additionalInfo: $"{EducationHistory.Count} records for StaffID: {Employee.StaffID}");
+
                 await _JS.ToastrSuccess("Employee Created Successfully");
             }
             else
             {
-                            Employee.ModifiedBy = UserName;
-                            Employee.ModifiedDate = DateTime.Now;
-                            await _unitOfWork.Staffs.UpdateAsync(Employee);
+                // Update existing employee
+                Employee.ModifiedBy = UserName;
+                Employee.ModifiedDate = DateTime.Now;
+                await _unitOfWork.Staffs.UpdateAsync(Employee);
 
-                            await _unitOfWork.StaffEmergencys.DeleteByStaffIdAsync(Employee.StaffID);
-                                
-                            await _unitOfWork.StaffFamilyDetails.DeleteByStaffIdAsync(Employee.StaffID);
-                                 
-                            await _unitOfWork.StaffEducations.DeleteByStaffIdAsync(Employee.StaffID);
+                // Remove old details
+                await _unitOfWork.StaffEmergencys.DeleteByStaffIdAsync(Employee.StaffID);
+                await _unitOfWork.StaffFamilyDetails.DeleteByStaffIdAsync(Employee.StaffID);
+                await _unitOfWork.StaffEducations.DeleteByStaffIdAsync(Employee.StaffID);
+                await _unitOfWork.SaveAsync();
 
-                            await _unitOfWork.SaveAsync();
-                            
-                            foreach (var item in EmergencyContacts)
-                            {
-                                item.SlNo = 0;
-                                item.StaffID = Employee.StaffID;
-                                await _unitOfWork.StaffEmergencys.CreateAsync(item);
-                            }
+                // Add updated details
+                foreach (var emergency in EmergencyContacts)
+                {
+                    emergency.SlNo = 0;
+                    emergency.StaffID = Employee.StaffID;
+                    await _unitOfWork.StaffEmergencys.CreateAsync(emergency);
+                }
 
-                            foreach (var item in FamilyMembers)
-                            {
-                                item.Slno = 0;
-                                item.StaffID = Employee.StaffID;
-                                await _unitOfWork.StaffFamilyDetails.CreateAsync(item);
-                            }
+                foreach (var family in FamilyMembers)
+                {
+                    family.Slno = 0;
+                    family.StaffID = Employee.StaffID;
+                    await _unitOfWork.StaffFamilyDetails.CreateAsync(family);
+                }
 
-                            foreach (var item in EducationHistory)
-                            {
-                                item.Slno = 0;
-                                item.StaffID = Employee.StaffID;
-                                await _unitOfWork.StaffEducations.CreateAsync(item);
-                            }
+                foreach (var edu in EducationHistory)
+                {
+                    edu.Slno = 0;
+                    edu.StaffID = Employee.StaffID;
+                    await _unitOfWork.StaffEducations.CreateAsync(edu);
+                }
 
-                            await _unitOfWork.SaveAsync();
-                            await loggingService.LogUserAction(
-                                UserName: UserName,
-                                Machine: _userService.MachineName,
-                                IP_Address: _userService.IpAddress,
-                                screen: "Employee",
-                                action: $"Employee Modified to {Employee.StaffName}",
-                                additionalInfo: $"EmployeeName: {Employee.StaffName}"
-                            );
+                await _unitOfWork.SaveAsync();
 
-                            await _JS.ToastrSuccess("Employee Updated Successfully");
+                // Logs
+                await loggingService.LogUserAction(UserName, _userService.MachineName, _userService.IpAddress,
+                    screen: "Employee", action: $"Updated Employee: {Employee.StaffName}",
+                    additionalInfo: $"StaffID: {Employee.StaffID}");
+
+                if (EmergencyContacts.Any())
+                    await loggingService.LogUserAction(UserName, _userService.MachineName, _userService.IpAddress,
+                        screen: "Employee Emergency Contacts", action: "Updated Emergency Contacts",
+                        additionalInfo: $"{EmergencyContacts.Count} records for StaffID: {Employee.StaffID}");
+
+                if (FamilyMembers.Any())
+                    await loggingService.LogUserAction(UserName, _userService.MachineName, _userService.IpAddress,
+                        screen: "Employee Family Details", action: "Updated Family Details",
+                        additionalInfo: $"{FamilyMembers.Count} records for StaffID: {Employee.StaffID}");
+
+                if (EducationHistory.Any())
+                    await loggingService.LogUserAction(UserName, _userService.MachineName, _userService.IpAddress,
+                        screen: "Employee Education History", action: "Updated Education History",
+                        additionalInfo: $"{EducationHistory.Count} records for StaffID: {Employee.StaffID}");
+
+                await _JS.ToastrSuccess("Employee Updated Successfully");
             }
 
+            await transaction.CommitAsync();
             _navigationManager.NavigateTo("/Staff");
         }
         catch (DbUpdateException ex)
         {
+            await transaction.RollbackAsync();
             await loggingService.LogDeveloperError(ex, "An error occurred in HandleSubmit() for Employee");
             await _JS.ToastrError("Error occurred while saving employee.");
         }
@@ -1428,8 +1440,8 @@
         {
             isProcessing = false;
         }
-
     }
+
 
     private async Task OnIfscInout(string value)
     {
@@ -1509,7 +1521,7 @@
     {
         "On Role","Out Sourced","Trainee"
     };
-    private List<string> CritieriaList = new()
+    private List<string> CriteriaList = new()
     {
         "On Role","Out Sourced","Trainee"
     };
@@ -1534,16 +1546,6 @@
         return regex.IsMatch(ifsc.Trim());
     }
 
-    public class BankDetailsResponse
-    {
-        public string BANK { get; set; }
-        public string BRANCH { get; set; }
-        public string ADDRESS { get; set; }
-        public string CITY { get; set; }
-        public string STATE { get; set; }
-        public string IFSC { get; set; }
-    }
-   
     private async Task<List<string>> LoadDesignationsAsync()
     {
         var staffList = await _unitOfWork.Staffs.GetAllAsync();

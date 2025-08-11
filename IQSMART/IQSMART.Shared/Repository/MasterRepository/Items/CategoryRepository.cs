@@ -16,7 +16,7 @@ namespace IQSMART.Shared.Repository.MasterRepository.ItemsRepository
         public CategoryRepository(
             ApplicationDbContext db,
             ILoggingService loggingService,
-            CurrentUserService currentUserService) : base(db)
+            CurrentUserService currentUserService) : base(db, loggingService)
         {
             _db = db;
             _loggingService = loggingService;

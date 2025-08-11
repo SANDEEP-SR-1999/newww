@@ -1,6 +1,7 @@
 ﻿using IQSMART.Shared.Data;
 using IQSMART.Shared.Data.Master.Admin;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAdminRepository;
+using IQSMART.Shared.Services;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -13,10 +14,12 @@ namespace IQSMART.Shared.Repository.MasterRepository.AdminRepository
     public class UserRightsRepository :  Repository<UserRight>, IUserRightsRepository
     {
         private readonly ApplicationDbContext _db;
+        private readonly ILoggingService _loggingService;
 
-        public UserRightsRepository(ApplicationDbContext db) : base(db)
+        public UserRightsRepository(ApplicationDbContext db, ILoggingService loggingService) : base(db, loggingService)
         {
             _db = db;
+            _loggingService = loggingService;
         }
 
 

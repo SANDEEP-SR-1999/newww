@@ -165,7 +165,7 @@ else
                                             break;
 
                                              case "permnentAddr":
-                                                  <PropertyColumn Title="Address" Property="@(c => c.permnentAddr)" />
+                                                  <PropertyColumn Title="Address" Property="@(c => c.permanentAddr)" />
                                              break;
                                              case "Status":
 
@@ -205,19 +205,19 @@ else
                                                 <PropertyColumn Title="Blood Group" Property="@(c => c.BloodGroup)" />
                                                 break;
                                             case "Critieria":
-                                                <PropertyColumn Title="Critieria" Property="@(c => c.Critieria)" />
+                                                <PropertyColumn Title="Criteria" Property="@(c => c.Criteria)" />
                                                 break;
                                             case "Reporting":
                                                 <PropertyColumn Title="Reporting" Property="@(c => c.Reporting)" />
                                                 break;
                                             case "LRead":
-                                                <PropertyColumn Title="Language Read" Property="@(c => c.LRead)" />
+                                                <PropertyColumn Title="Language Read" Property="@(c => c.LngRead)" />
                                                 break;
                                             case "LWrite":
-                                                <PropertyColumn Title="Language Write" Property="@(c => c.LWrite)" />
+                                                <PropertyColumn Title="Language Write" Property="@(c => c.LngWrite)" />
                                                 break;
                                             case "LSpeek":
-                                                <PropertyColumn Title="Language Speek" Property="@(c => c.LSpeek)" />
+                                                <PropertyColumn Title="Language Speak" Property="@(c => c.LngSpeak)" />
                                                 break;
                                             case "TotExp":
                                                 <PropertyColumn Title="Total Experience" Property="@(c => c.TotExp)" />
@@ -269,7 +269,7 @@ else
                                                 <PropertyColumn Title="Bank Address" Property="@(c => c.BankAddress)" />
                                                 break;
                                             case "BankState":
-                                                <PropertyColumn Title="Bank tate" Property="@(c => c.BankState)" />
+                                                <PropertyColumn Title="Bank state" Property="@(c => c.BankState)" />
                                                 break;
                                             case "CreatedBy":
                                                 <PropertyColumn Title="CreatedBy" Property="@(c => c.CreatedBy)" />
@@ -317,7 +317,7 @@ else
                                 </div>
                             </TemplateColumn>
 
-                            <PropertyColumn Title="Address" Property="@(c => c.permnentAddr)" />
+                            <PropertyColumn Title="Address" Property="@(c => c.permanentAddr)" />
 
                             <TemplateColumn Title="Status" Context="c">
                                 <span class="badge @(c.Status == "Active" ? "bg-success" : "bg-danger")">@c.Status</span>
@@ -327,13 +327,13 @@ else
                                     <div class="d-flex gap-2 justify-content-center">
                                             @if (CanEdit)
                                             {
-                                                <a href="@($"employee-details/update/{c.StaffID}")" class="btn btn-sm btn-outline-primary" title="Edit">
+                                                <a href="@($"employee-details/update/{c.StaffID}")" class="btn btn-sm btn-info" title="Edit">
                                                     <i class="bi bi-pencil-square"></i>
                                                 </a>
                                             }
                                             @if (CanDelete)
                                             {
-                                                <button class="btn btn-sm btn-outline-danger" @onclick="() => HandleDelete(c.StaffID)" title="Delete">
+                                                <button class="btn btn-sm btn-danger" @onclick="() => HandleDelete(c.StaffID)" title="Delete">
                                                 <i class="bi bi-trash3"></i>
                                                 </button>
                                             }
@@ -405,23 +405,23 @@ else
             Columns = new List<GridColumn>
             {
                 new GridColumn {  Title = "Biometric Code", Field = "BioMetricId", IsVisible = false  },
-                new GridColumn { Title = "Emplyee Name", Field = "StaffName", IsVisible = false  },
+                new GridColumn { Title = "Employee Name", Field = "StaffName", IsVisible = false  },
                 new() { Title = "Date of Birth", Field = "DOB", IsVisible = false },
                 new() { Title = "Gender", Field = "Gender", IsVisible = false },
                 new() { Title = "Designation", Field = "Designation", IsVisible = false },
                 new() { Title = "Department", Field = "Department", IsVisible = false },
                 new() { Title = "Date Of Join", Field = "DOJ", IsVisible = false },
                 new() { Title = "present address", Field = "presentAddr", IsVisible = false },
-                new() { Title = "permnent Address", Field = "permnentAddr", IsVisible = false },
+                new() { Title = "permanent Address", Field = "permnentAddr", IsVisible = false },
                 new() { Title = "Relation", Field = "FatherHusbName", IsVisible = false },
                 new() { Title = "City", Field = "City", IsVisible = false },
                 new() { Title = "Height", Field = "Height", IsVisible = false },
                 new() { Title = "Blood Group", Field = "BloodGroup", IsVisible = false },
-                new() { Title = "Critieria", Field = "Critieria", IsVisible = false },
+                new() { Title = "Criteria", Field = "Criteria", IsVisible = false },
                 new() { Title = "Reporting", Field = "Reporting", IsVisible = false },
                 new() { Title = "Language Read", Field = "LRead", IsVisible = false },
                 new() { Title = "Language Write", Field = "LWrite", IsVisible = false },
-                new() { Title = "Language Speek", Field = "LSpeek", IsVisible = false },
+                new() { Title = "Language Speak", Field = "LSpeek", IsVisible = false },
                 new() { Title = "Total experience", Field = "TotExp", IsVisible = false },
                 new() { Title = "Relevant experience", Field = "RelExp", IsVisible = false },
                 new() { Title = "Employee Status", Field = "Status", IsVisible = false },
@@ -501,7 +501,7 @@ else
 
     private IEnumerable<Staff> FilteredStaffAll => staff.Where(s =>
         (string.IsNullOrWhiteSpace(searchText) || s.StaffName?.Contains(searchText, StringComparison.OrdinalIgnoreCase) == true ||
-         s.Gmail?.Contains(searchText, StringComparison.OrdinalIgnoreCase) == true || s.permnentAddr?.Contains(searchText, StringComparison.OrdinalIgnoreCase) == true)
+         s.Gmail?.Contains(searchText, StringComparison.OrdinalIgnoreCase) == true || s.permanentAddr?.Contains(searchText, StringComparison.OrdinalIgnoreCase) == true)
         && (string.IsNullOrEmpty(statusFilter) || s.Status?.Equals(statusFilter, StringComparison.OrdinalIgnoreCase) == true)
         && (string.IsNullOrEmpty(employeeTypeFilter) || s.Reporting?.Equals(employeeTypeFilter, StringComparison.OrdinalIgnoreCase) == true)
     );

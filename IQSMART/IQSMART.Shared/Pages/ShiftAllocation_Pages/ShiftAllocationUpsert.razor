@@ -1,0 +1,285 @@
+﻿@page "/shiftAllocation/create"
+@page "/shiftAllocation/update/{ShiftId:int}"
+
+@inherits BaseUserRightsComponent
+@inject ILoggingService LoggingService
+@inject IUnitOfWork _unitOfWork
+@inject NavigationManager _navigationManager
+@inject IJSRuntime _JS
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+@if (isProcessing)
+{
+    <div class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-white z-3">
+        <img src="/_content/IQSMART.Shared/images/loading.gif" alt="loading.." style="max-width: 100px;" />
+    </div>
+}
+else
+{
+    @if (!CanView)
+    {
+        <RedirectToLogin />
+    }
+    else
+    {
+        <div class="container my-4">
+            <div class="card shadow border-0">
+                <div class="card-header bg-dark text-white text-center py-3">
+                    <h2>@(ShiftId == 0 || ShiftId == null ? "Create" : "Update") ShiftAllocation</h2>
+                </div>
+
+                <div class="card-body">
+                    <EditForm Model="ShiftAllocation" OnValidSubmit="UpsertShiftAllocation">
+                        <DataAnnotationsValidator />
+                        <ValidationSummary />
+
+                        <!-- Row 1 -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center">
+                                    <label class="me-2 fw-bold" style="width: 170px;">Shift Code</label>
+                                    <input class="form-control" @bind="ShiftAllocation.ShiftCode" placeholder="Enter shift code" />
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center">
+                                    <label class="me-2 fw-bold" style="width: 170px;">Shift Name</label>
+                                    <input class="form-control" @bind="ShiftAllocation.ShiftName" placeholder="Enter shift name" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Row 2 -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center">
+                                    <label class="me-2 fw-bold" style="width: 170px;">Shift Start Time</label>
+                                    <input type="text" class="form-control" @bind="ShiftAllocation.ShiftStartTime" />
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center">
+                                    <label class="me-2 fw-bold" style="width: 170px;">Shift End Time</label>
+                                    <input type="text" class="form-control" @bind="ShiftAllocation.ShiftEndTime" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Row 3 -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center">
+                                    <label class="me-2 fw-bold" style="width: 170px;">Break Start Time</label>
+                                    <input type="text" class="form-control" @bind="ShiftAllocation.BreakStartTime" />
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center">
+                                    <label class="me-2 fw-bold" style="width: 170px;">Break End Time</label>
+                                    <input type="text" class="form-control" @bind="ShiftAllocation.BreakEndTime" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Row 4 -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center">
+                                    <label class="me-2 fw-bold" style="width: 170px;">LateMark Allowed (min)</label>
+                                    <input type="number" class="form-control" @bind="ShiftAllocation.LateMarkAllowed" />
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center">
+                                    <label class="me-2 fw-bold" style="width: 170px;">EarlyLeave Allowed (min)</label>
+                                    <input type="number" class="form-control" @bind="ShiftAllocation.EarlyLeaveAllowed" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Row 5 -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center">
+                                    <label class="me-2 fw-bold" style="width: 170px;">Working Hours</label>
+                                    <input class="form-control" @bind="ShiftAllocation.TotalWorkingHours" />
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center">
+                                    <label class="fw-bold me-2" style="width: 170px;">Overtime Allowed</label>
+                                    <input class="form-check-input" type="checkbox" @bind="ShiftAllocation.OverTimeAllowed" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Row 6 -->
+                        <div class="row mt-3">
+                            <div class="col-md-3">
+                                <div class="d-flex align-items-center">
+                                    <label class="fw-bold me-2" style="width: 120px;">Created By</label>
+                                    <InputText @bind-Value="ShiftAllocation.CreatedBy" class="form-control" disabled />
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="d-flex align-items-center">
+                                    <label class="fw-bold me-2" style="width: 120px;">Created Date</label>
+                                    <input type="text" class="form-control" value="@((ShiftAllocation.CreatedDate.HasValue) ? ShiftAllocation.CreatedDate.Value.ToString("dd/MM/yyyy") : "")" disabled />
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="d-flex align-items-center">
+                                    <label class="fw-bold me-2" style="width: 120px;">Modified By</label>
+                                    <InputText @bind-Value="ShiftAllocation.ModifiedBy" class="form-control" disabled />
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="d-flex align-items-center">
+                                    <label class="fw-bold me-2" style="width: 120px;">Modified Date</label>
+                                    <input type="text" class="form-control" value="@((ShiftAllocation.ModifiedDate.HasValue) ? ShiftAllocation.ModifiedDate.Value.ToString("dd/MM/yyyy") : "")" disabled />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="row mt-4">
+                            @if (CanCreate || CanEdit)
+                            {
+                                <div class="col-6 col-md-3">
+                                    <button type="submit" class="btn btn-primary w-100" disabled="@isProcessing">
+                                        <i class="bi bi-floppy2-fill me-1"></i> @(ShiftId == 0 || ShiftId == null ? "Create" : "Update")
+                                    </button>
+                                </div>
+                            }
+                            <div class="col-6 col-md-3">
+                                <a href="/shiftAllocation" class="btn btn-secondary w-100" disabled="@isProcessing">
+                                    <i class="bi bi-arrow-bar-left me-1"></i> Back To List
+                                </a>
+                            </div>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+
+    }
+}
+
+
+@code {
+
+    protected override string ScreenName => "ShiftAllocation";
+
+    [Parameter]
+    public int? ShiftId { get; set; }
+
+    private bool isProcessing = true;
+    private ShiftAllocation ShiftAllocation { get; set; } = new();
+    private string currentUser = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            await LoadRightsAsync(); // sets CanView, CanCreate, etc.
+
+            if (!CanView)
+            {
+                _navigationManager.NavigateTo("/access-denied");
+                return;
+            }
+
+            await GetCurrentUser();
+            await loadShiftallocation();
+
+            isProcessing = false;
+        }
+        catch (Exception ex)
+        {
+
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the OnInitializedAsync() Method for ShiftAllocations");
+        }
+    }
+
+    private async Task GetCurrentUser()
+    {
+        try
+        {
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+            if (user.Identity?.IsAuthenticated == true)
+            {
+                currentUser = user.Identity.Name;
+            }
+        }
+        catch (Exception ex)
+        {
+            currentUser = "";
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the GetCurrentUser() Method for ShiftAllocations");
+        }
+    }
+
+    private async Task loadShiftallocation()
+    {
+        try
+        {
+            if (ShiftId > 0)
+            {
+                var existing = await _unitOfWork.ShiftAllocations.GetAsync(ShiftId.Value);
+                if (existing != null)
+                {
+                    ShiftAllocation = existing;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the loadShiftAllocation() Method for ShiftAllocations");
+        }
+    }
+
+    private async Task UpsertShiftAllocation()
+    {
+        try
+        {
+            isProcessing = true;
+            var now = DateTime.Now;
+
+            ShiftAllocation.ShiftName = ShiftAllocation.ShiftName?.Trim();
+
+            if (ShiftAllocation.ShiftId == 0)
+            {
+                ShiftAllocation.CreatedBy = currentUser;
+                ShiftAllocation.CreatedDate = now;
+
+                await _unitOfWork.ShiftAllocations.CreateAsync(ShiftAllocation);
+                await _unitOfWork.SaveAsync();
+                await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress,
+                screen: "ShiftAllocation", action: $"User Created a new record for ShiftAllocations. {ShiftAllocation.ShiftName}",
+                additionalInfo: $"ShiftName: {ShiftAllocation.ShiftName}");
+                await _JS.ToastrSuccess("ShiftAllocation Created Successfully");
+            }
+            else
+            {
+                ShiftAllocation.ModifiedBy = currentUser;
+                ShiftAllocation.ModifiedDate = now;
+
+                await _unitOfWork.ShiftAllocations.UpdateAsync(ShiftAllocation);
+                await _unitOfWork.SaveAsync();
+                await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress,
+                screen: "ShiftAllocation", action: $"User Modified a record for ShiftAllocations. {ShiftAllocation.ShiftName}",
+                additionalInfo: $"ShiftName: {ShiftAllocation.ShiftName}");
+                await _JS.ToastrSuccess("ShiftAllocation Updated Successfully");
+            }
+
+            isProcessing = false;
+            _navigationManager.NavigateTo("/shiftAllocation");
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the UpsertShiftAllocation() Method for ShiftAllocations");
+            isProcessing = false;
+        }
+    }
+}

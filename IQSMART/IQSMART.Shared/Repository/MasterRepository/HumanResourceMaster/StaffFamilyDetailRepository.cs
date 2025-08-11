@@ -18,7 +18,7 @@ namespace IQSMART.Shared.Repository.MasterRepository.HumanResourceMaster
         private readonly CurrentUserService _currentUserService;
 
         public StaffFamilyDetailRepository(ApplicationDbContext db, ILoggingService loggingService, CurrentUserService currentUserService)
-            : base(db)
+            : base(db, loggingService)
         {
             _db = db;
             _loggingService = loggingService;

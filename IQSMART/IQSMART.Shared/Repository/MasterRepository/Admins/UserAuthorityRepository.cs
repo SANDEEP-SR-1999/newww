@@ -26,7 +26,7 @@ namespace IQSMART.Shared.Repository.MasterRepository.Admins
             ApplicationDbContext db,
             ILoggingService loggingService,
             CurrentUserService currentUserService)
-            : base(db)
+            : base(db, loggingService)
         {
             _db = db;
             _loggingService = loggingService;

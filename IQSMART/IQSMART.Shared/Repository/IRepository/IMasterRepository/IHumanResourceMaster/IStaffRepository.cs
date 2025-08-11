@@ -11,7 +11,5 @@ namespace IQSMART.Shared.Repository.IRepository.IMasterRepository.IHumanResource
 {
     public interface IStaffRepository : IRepository<Staff>
     {
-        Task<bool> ExistsByNameAsync(string staffRefId, int? excludeId = null);
-
     }
 }

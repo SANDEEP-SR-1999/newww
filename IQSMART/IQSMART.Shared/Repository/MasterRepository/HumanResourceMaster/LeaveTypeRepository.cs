@@ -17,7 +17,7 @@ namespace IQSMART.Shared.Repository.MasterRepository.HumanResourceMaster
         private readonly ILoggingService _loggingService;
         private readonly CurrentUserService _currentUserService;
         public LeaveTypeRepository(ApplicationDbContext db, ILoggingService loggingService, CurrentUserService currentUserService)
-                  : base(db)
+                  : base(db, loggingService)
         {
             _db = db;
             _loggingService = loggingService;

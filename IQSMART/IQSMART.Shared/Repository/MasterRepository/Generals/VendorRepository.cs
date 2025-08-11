@@ -17,7 +17,7 @@ namespace IQSMART.Shared.Repository.MasterRepository.GeneralRepository
         private readonly ILoggingService _loggingService;
         private readonly CurrentUserService _currentUserService;
 
-        public VendorRepository(ApplicationDbContext db, ILoggingService loggingService, CurrentUserService currentUserService) : base(db)
+        public VendorRepository(ApplicationDbContext db, ILoggingService loggingService, CurrentUserService currentUserService) : base(db, loggingService)
         {
             _db = db;
             _loggingService = loggingService;

@@ -20,7 +20,7 @@ namespace IQSMART.Shared.Repository.MasterRepository.MasterSettings
         private readonly CurrentUserService _currentUserService;
 
         public CorrespondanceRepository(ApplicationDbContext db, ILoggingService loggingService, CurrentUserService currentUserService)
-            : base(db)
+            : base(db, loggingService)
         {
             _db = db;
             _loggingService = loggingService;

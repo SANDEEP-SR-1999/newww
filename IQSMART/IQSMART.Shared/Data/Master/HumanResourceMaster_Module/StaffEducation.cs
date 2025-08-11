@@ -16,7 +16,6 @@ namespace IQSMART.Shared.Data.Master.HumanResourceMaster_Module
 
         [ForeignKey("Staff")]
         public int StaffID { get; set; } ///ForeignKey
-
         public Staff Staff { get; set; }   // navigate
 
         [StringLength(50, ErrorMessage = "Max 50 characters allowed")]

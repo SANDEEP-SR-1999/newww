@@ -94,10 +94,10 @@ namespace IQSMART.Shared.Repository
         public IStaffEducationRepository StaffEducations { get; private set; }
         public IStaffEmergencyRepository StaffEmergencys { get; private set; }
 
-
         public ILeaveTypeRepository LeaveTypes { get; private set; }
         public IEmployeeLeaveBalanceRepository EmployeeLeaveBalances { get; private set; }
         public ILeaveApplicationRepository LeaveApplications { get; private set; }
+        public IShiftAllocationRepository ShiftAllocations { get; private set; }
 
 
         public IHolidayListRepository HolidayLists { get; private set; }
@@ -111,12 +111,12 @@ namespace IQSMART.Shared.Repository
         {
             _db = db;
             Users = new UserRepository(db, passwordHasher, loggingService, currentUserService);
-            UserRights = new UserRightsRepository(db);
+            UserRights = new UserRightsRepository(db, loggingService);
             Categories = new CategoryRepository(db, loggingService, currentUserService);
-            UOMs = new UOMRepository(db);
-            States = new StateRepository(db);
+            UOMs = new UOMRepository(db, loggingService);
+            States = new StateRepository(db, loggingService);
             Currencyis = new CurrencyRepository(db, loggingService, currentUserService);
-            Screens = new ScreenRepository(db);
+            Screens = new ScreenRepository(db, loggingService);
             Stores = new StoreRepository(db, loggingService, currentUserService);
             RawMaterial = new RawMaterialRepository(db, loggingService, currentUserService);
             Factors = new FactorRepository(db, loggingService, currentUserService);
@@ -125,12 +125,12 @@ namespace IQSMART.Shared.Repository
             Groupings= new GroupingRepository(db, loggingService, currentUserService);
             GroupingSubs = new GroupingSubRepository(db, loggingService, currentUserService);
             ItemRepositories = new ItemRepository(db, loggingService, currentUserService);
-            HSNMasters = new HSNMasterRepository(db);
-            Customers = new CustomerRepository(db, loggingService, currentUserService);
+            HSNMasters = new HSNMasterRepository(db, loggingService);
+            Customers = new CustomerRepository(db, currentUserService,loggingService);
             CustomerIndirects = new CustomerIndirectRepository(db, loggingService, currentUserService);
             ContactPersons = new ContactPersonRepository(db, loggingService, currentUserService);
             ItemProductAssigns = new ItemProductAssignRepository(db, loggingService, currentUserService);
-            ScreenManagements = new ScreenManagementRepository(db);
+            ScreenManagements = new ScreenManagementRepository(db, loggingService);
             Expenses = new ExpenseRepository(db, loggingService, currentUserService);
             Vendors = new VendorRepository(db, loggingService, currentUserService);
             AssmblyDefs = new AssemblyRepository(db, loggingService, currentUserService);

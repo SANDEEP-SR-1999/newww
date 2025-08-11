@@ -1,6 +1,7 @@
 ﻿using DocumentFormat.OpenXml.InkML;
 using IQSMART.Shared.Data;
 using IQSMART.Shared.Repository.IRepository;
+using IQSMART.Shared.Services;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -13,12 +14,14 @@ namespace IQSMART.Shared.Repository
     public class Repository<T> : IRepository<T> where T : class
     {
         protected readonly ApplicationDbContext _db;
+        protected readonly ILoggingService _logs;
         private readonly DbSet<T> _dbSet;
 
-        public Repository(ApplicationDbContext db)
+        public Repository(ApplicationDbContext db, ILoggingService logs)
         {
             _db = db;
             _dbSet = _db.Set<T>();
+            _logs = logs;
         }
 
         public virtual async Task<T> GetAsync(int id) => await _dbSet.FindAsync(id);
@@ -96,27 +99,48 @@ namespace IQSMART.Shared.Repository
             return await _dbSet.Where(predicate).ToListAsync();
         }
 
-        public virtual async Task<bool> ExistsByNameAsync(string propertyName, string value, string keyPropertyName = "Id", int? excludeId = null)
+        public virtual async Task<bool> ExistsByNameAsync(
+            string propertyName,
+            string value,
+            string keyPropertyName = "Id",
+            int? excludeId = null)
         {
-            var parameter = Expression.Parameter(typeof(T), "x");
-
-            var property = Expression.Property(parameter, propertyName);
-            var constant = Expression.Constant(value);
-            var equals = Expression.Equal(property, constant);
-
-            Expression finalExpression = equals;
-
-            if (excludeId.HasValue)
+            try
             {
-                var keyProperty = Expression.Property(parameter, keyPropertyName);
-                var excludeConstant = Expression.Constant(excludeId.Value);
-                var notEqual = Expression.NotEqual(keyProperty, excludeConstant);
-                finalExpression = Expression.AndAlso(equals, notEqual);
-            }
+                var parameter = Expression.Parameter(typeof(T), "x");
 
-            var lambda = Expression.Lambda<Func<T, bool>>(finalExpression, parameter);
-            return await _dbSet.AnyAsync(lambda);
+                var property = Expression.Property(parameter, propertyName);
+                var constant = Expression.Constant(value);
+                var equals = Expression.Equal(property, constant);
+
+                Expression finalExpression = equals;
+
+                if (excludeId.HasValue)
+                {
+                    var keyProperty = Expression.Property(parameter, keyPropertyName);
+                    var excludeConstant = Expression.Constant(excludeId.Value);
+                    var notEqual = Expression.NotEqual(keyProperty, excludeConstant);
+                    finalExpression = Expression.AndAlso(equals, notEqual);
+                }
+
+                var lambda = Expression.Lambda<Func<T, bool>>(finalExpression, parameter);
+
+                return await _dbSet.AnyAsync(lambda);
+            }
+            catch (ArgumentException argEx)
+            {
+                await _logs.LogDeveloperError(argEx,
+                    $"Invalid property name '{propertyName}' or key '{keyPropertyName}' in ExistsByNameAsync for type {typeof(T).Name}");
+                throw;
+            }
+            catch (Exception ex)
+            {
+                await _logs.LogDeveloperError(ex,
+                    $"Error in ExistsByNameAsync for type {typeof(T).Name} with property '{propertyName}' and value '{value}'");
+                return false;
+            }
         }
+
 
         public virtual async Task<TResult?> GetPropertyByIdAsync<TResult>(Expression<Func<T, bool>> predicate,Expression<Func<T, TResult>> selector)
         {

@@ -22,161 +22,212 @@ else
     }
     else
     {
-        <div class="container-fluid px-2 px-md-5 mt-4">
-            <div class="card shadow-sm border-1">
-                <!-- Card Header -->
-                <div class="card-header text-white rounded-top-1 py-3 px-4" style="background: #6b2220; font-family: Georgia;">
-                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-
-                        <!-- Breadcrumbs -->
-                        <nav aria-label="breadcrumb">
-                            <ol class="breadcrumb mb-0 bg-transparent p-0 align-items-center">
-                                <li class="breadcrumb-item d-flex align-items-center">
-                                    <i class="bi bi-house-door-fill me-1 text-warning"></i>
-                                    <a href="/" class="text-white text-decoration-none fw-semibold">Home</a>
-                                </li>
-                                <li class="px-2 text-warning"><i class="bi bi-arrow-right"></i></li>
-                                <li class="breadcrumb-item text-white fw-semibold">Master</li>
-                                <li class="px-2 text-warning"><i class="bi bi-arrow-right"></i></li>
-                                <li class="breadcrumb-item text-white fw-semibold">Human Resource</li>
-                                <li class="px-2 text-warning"><i class="bi bi-arrow-right"></i></li>
-                                <li class="breadcrumb-item active fw-bold text-white" aria-current="page">Leave Application</li>
-                            </ol>
-                        </nav>
-
-                        <!-- Title Badge -->
-                        <div class="d-flex align-items-center">
-                            <h5 class="mb-0 fw-bold">
-                                <span class="badge bg-warning text-dark fs-6">
-                                    <i class="bi @(LeaveAppID == 0 || LeaveAppID == null ? "bi-calendar-plus" : "bi-calendar-event") me-1"></i>
-                                    @(LeaveAppID == 0 || LeaveAppID == null ? "Create" : "Update") Leave Application
-                                </span>
-                            </h5>
-                        </div>
-                    </div>
+        <div class="container my-4">
+            <div class="card shadow border-0">
+                <div class="card-header bg-dark text-white text-center py-3">
+                    <h2>@(LeaveAppID == 0 || LeaveAppID == null ? "Create" : "Update") LeaveApplication</h2>
                 </div>
 
-
                 <div class="card-body">
+                    <div class="mb-3 text-center">
+                        <h5>Leave Application Status</h5>
+                        <div class="d-flex justify-content-center align-items-center gap-2">
+                            <span class="@(GetStatusClass("Applied"))">Applied</span>
+                            <span>---</span>
+                            <span class="@(GetStatusClass("Pending"))">Pending</span>
+                            <span>---</span>
+                            <span class="@(GetStatusClass("Approved"))">Approved</span>
+                            <span>---</span>
+                            <span class="@(GetStatusClass("Rejected"))">Rejected</span>
+                        </div>
+                    </div>
+
                     <EditForm Model="LeaveApplication" OnValidSubmit="UpsertLeaveApplications">
                         <DataAnnotationsValidator />
                         <ValidationSummary />
 
                         <div class="row g-3">
+                            <div class="col-md-9">
+                                <div class="row g-4">
 
-                            <div class="col-12 col-md-6">
-                                <div class="form-floating">
-                                    <InputSelect @bind-Value="LeaveApplication.EmployeeID" class="form-select" id="employeeName">
-                                        <option value="">--Select Employee--</option>
-                                        @foreach (var employee in Staffs)
-                                        {
-                                            <option value="@employee.StaffID">@employee.StaffName</option>
-                                        }
-                                    </InputSelect>
-                                    <label for="employee">Employee</label>
-                                    <ValidationMessage For="@(() => LeaveApplication.EmployeeID)" />
-                                </div>
-                            </div>
+                                    <div class="col-md-4">
+                                        <div class="form-floating">
+                                            <select class="form-select"
+                                                    id="employeeName"
+                                                    value="@LeaveApplication.EmployeeID"
+                                                    @onchange="OnEmployeeChanged">
+                                                <option value="">--Select Employee--</option>
+                                                @foreach (var employee in Staffs)
+                                                {
+                                                    <option value="@employee.StaffID">@employee.StaffName</option>
+                                                }
+                                            </select>
+                                            <label for="employeeName">Employee Name</label>
+                                            <ValidationMessage For="@(() => LeaveApplication.EmployeeID)" />
+                                        </div>
+                                    </div>
 
-                            <div class="col-md-6">
-                                <div class="form-floating">
-                                    <InputSelect @bind-Value="LeaveApplication.LeaveTypeId" class="form-select" id="leaveName">
-                                        <option value="">--Select LeaveName--</option>
-                                        @foreach (var leavetype in LeaveTypes)
-                                        {
-                                            <option value="@leavetype.LeaveTypeId">@leavetype.LeaveName</option>
-                                        }
-                                    </InputSelect>
-                                    <label for="leavetype">LeaveType</label>
-                                    <ValidationMessage For="@(() => LeaveApplication.EmployeeID)" />
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="form-floating">
-                                    <input class="form-control" id="FromDate" value="@LeaveApplication.FromDate.ToString("dd/MM/yyyy")" />
-                                    <label for="FromDate">From Date</label>
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="form-floating">
-                                    <input class="form-control" id="ToDate" value="@LeaveApplication.ToDate.ToString("dd/MM/yyyy")" />
-                                    <label for="ToDate">To Date</label>
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="form-floating">
-                                    <input class="form-control" id="AppliedDate" value="@LeaveApplication.AppliedDate.ToString("dd/MM/yyyy")" />
-                                    <label for="AppliedDate">Applied Date</label>
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="form-floating">
-                                    <input class="form-control" id="ApprovalDate"
-                                           value="@(LeaveApplication.ApprovalDate.HasValue? LeaveApplication.ApprovalDate.Value.ToString("dd/MM/yyyy") : "")" />
-                                    <label for="ApprovalDate">Approval Date</label>
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="form-floating">
-                                    <InputNumber @bind-Value="LeaveApplication.ApprovedBy"
-                                                 id="ApprovedBy"
-                                                 class="form-control"
-                                                 readonly />
-                                    <label for="ApprovedBy">Approved By</label>
-                                    <ValidationMessage For="@(() => LeaveApplication.ApprovedBy)" />
-                                </div>
-                            </div>
 
-                            <div class="row mt-3">
-                                <!-- Created By -->
-                                <div class="col-md-3">
-                                    <div class="form-floating">
-                                        <InputText @bind-Value="LeaveApplication.CreatedBy"
-                                                   id="CreatedBy"
+                                    <div class="col-md-4">
+                                        <div class="form-floating">
+                                            <input type="text" @bind="LeaveApplication.Department"
+                                                   Id="department"
+                                                   Placeholder="Department" class="form-control" />
+                                            <label for="Department">Department</label>
+                                            <ValidationMessage For="@(() => LeaveApplication.Department)" />
+                                        </div>
+                                    </div>
+
+                                    @*   <div class="col-md-4">
+                                        <div class="form-floating">
+                                            <InputSelect @bind-Value="LeaveApplication.LeaveTypeId" class="form-select" id="leaveType">
+                                                <option value="">--Select Leave Type--</option>
+                                                @foreach (var leavetype in LeaveTypes)
+                                                {
+                                                    <option value="@leavetype.LeaveTypeId">@leavetype.LeaveName</option>
+                                                }
+                                            </InputSelect>
+                                            <label for="leaveType">Leave Type Name</label>
+                                            <ValidationMessage For="@(() => LeaveApplication.LeaveTypeId)" />
+                                        </div>
+                                    </div> *@
+
+                                    <div class="col-md-4">
+                                        <div class="form-floating">
+                                            <select class="form-select"
+                                                    id="employeeName"
+                                                    value="@LeaveApplication.LeaveTypeId"
+                                                    @onchange="OnLeaveTypeChanged">
+                                                <option value="">--Select Employee--</option>
+                                                @foreach (var leavetype in LeaveTypes)
+                                                {
+                                                    <option value="@leavetype.LeaveTypeId">@leavetype.LeaveName</option>
+                                                }
+                                            </select>
+                                            <label for="LeaveType">Leave Type</label>
+                                            <ValidationMessage For="@(() => LeaveApplication.LeaveTypeId)" />
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <div class="form-floating">
+                                            <input type="number" @bind="LeaveApplication.BalDaysBeforeLeaveApp"
+                                                   Id="BalDaysBeforeLeaveApp"
+                                                   Placeholder="BalDaysBeforeLeaveApp" class="form-control" />
+                                            <label for="BalDaysBeforeLeaveApp">Bal Before Leave Application</label>
+                                            <ValidationMessage For="@(() => LeaveApplication.BalDaysBeforeLeaveApp)" />
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-8">
+                                        <div class="form-floating">
+                                            <TrimmedInputText @bind-Value="LeaveApplication.Reason" Id="Reason" Placeholder="Reason for Leave" CssClass="form-control" />
+                                            <label for="Reason">Reason for Leave</label>
+                                            <ValidationMessage For="@(() => LeaveApplication.Reason)" />
+                                        </div>
+                                    </div>
+
+
+                                    <div class="col-md-4">
+                                        <div class="form-floating">
+                                            <input type="date"
                                                    class="form-control"
-                                                   readonly />
-                                        <label for="CreatedBy">Created By</label>
-                                        <ValidationMessage For="@(() => LeaveApplication.CreatedBy)" />
+                                                   value="@LeaveApplication.FromDate?.ToString("yyyy-MM-dd")"
+                                                   @onchange="OnFromDateChanged"
+                                                   id="FromDate" />
+                                            <label for="FromDate">From Date</label>
+                                        </div>
                                     </div>
-                                </div>
 
-                                <!-- Created Date -->
-                                <div class="col-md-3">
-                                    <div class="form-floating">
-                                        <input type="text"
-                                               id="CreatedDate"
-                                               class="form-control"
-                                               value="@((LeaveApplication.CreatedDate.HasValue) ? LeaveApplication.CreatedDate.Value.ToString("dd/MM/yyyy") : "")"
-                                               readonly />
-                                        <label for="CreatedDate">Created Date</label>
-                                    </div>
-                                </div>
-
-                                <!-- Modified By -->
-                                <div class="col-md-3">
-                                    <div class="form-floating">
-                                        <InputText @bind-Value="LeaveApplication.ModifiedBy"
-                                                   id="ModifiedBy"
+                                    <div class="col-md-4">
+                                        <div class="form-floating">
+                                            <input type="date"
                                                    class="form-control"
+                                                   value="@LeaveApplication.ToDate?.ToString("yyyy-MM-dd")"
+                                                   min="@LeaveApplication.FromDate?.ToString("yyyy-MM-dd")"
+                                                   @onchange="OnToDateChanged"
+                                                   id="ToDate" />
+                                            <label for="ToDate">To Date</label>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <div class="form-floating">
+                                            <input type="number"
+                                                   class="form-control"
+                                                   value="@LeaveApplication.TotalDays"
                                                    readonly />
-                                        <label for="ModifiedBy">Modified By</label>
-                                        <ValidationMessage For="@(() => LeaveApplication.ModifiedBy)" />
+                                            <label for="TotalDays">Total Days</label>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <div class="form-floating">
+                                            <input class="form-control" id="AppliedDate" value="@LeaveApplication.AppliedDate.ToString("dd/MM/yyyy")" readonly />
+                                            <label for="AppliedDate">Applied Date</label>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <div class="form-floating">
+                                            <input class="form-control"
+                                                   id="ApprovalDate"
+                                                   value="@(LeaveApplication.ApprovalDate.HasValue? LeaveApplication.ApprovalDate.Value.ToString("dd/MM/yyyy") : string.Empty)"
+                                                   readonly />
+                                            <label for="ApprovalDate">Approval Date</label>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <div class="form-floating">
+                                            <InputText @bind-Value="LeaveApplication.ApprovedBy" id="ApprovedBy" class="form-control" readonly />
+                                            <label for="ApprovedBy">Approved By</label>
+                                            <ValidationMessage For="@(() => LeaveApplication.ApprovedBy)" />
+                                        </div>
                                     </div>
                                 </div>
+                            </div>
+                            <div class="col-md-3 d-flex flex-column align-items-center text-center">
+                                @if (LeaveApplication.ImageURL != null)
+                                {
+                                    <img src="data:image/png;base64,@Convert.ToBase64String(LeaveApplication.ImageURL)"
+                                         class="rounded-circle shadow mb-3"
+                                         style="width: 90px; height: 90px; object-fit: cover;" />
+                                }
+                            </div>
+                        </div>
 
-                                <!-- Modified Date -->
-                                <div class="col-md-3">
-                                    <div class="form-floating">
-                                        <input type="text"
-                                               id="ModifiedDate"
-                                               class="form-control"
-                                               value="@((LeaveApplication.ModifiedDate.HasValue) ? LeaveApplication.ModifiedDate.Value.ToString("dd/MM/yyyy") : "")"
-                                               readonly />
-                                        <label for="ModifiedDate">Modified Date</label>
-                                    </div>
+                        <div class="row g-3">
+                            <div class="col-6 col-md-3">
+                                <div class="form-floating">
+                                    <InputText @bind-Value="LeaveApplication.CreatedBy" class="form-control" id="CreatedBy" placeholder="Created By" disabled />
+                                    <label for="CreatedBy">Created By</label>
+                                </div>
+                            </div>
+
+                            <div class="col-6 col-md-3">
+                                <div class="form-floating">
+                                    <input class="form-control" id="CreatedDate" value="@LeaveApplication.CreatedDate?.ToString("dd/MM/yyyy")" disabled />
+                                    <label for="CreatedDate">Created Date</label>
+                                </div>
+                            </div>
+
+                            <div class="col-6 col-md-3">
+                                <div class="form-floating">
+                                    <InputText @bind-Value="LeaveApplication.ModifiedBy" class="form-control" id="ModifiedBy" placeholder="Modified By" disabled />
+                                    <label for="ModifiedBy">Modified By</label>
+                                </div>
+                            </div>
+
+                            <div class="col-6 col-md-3">
+                                <div class="form-floating">
+                                    <input class="form-control" id="ModifiedDate" value="@LeaveApplication.ModifiedDate?.ToString("dd/MM/yyyy")" disabled />
+                                    <label for="ModifiedDate">Modified Date</label>
                                 </div>
                             </div>
                         </div>
+
+
                         <div class="row mt-3">
                             @if (CanCreate || CanEdit)
                             {
@@ -201,22 +252,33 @@ else
 
 
 @code {
+
+
+
+
+
+
+
     protected override string ScreenName => "LeaveApplication";
 
     [Parameter]
     public int? LeaveAppID { get; set; }
 
     private bool isProcessing = true;
+    private string? PhotoError;
     private LeaveApplication LeaveApplication { get; set; } = new();
     private IEnumerable<Staff> Staffs = new List<Staff>();
     private IEnumerable<LeaveType> LeaveTypes = new List<LeaveType>();
+
+    private IEnumerable<EmployeeLeaveBalance> EmployeeLeaveBalances = new List<EmployeeLeaveBalance>();
+
     private string currentUser = "";
 
     protected override async Task OnInitializedAsync()
     {
         try
         {
-            await LoadRightsAsync(); // sets CanView, CanCreate, etc.
+            await LoadRightsAsync();
 
             if (!CanView)
             {
@@ -225,9 +287,11 @@ else
             }
 
             await GetCurrentUser();
-            await loadLeaveApplication();
             await loadEmployees();
             await loadleavetypes();
+
+            await loadleavebalances();
+            await loadLeaveApplication();
 
             isProcessing = false;
         }
@@ -256,6 +320,148 @@ else
         }
     }
 
+    private async Task HandlePhotoUpload(InputFileChangeEventArgs e)
+    {
+        try
+        {
+
+            var file = e.File;
+
+            if (file == null || file.Size > 400 * 1024) // 400 KB max
+            {
+                PhotoError = "Image must be smaller than 400KB.";
+                LeaveApplication.ImageURL = null;
+                return;
+            }
+
+            var extension = Path.GetExtension(file.Name).ToLower();
+            if (extension != ".jpg" && extension != ".jpeg" && extension != ".png")
+            {
+                PhotoError = "Only JPG or PNG images are allowed.";
+                LeaveApplication.ImageURL = null;
+                return;
+            }
+
+            try
+            {
+                using var stream = file.OpenReadStream(maxAllowedSize: 500 * 1024);
+                using var ms = new MemoryStream();
+                await stream.CopyToAsync(ms);
+                LeaveApplication.ImageURL = ms.ToArray();
+                PhotoError = string.Empty;
+            }
+            catch (Exception ex)
+            {
+                PhotoError = "Error uploading image: " + ex.Message;
+                LeaveApplication.ImageURL = null;
+            }
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the LeaveApplication HandlePhotoUpload() Method");
+        }
+    }
+
+    private void OnFromDateChanged(ChangeEventArgs e)
+    {
+        if (DateTime.TryParse(e.Value?.ToString(), out var fromDate))
+        {
+            LeaveApplication.FromDate = fromDate;
+            CalculateTotalDays();
+        }
+    }
+
+    private void OnToDateChanged(ChangeEventArgs e)
+    {
+        if (DateTime.TryParse(e.Value?.ToString(), out var toDate))
+        {
+            LeaveApplication.ToDate = toDate;
+            CalculateTotalDays();
+        }
+    }
+
+    private void CalculateTotalDays()
+    {
+        if (LeaveApplication.FromDate != null && LeaveApplication.ToDate != null)
+        {
+            var from = LeaveApplication.FromDate.Value.Date;
+            var to = LeaveApplication.ToDate.Value.Date;
+
+            LeaveApplication.TotalDays = to >= from
+                ? (to - from).Days + 1
+                : 0;
+
+            if (to < from)
+            {
+                LeaveApplication.ToDate = null; // Optional: Clear invalid selection
+            }
+        }
+        else
+        {
+            LeaveApplication.TotalDays = 0;
+        }
+    }
+
+
+    private string GetStatusClass(string status)
+    {
+        if (LeaveApplication.LeaveStatus == status)
+            return "fw-bold text-primary"; // Highlight current status
+        return "text-muted";
+    }
+
+    private void OnEmployeeChanged(ChangeEventArgs e)
+    {
+
+        if (int.TryParse(e.Value?.ToString(), out int selectedId))
+        {
+            LeaveApplication.EmployeeID = selectedId;
+
+            var selectedEmployee = Staffs.FirstOrDefault(emp => emp.StaffID == selectedId);
+
+            if (selectedEmployee != null)
+            {
+
+                LeaveApplication.Department = selectedEmployee.Department;
+                LeaveApplication.ImageURL = selectedEmployee.Img;
+            }
+            else
+            {
+                LeaveApplication.Department = string.Empty;
+                LeaveApplication.ImageURL = null;
+            }
+        }
+    }
+
+    private void OnLeaveTypeChanged(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out int selectedTypeId))
+        {
+            LeaveApplication.LeaveTypeId = selectedTypeId;
+
+            // Prevent null exception by checking if the list is initialized
+            if (EmployeeLeaveBalances != null)
+            {
+                var balanceData = EmployeeLeaveBalances
+                    .FirstOrDefault(lb => lb.LeaveTypeId == selectedTypeId);
+
+                if (balanceData != null)
+                {
+                    LeaveApplication.BalDaysBeforeLeaveApp = balanceData.Balance;
+                }
+                else
+                {
+                    LeaveApplication.BalDaysBeforeLeaveApp = 0;
+                }
+            }
+            else
+            {
+                // Optional: log warning or load balances
+                LeaveApplication.BalDaysBeforeLeaveApp = 0;
+            }
+        }
+    }
+
     private async Task loadLeaveApplication()
     {
         try
@@ -275,7 +481,6 @@ else
             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the loadLeaveApplication() Method for LeaveApplication");
         }
     }
-
     private async Task loadEmployees()
     {
         try
@@ -312,34 +517,42 @@ else
         }
     }
 
+    private async Task loadleavebalances()
+    {
+        try
+        {
+            var existing = await _unitOfWork.EmployeeLeaveBalances.GetAllAsync();
+            if (existing != null)
+            {
+                EmployeeLeaveBalances = existing;
+            }
+
+        }
+        catch (Exception ex)
+        {
+
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the loadLeavetypes() Method for EmployeeLeaveBalances");
+        }
+    }
+
     private async Task UpsertLeaveApplications()
     {
         try
         {
             isProcessing = true;
 
-            // bool isDuplicate = await _unitOfWork.LeaveApplications.ExistsByNameAsync("EmployeeName", LeaveApplication.Employee.Trim(), "LeaveAppID", LeaveApplication.LeaveAppID == 0 ? null : LeaveApplication.LeaveAppID);
-            // if (isDuplicate)
-            // {
-            //     await _JS.ToastrError("LeaveApplication name already exists.");
-            //     await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress,
-            //     screen: "LeaveApplication", action: $"User tried to create an existing  LeaveApplication. {LeaveApplication.EmployeeID}",
-            //     additionalInfo: $"EmployeeID: {LeaveApplication.EmployeeID}");
-            //     isProcessing = false;
-            //     return;
-            // }
-
             var now = DateTime.Now;
 
-            if (LeaveApplication.LeaveAppID == 0)
+            if (LeaveApplication.LeaveAppID == 0 || LeaveAppID == null)
             {
                 LeaveApplication.CreatedBy = currentUser;
                 LeaveApplication.CreatedDate = now;
+                LeaveApplication.LeaveStatus = "Pending";
 
                 await _unitOfWork.LeaveApplications.CreateAsync(LeaveApplication);
                 await _unitOfWork.SaveAsync();
                 await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress,
-                screen: "LeaveApplication", action: $"User Created a new record for LeaveApplications. {LeaveApplication.EmployeeID}",
+                screen: "LeaveApplication", action: $"User Created a new record for LeaveApplications. {LeaveApplication.LeaveAppID}",
                 additionalInfo: $"LeaveAppID: {LeaveApplication.LeaveAppID}");
                 await _JS.ToastrSuccess("LeaveApplication Created Successfully");
             }
@@ -351,7 +564,7 @@ else
                 await _unitOfWork.LeaveApplications.UpdateAsync(LeaveApplication);
                 await _unitOfWork.SaveAsync();
                 await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress,
-                screen: "LeaveApplication", action: $"User Modified a record for LeaveApplications. {LeaveApplication.EmployeeID}",
+                screen: "LeaveApplication", action: $"User Modified a record for LeaveApplications. {LeaveApplication.LeaveAppID}",
                 additionalInfo: $"LeaveAppID: {LeaveApplication.LeaveAppID}");
                 await _JS.ToastrSuccess("LeaveApplication Updated Successfully");
             }
@@ -361,8 +574,47 @@ else
         }
         catch (Exception ex)
         {
-            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the UpsertLeaveApplication() Method for LeaveApplication");
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the UpsertLeaveApplications() Method for LeaveApplications");
             isProcessing = false;
         }
+        //     try
+        //     {
+        //         isProcessing = true;
+
+        //         var now = DateTime.Now;
+
+        //         if (LeaveApplication.LeaveAppID == 0)
+        //         {
+        //             LeaveApplication.CreatedBy = currentUser;
+        //             LeaveApplication.CreatedDate = now;
+
+        //             await _unitOfWork.LeaveApplications.CreateAsync(LeaveApplication);
+        //             await _unitOfWork.SaveAsync();
+        //             await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress,
+        //             screen: "LeaveApplication", action: $"User Created a new record for LeaveApplications. {LeaveApplication.EmployeeID}",
+        //             additionalInfo: $"LeaveAppID: {LeaveApplication.LeaveAppID}");
+        //             await _JS.ToastrSuccess("LeaveApplication Created Successfully");
+        //         }
+        //         else
+        //         {
+        //             LeaveApplication.ModifiedBy = currentUser;
+        //             LeaveApplication.ModifiedDate = now;
+
+        //             await _unitOfWork.LeaveApplications.UpdateAsync(LeaveApplication);
+        //             await _unitOfWork.SaveAsync();
+        //             //await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress,
+        //             //screen: "LeaveApplication", action: $"User Modified a record for LeaveApplications. {LeaveApplication.EmployeeID}",
+        //             //additionalInfo: $"LeaveAppID: {LeaveApplication.LeaveAppID}");
+        //             await _JS.ToastrSuccess("LeaveApplication Updated Successfully");
+        //         }
+
+        //         isProcessing = false;
+        //         _navigationManager.NavigateTo("/leaveApplication");
+        //     }
+        //     catch (Exception ex)
+        //     {
+        //         await LoggingService.LogDeveloperError(ex, "An error occurred while handling the UpsertLeaveApplication() Method for LeaveApplication");
+        //         isProcessing = false;
+        //     }
     }
 }
