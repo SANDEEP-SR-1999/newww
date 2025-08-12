@@ -21,6 +21,45 @@ namespace IQSMART.Shared.Repository.MasterRepository.ItemsRepository
             _currentUserService = currentUserService;
         }
 
+        public async Task<List<Item>> GetItemsByCategoryCodeAsync(int categoryCode)
+        {
+            try
+            {
+                return await _db.Item
+                    .AsNoTracking()
+                    .Where(i => i.CategoryCode == categoryCode)
+                    .ToListAsync();
+            }
+            catch (Exception ex)
+            {
+                await _loggingService.LogDeveloperError(ex, "Error in ItemRepository.GetItemsByCategoryCodeAsync method");
+                return new List<Item>(); // Or return null based on your use case
+            }
+        }
+
+        public async Task UpdateRateByItemIdAsync(int itemId, float rate)
+        {
+            try
+            {
+                await _db.Database.ExecuteSqlRawAsync(
+                    "UPDATE Item SET Rate = {0} WHERE ItemId = {1}", rate, itemId);
+
+                await _loggingService.LogUserAction(
+                    UserName: await _currentUserService.GetUsernameAsync(),
+                    Machine: _currentUserService.MachineName,
+                    IP_Address: _currentUserService.IpAddress,
+                    screen: "Item Rate Updation",
+                    action: "Item Rate modified",
+                    additionalInfo: $"ItemId:{itemId} and Rate:{rate}"
+                );
+            }
+            catch (Exception ex)
+            {
+                await _loggingService.LogDeveloperError(ex, "Error in ItemRepository.UpdateRateByItemIdAsync method");
+            }
+        }
+
+
         public async Task<int> GetItemIdByCodeAsync(string itemCode)
         {
             return await _db.Item

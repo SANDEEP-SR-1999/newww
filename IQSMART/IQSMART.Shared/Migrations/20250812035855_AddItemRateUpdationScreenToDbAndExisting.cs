@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
+﻿using System;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
@@ -7,7 +8,7 @@
 namespace IQSMART.Shared.Migrations
 {
     /// <inheritdoc />
-    public partial class initialCreate : Migration
+    public partial class AddItemRateUpdationScreenToDbAndExisting : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -700,7 +701,7 @@ namespace IQSMART.Shared.Migrations
                 {
                     UserId = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    StaffId = table.Column<int>(type: "int", maxLength: 50, nullable: true),
+                    StaffId = table.Column<int>(type: "int", nullable: true),
                     UserName = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     UserPassword = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: false),
                     PhoneNumber = table.Column<string>(type: "nvarchar(max)", nullable: true),
@@ -712,6 +713,7 @@ namespace IQSMART.Shared.Migrations
                     EmailServerName = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     EmailPortNo = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     StateCodesCsv = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    IsViewOnly = table.Column<bool>(type: "bit", nullable: false),
                     CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
                     ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
@@ -1558,7 +1560,8 @@ namespace IQSMART.Shared.Migrations
                     { 31, 31, "ProjectTypeMaster" },
                     { 32, 32, "CostCenter" },
                     { 33, 33, "UserLevelAuthorization" },
-                    { 34, 34, "ShiftAllocation" }
+                    { 34, 34, "ShiftAllocation" },
+                    { 35, 35, "ItemRateUpdation" }
                 });
 
             migrationBuilder.InsertData(
@@ -1682,8 +1685,8 @@ namespace IQSMART.Shared.Migrations
 
             migrationBuilder.InsertData(
                 table: "Users",
-                columns: new[] { "UserId", "CreatedBy", "CreatedDate", "EmailAppPassword", "EmailId", "EmailPortNo", "EmailServerName", "IsActive", "LevelAuthorization", "ModifiedBy", "ModifiedDate", "PhoneNumber", "Role", "StaffId", "StateCodesCsv", "UserName", "UserPassword" },
-                values: new object[] { 1, null, null, null, "admin@example.com", null, null, true, false, null, null, "9999999999", 0, null, null, "Administrator", "AQAAAAIAAYagAAAAEBDHR4whgjIYMVkEU8I4FUjARxtH1DI/eoKgzld07jJ5NSwY+iIDLIiFRt7Q1YxcYQ==" });
+                columns: new[] { "UserId", "CreatedBy", "CreatedDate", "EmailAppPassword", "EmailId", "EmailPortNo", "EmailServerName", "IsActive", "IsViewOnly", "LevelAuthorization", "ModifiedBy", "ModifiedDate", "PhoneNumber", "Role", "StaffId", "StateCodesCsv", "UserName", "UserPassword" },
+                values: new object[] { 1, null, null, null, "admin@example.com", null, null, true, false, false, null, null, "9999999999", 0, null, null, "Administrator", "AQAAAAIAAYagAAAAEBDHR4whgjIYMVkEU8I4FUjARxtH1DI/eoKgzld07jJ5NSwY+iIDLIiFRt7Q1YxcYQ==" });
 
             migrationBuilder.InsertData(
                 table: "UserRights",
@@ -1723,7 +1726,8 @@ namespace IQSMART.Shared.Migrations
                     { 31, true, true, true, true, null, null, false, null, 31, null, null, 1 },
                     { 32, true, true, true, true, null, null, false, null, 32, null, null, 1 },
                     { 33, true, true, true, true, null, null, false, null, 33, null, null, 1 },
-                    { 34, true, true, true, true, null, null, false, null, 34, null, null, 1 }
+                    { 34, true, true, true, true, null, null, false, null, 34, null, null, 1 },
+                    { 35, true, true, true, true, null, null, false, null, 35, null, null, 1 }
                 });
 
             migrationBuilder.CreateIndex(

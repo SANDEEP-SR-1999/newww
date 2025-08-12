@@ -5,6 +5,7 @@ namespace IQSMART.Shared.Repository.IRepository.IMasterRepository.IItemRepositor
     public interface ICategoryRepository : IRepository<Category>
     {
         Task<List<Category>> GetByNameFilterAsync(string name);
+        Task<List<Category>> GetUsedCategoriesAsync();
     }
 
 }

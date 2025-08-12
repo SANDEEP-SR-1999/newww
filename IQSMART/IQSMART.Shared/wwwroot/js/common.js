@@ -5,3 +5,4 @@
 function HideConfirmationModal() {
     bootstrap.Modal.getOrCreateInstance(document.getElementById('bsConfirmationModal')).hide();
 }
+

@@ -4,6 +4,8 @@ namespace IQSMART.Shared.Repository.IRepository.IMasterRepository.IItemRepositor
 {
     public interface IItemRepository : IRepository<Item>
     {
+        Task<List<Item>> GetItemsByCategoryCodeAsync(int categoryCode);
         Task<int> GetItemIdByCodeAsync(string itemCode);
+        Task UpdateRateByItemIdAsync(int itemId, float rate);
     }
 }

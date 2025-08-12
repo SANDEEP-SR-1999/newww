@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace IQSMART.Shared.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20250811142256_MakeNullableField")]
-    partial class MakeNullableField
+    [Migration("20250812035855_AddItemRateUpdationScreenToDbAndExisting")]
+    partial class AddItemRateUpdationScreenToDbAndExisting
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -1041,6 +1041,17 @@ namespace IQSMART.Shared.Migrations
                             CanView = true,
                             IsHide = false,
                             ScreenCode = 34,
+                            UserId = 1
+                        },
+                        new
+                        {
+                            Id = 35,
+                            CanCreate = true,
+                            CanDelete = true,
+                            CanEdit = true,
+                            CanView = true,
+                            IsHide = false,
+                            ScreenCode = 35,
                             UserId = 1
                         });
                 });
@@ -4400,6 +4411,12 @@ namespace IQSMART.Shared.Migrations
                             Id = 34,
                             ScreenCode = 34,
                             ScreenName = "ShiftAllocation"
+                        },
+                        new
+                        {
+                            Id = 35,
+                            ScreenCode = 35,
+                            ScreenName = "ItemRateUpdation"
                         });
                 });
 

@@ -46,6 +46,8 @@ namespace IQSMART
             // Register EF Core DbContext with SQL Server connection
             builder.Services.AddScoped<ITenantProvider, TenantProvider>();
             builder.Services.AddScoped<TenantDbContextFactory>();
+            builder.Services.AddScoped<ExcelExportService>();
+
             builder.Services.AddScoped<ApplicationDbContext>(sp =>
             {
                 var factory = sp.GetRequiredService<TenantDbContextFactory>();

@@ -1039,6 +1039,17 @@ namespace IQSMART.Shared.Migrations
                             IsHide = false,
                             ScreenCode = 34,
                             UserId = 1
+                        },
+                        new
+                        {
+                            Id = 35,
+                            CanCreate = true,
+                            CanDelete = true,
+                            CanEdit = true,
+                            CanView = true,
+                            IsHide = false,
+                            ScreenCode = 35,
+                            UserId = 1
                         });
                 });
 
@@ -4397,6 +4408,12 @@ namespace IQSMART.Shared.Migrations
                             Id = 34,
                             ScreenCode = 34,
                             ScreenName = "ShiftAllocation"
+                        },
+                        new
+                        {
+                            Id = 35,
+                            ScreenCode = 35,
+                            ScreenName = "ItemRateUpdation"
                         });
                 });
 

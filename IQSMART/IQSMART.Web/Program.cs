@@ -46,6 +46,7 @@ builder.Services.AddServerSideBlazor(options =>
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ITenantProvider, TenantProvider>();
 builder.Services.AddScoped<TenantDbContextFactory>();
+builder.Services.AddScoped<ExcelExportService>();
 
 builder.Services.AddScoped<ApplicationDbContext>(sp =>
 {

@@ -30,6 +30,27 @@ namespace IQSMART.Shared.Repository.MasterRepository.ItemsRepository
                 .ToListAsync();
         }
 
+        public async Task<List<Category>> GetUsedCategoriesAsync()
+        {
+            try
+            {
+                var result = await (from i in _db.Item
+                                    join c in _db.Category on i.CategoryCode equals c.CategoryCode
+                                    select new Category
+                                    {
+                                        CategoryCode = c.CategoryCode,
+                                        CategoryName = c.CategoryName
+                                    }).Distinct().ToListAsync();
+
+                return result;
+            }
+            catch (Exception ex)
+            {
+                await _loggingService.LogDeveloperError(ex, "Error in ItemRepository GetUsedCategoriesAsync()");
+                return new List<Category>();
+            }
+        }
+
         public override async Task<Category> UpdateAsync(Category obj)
         {
             try

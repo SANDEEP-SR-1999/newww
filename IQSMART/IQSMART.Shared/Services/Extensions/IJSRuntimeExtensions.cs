@@ -23,5 +23,12 @@ namespace IQSMART.Shared.Services.Extensions
         {
             await js.InvokeVoidAsync("ShowToastr", "warning", message);
         }
+
+
+        //Related to Export data To the Excel
+        public static async ValueTask DownloadExcelAsync(this IJSRuntime jsRuntime, string base64String, string fileName)
+        {
+            await jsRuntime.InvokeVoidAsync("downloadExcelFile", base64String, fileName);
+        }
     }
 }
