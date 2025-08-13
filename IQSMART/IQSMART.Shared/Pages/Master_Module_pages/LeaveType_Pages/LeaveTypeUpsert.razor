@@ -1,5 +1,5 @@
-﻿@page "/leavetype/create"
-@page "/leavetype/update/{LeaveTypeId:int}"
+﻿@page "/leaveType/create"
+@page "/leaveType/update/{LeaveTypeId:int}"
 
 @inherits BaseUserRightsComponent
 @inject ILoggingService LoggingService
@@ -25,37 +25,10 @@ else
         <div class="container-fluid px-2 px-md-5 mt-4">
             <div class="card shadow-sm border-1">
 
-                <div class="card-header text-white rounded-top-1 py-3 px-4" style="background: #6b2220; font-family: Georgia;">
-                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <PageHeader TitleText="@LeaveTypeTitle"
+                            TitleIcon="@LeaveTypeIcon"
+                            Breadcrumbs="@leaveTypeBreadcrumbs" />
 
-                        <!-- Breadcrumbs -->
-                        <nav aria-label="breadcrumb">
-                            <ol class="breadcrumb mb-0 bg-transparent p-0 align-items-center">
-                                <li class="breadcrumb-item d-flex align-items-center">
-                                    <i class="bi bi-house-door-fill me-1 text-warning"></i>
-                                    <a href="/" class="text-white text-decoration-none fw-semibold">Home</a>
-                                </li>
-                                <li class="px-2 text-warning"><i class="bi bi-arrow-right"></i></li>
-                                <li class="breadcrumb-item text-white fw-semibold">Master</li>
-                                <li class="px-2 text-warning"><i class="bi bi-arrow-right"></i></li>
-                                <li class="breadcrumb-item text-white fw-semibold">Human Resource</li>
-                                <li class="px-2 text-warning"><i class="bi bi-arrow-right"></i></li>
-                                <li class="breadcrumb-item active fw-bold text-white" aria-current="page">Leave Type</li>
-                            </ol>
-                        </nav>
-
-                        <!-- Title Badge -->
-                        <div class="d-flex align-items-center">
-                            <h5 class="mb-0 fw-bold">
-                                <span class="badge bg-warning text-dark fs-6">
-                                    <i class="bi @(LeaveTypeId == 0 || LeaveTypeId == null ? "bi-plus-circle" : "bi-pencil-square") me-1"></i>
-                                    @(LeaveTypeId == 0 || LeaveTypeId == null ? "Create" : "Update") Leave Type
-
-                                </span>
-                            </h5>
-                        </div>
-                    </div>
-                </div>
 
                 <div class="card-body">
                     <EditForm Model="LeaveType" OnValidSubmit="UpsertLeavetype">
@@ -84,7 +57,7 @@ else
                                     <ValidationMessage For="@(() => LeaveType.LeaveDescription)" />
                                 </div>
                             </div>
-                            <div class="col-md-4">
+                            <div class="col-md-3">
                                 <div class="form-floating">
                                     <InputNumber @bind-Value="LeaveType.MaxAllowedPerYear"
                                                  Id="MaxAllowedPerYear"
@@ -96,7 +69,7 @@ else
                             </div>
 
 
-                            <div class="col-12 col-md-4">
+                            <div class="col-12 col-md-3">
                                 <div class="border rounded p-3 d-flex align-items-center">
                                     <div class="form-check mb-0">
                                         <InputCheckbox class="form-check-input" @bind-Value="LeaveType.IsCarryForward" id="IsCarryForward" />
@@ -110,7 +83,7 @@ else
                                 </div>
                             </div>
 
-                            <div class="col-12 col-md-4">
+                            <div class="col-12 col-md-3">
                                 <div class="border rounded p-3 d-flex align-items-center">
                                     <div class="form-check mb-0">
                                         <InputCheckbox class="form-check-input" @bind-Value="LeaveType.IsCashable" id="IsCashable" />
@@ -185,13 +158,15 @@ else
                                 </div>
                             }
                             <div class="col-6 col-md-3 mt-3">
-                                <a href="/leavetpye" class="btn btn-secondary w-100" disabled="@isProcessing">
+                                <a href="/leaveType" class="btn btn-secondary w-100" disabled="@isProcessing">
                                     <i class="bi bi-arrow-bar-left me-1"></i> Back To List
                                 </a>
                             </div>
                         </div>
                     </EditForm>
                 </div>
+
+
             </div>
         </div>
     }
@@ -207,6 +182,17 @@ else
     private bool isProcessing = true;
     private LeaveType LeaveType { get; set; } = new();
     private string currentUser = "";
+
+    private List<PageHeader.BreadcrumbItem> leaveTypeBreadcrumbs = new()
+    {
+        new PageHeader.BreadcrumbItem { Text = "Master" },
+        new PageHeader.BreadcrumbItem { Text = "Human Resource" },
+        new PageHeader.BreadcrumbItem { Text = "Leave Type", IsLast = true }
+    };
+
+    private string LeaveTypeTitle => LeaveTypeId == 0 || LeaveTypeId == null ? "Create Leave Type" : "Update Leave Type";
+    private string LeaveTypeIcon => LeaveTypeId == 0 || LeaveTypeId == null ? "bi bi-plus-circle" : "bi bi-pencil-square";
+
 
     protected override async Task OnInitializedAsync()
     {
@@ -247,6 +233,7 @@ else
         {
             currentUser = "";
             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the GetCurrentUser() Method for LeaveTypes");
+            await _JS.ToastrError("Error On Getting Current user");
         }
     }
 
@@ -267,6 +254,8 @@ else
         {
 
             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the loadLeavetypes() Method for LeaveTypes");
+            await _JS.ToastrError("Error On Leave type load");
+
         }
     }
 
@@ -281,7 +270,7 @@ else
             {
                 await _JS.ToastrError("LeaveType name already exists.");
                 await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress,
-                screen: "Leavetypes", action: $"User tried to create an existing  LeaveTypes. {LeaveType.LeaveName}",
+                screen: "Leave Types", action: $"User tried to create an existing  LeaveTypes. {LeaveType.LeaveName}",
                 additionalInfo: $"LeaveName: {LeaveType.LeaveName}");
                 isProcessing = false;
                 return;
@@ -299,7 +288,7 @@ else
                 await _unitOfWork.LeaveTypes.CreateAsync(LeaveType);
                 await _unitOfWork.SaveAsync();
                 await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress,
-                screen: "Leavetypes", action: $"User Created a new record for LeaveTypes. {LeaveType.LeaveName}",
+                screen: "Leave Types", action: $"User Created a new record for LeaveTypes. {LeaveType.LeaveName}",
                 additionalInfo: $"LeaveName: {LeaveType.LeaveName}");
                 await _JS.ToastrSuccess("LeaveType Created Successfully");
             }
@@ -311,17 +300,19 @@ else
                 await _unitOfWork.LeaveTypes.UpdateAsync(LeaveType);
                 await _unitOfWork.SaveAsync();
                 await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress,
-                screen: "Leavetypes", action: $"User Modified a record for LeaveTypes. {LeaveType.LeaveName}",
+                screen: "Leave Types", action: $"User Modified a record for LeaveTypes. {LeaveType.LeaveName}",
                 additionalInfo: $"LeaveName: {LeaveType.LeaveName}");
                 await _JS.ToastrSuccess("LeaveType Updated Successfully");
             }
 
             isProcessing = false;
-            _navigationManager.NavigateTo("/leavetpye");
+            _navigationManager.NavigateTo("/leaveType");
         }
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the UpsertLeavetype() Method for LeaveTypes");
+            await _JS.ToastrError("Error While Save record!..");
+
             isProcessing = false;
         }
     }

@@ -1,5 +1,6 @@
 ﻿using IQSMART.Shared.Data;
 using IQSMART.Shared.Data.Master.Admin;
+using IQSMART.Shared.Data.Master.HumanResourceMaster_Module;
 using IQSMART.Shared.Repository.IRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccounts;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccountsRepository;
@@ -161,6 +162,7 @@ namespace IQSMART.Shared.Repository
             LeaveTypes = new LeaveTypeRepository(db, loggingService, currentUserService);
             EmployeeLeaveBalances = new EmployeeLeaveBalanceRepository(db, loggingService, currentUserService);
             LeaveApplications = new LeaveApplicationRepository(db, loggingService, currentUserService);
+            ShiftAllocations = new ShiftAllocationRepository(db, loggingService, currentUserService);
 
             //Settings 
             ScreenManagements = new ScreenManagementRepository(db, loggingService);

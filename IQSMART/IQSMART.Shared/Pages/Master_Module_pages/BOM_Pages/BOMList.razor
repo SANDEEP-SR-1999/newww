@@ -31,35 +31,10 @@ else
     <div class="container-fluid px-2 px-md-5 mt-4">
         <div class="card shadow-sm border-1">
             <!-- Card Header -->
-            <div class="card-header text-white rounded-top-1 py-3 px-4" style="background: #6b2220; font-family: Georgia;">
-                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-
-                    <!-- Breadcrumbs -->
-                    <nav aria-label="breadcrumb">
-                        <ol class="breadcrumb mb-0 bg-transparent p-0 align-items-center">
-                            <li class="breadcrumb-item d-flex align-items-center">
-                                <i class="bi bi-house-door-fill me-1 text-warning"></i>
-                                <a href="/" class="text-white text-decoration-none fw-semibold">Home</a>
-                            </li>
-                            <li class="px-2 text-warning"><i class="bi bi-arrow-right"></i></li>
-                            <li class="breadcrumb-item text-white fw-semibold">Master</li>
-                            <li class="px-2 text-warning"><i class="bi bi-arrow-right"></i></li>
-                            <li class="breadcrumb-item text-white fw-semibold">Inventory</li>
-                            <li class="px-2 text-warning"><i class="bi bi-arrow-right"></i></li>
-                            <li class="breadcrumb-item active fw-bold text-white" aria-current="page">BOM</li>
-                        </ol>
-                    </nav>
-
-                    <!-- Title Badge -->
-                    <div class="d-flex align-items-center">
-                        <h5 class="mb-0 fw-bold">
-                            <span class="badge bg-warning text-dark fs-6">
-                                <i class="bi bi-layers-fill me-1"></i> Bill of Materials Management
-                            </span>
-                        </h5>
-                    </div>
-                </div>
-            </div>
+           <PageHeader 
+            TitleText="Bill of Materials Management"
+            TitleIcon="bi bi-layers-fill"
+            Breadcrumbs="@bomBreadcrumbs" />
 
 
             <div class="card-body">
@@ -163,6 +138,13 @@ else
     private string AssyNameFilter = string.Empty;
     private PaginationState paginationState = new() { ItemsPerPage = 10 };
     private Timer? debounceTimer;
+
+    private List<PageHeader.BreadcrumbItem> bomBreadcrumbs = new()
+    {
+        new PageHeader.BreadcrumbItem { Text = "Master" },
+        new PageHeader.BreadcrumbItem { Text = "Inventory" },
+        new PageHeader.BreadcrumbItem { Text = "BOM", IsLast = true }
+    };
 
     protected override async Task OnInitializedAsync()
     {

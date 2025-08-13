@@ -15,6 +15,7 @@ namespace IQSMART.Shared.Data.Master.HumanResourceMaster_Module
         [StringLength(250, ErrorMessage = "Leave Description cannot exceed 250 Characters...")]
         public string? LeaveDescription { get; set; }
 
+        [Required(ErrorMessage = "MaxAllowed Leave Per Year is Required...")]
         [Precision(18, 2)]
         public decimal MaxAllowedPerYear { get; set; }
 

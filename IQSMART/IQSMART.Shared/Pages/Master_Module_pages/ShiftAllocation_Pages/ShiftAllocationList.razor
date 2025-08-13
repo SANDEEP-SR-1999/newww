@@ -1,11 +1,13 @@
 ﻿@page "/shiftAllocation"
 
 @inherits BaseUserRightsComponent
+@implements IDisposable
 
 @inject ILoggingService LoggingService
-@inject IUnitOfWork _unitofwork
+@inject IUnitOfWork _unitOfWork
 @inject IJSRuntime _JS
 @inject NavigationManager _navigation
+@inject CurrentUserService _userService
 
 <BsModal OnModalConfirmation="confirmDelete_Click"
          ButtonBootstrapStyle="btn-danger"
@@ -26,11 +28,13 @@ else if (!CanView)
 }
 else
 {
-    <div class="container-fluid px-2 px-md-5 mt-3">
-        <div class="card shadow-sm border-0">
-            <div class="card-header bg-black bg-gradient py-3">
-                <h2 class="text-white text-center mb-0">Employee Shift Allocation</h2>
-            </div>
+    <div class="container-fluid px-2 px-md-5 mt-4">
+        <div class="card shadow-sm border-1">
+            <!-- Card Header -->
+            <PageHeader 
+                TitleText="Employee Shift Allocation"
+                TitleIcon="bi bi-clock"
+                Breadcrumbs="@shiftAllocationBreadcrumbs" />
 
             <div class="card-body">
                 <div class="row g-3 align-items-center mb-3">
@@ -70,18 +74,10 @@ else
 
                             <PropertyColumn Title="Shift Code" Property="@(s => s.ShiftCode)" Sortable="true" />
                             <PropertyColumn Title="Shift Name" Property="@(s => s.ShiftName)" Sortable="true" />
-                            <PropertyColumn Title="Shift StartTime " Property="@(s => s.ShiftStartTime)" Sortable="true" />
-                            <PropertyColumn Title="Shift EndTime " Property="@(s => s.ShiftEndTime)" Sortable="true" />
-                            <PropertyColumn Title="Break StartTime  " Property="@(s => s.BreakStartTime)" Sortable="true" />
-                            <PropertyColumn Title="Break EndTime " Property="@(s => s.BreakEndTime)" Sortable="true" />
-                           @*  <PropertyColumn Title="Total WorkingHours " Property="@(s => s.TotalWorkingHours)" Sortable="true" />
-                            <PropertyColumn Title="OverTime Allowed  " Property="@(s => s.OverTimeAllowed)" Sortable="true" /> *@
-@*                             <PropertyColumn Title="LateMark Allowed  " Property="@(s => s.LateMarkAllowed)" Sortable="true" />
-                            <PropertyColumn Title="EarlyLeave Allowed   " Property="@(s => s.EarlyLeaveAllowed)" Sortable="true" />
-                            <PropertyColumn Title="Created By" Property="@(s => s.CreatedBy)" Sortable="true" />
-                            <PropertyColumn Title="Created Date" Property="@(s => s.CreatedDate)" Format="dd/MM/yyyy hh:mm tt" Sortable="true" />
-                             <PropertyColumn Title="Modified By" Property="@(s => s.ModifiedBy)" Sortable="true" />
-                            <PropertyColumn Title="Modified Date" Property="@(s => s.ModifiedDate)" Format="dd/MM/yyyy hh:mm tt" Sortable="true" /> *@
+                            <PropertyColumn Title="Shift StartTime" Property="@(s => s.ShiftStartTime)" Sortable="true" />
+                            <PropertyColumn Title="Shift EndTime" Property="@(s => s.ShiftEndTime)" Sortable="true" />
+                            <PropertyColumn Title="Break StartTime" Property="@(s => s.BreakStartTime)" Sortable="true" />
+                            <PropertyColumn Title="Break EndTime" Property="@(s => s.BreakEndTime)" Sortable="true" />
                             <TemplateColumn Title="Actions" Context="s">
                                 <div class="d-flex gap-2">
                                     @if (CanEdit)
@@ -114,20 +110,24 @@ else
     </div>
 }
 
-
-
-
 @code {
     // User Rights
     protected override string ScreenName => "ShiftAllocation";
 
     private bool isProcessing = true;
     private int ShiftId = 0;
-    private IEnumerable<ShiftAllocation> shiftAllocations = new List<ShiftAllocation>();
+    private List<ShiftAllocation> shiftAllocations = new List<ShiftAllocation>();
     private string? shiftAllocationNameFilter;
     private PaginationState paginationState = new() { ItemsPerPage = 5 };
 
     private Timer? debounceTimer;
+
+     private List<PageHeader.BreadcrumbItem> shiftAllocationBreadcrumbs = new()
+    {
+        new PageHeader.BreadcrumbItem { Text = "Master" },
+        new PageHeader.BreadcrumbItem { Text = "Human Resource" },
+        new PageHeader.BreadcrumbItem { Text = "Shift Allocation", IsLast = true }
+    };
 
     protected override async Task OnInitializedAsync()
     {
@@ -141,39 +141,38 @@ else
                 return;
             }
 
-            await loadShiftallocation();
+            await LoadShiftAllocationAsync();
             isProcessing = false;
-
         }
         catch (Exception ex)
         {
-
             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the OnInitializedAsync() method for ShiftAllocationList");
         }
     }
 
-    private async Task loadShiftallocation()
+    private async Task LoadShiftAllocationAsync()
     {
         try
         {
-            var allShiftAllocation = await _unitOfWork.ShiftAllocations.GetAllAsync();
+            var allShiftAllocation = await _unitOfWork.ShiftAllocations.GetAllAsync()
+                                    ?? Enumerable.Empty<ShiftAllocation>();
 
             if (string.IsNullOrWhiteSpace(shiftAllocationNameFilter))
             {
-                shiftAllocations = allShiftAllocation;
+                shiftAllocations = allShiftAllocation.ToList();
             }
             else
             {
                 string keyword = shiftAllocationNameFilter.Trim().ToLower();
-                shiftAllocations = allShiftAllocation.Where(s =>
-                    (!string.IsNullOrEmpty(s.ShiftName) && s.ShiftName.ToLower().Contains(keyword))
-                );
+
+                shiftAllocations = allShiftAllocation
+                    .Where(s => !string.IsNullOrEmpty(s.ShiftName) && s.ShiftName.ToLower().Contains(keyword))
+                    .ToList();
             }
         }
         catch (Exception ex)
         {
-
-            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the loadShiftallocation() method for ShiftAllocationList");
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the LoadShiftAllocationAsync() method for ShiftAllocationList");
         }
     }
 
@@ -188,14 +187,13 @@ else
             {
                 await InvokeAsync(async () =>
                 {
-                    await loadShiftallocation();
+                    await LoadShiftAllocationAsync();
                     StateHasChanged();
                 });
-            }, null, 300, Timeout.Infinite); // 300ms debounce
+            }, null, 300, Timeout.Infinite);
         }
         catch (Exception ex)
         {
-
             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the OnSearchChanged() event for ShiftAllocationList");
         }
     }
@@ -206,13 +204,12 @@ else
         {
             if (e.Value is not null)
             {
-                paginationState.ItemsPerPage = int.Parse((string)e.Value);
-                await loadShiftallocation();
+                paginationState.ItemsPerPage = int.Parse(e.Value.ToString()!);
+                await LoadShiftAllocationAsync();
             }
         }
         catch (Exception ex)
         {
-
             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the OnPageSizeChanged() event for ShiftAllocationList");
         }
     }
@@ -232,14 +229,17 @@ else
             if (isConfirmed && ShiftId != 0)
             {
                 isProcessing = true;
+                StateHasChanged();
+
                 var shifts = await _unitOfWork.ShiftAllocations.GetAsync(ShiftId);
                 var deleted = await _unitOfWork.ShiftAllocations.DeleteAsync(ShiftId);
 
                 if (deleted)
                 {
                     await _unitOfWork.SaveAsync();
-                    await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress, screen: "ShiftAllocation", action: $"User deleted an existing ShiftAllocations. {shifts.ShiftName}",
-                    additionalInfo: $"LeaveName: {shifts.ShiftName}");
+                    var username = await _userService.GetUsernameAsync();
+                    await LoggingService.LogUserAction(UserName: username, Machine: _userService.MachineName, IP_Address: _userService.IpAddress, screen: "ShiftAllocation", action: $"User deleted an existing ShiftAllocation: {shifts.ShiftName}",
+                        additionalInfo: $"ShiftName: {shifts.ShiftName}");
                     await _JS.ToastrSuccess("ShiftAllocation deleted successfully.");
                 }
                 else
@@ -247,15 +247,15 @@ else
                     await _JS.ToastrError("Error encountered while deleting ShiftAllocation.");
                 }
 
-                await loadShiftallocation();
+                await LoadShiftAllocationAsync();
                 isProcessing = false;
+                StateHasChanged();
             }
 
             ShiftId = 0;
         }
         catch (Exception ex)
         {
-
             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the confirmDelete_Click() Method for ShiftAllocationList");
         }
     }

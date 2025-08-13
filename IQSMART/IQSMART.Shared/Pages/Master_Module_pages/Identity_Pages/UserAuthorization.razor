@@ -27,34 +27,9 @@ else
     <div class="container-fluid px-2 px-md-5 mt-4">
         <div class="card shadow-sm border-1">
 
-            <div class="card-header text-white rounded-top-1 py-3 px-4" style="background: #6b2220; font-family: Georgia;">
-                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-
-                    <nav aria-label="breadcrumb">
-                        <ol class="breadcrumb mb-0 bg-transparent p-0 align-items-center">
-                            <li class="breadcrumb-item d-flex align-items-center">
-                                <i class="bi bi-house-door-fill me-1 text-warning"></i>
-                                <a href="/" class="text-white text-decoration-none fw-semibold">Home</a>
-                            </li>
-                            <li class="px-2 text-warning"><i class="bi bi-arrow-right"></i></li>
-                            <li class="breadcrumb-item text-white fw-semibold">Master</li>
-                            <li class="px-2 text-warning"><i class="bi bi-arrow-right"></i></li>
-                            <li class="breadcrumb-item text-white fw-semibold">Admin</li>
-                            <li class="px-2 text-warning"><i class="bi bi-arrow-right"></i></li>
-                            <li class="breadcrumb-item active fw-bold text-white" aria-current="page">User Authority</li>
-                        </ol>
-                    </nav>
-
-                    <div class="d-flex align-items-center">
-                        <h5 class="mb-0 fw-bold">
-                            <span class="badge bg-warning text-dark fs-6">
-                                <i class="bi bi-person"></i> @(UserAuthority.Id > 0 ? "Update" : "Create") User Level Authorization
-                            </span>
-                        </h5>
-                    </div>
-                </div>
-            </div>
-    
+            <PageHeader TitleText="@userAuthorityTitle"
+                TitleIcon="@userAuthorityIcon"
+                Breadcrumbs="@userAuthorityBreadcrumbs" />
 
             <div class="card-body p-4 p-md-5">
                 <EditForm Model="UserAuthority" OnValidSubmit="UpsertUserAuthority">
@@ -193,6 +168,17 @@ else
     private UserAuthority UserAuthority { get; set; } = new();
     private List<User> Users = new();
     private int selectedUserId = 0;
+
+    private List<PageHeader.BreadcrumbItem> userAuthorityBreadcrumbs = new()
+    {
+        new PageHeader.BreadcrumbItem { Text = "Master" },
+        new PageHeader.BreadcrumbItem { Text = "Admin" },
+        new PageHeader.BreadcrumbItem { Text = "User Authority", IsLast = true }
+    };
+
+    private string userAuthorityIcon = "bi bi-person";
+    private string userAuthorityTitle => (UserAuthority.Id > 0 ? "Update" : "Create") + " User Level Authorization";
+
 
     protected override async Task OnInitializedAsync()
     {
