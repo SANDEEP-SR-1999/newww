@@ -68,37 +68,63 @@ else
                                         <tr>
                                             <td class="text-start">@screen.ScreenName</td>
 
+                                            @if (right.CanEdit || right.CanCreate || right.CanDelete)
+                                            {
+                                                <td>
+                                                    <div class="form-check form-switch d-flex justify-content-center">
+                                                        <input type="checkbox"
+                                                               class="form-check-input"
+                                                               checked="@(right.CanView || right.CanCreate || right.CanEdit || right.CanDelete || right.IsHide)"
+                                                               disabled />
+                                                    </div>
+                                                </td>
+                                            }
+                                            else
+                                            {
+                                                <td>
+                                                    <div class="form-check form-switch d-flex justify-content-center">
+                                                        <input type="checkbox"
+                                                               class="form-check-input"
+                                                               @bind="right.CanView"
+                                                               disabled="@( !IsAdminWithEditRights || selectedUserId == 1 )" />
+                                                    </div>
+                                                </td>
+                                            }
+
                                             <td>
                                                 <div class="form-check form-switch d-flex justify-content-center">
-                                                    <input type="checkbox"
-                                                           class="form-check-input"
-                                                           checked="@(right.CanView || right.CanCreate || right.CanEdit || right.CanDelete || right.IsHide)"
-                                                           disabled="@( !IsAdminWithEditRights || selectedUserId == 1 )" />
+                                                    <input type="checkbox" class="form-check-input"
+                                                           checked="@right.CanCreate"
+                                                           @onchange="e => { right.CanCreate = (bool)e.Value!; EnsureCanView(right); }"
+                                                           disabled="@( !IsAdminWithEditRights || selectedUserId == 1 || isUserReadOnly )" />
+
+                                                </div>
+                                            </td>
+
+                                            <td>
+                                                <div class="form-check form-switch d-flex justify-content-center">
+                                                    <input type="checkbox" class="form-check-input"
+                                                           checked="@right.CanEdit"
+                                                           @onchange="e => { right.CanEdit = (bool)e.Value!; EnsureCanView(right); }"
+                                                           disabled="@( !IsAdminWithEditRights || selectedUserId == 1 || isUserReadOnly )" />
+                                                </div>
+                                            </td>
+
+                                            <td>
+                                                <div class="form-check form-switch d-flex justify-content-center">
+                                                    <input type="checkbox" class="form-check-input"
+                                                           checked="@right.CanDelete"
+                                                           @onchange="e => { right.CanDelete = (bool)e.Value!; EnsureCanView(right); }"
+                                                           disabled="@( !IsAdminWithEditRights || selectedUserId == 1 || isUserReadOnly )" />
                                                 </div>
                                             </td>
 
 
                                             <td>
                                                 <div class="form-check form-switch d-flex justify-content-center">
-                                                    <input type="checkbox" class="form-check-input" @bind="right.CanCreate"
-                                                           disabled="@( !IsAdminWithEditRights || selectedUserId == 1 || isUserReadOnly )" />
-                                                </div>
-                                            </td>
-                                            <td>
-                                                <div class="form-check form-switch d-flex justify-content-center">
-                                                    <input type="checkbox" class="form-check-input" @bind="right.CanEdit"
-                                                           disabled="@( !IsAdminWithEditRights || selectedUserId == 1 || isUserReadOnly  )" />
-                                                </div>
-                                            </td>
-                                            <td>
-                                                <div class="form-check form-switch d-flex justify-content-center">
-                                                    <input type="checkbox" class="form-check-input" @bind="right.CanDelete"
-                                                           disabled="@( !IsAdminWithEditRights || selectedUserId == 1 || isUserReadOnly )" />
-                                                </div>
-                                            </td>
-                                            <td>
-                                                <div class="form-check form-switch d-flex justify-content-center">
-                                                    <input type="checkbox" class="form-check-input" @bind="right.IsHide"
+                                                    <input type="checkbox" class="form-check-input"
+                                                     checked="@right.IsHide"
+                                                           @onchange="e => { right.IsHide = (bool)e.Value!; EnsureCanView(right); }"
                                                            disabled="@( !IsAdminWithEditRights || selectedUserId == 1 || isUserReadOnly)" />
                                                 </div>
                                             </td>
@@ -304,6 +330,15 @@ else
 
         }
     }
+
+    private void EnsureCanView(UserRight right)
+    {
+        if (right.CanCreate || right.CanEdit || right.CanDelete || right.IsHide)
+        {
+            right.CanView = true;
+        }
+    }
+
 
     private async Task ToggleRowAll(UserRight right, bool isChecked)
     {

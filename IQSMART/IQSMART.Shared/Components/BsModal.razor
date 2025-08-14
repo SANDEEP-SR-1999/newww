@@ -41,6 +41,11 @@
         {
             await OnModalConfirmation.InvokeAsync(true);
         }
+        //newly added
+        else
+        {
+            await OnModalConfirmation.InvokeAsync(false);
+        }
     }
 
 }

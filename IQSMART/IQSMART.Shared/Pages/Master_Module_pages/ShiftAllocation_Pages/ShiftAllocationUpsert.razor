@@ -31,7 +31,6 @@ else
                             TitleIcon="bi bi-clock"
                             Breadcrumbs="@shiftAllocationBreadcrumbs" />
 
-
                 <!-- Body -->
                 <div class="card-body">
                     <EditForm Model="ShiftAllocation" OnValidSubmit="UpsertShiftAllocation">
@@ -39,33 +38,29 @@ else
                         <ValidationSummary />
 
                         <div class="row g-3">
+
+                            <!-- Shift Code -->
                             <div class="col-md-6">
                                 <div class="form-floating">
                                     <input type="text" class="form-control" id="shift-code" placeholder="SC01" @bind="ShiftAllocation.ShiftCode">
                                     <label for="shift-code">Shift Code</label>
                                 </div>
+                                <ValidationMessage For="@(() => ShiftAllocation.ShiftCode)" />
                             </div>
+
+                            <!-- Shift Name -->
                             <div class="col-md-6">
                                 <div class="form-floating">
                                     <input type="text" class="form-control" id="shift-name" placeholder="Morning Shift" @bind="ShiftAllocation.ShiftName">
                                     <label for="shift-name">Shift Name</label>
                                 </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="form-floating">
-                                    <div class="form-check mt-2">
-                                        <input type="checkbox" class="form-check-input" id="overtime" @bind="ShiftAllocation.OverTimeAllowed">
-                                        <label class="form-check-label" for="overtime">Overtime</label>
-                                    </div>
-                                </div>
+                                <ValidationMessage For="@(() => ShiftAllocation.ShiftName)" />
                             </div>
 
+                            <!-- Shift Start Time -->
                             <div class="col-md-6">
                                 <div class="form-floating">
-                                    <input type="time" step="1"
-                                           class="form-control"
-                                           id="start-time"
-                                           lang="en-GB"
+                                    <input type="time" step="1" class="form-control" id="start-time" lang="en-GB"
                                            value="@ShiftAllocation.ShiftStartTime?.ToString("HH\\:mm")"
                                            @oninput="e => OnTimeChanged(e, nameof(ShiftAllocation.ShiftStartTime))" />
                                     <label for="start-time">Start Time</label>
@@ -73,12 +68,10 @@ else
                                 <ValidationMessage For="@(() => ShiftAllocation.ShiftStartTime)" />
                             </div>
 
+                            <!-- Shift End Time -->
                             <div class="col-md-6">
                                 <div class="form-floating">
-                                    <input type="time" step="1"
-                                           class="form-control"
-                                           id="end-time"
-                                           lang="en-GB"
+                                    <input type="time" step="1" class="form-control" id="end-time" lang="en-GB"
                                            value="@ShiftAllocation.ShiftEndTime?.ToString("HH\\:mm")"
                                            @oninput="e => OnTimeChanged(e, nameof(ShiftAllocation.ShiftEndTime))" />
                                     <label for="end-time">End Time</label>
@@ -86,12 +79,10 @@ else
                                 <ValidationMessage For="@(() => ShiftAllocation.ShiftEndTime)" />
                             </div>
 
+                            <!-- Break Start Time -->
                             <div class="col-md-6">
                                 <div class="form-floating">
-                                    <input type="time" step="1"
-                                           class="form-control"
-                                           id="bStart-time"
-                                           lang="en-GB"
+                                    <input type="time" step="1" class="form-control" id="bStart-time" lang="en-GB"
                                            value="@ShiftAllocation.BreakStartTime?.ToString("HH\\:mm")"
                                            @oninput="e => OnTimeChanged(e, nameof(ShiftAllocation.BreakStartTime))" />
                                     <label for="bStart-time">Break Start Time</label>
@@ -99,12 +90,10 @@ else
                                 <ValidationMessage For="@(() => ShiftAllocation.BreakStartTime)" />
                             </div>
 
+                            <!-- Break End Time -->
                             <div class="col-md-6">
                                 <div class="form-floating">
-                                    <input type="time" step="1"
-                                           class="form-control"
-                                           id="bEnd-time"
-                                           lang="en-GB"
+                                    <input type="time" step="1" class="form-control" id="bEnd-time" lang="en-GB"
                                            value="@ShiftAllocation.BreakEndTime?.ToString("HH\\:mm")"
                                            @oninput="e => OnTimeChanged(e, nameof(ShiftAllocation.BreakEndTime))" />
                                     <label for="bEnd-time">Break End Time</label>
@@ -112,71 +101,99 @@ else
                                 <ValidationMessage For="@(() => ShiftAllocation.BreakEndTime)" />
                             </div>
 
+                            <!-- Total Working Hours -->
                             <div class="col-md-6">
                                 <div class="form-floating">
-                                    <input type="time"
-                                           step="1"
-                                           class="form-control"
-                                           id="totWorking"
-                                            lang="en-GB"
+                                    <input type="time" step="1" class="form-control" id="totWorking" lang="en-GB"
                                            value="@ShiftAllocation.TotalWorkingHours?.ToString(@"hh\:mm")"
                                            readonly />
                                     <label for="totWorking">Total Working Hours</label>
                                 </div>
                             </div>
 
-
-
-
-
-                           @*  <div class="col-md-6">
-
-                            <div class="col-md-6">
-                                <div class="form-floating">
-                                    <input type="time" step="1" class="form-control" id="break-end" placeholder="Break End">
-                                    <label for="break-end">Break End</label>
+                            <!-- Overtime -->
+                            <div class="col-md-6 d-flex align-items-center">
+                                <div class="form-check mt-2">
+                                    <input type="checkbox" class="form-check-input" id="overtime" @bind="ShiftAllocation.OverTimeAllowed">
+                                    <label class="form-check-label" for="overtime">Overtime</label>
                                 </div>
                             </div>
+
+                            <!-- Late Mark Allowed -->
                             <div class="col-md-6">
                                 <div class="form-floating">
-                                    <input type="time" step="1" class="form-control" id="total-hours" placeholder="Total Hours">
-                                    <label for="total-hours">Total Hours</label>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="form-floating">
-                                    <input type="number" class="form-control" id="late-mark" placeholder="Minutes">
+                                    <input type="number" class="form-control" id="late-mark" placeholder="Minutes" @bind="ShiftAllocation.LateMarkAllowed">
                                     <label for="late-mark">Late Mark Allowed (Minutes)</label>
                                 </div>
                             </div>
+
+                            <!-- Early Leave Allowed -->
                             <div class="col-md-6">
                                 <div class="form-floating">
-                                    <input type="number" class="form-control" id="early-leave" placeholder="Minutes">
+                                    <input type="number" class="form-control" id="early-leave" placeholder="Minutes" @bind="ShiftAllocation.EarlyLeaveAllowed">
                                     <label for="early-leave">Early Leave Allowed (Minutes)</label>
                                 </div>
-                            </div> *@
+                            </div>
 
+                            @if (ShiftAllocation.ShiftId > 0)
+                            {
+                                <div class="row g-3">
+                                    <div class="col-6 col-md-3">
+                                        <div class="form-floating">
+                                            <InputText @bind-Value="ShiftAllocation.CreatedBy" class="form-control" id="CreatedBy" placeholder="Created By" disabled />
+                                            <label for="CreatedBy">Created By</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-6 col-md-3">
+                                        <div class="form-floating">
+                                            <input class="form-control" id="CreatedDate" value="@ShiftAllocation.CreatedDate.ToString("dd/MM/yyyy")" disabled />
+                                            <label for="CreatedDate">Created Date</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-6 col-md-3">
+                                        <div class="form-floating">
+                                            <InputText @bind-Value="ShiftAllocation.ModifiedBy" class="form-control" id="ModifiedBy" placeholder="Modified By" disabled />
+                                            <label for="ModifiedBy">Modified By</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-6 col-md-3">
+                                        <div class="form-floating">
+                                            <input class="form-control" id="ModifiedDate" value="@ShiftAllocation.ModifiedDate?.ToString("dd/MM/yyyy")" disabled />
+                                            <label for="ModifiedDate">Modified Date</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="row mt-4">
+                            @if (CanCreate || CanEdit)
+                            {
+                                <div class="col-md-3">
+                                    <button type="submit" class="btn btn-primary w-100" disabled="@isProcessing">
+                                        <i class="bi bi-floppy2-fill me-1"></i> @(ShiftId == 0 || ShiftId == null ? "Create" : "Update")
+                                    </button>
+                                </div>
+                            }
+                            <div class="col-md-3">
+                                <a href="/shiftAllocation" class="btn btn-secondary w-100">
+                                    <i class="bi bi-arrow-bar-left me-1"></i> Back To List
+                                </a>
+                            </div>
                         </div>
                     </EditForm>
-
-                    <div class="row mt-3">
-                        <div class="col-12 text-end">
-                            <button class="btn btn-primary">Save</button>
-                        </div>
-                    </div>
                 </div>
             </div>
         </div>
     }
 }
 
-
 @code {
-
     protected override string ScreenName => "ShiftAllocation";
 
-    [Parameter]
-    public int? ShiftId { get; set; }
+    [Parameter] public int? ShiftId { get; set; }
 
     private bool isProcessing = true;
     private ShiftAllocation ShiftAllocation { get; set; } = new();
@@ -189,13 +206,15 @@ else
         new PageHeader.BreadcrumbItem { Text = "Shift Allocation", IsLast = true }
     };
 
-    private string shiftAllocationTitle => ShiftId == 0 ? "Create Shift Allocation" : "Update Shift Allocation";
+    private string shiftAllocationTitle => ShiftId == 0 || ShiftId == null
+        ? "Create Shift Allocation"
+        : "Update Shift Allocation";
 
     protected override async Task OnInitializedAsync()
     {
         try
         {
-            await LoadRightsAsync(); // sets CanView, CanCreate, etc.
+            await LoadRightsAsync();
 
             if (!CanView)
             {
@@ -204,75 +223,60 @@ else
             }
 
             currentUser = await _userService.GetUsernameAsync();
-            await loadShiftallocation();
+            await LoadShiftAllocation();
 
             isProcessing = false;
         }
         catch (Exception ex)
         {
-
-            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the OnInitializedAsync() Method for ShiftAllocations");
+            await LoggingService.LogDeveloperError(ex, "Error in OnInitializedAsync() for ShiftAllocation");
         }
     }
 
-
-
-    private void OnTimeChanged(ChangeEventArgs e, string propertyName)
+    private async Task OnTimeChanged(ChangeEventArgs e, string propertyName)
     {
-        TimeOnly? parsedTime = null;
-
         if (!string.IsNullOrWhiteSpace(e.Value?.ToString()) &&
             TimeOnly.TryParse(e.Value.ToString(), out var time))
         {
-            parsedTime = time;
-        }
+            switch (propertyName)
+            {
+                case nameof(ShiftAllocation.ShiftStartTime):
+                    ShiftAllocation.ShiftStartTime = time;
+                    break;
+                case nameof(ShiftAllocation.ShiftEndTime):
+                    ShiftAllocation.ShiftEndTime = time;
+                    break;
+                case nameof(ShiftAllocation.BreakStartTime):
+                    ShiftAllocation.BreakStartTime = time;
+                    break;
+                case nameof(ShiftAllocation.BreakEndTime):
+                    ShiftAllocation.BreakEndTime = time;
+                    break;
+            }
 
-        // Assign value dynamically based on property name
-        switch (propertyName)
-        {
-            case nameof(ShiftAllocation.ShiftStartTime):
-                ShiftAllocation.ShiftStartTime = parsedTime;
-                break;
-            case nameof(ShiftAllocation.ShiftEndTime):
-                ShiftAllocation.ShiftEndTime = parsedTime;
-                break;
-            case nameof(ShiftAllocation.BreakStartTime):
-                ShiftAllocation.BreakStartTime = parsedTime;
-                break;
-            case nameof(ShiftAllocation.BreakEndTime):
-                ShiftAllocation.BreakEndTime = parsedTime;
-                break;
+            await CalculateTotalWorkingHours();
         }
-
-        CalculateTotalWorkingHours();
     }
 
-    private void CalculateTotalWorkingHours()
+    private async Task CalculateTotalWorkingHours()
     {
         if (ShiftAllocation.ShiftStartTime.HasValue && ShiftAllocation.ShiftEndTime.HasValue)
         {
             var start = DateTime.Today.Add(ShiftAllocation.ShiftStartTime.Value.ToTimeSpan());
             var end = DateTime.Today.Add(ShiftAllocation.ShiftEndTime.Value.ToTimeSpan());
-
-            // Handle overnight shifts
-            if (end < start)
-                end = end.AddDays(1);
+            if (end < start) end = end.AddDays(1);
 
             var total = end - start;
 
-            // Subtract break time if both are provided
             if (ShiftAllocation.BreakStartTime.HasValue && ShiftAllocation.BreakEndTime.HasValue)
             {
                 var breakStart = DateTime.Today.Add(ShiftAllocation.BreakStartTime.Value.ToTimeSpan());
                 var breakEnd = DateTime.Today.Add(ShiftAllocation.BreakEndTime.Value.ToTimeSpan());
-
-                if (breakEnd < breakStart)
-                    breakEnd = breakEnd.AddDays(1);
+                if (breakEnd < breakStart) breakEnd = breakEnd.AddDays(1);
 
                 total -= (breakEnd - breakStart);
             }
 
-            // Ensure no negative results
             ShiftAllocation.TotalWorkingHours = total < TimeSpan.Zero ? TimeSpan.Zero : total;
         }
         else
@@ -281,24 +285,13 @@ else
         }
     }
 
-
-    private async Task loadShiftallocation()
+    private async Task LoadShiftAllocation()
     {
-        try
+        if (ShiftId > 0)
         {
-            if (ShiftId > 0)
-            {
-                var existing = await _unitOfWork.ShiftAllocations.GetAsync(ShiftId.Value);
-                if (existing != null)
-                {
-                    ShiftAllocation = existing;
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-
-            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the loadShiftAllocation() Method for ShiftAllocations");
+            var existing = await _unitOfWork.ShiftAllocations.GetAsync(ShiftId.Value);
+            if (existing != null)
+                ShiftAllocation = existing;
         }
     }
 
@@ -308,7 +301,6 @@ else
         {
             isProcessing = true;
             var now = DateTime.Now;
-
             ShiftAllocation.ShiftName = ShiftAllocation.ShiftName?.Trim();
 
             if (ShiftAllocation.ShiftId == 0)
@@ -318,10 +310,16 @@ else
 
                 await _unitOfWork.ShiftAllocations.CreateAsync(ShiftAllocation);
                 await _unitOfWork.SaveAsync();
-                await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress,
-                screen: "ShiftAllocation", action: $"User Created a new record for ShiftAllocations. {ShiftAllocation.ShiftName}",
-                additionalInfo: $"ShiftName: {ShiftAllocation.ShiftName}");
-                await _JS.ToastrSuccess("ShiftAllocation Created Successfully");
+
+                await LoggingService.LogUserAction(
+                    await _userService.GetUsernameAsync(),
+                    _userService.MachineName,
+                    _userService.IpAddress,
+                    "ShiftAllocation",
+                    $"Created new ShiftAllocation: {ShiftAllocation.ShiftName}",
+                    $"ShiftName: {ShiftAllocation.ShiftName}");
+
+                await _JS.ToastrSuccess("Shift Allocation Created Successfully");
             }
             else
             {
@@ -330,18 +328,26 @@ else
 
                 await _unitOfWork.ShiftAllocations.UpdateAsync(ShiftAllocation);
                 await _unitOfWork.SaveAsync();
-                await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress,
-                screen: "ShiftAllocation", action: $"User Modified a record for ShiftAllocations. {ShiftAllocation.ShiftName}",
-                additionalInfo: $"ShiftName: {ShiftAllocation.ShiftName}");
-                await _JS.ToastrSuccess("ShiftAllocation Updated Successfully");
+
+                await LoggingService.LogUserAction(
+                    await _userService.GetUsernameAsync(),
+                    _userService.MachineName,
+                    _userService.IpAddress,
+                    "ShiftAllocation",
+                    $"Updated ShiftAllocation: {ShiftAllocation.ShiftName}",
+                    $"ShiftName: {ShiftAllocation.ShiftName}");
+
+                await _JS.ToastrSuccess("Shift Allocation Updated Successfully");
             }
 
-            isProcessing = false;
             _navigationManager.NavigateTo("/shiftAllocation");
         }
         catch (Exception ex)
         {
-            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the UpsertShiftAllocation() Method for ShiftAllocations");
+            await LoggingService.LogDeveloperError(ex, "Error in UpsertShiftAllocation");
+        }
+        finally
+        {
             isProcessing = false;
         }
     }

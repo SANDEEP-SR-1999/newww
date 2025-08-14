@@ -169,7 +169,7 @@ else
                                         <!-- User Role -->
                                         <div class="col-md-6">
                                             <div class="form-floating">
-                                                <InputSelect @bind-Value="RegisterModel.Role" class="form-select" id="UserRole">
+                                                <InputSelect @bind-Value="RegisterModel.Role" class="form-select" id="UserRole" readonly>
                                                     <option value="">Select Role</option>
                                                     @foreach (var role in Enum.GetValues(typeof(UserRole)).Cast<UserRole>())
                                                     {
@@ -204,7 +204,7 @@ else
 
                                     <div class="col-md-6">
                                         <div class="form-floating">
-                                            <InputSelect @bind-Value="RegisterModel.Role" class="form-select" id="UserRole" readonly>
+                                            <InputSelect @bind-Value="RegisterModel.Role" class="form-select" id="UserRole" disabled>
                                                 <option value="">Select Role</option>
                                                 @foreach (var role in Enum.GetValues(typeof(UserRole)).Cast<UserRole>())
                                                 {
@@ -215,6 +215,7 @@ else
                                         </div>
                                         <ValidationMessage For="@(() => RegisterModel.Role)" />
                                     </div>
+
                                 }
 
 
