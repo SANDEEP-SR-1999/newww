@@ -11,6 +11,7 @@ using IQSMART.Shared.Data.Master.HumanResourceMaster_Module.IQSMART.Shared.Data.
 using IQSMART.Shared.Data.Master.Inventory;
 using IQSMART.Shared.Data.Master.Inventory_module;
 using IQSMART.Shared.Data.Master.MasterScreeenManagement;
+using IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation;
 using IQSMART.Shared.Data.Utilities.Correspondence;
 using Microsoft.EntityFrameworkCore;
 
@@ -52,7 +53,6 @@ namespace IQSMART.Shared.Data
         public DbSet<ItemSub> ItemSub { get; set; }
         public DbSet<ProcessFlowChart> ProcessFlowChart { get; set; }
 
-
         //General
         public DbSet<State> State { get; set; }
         public DbSet<Customer> Customer { get; set; }
@@ -72,12 +72,10 @@ namespace IQSMART.Shared.Data
         public DbSet<CostCenter> CostCenter { get; set; }
 
         //Human Resources
-
         public DbSet<Staff> Staff { get; set; }
         public DbSet<StaffFamilyDetails> StaffFamilyDetail { get; set; }
         public DbSet<StaffEducation> StaffEducation { get; set; }
         public DbSet<StaffEmergency> StaffEmergency { get; set; }
-
         public DbSet<LeaveType> LeaveType { get; set; }
         public DbSet<EmployeeLeaveBalance> EmployeeLeaveBalance { get; set; }
         public DbSet<LeaveApplication> LeaveApplication { get; set; }
@@ -87,32 +85,64 @@ namespace IQSMART.Shared.Data
         //Comapny Details
         public DbSet<Companydetails> Company { get; set; }
 
+        //Sales Quotation
+        public DbSet<MfgQuote> MfgQuote { get; set; }
+        public DbSet<MfgQuoteSub> MfgQuoteSub { get; set; }
+
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
 
+            base.OnModelCreating(builder);
+
+            // --- AssmblyDef configuration ---
             builder.Entity<AssmblyDef>()
-               .HasIndex(x => new { x.AssmblyID, x.ItemId })
-               .IsUnique();
+                .HasIndex(x => new { x.AssmblyID, x.ItemId })
+                .IsUnique();
 
             builder.Entity<AssmblyDef>()
                 .HasOne(x => x.AssemblyItem)
                 .WithMany()
                 .HasForeignKey(x => x.AssmblyID)
-                .OnDelete(DeleteBehavior.Restrict); // Avoid cascade here
+                .OnDelete(DeleteBehavior.Restrict); // Avoid cascade
 
             builder.Entity<AssmblyDef>()
                 .HasOne(x => x.PartItem)
                 .WithMany()
                 .HasForeignKey(x => x.ItemId)
-                .OnDelete(DeleteBehavior.Restrict); // or .NoAction() if preferred
+                .OnDelete(DeleteBehavior.Restrict); // Avoid cascade
 
             builder.Entity<AssmblyDef>()
                 .HasOne(x => x.Process)
                 .WithMany()
                 .HasForeignKey(x => x.ProcessId)
-                .OnDelete(DeleteBehavior.Cascade); // OK, no conflict here
+                .OnDelete(DeleteBehavior.Cascade); // Allow cascade
+
+            // --- MfgQuote configuration ---
+            builder.Entity<MfgQuote>()
+                .HasOne(m => m.Customer)
+                .WithMany()
+                .HasForeignKey(m => m.CustId)
+                .OnDelete(DeleteBehavior.Restrict); // Avoid cascade
+
+            builder.Entity<MfgQuote>()
+                .HasOne(m => m.Currency)
+                .WithMany()
+                .HasForeignKey(m => m.CurrId)
+                .OnDelete(DeleteBehavior.Restrict); // Avoid cascade
+
+            // --- Global Restrict for all FKs unless explicitly set ---
+            foreach (var relationship in builder.Model.GetEntityTypes()
+                         .SelectMany(e => e.GetForeignKeys()))
+            {
+                if (relationship.DeleteBehavior != DeleteBehavior.Cascade &&
+                    relationship.DeleteBehavior != DeleteBehavior.NoAction &&
+                    relationship.DeleteBehavior != DeleteBehavior.Restrict)
+                {
+                    relationship.DeleteBehavior = DeleteBehavior.Restrict;
+                }
+            }
 
 
             builder.Entity<User>().HasData(
@@ -165,7 +195,8 @@ namespace IQSMART.Shared.Data
                 new Screens { Id = 32, ScreenCode = 32, ScreenName = "CostCenter" },
                 new Screens { Id = 33, ScreenCode = 33, ScreenName = "UserLevelAuthorization" },
                 new Screens { Id = 34, ScreenCode = 34, ScreenName = "ShiftAllocation" },
-                new Screens { Id = 35, ScreenCode = 35, ScreenName = "ItemRateUpdation" }
+                new Screens { Id = 35, ScreenCode = 35, ScreenName = "ItemRateUpdation" },
+                new Screens { Id = 36, ScreenCode = 36, ScreenName = "Mfg-Quotation" }
             );
 
             builder.Entity<UserRight>().HasData(
@@ -203,8 +234,8 @@ namespace IQSMART.Shared.Data
                 new UserRight { Id = 32, UserId = 1, ScreenCode = 32, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
                 new UserRight { Id = 33, UserId = 1, ScreenCode = 33, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
                 new UserRight { Id = 34, UserId = 1, ScreenCode = 34, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
-                new UserRight { Id = 35, UserId = 1, ScreenCode = 35, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true }
-
+                new UserRight { Id = 35, UserId = 1, ScreenCode = 35, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
+                new UserRight { Id = 36, UserId = 1, ScreenCode = 36, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true }
             );
 
             builder.Entity<ScreenManagement>().HasData(
@@ -226,8 +257,7 @@ namespace IQSMART.Shared.Data
                     Description = "Enable this option if you want to grant users the ability to manage or lead operations within a specific state or region.",
                     Required = true
                 }
-
-        );
+            );  
 
             builder.Entity<Category>().HasData(
                 new Category { CategoryCode = 1, CategoryName = "RAW MATERIAL", CategoryDesc = "Basic unprocessed materials used in the manufacturing of products.", IsSystemDefined = true },
@@ -247,7 +277,6 @@ namespace IQSMART.Shared.Data
                 new Category { CategoryCode = 15, CategoryName = "STD ITEM", CategoryDesc = "Standardized items used commonly across different processes or assemblies.", IsSystemDefined = true },
                 new Category { CategoryCode = 16, CategoryName = "HARDWARE", CategoryDesc = "General tools and equipment used in manufacturing or maintenance.", IsSystemDefined = true }
             );
-
 
             builder.Entity<Store>().ToTable("Stores");
             builder.Entity<Store>().HasData(
@@ -314,6 +343,7 @@ namespace IQSMART.Shared.Data
                 new UOM { UnitCode = "HRS", UnitDescription = "HOURS", IsSystemDefined = true },
                 new UOM { UnitCode = "SCM", UnitDescription = "Square Centimeter", IsSystemDefined = true }
             );
+
             builder.Entity<State>().ToTable("State");
             builder.Entity<State>().HasData(
                 new State { StateCode = 1, StateName = "JAMMU AND KASHMIR", IsSystemDefined = true },

@@ -19,45 +19,51 @@ namespace IQSMART.Shared.Repository
             _logs = logs;
         }
 
+        // ---- GET SINGLE ----
         public virtual async Task<T> GetAsync(int id) => await _dbSet.FindAsync(id);
 
         public virtual async Task<T?> GetAsync(Expression<Func<T, bool>> predicate)
-        {
-            return await _dbSet.FirstOrDefaultAsync(predicate);
-        }
+            => await _dbSet.FirstOrDefaultAsync(predicate);
 
-        public virtual async Task<IEnumerable<T>> GetAllAsync(bool asNoTracking = false)
+        // Get single with includes (expression-based, type-safe)
+        public virtual async Task<T?> GetWithIncludeAsync(Expression<Func<T, bool>> predicate,
+            params Expression<Func<T, object>>[] includes)
         {
             IQueryable<T> query = _dbSet;
 
+            foreach (var include in includes)
+                query = query.Include(include);
+
+            return await query.FirstOrDefaultAsync(predicate);
+        }
+
+
+        // ---- GET MULTIPLE ----
+        public virtual async Task<IEnumerable<T>> GetAllAsync(bool asNoTracking = false)
+        {
+            IQueryable<T> query = _dbSet;
             if (asNoTracking)
                 query = query.AsNoTracking();
 
             return await query.ToListAsync();
         }
-
-
         public virtual async Task<IEnumerable<T>> GetAllAsync(Expression<Func<T, bool>> predicate)
+               => await _dbSet.Where(predicate).ToListAsync();
+
+        // Get multiple with includes (merged version of GetAllWithIncludeAsync)
+        public virtual async Task<IEnumerable<T>> GetAllWithIncludeAsync(Expression<Func<T, bool>> predicate,
+            params Expression<Func<T, object>>[] includes)
         {
-            return await _dbSet.Where(predicate).ToListAsync();
+            IQueryable<T> query = _dbSet;
+
+            foreach (var include in includes)
+                query = query.Include(include);
+
+            return await query.Where(predicate).ToListAsync();
         }
 
-        // Renamed to avoid overload conflict
-        public async Task<IEnumerable<T>> GetAllWithIncludeAsync(string? includeProperties = null)
-        {
-            IQueryable<T> query = _dbSet.AsNoTracking();
 
-            if (!string.IsNullOrWhiteSpace(includeProperties))
-            {
-                foreach (var includeProp in includeProperties.Split(',', StringSplitOptions.RemoveEmptyEntries))
-                {
-                    query = query.Include(includeProp.Trim());
-                }
-            }
-
-            return await query.ToListAsync();
-        }
-
+        // ---- CREATE / UPDATE / DELETE ----
         public virtual async Task<T> CreateAsync(T entity)
         {
             await _dbSet.AddAsync(entity);
@@ -79,6 +85,7 @@ namespace IQSMART.Shared.Repository
             return true;
         }
 
+        // ---- CHECKS / HELPERS ----
         public virtual async Task<bool> AnyAsync(Expression<Func<T, bool>> predicate)
         {
             return await _dbSet.AnyAsync(predicate);
@@ -136,7 +143,7 @@ namespace IQSMART.Shared.Repository
             }
         }
 
-
+        // ---- PROJECTIONS ----
         public virtual async Task<TResult?> GetPropertyByIdAsync<TResult>(Expression<Func<T, bool>> predicate, Expression<Func<T, TResult>> selector)
         {
             return await _dbSet
@@ -174,11 +181,12 @@ namespace IQSMART.Shared.Repository
         /// <param name="predicate">Filtering condition (WHERE clause).</param>
         /// <param name="selector">Projection selector defining which fields to retrieve.</param>
         /// <returns>List of filtered and projected records.</returns>
-        public async Task<IEnumerable<TResult>> FindAllProjectedAsync<TResult>(
+        public virtual async Task<IEnumerable<TResult>> FindAllProjectedAsync<TResult>(
             Expression<Func<T, bool>> predicate,
             Expression<Func<T, TResult>> selector)
         {
             return await _db.Set<T>()
+                .AsNoTracking()
                 .Where(predicate)
                 .Select(selector)
                 .ToListAsync();
@@ -189,6 +197,7 @@ namespace IQSMART.Shared.Repository
         public async Task<string> GetNameByIdAsync<TProperty>(int id, Expression<Func<T, int>> idSelector, Expression<Func<T, TProperty>> nameSelector)
         {
             var result = await _db.Set<T>()
+                .AsNoTracking()
                 .Where(BuildEqualsExpression(idSelector, id))
                 .Select(nameSelector)
                 .FirstOrDefaultAsync();

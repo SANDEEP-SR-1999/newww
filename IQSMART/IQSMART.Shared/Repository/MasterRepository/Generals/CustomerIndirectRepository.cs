@@ -20,6 +20,17 @@ namespace IQSMART.Shared.Repository.MasterRepository.GeneralRepository
             _currentUserService = currentUserService;
         }
 
+        public async Task DeleteByCustIdAsync(int custId)
+        {
+            var consinee = await _db.CustomerIndirect
+                .Where(e => e.CustId == custId)
+                .ToListAsync();
+
+            if (consinee.Any())
+            {
+                _db.CustomerIndirect.RemoveRange(consinee);
+            }
+        }
         public override async Task<CustomerIndirect> UpdateAsync(CustomerIndirect obj)
         {
             try

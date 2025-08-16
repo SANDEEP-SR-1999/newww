@@ -1,0 +1,640 @@
+﻿@page "/MfgQuote/create"
+@page "/MfgQuote/update/{QuoteId:int}"
+@using IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation
+@using MudBlazor
+
+@inherits BaseUserRightsComponent
+
+@inject ILoggingService LoggingService
+@inject CurrentUserService CurrentUserService
+@inject IUnitOfWork _unitOfWork
+@inject NavigationManager _navigationManager
+@inject IJSRuntime _JS
+
+@if (isProcessing)
+{
+    <div class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-white z-3">
+        <img src="/_content/IQSMART.Shared/images/loading.gif" alt="loading.." style="max-width: 100px;" />
+    </div>
+}
+else if (!CanView)
+{
+    <RedirectToLogin />
+}
+else
+{
+   <div class="container-fluid px-2 px-md-5 mt-4">
+    <div class="card shadow-sm border-1">
+
+        <PageHeader TitleText="@(MfgQuote.QuoteId > 0 ? "Update Quotation" : "Create Quotation")"
+                    TitleIcon="bi bi-tag"
+                    Breadcrumbs="@QuoteFormBreadcrumbs" />
+
+        <div class="card-body bg-light">
+            <EditForm Model="MfgQuote" OnValidSubmit="UpsertQuote">
+                <DataAnnotationsValidator />
+                <ValidationSummary />
+
+                <div class="row g-3">
+
+                    <div class="col-md-8">
+                        <div class="col-12 col-md-6">
+                            <div class="card shadow-sm border-0 h-100">
+                                <div class="card-body d-flex justify-content-around align-items-center">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="ManufacturingSwitch"
+                                               checked="@MfgQuote.MfgOrLab"
+                                               @onchange="() => SetMfgOrLab(true)" />
+                                        <label class="form-check-label fw-semibold @(MfgQuote.MfgOrLab ? "text-success" : "")"
+                                               for="ManufacturingSwitch">
+                                             <i class="bi bi-gear-fill me-1"></i> Manufacturing
+                                        </label>
+                                    </div>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="LabourSwitch"
+                                               checked="@(!MfgQuote.MfgOrLab)"
+                                               @onchange="() => SetMfgOrLab(false)" />
+                                        <label class="form-check-label fw-semibold @(!MfgQuote.MfgOrLab ? "text-danger" : "")"
+                                               for="LabourSwitch">
+                                             <i class="bi bi-people-fill me-1"></i> Labour
+                                        </label>
+                                    </div>
+                                </div>
+                                <ValidationMessage For="@(() => MfgQuote.MfgOrLab)" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        @if (MfgQuote.QuoteId > 0 && !string.IsNullOrWhiteSpace(MfgQuote.QuoteNo))
+                        {
+                            <CorrespondenceStatus ReferenceType="Manufacturing-Quotation"
+                                                  ReferenceId="@MfgQuote.QuoteId"
+                                                  ReferenceTypeName="@MfgQuote.QuoteNo" />
+                        }
+                    </div>
+
+                    <div class="col-md-5">
+                        <div class="card h-100 shadow-sm">
+                            <div class="card-header d-flex justify-content-between align-items-center bg-primary text-white">
+                                Customer Information
+                                <button class="btn btn-sm btn-success">+ Add Customer</button>
+                            </div>
+                            <div class="card-body">
+
+                                 @* Normal process
+                                     <div class="mb-2 row align-items-start">
+                                        <label class="col-md-3 col-form-label pt-1">M/S.*</label>
+                                        <div class="col-md-9">
+                                            <select class="form-select" @bind="MfgQuote.CustId">
+                                                <option value="0" disabled>Select a Customer</option>
+                                                @foreach (var customer in Customers)
+                                                {
+                                                    <option value="@customer.CustId">@customer.CustName</option>
+                                                }
+                                            </select>
+            
+                                        </div>
+                                    </div> *@
+
+                                <div class="mb-2 row align-items-start">
+                                    <label class="col-md-3 col-form-label pt-1">M/S.*</label>
+                                        <div class="col-md-9">
+                                        <MudAutocomplete T="CustomerVM"
+                                                            Value="SelectedCustomer"
+                                                            ValueChanged="OnCustomerChanged"
+                                                            SearchFunc="SearchCustomers"
+                                                            ToStringFunc="@(c => c?.CustName ?? string.Empty)"
+                                                            Clearable="true"
+                                                            ResetValueOnEmptyText="true"
+                                                            Label="Select a Customer"
+                                                            Dense="true"
+                                                            Variant="Variant.Outlined"
+                                                            Class="w-100"
+                                                            AvoidSubmit="true" />
+                                        <ValidationMessage For="@(() => MfgQuote.CustId)" />
+                                        </div>
+                                </div>
+                                   
+                                <div class="mb-2 row">
+                                    <label class="col-md-3 col-form-label pt-1">Address</label>
+                                    <div class="col-md-9">
+                                        <textarea class="form-control" rows="2" readonly>@SelectedCustomer?.CustAddress</textarea>
+                                    </div>
+                                </div>
+
+                                <div class="mb-2 row">
+                                    <label class="col-md-3 col-form-label pt-1">Phone No</label>
+                                    <div class="col-md-9">
+                                        <input type="text" class="form-control" value="@SelectedCustomer?.CustContact" readonly />
+                                    </div>
+                                </div>
+
+                                <div class="mb-2 row">
+                                    <label class="col-md-3 col-form-label pt-1">GSTIN / PAN</label>
+                                    <div class="col-md-9">
+                                        <input type="text" class="form-control" value="@SelectedCustomer?.CustGstin" readonly />
+                                    </div>
+                                </div>
+
+                                <div class="mb-2 row">
+                                    <label class="col-md-3 col-form-label pt-1">Contact Person</label>
+                                    <div class="col-md-9">
+                                        <select class="form-select" value="@SelectedContactId" @onchange="OnContactChange">
+                                            <option value="0" disabled>Select a Contact Person</option>
+                                            @if (contactPersons != null)
+                                            {
+                                                @foreach (var contact in contactPersons)
+                                                {
+                                                    <option value="@contact.Id">@contact.ContactPersonName</option>
+                                                }
+                                            }
+                                        </select>
+                                        <ValidationMessage For="@(() => MfgQuote.KindAttn)" />
+                                    </div>
+                                </div>
+
+                                <div class="row mb-2 align-items-center">
+                                    <label class="col-md-3 col-form-label pt-1">Shipping Address</label>
+                                    <div class="col-md-9">
+                                        <div class="form-check form-switch d-flex align-items-center">
+                                            <input class="form-check-input" type="checkbox" id="SameAsShipping"
+                                                   checked="@MfgQuote.IsSameAsShipping" @onchange="onShippingChange" />
+                                            <label class="form-check-label ms-2 fw-semibold" for="SameAsShipping">
+                                                Same as Shipping
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                @if (!MfgQuote.IsSameAsShipping)
+                                {
+                                    <div class="mb-3 row mb-2">
+                                        <label class="col-md-3 col-form-label pt-1">Shipping To</label>
+                                        <div class="col-md-9">
+                                            <select class="form-select" value="@MfgQuote.ShipAddrsId" @onchange="OnShippingToChange">
+                                                <option value="0" disabled selected>Select Shipping Address</option>
+                                                @foreach (var consine in consineeAddress)
+                                                {
+                                                    <option value="@consine.AltCustId">@consine.AltCustName</option>
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    @if (SelectedConsinee != null)
+                                    {
+                                        <div class="row mb-2">
+                                            <label class="col-md-3 col-form-label pt-1">Address</label>
+                                            <div class="col-md-9">
+                                                <input type="text" class="form-control" 
+                                                       value="@($"{SelectedConsinee?.AltCustAddr1} {SelectedConsinee?.AltCustAddr2}")" 
+                                                       readonly />
+                                            </div>
+                                        </div>
+
+                                        <div class="row mb-2">
+                                            <label class="col-md-3 col-form-label pt-1">Contact No</label>
+                                            <div class="col-md-9">
+                                                <input type="text" class="form-control" value="@SelectedConsinee.ContactNo" readonly />
+                                            </div>
+                                        </div>
+
+                                        <div class="row mb-2">
+                                            <label class="col-md-3 col-form-label pt-1">GSTIN</label>
+                                            <div class="col-md-9">
+                                                <input type="text" class="form-control" value="@SelectedConsinee.GSTNo" readonly />
+                                            </div>
+                                        </div>
+                                    }
+                                }
+
+                             <div class="mb-2 row">
+                                <label class="col-md-3 col-form-label pt-1">Remarks</label>
+                                <div class="col-md-9">
+                                    <textarea id="mainRemarks" class="form-control" placeholder="Remarks"
+                                              @bind="MfgQuote.MainRemark">
+                                    </textarea>
+                                    <ValidationMessage For="@(() => MfgQuote.MainRemark)" />
+                                </div>
+                            </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-7">
+                        <div class="card h-100 shadow-sm">
+                            <div class="card-header d-flex justify-content-between align-items-center bg-secondary text-white">
+                                Quotation Detail
+                            </div>
+                            <div class="card-body">
+                                <!--Quotation detail -->
+                               <div class="mb-2 row align-items-start">
+                                    <label class="col-md-2 col-form-label pt-1">Quotation No.</label>
+                                    <div class="col-md-5">
+                                        <div class="input-group">
+                                            <!-- Editable Prefix -->
+                                            <input type="text" class="form-control form-control-sm rounded-2" 
+                                                   placeholder="Prefix" maxlength="10"
+                                                   @bind="MfgQuote.Prefix"
+                                                   style="width: 70px;" />
+
+                                            <!-- Main Quotation Number -->
+                                            <input type="text" class="form-control form-control-sm rounded-2" 
+                                                   placeholder="Quotation Number"
+                                                   @bind="MfgQuote.QuoteNo"
+                                                   style="width: 130px;" />
+
+                                            <!-- Optional Suffix -->
+                                            <span class="input-group-text form-control-sm rounded-2" 
+                                                  style="width: 80px; justify-content: center;">/2025-26</span>
+                                        </div>
+                                        <ValidationMessage For="@(() => MfgQuote.Prefix)" />
+                                        <ValidationMessage For="@(() => MfgQuote.QuoteNo)" />
+                                    </div>
+
+                                    <label class="col-md-2 col-form-label pt-1">Date</label>
+                                    <div class="col-md-3">
+                                        <InputDate class="form-control form-control-sm rounded-2" 
+                                                   @bind-Value="MfgQuote.QuoteDate" />
+                                        <ValidationMessage For="@(() => MfgQuote.QuoteDate)" />
+                                    </div>
+                                </div>
+
+                                <!--Enquiry Details-->
+                                <div class="mb-2 row align-items-start">
+                                    <label class="col-md-2 col-form-label pt-1">Ref. Enquiry No.</label>
+                                    <div class="col-md-5">
+                                        <input type="text" id="refEnqNo" class="form-control form-control-sm rounded-2" 
+                                                   @bind="MfgQuote.RefEnqNo" />
+                                        <ValidationMessage For="@(() => MfgQuote.RefEnqNo)" />
+                                    </div>
+
+                                    <label class="col-md-2 col-form-label pt-1">Ref. Enquiry Date</label>
+                                    <div class="col-md-3">
+                                        <InputDate class="form-control form-control-sm rounded-2" 
+                                                   @bind-Value="MfgQuote.QuoteDate" />
+                                        <ValidationMessage For="@(() => MfgQuote.RefEnqDate)" />
+                                    </div>
+                                </div>
+
+
+
+
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (CanCreate || CanEdit)
+                    {
+                        <div class="col-6 col-md-3 mt-3">
+                            <button type="submit" class="btn btn-primary w-100" disabled="@isProcessing">
+                                <i class="bi bi-floppy2-fill me-1"></i> @(MfgQuote.QuoteId > 0 ? "Update" : "Create")
+                            </button>
+                        </div>
+                    }
+
+                    <div class="col-6 col-md-3 mt-3">
+                        <a href="/mfgQuoteList" class="btn btn-secondary w-100" disabled="@isProcessing">
+                            <i class="bi bi-arrow-bar-left me-1"></i> Back To List
+                        </a>
+                    </div>
+
+                </div>
+            </EditForm>
+        </div>
+    </div>
+</div>
+}
+
+
+@code {
+    protected override string ScreenName => "Mfg-Quotation";
+
+    [Parameter] public int? QuoteId { get; set; }
+
+    private bool isProcessing = true;
+    private MfgQuote MfgQuote { get; set; } = new();
+
+    private List<CustomerVM> Customers = new();
+    private CustomerVM? SelectedCustomer;
+
+    private List<ContactPerson> contactPersons = new();
+    private List<CustomerIndirect> consineeAddress = new();
+    private CustomerIndirect? SelectedConsinee;
+    private int SelectedContactId { get; set; }
+
+    private List<Currency> Currencies = new();
+    private List<ItemVM> Items = new();
+    private string currentUser = "";
+
+
+    private List<PageHeader.BreadcrumbItem> QuoteFormBreadcrumbs = new()
+    {
+        new() { Text = "Sales" },
+        new() { Text = "Quotation-Outwards", IsLast = true }
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            await LoadRightsAsync();
+            if (!CanView)
+            {
+                _navigationManager.NavigateTo("/access-denied");
+                return;
+            }
+
+            Customers = (await _unitOfWork.Customers.FindAllProjectedAsync(
+                c => !c.Inactive,
+                c => new CustomerVM
+                {
+                    CustId = c.CustId,
+                    CustName = c.CustName,
+                    CustAddress = c.CustAddr,
+                    CustContact = c.ContactNo,
+                    CustGstin = c.GSTNo
+                }))
+                .ToList();
+
+            Currencies = (await _unitOfWork.Currencyis.GetAllAsync()).ToList();
+
+            Items = (await _unitOfWork.ItemRepositories.FindAllProjectedAsync(
+                c => !c.Hide,
+                c => new ItemVM { ItemId = c.ItemId, ItemName = c.ItemName }))
+                .ToList();
+
+            await GetCurrentUser();
+            await LoadQuotation();
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "OnInitializedAsync failed.");
+            await _JS.ToastrError("Error loading quotation page.");
+        }
+        finally
+        {
+            isProcessing = false;
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private void SetMfgOrLab(bool isMfg) => MfgQuote.MfgOrLab = isMfg;
+
+    private async Task GetCurrentUser()
+    {
+        try
+        {
+            currentUser = await CurrentUserService.GetUsernameAsync();
+        }
+        catch (Exception ex)
+        {
+            currentUser = "Unknown";
+            await LoggingService.LogDeveloperError(ex, "GetCurrentUser failed.");
+        }
+    }
+
+
+    private async Task LoadQuotation()
+    {
+        try
+        {
+            if (QuoteId.HasValue)
+            {
+                MfgQuote = await _unitOfWork.MfgQuotes.GetWithIncludeAsync(
+                    q => q.QuoteId == QuoteId.Value,
+                    q => q.MfgQuoteSub);
+            }
+            else
+            {
+                MfgQuote.QuoteDate = DateTime.Now;
+                MfgQuote.MfgQuoteSub = new List<MfgQuoteSub>();
+            }
+        }
+        catch (Exception ex)
+        {
+            MfgQuote = new MfgQuote();
+            await LoggingService.LogDeveloperError(ex, $"LoadQuotation failed for QuoteId {QuoteId}. {ex}");
+            await _JS.ToastrError("Error loading quotation.");
+        }
+    }
+
+    private async Task OnContactChange(ChangeEventArgs e)
+    {
+        try
+        {
+            if (int.TryParse(e.Value?.ToString(), out int id) && id > 0)
+            {
+                SelectedContactId = id; // store selected id
+                var selectedContact = contactPersons.FirstOrDefault(c => c.Id == id);
+                if (selectedContact != null)
+                {
+                    MfgQuote.KindAttn = selectedContact.ContactPersonName;
+                }
+            }
+            else
+            {
+                SelectedContactId = 0;
+                MfgQuote.KindAttn = null;
+            }
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "OnContactChange failed.");
+            await _JS.ToastrError("Error selecting contact person.");
+        }
+    }
+
+
+    private async Task onShippingChange(ChangeEventArgs e)
+    {
+        try
+        {
+            MfgQuote.IsSameAsShipping = (bool)e.Value;
+
+            if (!MfgQuote.IsSameAsShipping && SelectedCustomer != null)
+            {
+                consineeAddress = (await _unitOfWork.CustomerIndirects
+                    .GetAllAsync(c => c.CustId == SelectedCustomer.CustId))
+                    .DistinctBy(c => c.AltCustId) // avoid duplicates
+                    .ToList();
+            }
+            else
+            {
+                consineeAddress.Clear();
+            }
+
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, $"Error while toggling shipping address for CustId={SelectedCustomer?.CustId}");
+        }
+    }
+
+    private async Task OnShippingToChange(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out int altCustId) && altCustId > 0)
+        {
+            try
+            {
+                // Fetch selected consignee details from DB
+                SelectedConsinee = await _unitOfWork.CustomerIndirects
+                    .GetAsync(c => c.AltCustId == altCustId);
+
+                if (SelectedConsinee != null)
+                {
+                    MfgQuote.ShipAddrsId = SelectedConsinee.AltCustId;
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine($"Error loading shipping address: {ex.Message}");
+                SelectedConsinee = null;
+            }
+        }
+        else
+        {
+            SelectedConsinee = null;
+        }
+    }
+
+    private async Task LoadContactPersons(int custId)
+    {
+        try
+        {
+            var persons = await _unitOfWork.ContactPersons.FindAsync(cp => cp.CustId == custId);
+
+            contactPersons = persons
+                .GroupBy(cp => cp.Id)
+                .Select(g => g.First())
+                .OrderBy(cp => cp.ContactPersonName)
+                .ToList();
+
+            if (contactPersons.Count == 1)
+            {
+                // Only auto-select if exactly one contact exists
+                SelectedContactId = contactPersons.First().Id;
+                MfgQuote.KindAttn = contactPersons.First().ContactPersonName?.Trim();
+            }
+            else
+            {
+                // More than one contact, leave for manual selection
+                SelectedContactId = 0;
+                MfgQuote.KindAttn = null;
+            }
+        }
+        catch (Exception ex)
+        {
+            contactPersons = new List<ContactPerson>();
+            SelectedContactId = 0;
+            MfgQuote.KindAttn = null;
+            await LoggingService.LogDeveloperError(ex, $"LoadContactPersons failed for CustId {custId}. {ex}");
+            await _JS.ToastrError("Error loading contact persons.");
+        }
+    }
+
+    private Task<IEnumerable<CustomerVM>> SearchCustomers(string value, CancellationToken token)
+    {
+        IEnumerable<CustomerVM> result;
+
+        if (string.IsNullOrWhiteSpace(value))
+            result = Customers;
+        else
+            result = Customers.Where(c => c.CustName.Contains(value, StringComparison.OrdinalIgnoreCase));
+
+        return Task.FromResult(result);
+    }
+
+    private async Task OnCustomerChanged(CustomerVM? customer)
+    {
+        SelectedCustomer = customer;
+        MfgQuote.CustId = customer?.CustId ?? 0;
+
+        if (customer != null)
+            await LoadContactPersons(customer.CustId);
+        else
+            contactPersons.Clear();
+    }
+
+
+    // private async Task CustomerSelectionChanged(ChangeEventArgs e)
+    // {
+    //     if (int.TryParse(e.Value?.ToString(), out int selectedId))
+    //     {
+    //         SelectedCustomer = Customers.FirstOrDefault(c => c.CustId == selectedId);
+    //         MfgQuote.CustId = selectedId;
+
+    //         if (SelectedCustomer != null)
+    //         {
+    //             await LoadContactPersons(selectedId);
+    //         }
+    //         else
+    //         {
+    //             contactPersons.Clear();
+    //         }
+    //     }
+    // }
+
+
+
+    private async Task UpsertQuote()
+    {
+        try
+        {
+            isProcessing = true;
+
+            bool isDuplicate = await _unitOfWork.Categories.ExistsByNameAsync(
+                "QuoteNo", MfgQuote.QuoteNo?.Trim(),
+                "MfgQuote", MfgQuote.QuoteId == 0 ? null : MfgQuote.QuoteId);
+
+            if (isDuplicate)
+            {
+                await _JS.ToastrError("Quotation number already exists.");
+                await LoggingService.LogUserAction(
+                    await CurrentUserService.GetUsernameAsync(),
+                    CurrentUserService.MachineName,
+                    CurrentUserService.IpAddress,
+                    ScreenName,
+                    $"Duplicate Quotation attempted: {MfgQuote.QuoteNo}",
+                    $"Quotation No: {MfgQuote.QuoteNo}");
+                return;
+            }
+
+            var now = DateTime.Now;
+            if (MfgQuote.QuoteId == 0)
+            {
+                MfgQuote.CreatedBy = currentUser;
+                MfgQuote.CreatedDate = now;
+                await _unitOfWork.MfgQuotes.CreateAsync(MfgQuote);
+                await LoggingService.LogUserAction(
+                    currentUser,
+                    CurrentUserService.MachineName,
+                    CurrentUserService.IpAddress,
+                    ScreenName,
+                    $"Created new quotation: {MfgQuote.QuoteNo}", "");
+            }
+            else
+            {
+                MfgQuote.ModifiedBy = currentUser;
+                MfgQuote.ModifiedDate = now;
+                await _unitOfWork.MfgQuotes.UpdateAsync(MfgQuote);
+                await _JS.ToastrSuccess("Quotation updated successfully.");
+            }
+
+            await _unitOfWork.SaveAsync();
+            _navigationManager.NavigateTo("/mfgQuoteList");
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "UpsertQuote failed.");
+            await _JS.ToastrError("Error saving quotation.");
+        }
+        finally
+        {
+            isProcessing = false;
+        }
+    }
+}

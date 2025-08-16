@@ -21,11 +21,18 @@ namespace IQSMART.Shared.Repository.MasterRepository.GeneralRepository
             _currentUserService = currentUserService;
         }
 
-        public async Task<bool> ExistsByNameAsync(string contactPersonName, int? excludeId = null)
+        public async Task DeleteByCustIdAsync(int custId)
         {
-            return await _db.ContactPerson
-                .AnyAsync(c => c.ContactPersonName == contactPersonName && (!excludeId.HasValue || c.CustId != excludeId.Value));
+            var contactPersons = await _db.ContactPerson
+                .Where(e => e.CustId == custId)
+                .ToListAsync();
+
+            if (contactPersons.Any())
+            {
+                _db.ContactPerson.RemoveRange(contactPersons);
+            }
         }
+
 
         public override async Task<ContactPerson> UpdateAsync(ContactPerson obj)
         {

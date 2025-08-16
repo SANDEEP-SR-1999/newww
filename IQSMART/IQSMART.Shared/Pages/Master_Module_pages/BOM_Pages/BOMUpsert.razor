@@ -360,7 +360,7 @@ else
                 SelectedAssembly = assemblyItems.FirstOrDefault(x => x.ItemId == AssmblyID);
                 SelectedAssemblyId = AssmblyID.Value;
 
-                var rows = await _unitOfWork.AssmblyDefs.GetAllWithIncludeAsync("PartItem,PartItem.Category");
+                var rows = await _unitOfWork.AssmblyDefs.GetAllWithIncludeAsync(x => true, x => x.PartItem, x => x.PartItem.Category);
                 bomRows = rows.Where(x => x.AssmblyID == assmblyDef.AssmblyID).ToList();
                 isExistingAssembly = bomRows.Any();
 
@@ -407,7 +407,7 @@ else
 
             if (SelectedAssemblyId > 0)
             {
-                var rows = await _unitOfWork.AssmblyDefs.GetAllWithIncludeAsync("PartItem,PartItem.Category");
+                var rows = await _unitOfWork.AssmblyDefs.GetAllWithIncludeAsync(x => true,x => x.PartItem, x => x.PartItem.Category);
                 bomRows = rows.Where(x => x.AssmblyID == SelectedAssemblyId).ToList();
                 isExistingAssembly = bomRows.Any();
 

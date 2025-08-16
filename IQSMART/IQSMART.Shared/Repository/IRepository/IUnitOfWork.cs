@@ -10,6 +10,7 @@ using IQSMART.Shared.Repository.IRepository.IMasterRepository.IHumanResourceMast
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItemRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItems;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IMasterSettings;
+using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.IMfgQuotation;
 using IQSMART.Shared.Repository.IRepository.IUtilitiesRepository;
 using Microsoft.EntityFrameworkCore.Storage;
 
@@ -88,6 +89,9 @@ namespace IQSMART.Shared.Repository.IRepository
         //Company
         ICompanyRepository Companies { get; }
 
+        //Sales Quotation
+        IMfgQuoteRepository MfgQuotes { get; }
+        IMfgQuoteSubRepository MfgQuoteSubs { get; }
     }
 
 

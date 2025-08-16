@@ -1,6 +1,5 @@
 ﻿using IQSMART.Shared.Data;
 using IQSMART.Shared.Data.Master.Admin;
-using IQSMART.Shared.Data.Master.HumanResourceMaster_Module;
 using IQSMART.Shared.Repository.IRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccounts;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccountsRepository;
@@ -14,6 +13,7 @@ using IQSMART.Shared.Repository.IRepository.IMasterRepository.IHumanResourceMast
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItemRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItems;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IMasterSettings;
+using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.IMfgQuotation;
 using IQSMART.Shared.Repository.IRepository.IUtilitiesRepository;
 using IQSMART.Shared.Repository.MasterRepository.Accounts;
 using IQSMART.Shared.Repository.MasterRepository.AdminRepository;
@@ -26,6 +26,7 @@ using IQSMART.Shared.Repository.MasterRepository.HumanResourceMaster;
 using IQSMART.Shared.Repository.MasterRepository.Items;
 using IQSMART.Shared.Repository.MasterRepository.ItemsRepository;
 using IQSMART.Shared.Repository.MasterRepository.MasterSettings;
+using IQSMART.Shared.Repository.SalesAndLabourRepository.MfgQuotation;
 using IQSMART.Shared.Repository.UtilitiesRepository;
 using IQSMART.Shared.Services;
 using Microsoft.AspNetCore.Identity;
@@ -92,19 +93,18 @@ namespace IQSMART.Shared.Repository
         public IStaffFamilyDetailRepository StaffFamilyDetails { get; private set; }
         public IStaffEducationRepository StaffEducations { get; private set; }
         public IStaffEmergencyRepository StaffEmergencys { get; private set; }
-
         public ILeaveTypeRepository LeaveTypes { get; private set; }
         public IEmployeeLeaveBalanceRepository EmployeeLeaveBalances { get; private set; }
         public ILeaveApplicationRepository LeaveApplications { get; private set; }
         public IShiftAllocationRepository ShiftAllocations { get; private set; }
-
-
         public IHolidayListRepository HolidayLists { get; private set; }
-
-
 
         //Company
         public ICompanyRepository Companies { get; private set; }
+
+        //Manufacturing Quotes
+        public IMfgQuoteRepository MfgQuotes { get; private set; }
+        public IMfgQuoteSubRepository MfgQuoteSubs { get; private set; }
 
         public UnitOfWork(ApplicationDbContext db, IPasswordHasher<User> passwordHasher, ILoggingService loggingService, CurrentUserService currentUserService)
         {
@@ -113,7 +113,6 @@ namespace IQSMART.Shared.Repository
             Users = new UserRepository(db, passwordHasher, loggingService, currentUserService);
             UserRights = new UserRightsRepository(db, loggingService);
             UserAuthorities = new UserAuthorityRepository(db, loggingService, currentUserService);
-
 
             //Inventory
             Categories = new CategoryRepository(db, loggingService, currentUserService);
@@ -166,6 +165,10 @@ namespace IQSMART.Shared.Repository
 
             //Settings 
             ScreenManagements = new ScreenManagementRepository(db, loggingService);
+
+            //Manufacturing Quote
+            MfgQuotes = new MfgQuoteRepository(db, loggingService, currentUserService);
+            MfgQuoteSubs = new MfgQuoteSubRepository(db, loggingService, currentUserService);
 
             //Correspondence
             Correspondances = new CorrespondanceRepository(db, loggingService, currentUserService);

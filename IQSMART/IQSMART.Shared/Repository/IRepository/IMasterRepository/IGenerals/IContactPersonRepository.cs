@@ -4,5 +4,6 @@ namespace IQSMART.Shared.Repository.IRepository.IMasterRepository.IGeneralReposi
 {
     public interface IContactPersonRepository : IRepository<ContactPerson>
     {
+        Task DeleteByCustIdAsync(int custId);
     }
 }
