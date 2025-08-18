@@ -4568,6 +4568,9 @@ namespace IQSMART.Shared.Migrations
                     b.Property<int?>("ShipAddrsId")
                         .HasColumnType("int");
 
+                    b.Property<string>("TaxType")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<decimal>("TodayVal")
                         .HasPrecision(18, 4)
                         .HasColumnType("decimal(18,4)");

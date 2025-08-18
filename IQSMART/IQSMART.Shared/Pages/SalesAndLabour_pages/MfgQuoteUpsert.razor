@@ -1,6 +1,7 @@
 ﻿@page "/MfgQuote/create"
 @page "/MfgQuote/update/{QuoteId:int}"
 @using IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation
+@using IQSMART.Shared.Utility_Constants
 @using MudBlazor
 
 @inherits BaseUserRightsComponent
@@ -195,15 +196,6 @@ else
                                         }
                                     }
 
-                                    <div class="mb-2 row">
-                                        <label class="col-md-3 col-form-label pt-1 text-dark"><small>Remarks</small></label>
-                                        <div class="col-md-9">
-                                            <textarea id="mainRemarks" class="form-control form-control-sm rounded-3" placeholder="Remarks"
-                                                      @bind="MfgQuote.MainRemark">
-                                            </textarea>
-                                            <ValidationMessage For="@(() => MfgQuote.MainRemark)" />
-                                        </div>
-                                    </div>
 
                                 </div>
                             </div>
@@ -259,9 +251,114 @@ else
                                             <ValidationMessage For="@(() => MfgQuote.RefEnqDate)" />
                                         </div>
                                     </div>
+
+                                    <!--Currency-->
+                                   <div class="mb-2 row align-items-start">
+                                        <label class="col-md-2 col-form-label pt-1 text-dark">
+                                            <small>Currency</small>
+                                        </label>
+
+                                        <div class="col-md-5 d-flex gap-2">
+                                            <!-- Currency Select -->
+                                            <select class="form-select form-select-sm rounded-3 flex-grow-1" 
+                                                    @bind="MfgQuote.CurrId">
+                                                <option value="0" disabled>Select Currency</option>
+                                                @foreach (var currency in Currencies)
+                                                {
+                                                    <option value="@currency.CurrId">@currency.CurrName</option>
+                                                }
+                                            </select>
+                                             <ValidationMessage For="@(() => MfgQuote.CurrId)" />
+                                        </div>
+
+                                        <div class="col-md-3">
+                                            <!-- Add Currency Button -->
+                                            <button type="button" class="btn btn-sm btn-primary rounded-3">
+                                                    @* @onclick="AddCurrency *@
+                                                <i class="bi bi-plus-circle"></i> Add Currency
+                                            </button>
+                                        </div>
+                                   </div>
+
+
+                                   <!-- Tax Section -->
+                                    <div class="mb-2 row align-items-start">
+                                        <label class="col-md-2 col-form-label pt-1 text-dark">
+                                            <small>Tax Type</small>
+                                        </label>
+
+                                        <div class="col-md-5">
+                                            <select class="form-select form-select-sm rounded-3"
+                                                    @bind="MfgQuote.TaxType">
+                                                <option value="" disabled>Select Tax Type</option>
+                                                @foreach (var type in CommonConstants.TaxTypes)
+                                                {
+                                                    <option value="@type">@type</option>
+                                                }
+                                            </select>
+                                            <ValidationMessage For="@(() => MfgQuote.TaxType)" />
+                                        </div>
+
+                                        <label class="col-md-2 col-form-label pt-1 text-dark">
+                                            <small>Tax Rate (%)</small>
+                                        </label>
+
+                                        @if (MfgQuote.TaxType == "GST")
+                                        {
+                                            <div class="col-md-3">
+                                                <select class="form-select form-select-sm rounded-3"
+                                                         @bind="MfgQuote.TotalGstRate">
+                                                    @foreach (var rate in CommonConstants.TaxRates)
+                                                    {
+                                                        <option value="@rate">@rate</option>
+                                                    }
+                                                </select>
+                                                 <ValidationMessage For="@(() => MfgQuote.TotalGstRate)" /> 
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="col-md-4">
+                                                <select class="form-select form-select-sm rounded-3"
+                                                         @bind="MfgQuote.TotalGstRate">
+                                                    @foreach (var rate in CommonConstants.TaxRates)
+                                                    {
+                                                        <option value="@rate">@rate</option>
+                                                    }
+                                                </select>
+                                                 <ValidationMessage For="@(() => MfgQuote.TotalIGstRate)" /> 
+                                            </div>
+                                        }
+
+                                    </div>
+
+
+
+
+                                    <div class="mb-2 row">
+                                        <label class="col-md-2 col-form-label pt-1 text-dark"><small>Payment Terms</small></label>
+                                        <div class="col-md-10">
+                                            <textarea id="payTerms" class="form-control form-control-sm rounded-3" placeholder="Payment Terms"
+                                                      @bind="MfgQuote.PayTerms">
+                                            </textarea>
+                                            <ValidationMessage For="@(() => MfgQuote.PayTerms)" />
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-2 row">
+                                        <label class="col-md-2 col-form-label pt-1 text-dark"><small>Remarks</small></label>
+                                        <div class="col-md-10">
+                                            <textarea id="mainRemarks" class="form-control form-control-sm rounded-3" placeholder="Remarks"
+                                                      @bind="MfgQuote.MainRemark">
+                                            </textarea>
+                                            <ValidationMessage For="@(() => MfgQuote.MainRemark)" />
+                                        </div>
+                                    </div>
+
                                 </div>
                             </div>
                         </div>
+
 
                         @if (CanCreate || CanEdit)
                         {
