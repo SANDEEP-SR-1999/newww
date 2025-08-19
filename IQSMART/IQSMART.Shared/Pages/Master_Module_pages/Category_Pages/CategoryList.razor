@@ -244,9 +244,13 @@ else
                 bool success = await categoryService.DeleteCategoryAsync(DeleteCategoryID);
 
                 if (success)
+                {
                     await _JS.ToastrSuccess("Category deleted successfully.");
+                }
                 else
+                {
                     await _JS.ToastrError("Error deleting category.");
+                }
 
                 await loadCategories();
                 isProcessing = false;

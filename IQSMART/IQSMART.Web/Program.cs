@@ -1,6 +1,8 @@
 
 using IQSMART.Shared.Authentication;
+using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IMasterServices.IAccountsService;
 using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IMasterServices.IInventoryService;
+using IQSMART.Shared.BusinessLayer.BusinessService.MasterService.AccountsService;
 using IQSMART.Shared.BusinessLayer.BusinessService.MasterService.InventoryService;
 using IQSMART.Shared.Data;
 using IQSMART.Shared.Data.Master.Admin;
@@ -102,7 +104,7 @@ builder.Services.AddScoped<ICurrencyTodayRepository, CurrencyTodayRepository>();
 
 
 builder.Services.AddScoped<ICategoryService, CategoryService>();
-
+builder.Services.AddScoped<IBankService, BankService>();
 
 
 

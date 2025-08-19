@@ -2,10 +2,9 @@
 @page "/bank/update/{BankId:int?}"
 
 @inherits BaseUserRightsComponent
-@using Microsoft.AspNetCore.Components.QuickGrid
-@using System.Text.Json
-@using System.Text.RegularExpressions
-@using static System.Net.WebRequestMethods
+
+@inject IBankService bankService
+
 @inject IUnitOfWork _unitOfWork
 @inject IJSRuntime _JS
 @inject CurrentUserService _userService
@@ -42,7 +41,7 @@ else if (showForm)
                     Breadcrumbs="@currentBreadcrumbs" />
    
                 <div class="card-body bg-white">
-                    <EditForm Model="Banks" OnValidSubmit="UpsertBank">
+                    <EditForm Model="Banks" OnValidSubmit="HandleUpsert">
                         <DataAnnotationsValidator />
                         <ValidationSummary />
 
@@ -72,7 +71,7 @@ else if (showForm)
                                         <i class="bi bi-upc-scan me-1"></i> IFSC Code
                                     </label>
                                     <InputText @bind-Value="Banks.IFSCCode"
-                                                @oninput="async e => await OnIfscInout(e.Value?.ToString())"
+                                                @oninput="async e => await OnIfscInput(e.Value?.ToString())"
                                                 class="form-control shadow-sm"
                                                 id="IFSCCode"
                                                 placeholder="e.g. CNRB0000530" />
@@ -209,7 +208,7 @@ else
         <div class="card shadow-sm border-1">
             <!-- Card Header -->
            <PageHeader 
-            TitleText="@(showForm ? "Create Bank" : "Banks List")"
+            TitleText="@(showForm ? "Bank Detail" : "Banks List")"
             TitleIcon="bi bi-bank2"
             Breadcrumbs="@currentBreadcrumbs" />
 
@@ -242,10 +241,10 @@ else
                     }
                 </div>
 
-                @if (FilteredBank.Any())
+                @if (FilteredBanks.Any())
                 {
                     <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
-                            @foreach (var bank in FilteredBank)
+                            @foreach (var bank in FilteredBanks)
                             {
                                <div class="col">
                              
@@ -322,21 +321,28 @@ else
     public int? BankId { get; set; }
 
     private bool isProcessing = true;
-    private bool showForm => BankId != null && BankId >= 0;
+    private bool showForm => BankId != null;
 
-    private Banks Banks { get; set; } = new Banks();
-    private List<Banks> bankList = new();
-    private int DeleteBankId = 0;
+    private Banks Banks { get; set; } = new();
+    private IEnumerable<Banks> bankList = new List<Banks>();
+    private int deleteBankId = 0;
     private string searchText = string.Empty;
 
     private BankDetailsResponse bankDetails;
 
     private List<PageHeader.BreadcrumbItem> currentBreadcrumbs;
 
-    private string GetCardTheme(Banks bank)
-    {
-        return bank.IsDebit ? "bg-danger bg-opacity-10" : "bg-success bg-opacity-10";
-    }
+    private string GetCardTheme(Banks bank) => bank.IsDebit ? "bg-danger bg-opacity-10" : "bg-success bg-opacity-10";
+
+    private IEnumerable<Banks> FilteredBanks => string.IsNullOrWhiteSpace(searchText)
+        ? bankList
+        : bankList.Where(e =>
+            (!string.IsNullOrEmpty(e.BankName) && e.BankName.Contains(searchText, StringComparison.OrdinalIgnoreCase)) ||
+            (!string.IsNullOrEmpty(e.BankAddress) && e.BankAddress.Contains(searchText, StringComparison.OrdinalIgnoreCase)) ||
+            (!string.IsNullOrEmpty(e.AccountNo) && e.AccountNo.Contains(searchText, StringComparison.OrdinalIgnoreCase)));
+
+
+
     protected override async Task OnInitializedAsync()
     {
         try
@@ -349,320 +355,137 @@ else
                 return;
             }
 
-            isProcessing = true;
-
             if (showForm)
             {
-                currentBreadcrumbs = new List<PageHeader.BreadcrumbItem>
-                {
-                    new PageHeader.BreadcrumbItem { Text = "Master" },
-                    new PageHeader.BreadcrumbItem { Text = "Account" },
-                    new PageHeader.BreadcrumbItem { Text = "Bank Details", IsLast = true }
-                };
-
-                Banks = new Banks();
-                if (BankId > 0)
-                {
-                    var existing = await _unitOfWork.Banks.GetAsync(BankId.Value);
-                    if (existing != null)
-                        Banks = existing;
-                }
+                await LoadBankForForm();
             }
             else
             {
                 await LoadBanks();
-                currentBreadcrumbs = new List<PageHeader.BreadcrumbItem>
-                {
-                    new PageHeader.BreadcrumbItem { Text = "Master" },
-                    new PageHeader.BreadcrumbItem { Text = "Account" },
-                    new PageHeader.BreadcrumbItem { Text = "Bank Details", IsLast = true }
-                };
             }
+
+            currentBreadcrumbs = new List<PageHeader.BreadcrumbItem>
+            {
+                new PageHeader.BreadcrumbItem { Text = "Master" },
+                new PageHeader.BreadcrumbItem { Text = "Account" },
+                new PageHeader.BreadcrumbItem { Text = "Bank Details", IsLast = true }
+            };
 
             isProcessing = false;
         }
         catch (Exception ex)
         {
-
-            await loggingService.LogDeveloperError(ex, "An Error Occured while handling the Bank OnInitializedAsync() Method");
+            await loggingService.LogDeveloperError(ex, "Error in Bank OnInitializedAsync.");
+            await _JS.ToastrError("An error occurred while loading the page.");
+            isProcessing = false;
         }
     }
 
-    private IEnumerable<Banks> FilteredBank =>
-        string.IsNullOrWhiteSpace(searchText)
-        ? bankList
-        : bankList.Where(e =>
-            (!string.IsNullOrEmpty(e.BankName) && e.BankName.Contains(searchText, StringComparison.OrdinalIgnoreCase)) ||
-            e.BankAddress.ToString().Contains(searchText, StringComparison.OrdinalIgnoreCase) || e.AccountNo.ToString().Contains(searchText, StringComparison.OrdinalIgnoreCase));
-
-    protected override async Task OnParametersSetAsync()
+    private async Task LoadBanks()
     {
-        isProcessing = true;
-
-        if (showForm)
+        try
         {
-            Banks = new Banks();
-            if (BankId > 0)
+            bankList = await bankService.GetAllBanksAsync();
+        }
+        catch (Exception ex)
+        {
+            await loggingService.LogDeveloperError(ex, "Error loading bank list.");
+            await _JS.ToastrError("Error loading bank list.");
+        }
+    }
+
+    private async Task LoadBankForForm()
+    {
+        if (BankId.HasValue && BankId.Value > 0)
+        {
+            Banks = await bankService.GetBankAsync(BankId.Value);
+            if (Banks == null)
             {
-                var existing = await _unitOfWork.Banks.GetAsync(BankId.Value);
-                if (existing != null)
-                    Banks = existing;
+                await _JS.ToastrWarning("Bank not found.");
+                _navigationManager.NavigateTo("/bank");
             }
         }
         else
         {
-            await LoadBanks();
-        }
-
-        isProcessing = false;
-    }
-
-    private async Task LoadBanks()
-
-    {
-        try
-        {
-            bankList = (await _unitOfWork.Banks.GetAllAsync()).ToList();
-        }
-        catch (Exception ex)
-        {
-
-            await loggingService.LogDeveloperError(ex, "An Error Occured while handling the Bank OnInitializedAsync() Method");
-        }
-
-    }
-
-
-    private async void ShowCreateForm()
-    {
-        try
-        {
-            BankId = 0;
-            _navigationManager.NavigateTo("/bank/update/0");
-        }
-        catch (Exception ex)
-        {
-            await loggingService.LogDeveloperError(ex, "An Error Occured while handling the Bank ShowCreateForm() Method");
-        }
-
-
-    }
-
-    private async void BackToList()
-    {
-        try
-        {
-            _navigationManager.NavigateTo("/bank");
-        }
-        catch (Exception ex)
-        {
-
-            await loggingService.LogDeveloperError(ex, "An Error Occured while handling the Bank BackToList() Method");
+            Banks = new Banks();
         }
     }
 
-    private async void EditBank(int id)
-    { 
-        try
-        {
-            _navigationManager.NavigateTo($"/bank/update/{id}");
-        }
-        catch (Exception ex)
-        {
-            await loggingService.LogDeveloperError(ex, "An Error Occured while handling the Bank EditBank() Method");
-        }
-    }
+    private void ShowCreateForm() => _navigationManager.NavigateTo("/bank/update/0");
 
-    private async Task UpsertBank()
+    private void BackToList() => _navigationManager.NavigateTo("/bank");
+
+    private void EditBank(int id) => _navigationManager.NavigateTo($"/bank/update/{id}");
+
+    private async Task HandleUpsert()
     {
         try
         {
             isProcessing = true;
-
-            bool isDuplicate = await _unitOfWork.Banks.ExistsByNameAsync("AccountNo", Banks.AccountNo?.Trim(), "BankId", Banks.BankId == 0 ? null : Banks.BankId);
-            if (isDuplicate)
-            {
-                await _JS.ToastrError("Account Number already exists.");
-                isProcessing = false;
-                return;
-            }
-
-            if (Banks.BankId == 0)
-            {
-                Banks.CreatedBy = await _userService.GetUsernameAsync();
-                Banks.CreatedDate = DateTime.Now;
-
-                await _unitOfWork.Banks.CreateAsync(Banks);
-                await loggingService.LogUserAction(UserName: await CurrentUserService.GetUsernameAsync(), Machine: CurrentUserService.MachineName, IP_Address: CurrentUserService.IpAddress, 
-                screen: "Bank", action: $"Bank Created Successfully {Banks.BankName}",
-                additionalInfo: $"AccountNo.: {Banks.AccountNo}");
-            }
-            else
-            {
-                Banks.ModifiedBy = await _userService.GetUsernameAsync();
-                Banks.ModifiedDate = DateTime.Now;
-                await _unitOfWork.Banks.UpdateAsync(Banks);
-                await loggingService.LogUserAction(UserName: await CurrentUserService.GetUsernameAsync(), Machine: CurrentUserService.MachineName, IP_Address: 
-                CurrentUserService.IpAddress, screen: "Bank", action: $"Bank Updated Successfully {Banks.BankName}",
-               additionalInfo: $"AccountNo.: {Banks.AccountNo}");
-            }
-
-            await _unitOfWork.SaveAsync();
+            await bankService.UpsertBankAsync(Banks);
             await _JS.ToastrSuccess($"Bank {(Banks.BankId == 0 ? "created" : "updated")} successfully.");
             BackToList();
+            await LoadBanks();
+        }
+        catch (InvalidOperationException ex)
+        {
+            await _JS.ToastrError(ex.Message);
         }
         catch (Exception ex)
         {
-
-            await loggingService.LogDeveloperError(ex, "An Error Occured while handling the Bank UpsertBank() Method");
+            await loggingService.LogDeveloperError(ex, "Error saving bank.");
+            await _JS.ToastrError("An error occurred while saving the bank.");
+        }
+        finally
+        {
+            isProcessing = false;
         }
     }
 
     private async Task HandleDelete(int id)
     {
-        try
-        {
-            DeleteBankId = id;
-
-            var existing = await _unitOfWork.Banks.GetAsync(id);
-            await loggingService.LogUserAction(UserName: await CurrentUserService.GetUsernameAsync(), Machine: CurrentUserService.MachineName, IP_Address: CurrentUserService.IpAddress,
-                     screen: "BankList", action: $"Bank Deleted successfully. {(await _unitOfWork.Banks.GetAsync(DeleteBankId))?.BankName ?? "Unknown"}",
-                     additionalInfo: $"Bank AccountNo.:{(await _unitOfWork.Banks.GetAsync(DeleteBankId))?.AccountNo ?? "Unknown"}");
-            await _JS.InvokeVoidAsync("ShowConfirmationModal");
-
-        }
-        catch (Exception ex)
-        {
-            await loggingService.LogDeveloperError(ex, "An Error Occured while handling the Bank HandleDelete() Method");
-
-        }
-
+        deleteBankId = id;
+        await _JS.InvokeVoidAsync("ShowConfirmationModal");
     }
 
     private async Task confirmDelete_Click(bool isConfirmed)
     {
-        try
+        await _JS.InvokeVoidAsync("HideConfirmationModal");
+        if (isConfirmed && deleteBankId != 0)
         {
-            await _JS.InvokeVoidAsync("HideConfirmationModal");
-
-            if (isConfirmed && DeleteBankId != 0)
+            isProcessing = true;
+            if (await bankService.DeleteBankAsync(deleteBankId))
             {
-                isProcessing = true;
-                var deleted = await _unitOfWork.Banks.DeleteAsync(DeleteBankId);
-
-                if (deleted)
-                {
-                    await _unitOfWork.SaveAsync();
-                    await loggingService.LogUserAction(UserName: await CurrentUserService.GetUsernameAsync(), Machine: CurrentUserService.MachineName, IP_Address: CurrentUserService.IpAddress,
-                          screen: "BankList", action: $"Bank Deleted successfully. {(await _unitOfWork.Banks.GetAsync(DeleteBankId))?.BankName ?? "Unknown"}",
-                          additionalInfo: $"Bank AccountNo.:{(await _unitOfWork.Banks.GetAsync(DeleteBankId))?.AccountNo ?? "Unknown"}");
-
-                    await _JS.ToastrSuccess("Bank deleted successfully.");
-                    await LoadBanks();
-                }
-
-                isProcessing = false;
-            }
-
-            DeleteBankId = 0;
-        }
-        catch (Exception ex)
-        {
-
-            await loggingService.LogDeveloperError(ex, "An Error Occured while handling the Bank confirmDelete_Click() Method");
-        }
-    }
-
-    private async Task FetchIfscDetails(string ifscCode)
-    {
-        try
-        {
-            if (string.IsNullOrEmpty(ifscCode))
-            {
-                EmptyControl();
-                return;
-            }
-            if (!IsValidIfscFormat(ifscCode))
-            {
-                EmptyControl();
-                await _JS.ToastrError("Invalid IFSC format. It must be 11 characters: 4 letters, 0, then 6 alphanumeric characters.");
-                return;
+                await _JS.ToastrSuccess("Bank deleted successfully.");
+                await LoadBanks();
             }
             else
             {
-                var response = await Http.GetFromJsonAsync<BankDetailsResponse>($"https://ifsc.razorpay.com/{ifscCode}"); 
-                if (response != null)
-                {
-                    bankDetails = response;
-                    if (response != null)
-                    {
-                        Banks.BankName = response.BANK;
-                        Banks.BranchName = response.BRANCH;
-                        Banks.BankAddress = response.ADDRESS;
-                        Banks.BankState = response.STATE;
-                        Banks.IFSCCode = response.IFSC;
-
-                    }
-                }
-                else
-                {
-                    EmptyControl();
-                }
-                
+                await _JS.ToastrError("Error deleting bank.");
             }
-
-
+            isProcessing = false;
         }
-        catch (Exception ex)
-        {
-            await loggingService.LogDeveloperError(ex, "An Error Occured while handling the Bank FetchIfscDetails() Method");
-        }
+        deleteBankId = 0;
+
     }
-    private async Task OnIfscInout(string value)
+
+    private async Task OnIfscInput(string ifsc)
     {
-        try
+        if (string.IsNullOrWhiteSpace(ifsc) || ifsc.Length < 11)
         {
-            if (!string.IsNullOrEmpty(value))
-            {
-                Banks.IFSCCode = value.ToUpperInvariant();
-                await FetchIfscDetails(Banks.IFSCCode);
-            }
+            bankDetails = null;
+            return;
         }
-        catch (Exception ex)
-        {
 
-            await loggingService.LogDeveloperError(ex, "An Error Occured while handling the Bank OnIfscInout() Method");
+        var details = await bankService.GetIfscDetailsAsync(ifsc.ToUpper());
+        if (details != null && details.BANK != null)
+        {
+            Banks.IFSCCode = details.IFSC;
+            Banks.BankName = details.BANK;
+            Banks.BranchName = details.BRANCH;
+            Banks.BankAddress = details.ADDRESS;
+            Banks.BankState = details.STATE;
         }
     }
-
-
-    private  bool IsValidIfscFormat(string ifsc)
-    {
-        if (string.IsNullOrWhiteSpace(ifsc))
-            return false;
-
-        var regex = new System.Text.RegularExpressions.Regex("^[A-Za-z]{4}0[A-Za-z0-9]{6}$");
-        return regex.IsMatch(ifsc.Trim());
-        
-    }
-
-    public async Task EmptyControl()
-    {
-        try
-        {
-                bankDetails = null;
-                Banks.BankName = string.Empty;
-                Banks.BranchName = string.Empty;
-                Banks.BankAddress = string.Empty;
-                Banks.BankState = string.Empty;
-                
-        }
-        catch (Exception ex)
-        {
-            
-             await loggingService.LogDeveloperError(ex, "An Error Occured while handling the Bank OnIfscInout() Method");
-        }
-               
-    }
-
+    
 }
