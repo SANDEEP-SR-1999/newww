@@ -1,10 +1,11 @@
 ﻿@page "/category"
+@using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IMasterServices.IInventoryService
 
 @inherits BaseUserRightsComponent
 
-@inject CurrentUserService CurrentUserService
+@inject ICategoryService categoryService
+
 @inject ILoggingService LoggingService
-@inject IUnitOfWork _unitOfWork
 @inject IJSRuntime _JS
 @inject NavigationManager _navigation
 
@@ -23,56 +24,50 @@
 else if (!CanView)
 {
     <RedirectToLogin />
-    return;
 }
 else
 {
     <div class="container-fluid px-2 px-md-5 mt-4">
         <div class="card shadow-sm border-1">
-            <!-- Card Header -->
-            <PageHeader 
-                TitleText="Category List"
-                TitleIcon="bi bi-card-list"
-                Breadcrumbs="@categoryBreadcrumbs" />
+            <PageHeader TitleText="Category List"
+                        TitleIcon="bi bi-card-list"
+                        Breadcrumbs="@categoryBreadcrumbs" />
 
             <div class="card-body">
-
                 <div class="row g-3 align-items-center mb-3">
-                       <div class="col-12 col-md-4">
-                            <div class="input-group input-group-sm">
-                                <span class="input-group-text bg-white border-end-0">
-                                    <i class="bi bi-search text-muted"></i>
-                                </span>
-                                <input value="@categoryNameFilter"
-                                            @oninput="OnSearchChanged"
-                                            class="form-control form-control-sm"
-                                            placeholder="Search by Category Name or Description..." />
-                            </div>
+                    <div class="col-12 col-md-4">
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text bg-white border-end-0">
+                                <i class="bi bi-search text-muted"></i>
+                            </span>
+                            <input value="@categoryNameFilter"
+                                   @oninput="OnSearchChanged"
+                                   class="form-control form-control-sm"
+                                   placeholder="Search by Category Name or Description..." />
                         </div>
+                    </div>
 
-
-                        <div class="col-6 col-md-2">
-                            <select class="form-select form-select-sm shadow-sm" 
+                    <div class="col-6 col-md-2">
+                        <select class="form-select form-select-sm shadow-sm"
                                 @onchange="OnPageSizeChanged"
                                 title="Select number of records per page">
-                                <option value="10" selected>10 per page</option>
-                                <option value="20">20 per page</option>
-                                <option value="50">50 per page</option>
-                            </select>
+                            <option value="10">10 per page</option>
+                            <option value="20">20 per page</option>
+                            <option value="50">50 per page</option>
+                        </select>
+                    </div>
+
+                    @if (CanCreate)
+                    {
+                        <div class="col-12 col-md-2 ms-md-auto text-end">
+                            <a href="/category/create"
+                               class="btn btn-success btn-sm shadow-sm d-block d-md-inline-block w-100 w-md-auto"
+                               title="Create a new Category">
+                                <i class="bi bi-plus-square me-1"></i> Add New
+                            </a>
                         </div>
-
-                        @if (CanCreate)
-                        {
-                            <div class="col-12 col-md-2 ms-md-auto text-end">
-                                 <a href="/category/create"
-                                    class="btn btn-success btn-sm shadow-sm d-block d-md-inline-block w-100 w-md-auto"
-                                    title="Create a new Category">
-                                    <i class="bi bi-plus-square me-1"></i> Add New
-                                </a>
-                            </div>
-                        }
-                   </div>
-
+                    }
+                </div>
 
                 @if (categories.Any())
                 {
@@ -81,7 +76,6 @@ else
                                    Items="categories.AsQueryable()"
                                    ItemKey="@(c => c.CategoryCode)"
                                    Pagination="paginationState">
-
 
                             <PropertyColumn Title="Category Name" Property="@(c => c.CategoryName)" Sortable="true" />
                             <PropertyColumn Title="Category Description" Property="@(c => c.CategoryDesc)" Sortable="true" />
@@ -92,31 +86,31 @@ else
 
                             <TemplateColumn Title="Actions" Context="c">
                                 <div class="d-flex gap-2">
-                                        @if (CanEdit)
-                                        {
-                                            <a href="@($"category/update/{c.CategoryCode}")" class="btn btn-sm btn-outline-primary" title="Edit Category">
-                                                <i class="bi bi-pencil-square"></i>
-                                            </a>
-                                        }
-                                        else
-                                        {
-                                            <span class="btn btn-sm btn-outline-secondary invisible">
-                                                <i class="bi bi-pencil-square"></i>
-                                            </span>
-                                        }
+                                    @if (CanEdit)
+                                    {
+                                        <a href="@($"category/update/{c.CategoryCode}")" class="btn btn-sm btn-outline-primary" title="Edit Category">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <span class="btn btn-sm btn-outline-secondary invisible">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </span>
+                                    }
 
-                                        @if (CanDelete)
-                                        {
-                                            <button class="btn btn-sm btn-outline-danger" @onclick="() => HandleDelete(c.CategoryCode)" title="Delete Category">
-                                                <i class="bi bi-trash3"></i>
-                                            </button>
-                                        }
-                                        else
-                                        {
-                                            <span class="btn btn-sm btn-outline-secondary invisible">
-                                                <i class="bi bi-trash3"></i>
-                                            </span>
-                                        }
+                                    @if (CanDelete)
+                                    {
+                                        <button class="btn btn-sm btn-outline-danger" @onclick="() => HandleDelete(c.CategoryCode)" title="Delete Category">
+                                            <i class="bi bi-trash3"></i>
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <span class="btn btn-sm btn-outline-secondary invisible">
+                                            <i class="bi bi-trash3"></i>
+                                        </span>
+                                    }
                                 </div>
                             </TemplateColumn>
                         </QuickGrid>
@@ -136,7 +130,6 @@ else
 }
 
 @code {
-    // User Rights
     protected override string ScreenName => "Category";
 
     private bool isProcessing = true;
@@ -145,7 +138,6 @@ else
     private IEnumerable<Category> categories = new List<Category>();
     private string? categoryNameFilter;
     private PaginationState paginationState = new() { ItemsPerPage = 10 };
-
     private Timer? debounceTimer;
 
     private List<PageHeader.BreadcrumbItem> categoryBreadcrumbs = new()
@@ -155,7 +147,7 @@ else
         new PageHeader.BreadcrumbItem { Text = "Category", IsLast = true }
     };
 
-   protected override async Task OnInitializedAsync()
+    protected override async Task OnInitializedAsync()
     {
         try
         {
@@ -183,57 +175,35 @@ else
     {
         try
         {
-            var allCategories = await _unitOfWork.Categories.GetAllAsync();
-
-            if (!string.IsNullOrWhiteSpace(categoryNameFilter))
-            {
-                string keyword = categoryNameFilter.Trim().ToLower();
-
-                allCategories = allCategories.Where(c =>
-                    (!string.IsNullOrEmpty(c.CategoryName) && c.CategoryName.ToLower().Contains(keyword)) ||
-                    (!string.IsNullOrEmpty(c.CategoryDesc) && c.CategoryDesc.ToLower().Contains(keyword))
-                );
-            }
-
-            categories = allCategories
-                .OrderByDescending(c => c.CreatedDate)
-                .ToList();
+            categories = await categoryService.GetAllCategoriesAsync(categoryNameFilter);
         }
         catch (Exception ex)
         {
+            await _JS.ToastrError("Error loading categories.");
             await LoggingService.LogDeveloperError(ex, "Error in loadCategories()");
         }
     }
 
-
-    private async Task OnSearchChanged(ChangeEventArgs e)
+    private void OnSearchChanged(ChangeEventArgs e)
     {
-        try
-        {
-            categoryNameFilter = e.Value?.ToString();
+        categoryNameFilter = e.Value?.ToString();
 
-            debounceTimer?.Dispose();
-            debounceTimer = new Timer(async _ =>
-            {
-                await InvokeAsync(async () =>
-                {
-                    await loadCategories();
-                    StateHasChanged();
-                });
-            }, null, 300, Timeout.Infinite);
-        }
-        catch (Exception ex)
+        debounceTimer?.Dispose();
+        debounceTimer = new Timer(async _ =>
         {
-            await LoggingService.LogDeveloperError(ex, "Error in OnSearchChanged()");
-            await _JS.ToastrError("Search failed.");
-        }
+            await InvokeAsync(async () =>
+            {
+                await loadCategories();
+                StateHasChanged();
+            });
+        }, null, 300, Timeout.Infinite);
     }
 
     private async Task OnPageSizeChanged(ChangeEventArgs e)
     {
         if (e.Value is not null)
         {
-            paginationState.ItemsPerPage = int.Parse((string)e.Value);
+            paginationState.ItemsPerPage = int.Parse(e.Value.ToString()!);
             await loadCategories();
         }
     }
@@ -243,7 +213,7 @@ else
         try
         {
             DeleteCategoryID = id;
-            categoryToDelete = await _unitOfWork.Categories.GetAsync(id);
+            categoryToDelete = await categoryService.GetCategoryAsync(id);
 
             if (categoryToDelete != null && categoryToDelete.IsSystemDefined)
             {
@@ -267,30 +237,16 @@ else
         {
             await _JS.InvokeVoidAsync("HideConfirmationModal");
 
-            if (isConfirmed && DeleteCategoryID != 0 && categoryToDelete != null)
+            if (isConfirmed && DeleteCategoryID != 0)
             {
                 isProcessing = true;
 
-                var deleted = await _unitOfWork.Categories.DeleteAsync(DeleteCategoryID);
-                if (deleted)
-                {
-                    await _unitOfWork.SaveAsync();
+                bool success = await categoryService.DeleteCategoryAsync(DeleteCategoryID);
 
-                    await LoggingService.LogUserAction(
-                        UserName: await CurrentUserService.GetUsernameAsync(),
-                        Machine: CurrentUserService.MachineName,
-                        IP_Address: CurrentUserService.IpAddress,
-                        screen: "CategoryList",
-                        action: $"User deleted category: {categoryToDelete.CategoryName}",
-                        additionalInfo: $"CategoryCode: {categoryToDelete.CategoryCode}"
-                    );
-
+                if (success)
                     await _JS.ToastrSuccess("Category deleted successfully.");
-                }
                 else
-                {
                     await _JS.ToastrError("Error deleting category.");
-                }
 
                 await loadCategories();
                 isProcessing = false;

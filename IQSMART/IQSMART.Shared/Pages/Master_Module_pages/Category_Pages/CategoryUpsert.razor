@@ -1,15 +1,13 @@
 ﻿@page "/category/create"
 @page "/category/update/{CategoryCode:int}"
-@using IQSMART.Shared.Data.Master.Inventory
+@using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IMasterServices.IInventoryService
 
 @inherits BaseUserRightsComponent
 
-@inject ILoggingService LoggingService
-@inject CurrentUserService CurrentUserService
-@inject IUnitOfWork _unitOfWork
+@inject ICategoryService categoryService
+
 @inject NavigationManager _navigationManager
 @inject IJSRuntime _JS
-@inject AuthenticationStateProvider AuthenticationStateProvider
 
 @if (isProcessing)
 {
@@ -25,25 +23,16 @@ else
 {
     <div class="container-fluid px-2 px-md-5 mt-4">
         <div class="card shadow-sm border-1">
-
             <PageHeader TitleText="@(Category.CategoryCode > 0 ? "Update Category" : "Create Category")"
                         TitleIcon="bi bi-tag"
                         Breadcrumbs="@categoryFormBreadcrumbs" />
 
             <div class="card-body">
-                <EditForm Model="Category" OnValidSubmit="UpsertCategory">
+                <EditForm Model="Category" OnValidSubmit="SaveCategory">
                     <DataAnnotationsValidator />
                     <ValidationSummary />
 
                     <div class="row g-3 text-end">
-
-                        @if (Category != null && Category.CategoryCode > 0 && !string.IsNullOrWhiteSpace(Category.CategoryName))
-                        {
-                            <CorrespondenceStatus ReferenceType="Category"
-                                                  ReferenceId="@Category.CategoryCode"
-                                                  ReferenceTypeName="@Category.CategoryName" />
-                        }
-
                         <div class="col-12">
                             <div class="form-floating">
                                 <TrimmedInputText @bind-Value="Category.CategoryName"
@@ -76,7 +65,7 @@ else
                         }
 
                         <div class="col-6 col-md-3 mt-3">
-                            <a href="/category" class="btn btn-secondary w-100" disabled="@isProcessing">
+                            <a href="/category" class="btn btn-secondary w-100">
                                 <i class="bi bi-arrow-bar-left me-1"></i> Back To List
                             </a>
                         </div>
@@ -100,62 +89,30 @@ else
 @code {
     protected override string ScreenName => "Category";
 
-    [Parameter]
-    public int? CategoryCode { get; set; }
+    [Parameter] public int? CategoryCode { get; set; }
 
-    private bool isProcessing = true;
     private Category Category { get; set; } = new();
+    private bool isProcessing = true;
     private string currentUser = "";
 
-     private List<PageHeader.BreadcrumbItem> categoryFormBreadcrumbs = new()
+    private List<PageHeader.BreadcrumbItem> categoryFormBreadcrumbs = new()
     {
-        new PageHeader.BreadcrumbItem { Text = "Master" },
-        new PageHeader.BreadcrumbItem { Text = "Inventory" },
-        new PageHeader.BreadcrumbItem { Text = "Category", IsLast = true }
+        new() { Text = "Master" },
+        new() { Text = "Inventory" },
+        new() { Text = "Category", IsLast = true }
     };
 
-    protected override async Task OnInitializedAsync()
+    protected override async Task OnInitializedAsync() 
     {
-        try
+        await LoadRightsAsync();
+        if (!CanView)
         {
-            await LoadRightsAsync();
+            _navigationManager.NavigateTo("/access-denied"); 
+            return;
+        }
 
-            if (!CanView)
-            {
-                _navigationManager.NavigateTo("/access-denied");
-                return;
-            }
-
-            await GetCurrentUser();
-            await LoadCategory();
-        }
-        catch (Exception ex)
-        {
-            await LoggingService.LogDeveloperError(ex, "Error initializing CategoryUpsert page.");
-            await _JS.ToastrError("An error occurred while loading the page.");
-        }
-        finally
-        {
-            isProcessing = false;
-            await InvokeAsync(StateHasChanged); // Ensure UI updates
-        }
-    }
-
-    private async Task GetCurrentUser()
-    {
-        try
-        {
-            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
-            var user = authState.User;
-            if (user.Identity?.IsAuthenticated == true)
-            {
-                currentUser = user.Identity.Name;
-            }
-        }
-        catch (Exception ex)
-        {
-            await LoggingService.LogDeveloperError(ex, "Error getting current user.");
-        }
+        await LoadCategory();
+        isProcessing = false;
     }
 
     private async Task LoadCategory()
@@ -164,77 +121,43 @@ else
         {
             if (CategoryCode.HasValue && CategoryCode.Value > 0)
             {
-                var existing = await _unitOfWork.Categories.GetAsync(CategoryCode.Value);
+                var existing = await categoryService.GetCategoryAsync(CategoryCode.Value);
                 Category = existing ?? new Category();
-            }
-            else
-            {
-                Category = new Category();
             }
         }
         catch (Exception ex)
         {
-            Category = new Category();
-            await LoggingService.LogDeveloperError(ex, $"LoadCategory failed. {ex.Message}");
             await _JS.ToastrError("Error loading category.");
         }
     }
 
-    private async Task UpsertCategory()
+    private async Task SaveCategory()
     {
         try
         {
             isProcessing = true;
 
-            if (Category.IsSystemDefined)
-            {
-                await _JS.ToastrWarning("Cannot modify a system-defined category.");
-                return;
-            }
-
-            bool isDuplicate = await _unitOfWork.Categories.ExistsByNameAsync(
-                "CategoryName", Category.CategoryName?.Trim(),
-                "CategoryCode", Category.CategoryCode == 0 ? null : Category.CategoryCode);
-
-            if (isDuplicate)
+            if (await categoryService.IsDuplicateCategoryNameAsync(Category.CategoryName, Category.CategoryCode == 0 ? null : Category.CategoryCode))
             {
                 await _JS.ToastrError("Category name already exists.");
-                await LoggingService.LogUserAction(
-                    UserName: await CurrentUserService.GetUsernameAsync(),
-                    Machine: CurrentUserService.MachineName,
-                    IP_Address: CurrentUserService.IpAddress,
-                    screen: ScreenName,
-                    action: $"Tried to create duplicate category: {Category.CategoryName}",
-                    additionalInfo: $"CategoryName: {Category.CategoryName}");
                 return;
             }
 
-            var now = DateTime.Now;
-            Category.CategoryName = Category.CategoryName?.Trim();
-            Category.CategoryDesc = Category.CategoryDesc?.Trim();
-
             if (Category.CategoryCode == 0)
-            {
-                Category.CreatedBy = currentUser;
-                Category.CreatedDate = now;
-                await _unitOfWork.Categories.CreateAsync(Category);
-                await LoggingService.LogUserAction(await CurrentUserService.GetUsernameAsync(), CurrentUserService.MachineName, CurrentUserService.IpAddress, ScreenName, $"Created new category: {Category.CategoryName}", "");
-            }
+                await categoryService.CreateCategoryAsync(Category);
             else
-            {
-                Category.ModifiedBy = currentUser;
-                Category.ModifiedDate = now;
-                await _unitOfWork.Categories.UpdateAsync(Category);
-                await _JS.ToastrSuccess("Category updated successfully.");
-            }
+                await categoryService.UpdateCategoryAsync(Category);
 
-            await _unitOfWork.SaveAsync();
+            await _JS.ToastrSuccess($"Category {(Category.CategoryCode == 0 ? "created" : "updated")} successfully.");
             _navigationManager.NavigateTo("/category");
+        }
+        catch (InvalidOperationException ex)
+        {
+            await _JS.ToastrWarning(ex.Message);
         }
         catch (Exception ex)
         {
-            await LoggingService.LogDeveloperError(ex, "Error saving category.");
-            await _JS.ToastrError("An error occurred while saving. Try again.");
+            await _JS.ToastrError("An error occurred while saving the category.");
         }
         finally
         {
