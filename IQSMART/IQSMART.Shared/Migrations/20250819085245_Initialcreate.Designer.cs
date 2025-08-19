@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace IQSMART.Shared.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20250816083232_AddShipIdToQuote")]
-    partial class AddShipIdToQuote
+    [Migration("20250819085245_Initialcreate")]
+    partial class Initialcreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -4548,6 +4548,10 @@ namespace IQSMART.Shared.Migrations
                     b.Property<string>("PayTerms")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Prefix")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
                     b.Property<DateTime>("QuoteDate")
                         .HasColumnType("datetime2");
 
@@ -4566,6 +4570,9 @@ namespace IQSMART.Shared.Migrations
 
                     b.Property<int?>("ShipAddrsId")
                         .HasColumnType("int");
+
+                    b.Property<string>("TaxType")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal>("TodayVal")
                         .HasPrecision(18, 4)
@@ -4668,6 +4675,9 @@ namespace IQSMART.Shared.Migrations
 
                     b.Property<string>("Remarks")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("SlNo")
+                        .HasColumnType("int");
 
                     b.HasKey("QuoteSubId");
 

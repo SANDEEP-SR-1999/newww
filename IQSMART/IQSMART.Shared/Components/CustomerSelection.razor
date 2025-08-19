@@ -1,0 +1,139 @@
+﻿@page "/Customer/Select"
+@page "/Customer/Select/{ReturnUrl}"
+
+@using MudBlazor
+
+@inject IUnitOfWork _unitOfWork
+@inject NavigationManager Navigation
+@inject ISnackbar Snackbar
+
+<PageTitle>Select Customer</PageTitle>
+
+<style>
+    .centered-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        background-color: var(--mud-palette-background-grey);
+    }
+
+    .centered-card {
+        max-width: 550px; /* Slightly wider for better content spacing */
+        width: 100%;
+    }
+</style>
+
+<div class="centered-container">
+    <div class="card shadow-lg border-0 centered-card rounded-lg">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center rounded-top-lg">
+            <h5 class="mb-0">Select or Add Customer</h5>
+            <button class="btn btn-outline-light btn-sm" @onclick="Cancel">Cancel</button>
+        </div>
+
+        <div class="card-body">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="flex-grow-1">
+                    <MudAutocomplete T="CustomerVM"
+                                     Label="Choose an existing Customer"
+                                     @bind-Value="SelectedCustomer"
+                                     ToStringFunc="@(c => c?.CustName ?? string.Empty)"
+                                     SearchFunc="SearchCustomers"
+                                     Clearable="true"
+                                     Dense="true"
+                                     Variant="Variant.Outlined"
+                                     Adornment="Adornment.Start"
+                                     AdornmentIcon="@Icons.Material.Filled.Person"
+                                     Placeholder="Search by name..." />
+                </div>
+                <MudButton OnClick="AddCustomer"
+                           Variant="Variant.Filled"
+                           Color="Color.Primary"
+                           StartIcon="@Icons.Material.Filled.PersonAdd"
+                           Style="min-width: 150px;">
+                    Add New
+                </MudButton>
+            </div>
+
+            <div class="d-flex justify-content-end">
+                <MudButton OnClick="Proceed"
+                           Disabled="@(SelectedCustomer is null)"
+                           Variant="Variant.Filled"
+                           Color="Color.Success"
+                           EndIcon="@Icons.Material.Filled.ArrowForwardIos"
+                           Style="min-width: 150px;">
+                    Continue
+                </MudButton>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public string? ReturnUrl { get; set; }
+
+    private CustomerVM? SelectedCustomer { get; set; }
+    private List<CustomerVM> Customers = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            Customers = (await _unitOfWork.Customers.FindAllProjectedAsync(
+                predicate: c => !c.Inactive,
+                selector: c => new CustomerVM
+                {
+                    CustId = c.CustId,
+                    CustName = c.CustName,
+                    CustAddress = c.CustAddr,
+                    CustContact = c.ContactNo,
+                    CustGstin = c.GSTNo,
+                    BusiType = c.BusiType,
+                    TaxValidate = c.TaxValidate,
+                    CurrId = c.CurrId
+                }))
+                .ToList();
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"Error loading customers: {ex.Message}");
+            Snackbar.Add($"Error loading customers: {ex.Message}", Severity.Error);
+        }
+    }
+
+    private Task<IEnumerable<CustomerVM>> SearchCustomers(string value, CancellationToken token)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return Task.FromResult<IEnumerable<CustomerVM>>(Customers);
+
+        var result = Customers.Where(c =>
+            c.CustName.Contains(value, StringComparison.OrdinalIgnoreCase) ||
+            (c.CustGstin != null && c.CustGstin.Contains(value, StringComparison.OrdinalIgnoreCase)));
+
+        return Task.FromResult(result);
+    }
+
+    private void AddCustomer()
+    {
+        // Navigate to the "Add Customer" page
+        Navigation.NavigateTo("/Customer/Create");
+    }
+
+    private void Proceed()
+    {
+        if (SelectedCustomer != null)
+        {
+            var targetUrl = string.IsNullOrEmpty(ReturnUrl) ?
+                            $"/MfgQuote/create/{SelectedCustomer.CustId}" :
+                            ReturnUrl.Replace("{id}", SelectedCustomer.CustId.ToString());
+
+            Navigation.NavigateTo(targetUrl);
+        }
+    }
+
+    private void Cancel()
+    {
+        Navigation.NavigateTo("/");
+    }
+}

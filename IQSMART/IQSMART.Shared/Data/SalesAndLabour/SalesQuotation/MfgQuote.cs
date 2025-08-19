@@ -79,7 +79,7 @@ namespace IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation
         [Precision(18,4)]
         public decimal InsuranceCharges { get; set; }
 
-        public string? TaxType { get; set; }
+        public string? TaxType { get; set; } = string.Empty;
 
         [Precision(18, 3)]
         public decimal? TotalGstRate { get; set; }

@@ -13,5 +13,14 @@ namespace IQSMART.Shared.ViewModels
         public string? CustAddress { get; set; }
         public string? CustContact { get; set; }
         public string? CustGstin { get; set; }
+        public bool TaxValidate { get; set; }
+        public string BusiType { get; set; }
+
+        // Foreign key for Currency
+        public int? CurrId { get; set; }
+
+        public CurrencyVM? Currency { get; set; }
+
+
     }
 }

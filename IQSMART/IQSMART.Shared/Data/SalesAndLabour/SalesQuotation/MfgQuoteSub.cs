@@ -19,8 +19,10 @@ namespace IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation
         [ForeignKey(nameof(QuoteId))]
         public MfgQuote MfgQuote { get; set; }
 
+        public int SlNo { get; set; }
+
         [Required(ErrorMessage="Please select ItemCode")]
-        public int ItemId { get; set; }
+        public int? ItemId { get; set; }
 
         [ForeignKey(nameof(ItemId))]
         public Item Item { get; set; }

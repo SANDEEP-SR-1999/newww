@@ -1,4 +1,5 @@
 ﻿using IQSMART.Shared.Data;
+using IQSMART.Shared.Data.Master.General;
 using IQSMART.Shared.Repository.IRepository;
 using IQSMART.Shared.Services;
 using Microsoft.EntityFrameworkCore;
@@ -212,6 +213,20 @@ namespace IQSMART.Shared.Repository
         }
         ////=======================================================
 
+        // Getting Latest Passing By Id And Order By Id
+        //Example:
+        //var lastQuote = await _unitOfWork.MfgQuotes.GetLatestAsync(q => q.CustId == customer.CustId, q => q.QuoteId);
+        //var lastQuote = await _unitOfWork.MfgQuotes.GetLatestAsync(q => q.CustId == customer.CustId, q => q.CreatedOn);
+
+        public virtual async Task<T?> GetLatestAsync<TKey>(
+        Expression<Func<T, bool>> predicate,
+        Expression<Func<T, TKey>> orderBy)
+        {
+            return await _dbSet
+                .Where(predicate)
+                .OrderByDescending(orderBy)
+                .FirstOrDefaultAsync();
+        }
 
     }
 }

@@ -97,6 +97,11 @@ namespace IQSMART.Shared.Repository.IRepository
         /// Example: Get ItemName from ItemId.
         /// </summary>
         Task<string> GetNameByIdAsync<TProperty>(int id, Expression<Func<T, int>> idSelector, Expression<Func<T, TProperty>> nameSelector);
+
+        //Get Latest 
+        Task<T?> GetLatestAsync<TKey>(
+        Expression<Func<T, bool>> predicate,
+        Expression<Func<T, TKey>> orderBy);
     }
 
 }

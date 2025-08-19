@@ -4673,6 +4673,9 @@ namespace IQSMART.Shared.Migrations
                     b.Property<string>("Remarks")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("SlNo")
+                        .HasColumnType("int");
+
                     b.HasKey("QuoteSubId");
 
                     b.HasIndex("ItemId");
