@@ -1,18 +1,30 @@
 ﻿@page "/MfgQuote/create/{CustId:int}"
 @page "/MfgQuote/update/{QuoteId:int}"
 
-@using IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation
-@using IQSMART.Shared.Utility_Constants
-@using IQSMART.Shared.ViewModels.SalesAndLabourVM
+@using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ISalesService
 @using MudBlazor
 
 @inherits BaseUserRightsComponent
 
+@inject IMfgQuotationService mfgQuotationService
 @inject ILoggingService LoggingService
-@inject CurrentUserService CurrentUserService
+
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
 @inject IJSRuntime _JS
+
+
+
+<style>
+.custom-table-wrapper {
+    max-height: 400px;     /* vertical scroll */
+    overflow-x: auto;      /* horizontal scroll */
+    overflow-y: auto;
+    position: relative;
+}
+
+</style>
+
 
 @if (isProcessing)
 {
@@ -80,16 +92,18 @@ else
 
                         <div class="col-md-5">
                             <div class="card h-100 shadow-sm">
+
                                 <div class="card-header d-flex justify-content-between align-items-center bg-primary-subtle text-dark">
                                     <span class="fw-bold fs-6">Customer Information</span>
                                     <button class="btn btn-sm btn-success rounded-3"><i class="bi bi-person-add me-1"></i> Add Customer</button>
                                 </div>
-                                <div class="card-body">
 
+                                <div class="card-body">
                                     <div class="mb-2 row align-items-start">
                                         <label class="col-md-4 col-form-label pt-1 text-dark"><small>M/S.*</small></label>
                                         <div class="col-md-8">
-                                            <MudAutocomplete T="CustomerVM"
+                                            <MudAutocomplete Type="Select"
+                                                            T="CustomerVM"
                                                              Value="SelectedCustomer"
                                                              ValueChanged="OnCustomerChanged"
                                                              SearchFunc="SearchCustomers"
@@ -148,7 +162,7 @@ else
                                         <div class="col-md-8">
                                             <div class="form-check form-switch d-flex align-items-center">
                                                 <input class="form-check-input" type="checkbox" id="SameAsShipping"
-                                                       checked="@MfgQuote.IsSameAsShipping" @onchange="onShippingChange" />
+                                                       checked="@MfgQuote.IsSameAsShipping" @onchange="OnShippingChange" />
                                                 <label class="form-check-label ms-2 fw-semibold" for="SameAsShipping">
                                                     Same as Shipping
                                                 </label>
@@ -197,7 +211,6 @@ else
                                             </div>
                                         }
                                     }
-
                                 </div>
                             </div>
                         </div>
@@ -208,7 +221,9 @@ else
                                     <span class="fw-bold fs-6">Quotation Detail</span>
                                 </div>
                                 <div class="card-body">
+
                                     <div class="mb-2 row align-items-start">
+
                                         <label class="col-md-2 col-form-label pt-1 text-dark"><small>Quotation No.</small></label>
                                         <div class="col-md-5">
                                             <div class="input-group">
@@ -372,94 +387,94 @@ else
                             </div>
                         </div>
 
-                       <div class="col-md-12">
-                            <div class="card h-100 shadow-sm">
-                                <div class="card-header d-flex justify-content-between align-items-center bg-primary-subtle text-dark">
-                                    <span class="fw-bold fs-6">Item Details</span>
-                                    <button type="button" class="btn btn-sm btn-success rounded-3" @onclick="AddRow">
-                                        <i class="bi bi-plus-circle me-1"></i> Add Item
-                                    </button>
-                                </div>
 
-                                <div class="card-body">
-                                     <div class="table-responsive">
-                                        <table class="table table-bordered table-sm align-middle text-center" style="table-layout: fixed; width: 100%;">
-                                            <thead class="custom-blue">
-                                                <tr>
-                                                    <th style="width:4%">S.No</th>
-                                                    <th style="width:20%">Item Code</th>
-                                                    <th style="width:20%">Description</th>
-                                                    <th style="width:8%">HSN/SAC</th>
-                                                    <th style="width:6%">UOM</th>
-                                                    <th style="width:6%">Qty</th>
-                                                    <th style="width:8%">Rate</th>
-                                                    <th style="width:6%">Disc%</th>
-                                                    <th style="width:7%">Disc. Amt</th>
-                                                    <th style="width:6%">GST%</th>
-                                                    <th style="width:7%">GST Amt</th>
-                                                    <th style="width:6%">IGST%</th>
-                                                    <th style="width:7%">IGST Amt</th>
-                                                    <th style="width:10%">Line Total</th>
-                                                    <th style="width:10%">Remarks</th>
-                                                    <th style="width:6%">Action</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody class="custom-size">
-                                                @if (QuoteItems != null && QuoteItems.Any())
+                        <div class="container-fluid mt-2">
+                            <div class="card-header d-flex justify-content-between align-items-center bg-primary-subtle text-dark">
+                                <span class="fw-bold fs-6">Item Details</span>
+                                <button type="button" class="btn btn-sm btn-success rounded-3" @onclick="AddRow">
+                                    <i class="bi bi-plus-circle me-1"></i> Add Item
+                                </button>
+                            </div>
+
+                            <div class="card-body p-2">
+                                <!-- Scrollable wrapper -->
+                                <div class="custom-table-wrapper">
+                                    <table class="table table-bordered table-sm align-middle text-center mb-0" style="table-layout: fixed; min-width: 1700px;">
+                                        <thead class="custom-blue">
+                                            <tr>
+                                                <th class="freeze-col-1" style="width:60px">Sl.No</th>
+                                                <th class="freeze-col-2" style="width:300px">Item Code/Part No.</th>
+                                                <th style="width:300px">Item Name/Description</th>
+                                                <th style="width:120px">HSN/SAC</th>
+                                                <th style="width:80px">UOM</th>
+                                                <th style="width:140px">Qty</th>
+                                                <th style="width:140px">Price</th>
+                                                <th style="width:100px">Disc%</th>
+                                                <th style="width:100px">Disc. Amt</th>
+                                                <th style="width:100px">GST%</th>
+                                                <th style="width:140px">GST Amt</th>
+                                                <th style="width:100px">IGST%</th>
+                                                <th style="width:140px">IGST Amt</th>
+                                                <th style="width:160px">Line Total</th>
+                                                <th style="width:300px">Remarks</th>
+                                                <th class="freeze-last-col" style="width:80px">Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="custom-size">
+                                            @if (QuoteItems != null && QuoteItems.Any())
+                                            {
+                                                @for (int i = 0; i < QuoteItems.Count; i++)
                                                 {
-                                                    @for (int i = 0; i < QuoteItems.Count; i++)
-                                                    {
-                                                        var subitem = QuoteItems[i];
-                                                        <tr>
-                                                            <td>@(i + 1)</td>
-
-                                                            <!-- ItemCode dropdown -->
-                                                            <td>
-                                                                <select class="form-select form-select-sm rounded-3"
-                                                                        value="@subitem.ItemId"
-                                                                        @onchange="(e) => OnItemChanged(subitem, e.Value)">
-                                                                    <option value="0" disabled>Select Item-Code</option>
-                                                                    @foreach (var itm in Items)
-                                                                    {
-                                                                        <option value="@itm.ItemId">@itm.ItemCode</option>
-                                                                    }
-                                                                </select>
-                                                            </td>
-
-                                                            <!-- Auto-filled fields -->
-                                                            <td>@subitem.ItemName</td>
-                                                            <td>@subitem.HsnCode</td>
-                                                            <td>@subitem.UOM</td>
-                                                            <td><input type="number" class="form-control form-control-sm" @bind="subitem.Qty" step="0.0001" /></td>
-                                                            <td><input type="number" class="form-control form-control-sm" @bind="subitem.Price" step="0.0001" /></td>
-                                                            <td><input type="number" class="form-control form-control-sm" @bind="subitem.DiscountPercent" step="0.01" /></td>
-                                                            <td><input type="number" class="form-control form-control-sm" @bind="subitem.DiscountAmount" step="0.01" /></td>
-                                                            <td><input type="number" class="form-control form-control-sm" @bind="subitem.GSTRate" step="0.01" /></td>
-                                                            <td>@subitem.GSTAmount</td>
-                                                            <td><input type="number" class="form-control form-control-sm" @bind="subitem.IGSTRate" step="0.01" /></td>
-                                                            <td>@subitem.IGSTAmount</td>
-                                                            <td>@subitem.LineTotal</td>
-                                                            <td><input type="text" class=" form-control form-control-sm" @bind="subitem.Remarks" /></td>
-                                                            <td>
-                                                                <button class="btn btn-sm btn-danger" @onclick="() => RemoveRow(i)">X</button>
-                                                            </td>
-                                                        </tr>
-                                                    }
-                                                }
-                                                else
-                                                {
+                                                    var subitem = QuoteItems[i];
                                                     <tr>
-                                                        <td class="text-center text-muted">No items added</td>
+                                                        <td class="freeze-col-1">@(i + 1)</td>
+                                                        <!-- ItemCode dropdown -->
+                                                        <td class="freeze-col-2">
+                                                            <select class="form-select form-select-sm rounded-3"
+                                                                    value="@subitem.ItemId"
+                                                                    @onchange="(e) => OnItemChanged(subitem, e.Value)">
+                                                                <option value="" disabled selected>Select Item-Code</option>
+                                                                @foreach (var itm in Items)
+                                                                {
+                                                                    <option value="@itm.ItemId" disabled="@IsItemAlreadySelected(itm.ItemId, subitem.ItemId)">
+                                                                        @itm.ItemCode
+                                                                    </option>
+                                                                }
+                                                            </select>
+                                                        </td>
+                                                        <!-- Auto-filled fields -->
+                                                        <td>@subitem.ItemName</td>
+                                                        <td>@subitem.HsnCode</td>
+                                                        <td>@subitem.UOM</td>
+                                                        <td><input type="number" class="form-control form-control-sm" @bind="subitem.Qty" step="0.0001" /></td>
+                                                        <td><input type="number" class="form-control form-control-sm" @bind="subitem.Price" step="0.0001" /></td>
+                                                        <td><input type="number" class="form-control form-control-sm" @bind="subitem.DiscountPercent" step="0.01" /></td>
+                                                        <td><input type="number" class="form-control form-control-sm" @bind="subitem.DiscountAmount" step="0.01" /></td>
+                                                        <td><input type="number" class="form-control form-control-sm" @bind="subitem.GSTRate" step="0.01" /></td>
+                                                        <td>@subitem.GSTAmount</td>
+                                                        <td><input type="number" class="form-control form-control-sm" @bind="subitem.IGSTRate" step="0.01" /></td>
+                                                        <td>@subitem.IGSTAmount</td>
+                                                        <td>@subitem.LineTotal</td>
+                                                        <td><input type="text" class=" form-control form-control-sm" @bind="subitem.Remarks" /></td>
+                                                        <td class="freeze-last-col">
+                                                            <button class="btn btn-sm btn-danger" @onclick="() => RemoveRow(i)">X</button>
+                                                        </td>
                                                     </tr>
                                                 }
-                                            </tbody>
-                                        </table>
-                                    </div>
+                                            }
+                                            else
+                                            {
+                                                <tr>
+                                                    <td class="text-center text-muted" colspan="16">No items added</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
                                 </div>
                             </div>
+
+
                         </div>
-
-
 
                         @if (CanCreate || CanEdit)
                         {
@@ -475,8 +490,8 @@ else
                                 <i class="bi bi-arrow-bar-left me-1"></i> Back To List
                             </a>
                         </div>
-
                     </div>
+                   
                 </EditForm>
             </div>
         </div>
@@ -492,19 +507,15 @@ else
 
     private bool isProcessing = true;
     private MfgQuote MfgQuote { get; set; } = new();
-
     private List<CustomerVM> Customers = new();
     private CustomerVM? SelectedCustomer;
-
     private List<ContactPerson> contactPersons = new();
     private List<CustomerIndirect> consineeAddress = new();
     private CustomerIndirect? SelectedConsinee;
     private int SelectedContactId { get; set; }
-
     private List<Currency> Currencies = new();
     private List<ItemVM> Items = new();
     private string currentUser = "";
-
     public List<MfgQuoteSubVM> QuoteItems { get; set; } = new();
 
     private List<PageHeader.BreadcrumbItem> QuoteFormBreadcrumbs = new()
@@ -524,68 +535,46 @@ else
                 return;
             }
 
+            Customers = await mfgQuotationService.GetCustomersAsync(CustId);
+            Currencies = await mfgQuotationService.GetCurrenciesAsync();
+            Items = await mfgQuotationService.GetItemsAsync();
             if (CustId > 0)
             {
-                // Fetch only the selected customer
-                var cust = await _unitOfWork.Customers.GetAsync(CustId);
+                var customer = Customers.FirstOrDefault(c => c.CustId == CustId);
 
-                if (cust != null)
+                if (customer != null)
                 {
-                    SelectedCustomer = new CustomerVM
+                    await ApplyCustomerSelectionAsync(customer);
+                }
+            }
+
+            if (QuoteId.HasValue)
+            {
+                var quote = await mfgQuotationService.GetQuotationAsync(QuoteId.Value);
+                if (quote != null)
+                {
+                    MfgQuote = quote;
+                    QuoteItems = quote.MfgQuoteSub?.Select(x => new MfgQuoteSubVM
                     {
-                        CustId = cust.CustId,
-                        CustName = cust.CustName,
-                        CustAddress = cust.CustAddr,
-                        CustContact = cust.ContactNo,
-                        CustGstin = cust.GSTNo,
-                        BusiType = cust.BusiType,
-                        TaxValidate = cust.TaxValidate,
-                        CurrId = cust.CurrId
-                    };
-
-                    Customers = new List<CustomerVM> { SelectedCustomer };
-
-                    // 👇 Call the same method you use in OnCustomerChanged
-                    await ApplyCustomerSelectionAsync(SelectedCustomer);
+                        Id = x.QuoteSubId,
+                        QuoteId = x.QuoteId,
+                        ItemId = x.ItemId,
+                        ItemCode = x.Item?.ItemCode,
+                        ItemName = x.Item?.ItemName,
+                        HsnCode = x.Item?.HSNCode,
+                        UOM = x.Item?.MeasureUnit,
+                        Qty = x.Qty,
+                        Price = x.Price,
+                        DiscountPercent = x.DiscountPercent,
+                        GSTRate = x.GSTRate,
+                        IGSTRate = x.IGSTRate
+                    }).ToList() ?? new();
                 }
             }
             else
             {
-                // Load all customers
-                Customers = (await _unitOfWork.Customers.FindAllProjectedAsync(
-                    c => !c.Inactive,
-                    c => new CustomerVM
-                    {
-                        CustId = c.CustId,
-                        CustName = c.CustName,
-                        CustAddress = c.CustAddr,
-                        CustContact = c.ContactNo,
-                        CustGstin = c.GSTNo,
-                        BusiType = c.BusiType,
-                        TaxValidate = c.TaxValidate,
-                        CurrId = c.CurrId
-                    }
-                )).ToList();
+                MfgQuote.QuoteDate = DateTime.Now;
             }
-
-            Currencies = (await _unitOfWork.Currencyis.GetAllAsync()).ToList();
-
-            Items = (await _unitOfWork.ItemRepositories.FindAllProjectedAsync(
-                c => !c.Hide,
-                c => new ItemVM { 
-                    ItemId = c.ItemId,
-                    ItemCode = c.ItemCode,
-                    ItemName = c.ItemName,
-                    Rate = c.Rate,
-                    measureUnit = c.MeasureUnit,
-                    HsnCode =c.HSNCode,
-                    GstRate= c.CGST + c.IGST,
-                    IGstRate=c.IGST
-                }))
-                .ToList();
-
-            await GetCurrentUser();
-            await LoadQuotation();
         }
         catch (Exception ex)
         {
@@ -601,74 +590,16 @@ else
 
     private void SetMfgOrLab(bool isMfg) => MfgQuote.MfgOrLab = isMfg;
 
-    private async Task GetCurrentUser()
-    {
-        try
-        {
-            currentUser = await CurrentUserService.GetUsernameAsync();
-        }
-        catch (Exception ex)
-        {
-            currentUser = "Unknown";
-            await LoggingService.LogDeveloperError(ex, "GetCurrentUser failed.");
-        }
-    }
-
-
-    private async Task LoadQuotation()
-    {
-        try
-        {
-            if (QuoteId.HasValue)
-            {
-                MfgQuote = await _unitOfWork.MfgQuotes.GetWithIncludeAsync(
-                    q => q.QuoteId == QuoteId.Value,
-                    q => q.MfgQuoteSub);
-
-                    QuoteItems = MfgQuote.MfgQuoteSub?.Select(x => new MfgQuoteSubVM
-                    {
-                        Id = x.QuoteSubId,
-                        QuoteId = x.QuoteId,
-                        ItemId = x.ItemId,
-                        ItemCode = x.Item?.ItemCode,
-                        ItemName = x.Item?.ItemName,
-                        HsnCode = x.Item?.HSNCode,
-                        UOM = x.Item?.MeasureUnit,
-                        Qty = x.Qty,
-                        Price = x.Price,
-                        DiscountPercent = x.DiscountPercent, // if exists
-                        GSTRate = x.GSTRate,                 // if exists
-                        IGSTRate = x.IGSTRate                // if exists
-                    }).ToList() ?? new List<MfgQuoteSubVM>();
-            }
-            else
-            {
-                MfgQuote.QuoteDate = DateTime.Now;
-            }
-
-
-
-        }
-        catch (Exception ex)
-        {
-            MfgQuote = new MfgQuote();
-            await LoggingService.LogDeveloperError(ex, $"LoadQuotation failed for QuoteId {QuoteId}. {ex}");
-            await _JS.ToastrError("Error loading quotation.");
-        }
-    }
-
     private async Task OnContactChange(ChangeEventArgs e)
     {
         try
         {
             if (int.TryParse(e.Value?.ToString(), out int id) && id > 0)
             {
-                SelectedContactId = id; // store selected id
+                SelectedContactId = id;
                 var selectedContact = contactPersons.FirstOrDefault(c => c.Id == id);
-                if (selectedContact != null)
-                {
-                    MfgQuote.KindAttn = selectedContact.ContactPersonName;
-                }
+
+                MfgQuote.KindAttn = selectedContact?.ContactPersonName;
             }
             else
             {
@@ -684,7 +615,7 @@ else
     }
 
 
-    private async Task onShippingChange(ChangeEventArgs e)
+    private async Task OnShippingChange(ChangeEventArgs e)
     {
         try
         {
@@ -692,10 +623,7 @@ else
 
             if (!MfgQuote.IsSameAsShipping && SelectedCustomer != null)
             {
-                consineeAddress = (await _unitOfWork.CustomerIndirects
-                    .GetAllAsync(c => c.CustId == SelectedCustomer.CustId))
-                    .DistinctBy(c => c.AltCustId) // avoid duplicates
-                    .ToList();
+                consineeAddress = await mfgQuotationService.GetConsigneeAddressesAsync(SelectedCustomer.CustId);
             }
             else
             {
@@ -706,7 +634,8 @@ else
         }
         catch (Exception ex)
         {
-            await LoggingService.LogDeveloperError(ex, $"Error while toggling shipping address for CustId={SelectedCustomer?.CustId}");
+            await LoggingService.LogDeveloperError(ex,
+                $"Error while toggling shipping address for CustId={SelectedCustomer?.CustId}");
         }
     }
 
@@ -716,18 +645,12 @@ else
         {
             try
             {
-                // Fetch selected consignee details from DB
-                SelectedConsinee = await _unitOfWork.CustomerIndirects
-                    .GetAsync(c => c.AltCustId == altCustId);
-
-                if (SelectedConsinee != null)
-                {
-                    MfgQuote.ShipAddrsId = SelectedConsinee.AltCustId;
-                }
+                SelectedConsinee = await mfgQuotationService.GetConsigneeByAltCustIdAsync(altCustId);
+                MfgQuote.ShipAddrsId = SelectedConsinee?.AltCustId;
             }
             catch (Exception ex)
             {
-                Console.Error.WriteLine($"Error loading shipping address: {ex.Message}");
+                await LoggingService.LogDeveloperError(ex, "OnShippingToChange failed.");
                 SelectedConsinee = null;
             }
         }
@@ -741,18 +664,13 @@ else
     {
         try
         {
-            var persons = await _unitOfWork.ContactPersons.FindAsync(cp => cp.CustId == custId);
-
-            contactPersons = persons
-                .GroupBy(cp => cp.Id)
-                .Select(g => g.First())
-                .OrderBy(cp => cp.ContactPersonName)
-                .ToList();
+            contactPersons = await mfgQuotationService.GetContactPersonsAsync(custId);
 
             if (contactPersons.Count == 1)
             {
-                SelectedContactId = contactPersons.First().Id;
-                MfgQuote.KindAttn = contactPersons.First().ContactPersonName?.Trim();
+                var cp = contactPersons.First();
+                SelectedContactId = cp.Id;
+                MfgQuote.KindAttn = cp.ContactPersonName?.Trim();
             }
             else
             {
@@ -765,7 +683,8 @@ else
             contactPersons = new List<ContactPerson>();
             SelectedContactId = 0;
             MfgQuote.KindAttn = null;
-            await LoggingService.LogDeveloperError(ex, $"LoadContactPersons failed for CustId {custId}. {ex}");
+
+            await LoggingService.LogDeveloperError(ex, $"LoadContactPersons failed for CustId {custId}");
             await _JS.ToastrError("Error loading contact persons.");
         }
     }
@@ -798,6 +717,12 @@ else
         }
     }
 
+    private bool IsItemAlreadySelected(int itemId, int? currentItemId)
+    {
+        // Disable if this itemId is already selected in another row
+        return QuoteItems.Any(q => q.ItemId == itemId && q.ItemId != currentItemId);
+    }
+
     private async Task ApplyCustomerSelectionAsync(CustomerVM? customer)
     {
         SelectedCustomer = customer;
@@ -810,27 +735,20 @@ else
             return;
         }
 
-        // Load contacts
-        await LoadContactPersons(customer.CustId);
+        contactPersons = await mfgQuotationService.GetContactPersonsAsync(customer.CustId);
 
-        // Tax setup
         if (!customer.TaxValidate)
         {
-            var lastQuote = await _unitOfWork.MfgQuotes
-                .GetLatestAsync(
-                    q => q.CustId == customer.CustId,
-                    q => q.QuoteId);
+            var lastQuote = await mfgQuotationService.GetLastQuoteAsync(customer.CustId);
 
             if (lastQuote != null)
             {
-                // Copy last quote tax info
                 MfgQuote.TaxType = lastQuote.TaxType;
                 MfgQuote.TotalGstRate = lastQuote.TotalGstRate;
                 MfgQuote.TotalIGstRate = lastQuote.TotalIGstRate;
             }
             else
             {
-                // Apply defaults based on business type
                 if (string.Equals(customer.BusiType, "Local", StringComparison.OrdinalIgnoreCase))
                 {
                     MfgQuote.TaxType = "GST";
@@ -846,11 +764,11 @@ else
             }
         }
 
-        // Currency setup
         MfgQuote.CurrId = (customer.CurrId.HasValue && customer.CurrId > 0)
             ? customer.CurrId.Value
-            : 1; // Default to Rupees
+            : 1; // Default INR
     }
+
 
     private void ResetQuoteDefaults()
     {
@@ -860,31 +778,32 @@ else
         MfgQuote.CurrId = 1; // Default Rupees
     }
 
-    void AddRow()
+    private void AddRow()
     {
         QuoteItems.Add(new MfgQuoteSubVM());
     }
 
-    void RemoveRow(int index)
+    private void RemoveRow(int index)
     {
         if (index >= 0 && index < QuoteItems.Count)
             QuoteItems.RemoveAt(index);
     }
 
-    void OnItemChanged(MfgQuoteSubVM subitem, object selectedValue)
+   private async void OnItemChanged(MfgQuoteSubVM subitem, object? newValue)
     {
-        int itemId = Convert.ToInt32(selectedValue);
-        var selectedItem = Items.FirstOrDefault(x => x.ItemId == itemId);
-        if (selectedItem != null)
+        if (int.TryParse(newValue?.ToString(), out int itemId))
         {
-            subitem.ItemId = selectedItem.ItemId;
-            subitem.ItemName = selectedItem.ItemName;
-            subitem.HsnCode = selectedItem.HsnCode;
-            subitem.UOM = selectedItem.measureUnit;
-            subitem.Price = selectedItem.Rate;
+            var selectedItem = Items.FirstOrDefault(x => x.ItemId == itemId);
+            if (selectedItem != null)
+            {
+                subitem.ItemId = selectedItem.ItemId;
+                subitem.ItemName = selectedItem.ItemName;
+                subitem.HsnCode = selectedItem.HsnCode;
+                subitem.UOM = selectedItem.measureUnit;
+                subitem.Price = selectedItem.Rate;
+            }
         }
     }
-
 
     private async Task UpsertQuote()
     {
@@ -892,45 +811,15 @@ else
         {
             isProcessing = true;
 
-            bool isDuplicate = await _unitOfWork.Categories.ExistsByNameAsync(
-                "QuoteNo", MfgQuote.QuoteNo?.Trim(),
-                "MfgQuote", MfgQuote.QuoteId == 0 ? null : MfgQuote.QuoteId);
-
-            if (isDuplicate)
+            if (await mfgQuotationService.IsDuplicateQuoteAsync(MfgQuote.QuoteNo, MfgQuote.QuoteId))
             {
                 await _JS.ToastrError("Quotation number already exists.");
-                await LoggingService.LogUserAction(
-                    await CurrentUserService.GetUsernameAsync(),
-                    CurrentUserService.MachineName,
-                    CurrentUserService.IpAddress,
-                    ScreenName,
-                    $"Duplicate Quotation attempted: {MfgQuote.QuoteNo}",
-                    $"Quotation No: {MfgQuote.QuoteNo}");
                 return;
             }
 
-            var now = DateTime.Now;
-            if (MfgQuote.QuoteId == 0)
-            {
-                MfgQuote.CreatedBy = currentUser;
-                MfgQuote.CreatedDate = now;
-                await _unitOfWork.MfgQuotes.CreateAsync(MfgQuote);
-                await LoggingService.LogUserAction(
-                    currentUser,
-                    CurrentUserService.MachineName,
-                    CurrentUserService.IpAddress,
-                    ScreenName,
-                    $"Created new quotation: {MfgQuote.QuoteNo}", "");
-            }
-            else
-            {
-                MfgQuote.ModifiedBy = currentUser;
-                MfgQuote.ModifiedDate = now;
-                await _unitOfWork.MfgQuotes.UpdateAsync(MfgQuote);
-                await _JS.ToastrSuccess("Quotation updated successfully.");
-            }
+            await mfgQuotationService.UpsertQuoteAsync(MfgQuote, currentUser);
 
-            await _unitOfWork.SaveAsync();
+            await _JS.ToastrSuccess("Quotation saved successfully.");
             _navigationManager.NavigateTo("/mfgQuoteList");
         }
         catch (Exception ex)

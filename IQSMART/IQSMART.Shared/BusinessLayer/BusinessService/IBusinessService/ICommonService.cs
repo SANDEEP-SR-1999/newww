@@ -1,0 +1,39 @@
+﻿using IQSMART.Shared.Data.Master.Accounts;
+using IQSMART.Shared.Data.Master.General;
+using IQSMART.Shared.ViewModels;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService
+{
+    public interface ICommonService
+    {
+        //State related methods
+        Task<IEnumerable<State>> GetStatesAsync();
+
+
+        //Currency related methods
+        Task<IEnumerable<Currency>> GetCurrenciesAsync();
+
+
+        //Customer related methods
+        Task<List<CustomerVM>> GetAllActiveCustomersAsync();
+        Task<CustomerVM?> GetCustomerByIdAsync(int custId);
+
+
+        //Item related methods
+        Task<List<ItemVM>> GetAllActiveItemsAsync();
+
+
+        //Contact Person related methods
+        Task<List<ContactPerson>> GetContactPersonsAsync(int custId);
+
+
+        //Consignee related methods
+        Task<CustomerIndirect?> GetConsigneeByAltCustIdAsync(int altCustId);
+        Task<List<CustomerIndirect>> GetConsigneeAddressesAsync(int custId);
+    }
+}

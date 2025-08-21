@@ -83,10 +83,29 @@ tbody.custom-size td {
     vertical-align: middle !important; /* Vertical centering for body cells */
 }
 
-.scroll-wrapper {
-    max-width: 100%;
-    overflow-x: auto;
-    overflow-y: hidden;
-    border: 1px solid #ccc;
-    padding: 5px;
+/* === Apply freeze only for desktop === */
+@media (min-width: 768px) {
+    /* Sticky first column */
+    .freeze-col-1 {
+        position: sticky;
+        left: 0;
+        background-color: #fff;
+        z-index: 3;
+    }
+
+    /* Sticky second column */
+    .freeze-col-2 {
+        position: sticky;
+        left: 50px; /* width of first col */
+        background-color: #fff;
+        z-index: 3;
+    }
+
+    /* Sticky last column */
+    .freeze-last-col {
+        position: sticky;
+        right: 0;
+        background-color: #fff;
+        z-index: 3;
+    }
 }
