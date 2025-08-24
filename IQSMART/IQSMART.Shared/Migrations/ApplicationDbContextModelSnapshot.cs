@@ -1061,6 +1061,17 @@ namespace IQSMART.Shared.Migrations
                             IsHide = false,
                             ScreenCode = 36,
                             UserId = 1
+                        },
+                        new
+                        {
+                            Id = 37,
+                            CanCreate = true,
+                            CanDelete = true,
+                            CanEdit = true,
+                            CanView = true,
+                            IsHide = false,
+                            ScreenCode = 37,
+                            UserId = 1
                         });
                 });
 
@@ -4437,6 +4448,12 @@ namespace IQSMART.Shared.Migrations
                             Id = 36,
                             ScreenCode = 36,
                             ScreenName = "Mfg-Quotation"
+                        },
+                        new
+                        {
+                            Id = 37,
+                            ScreenCode = 37,
+                            ScreenName = "TermsAndConditions"
                         });
                 });
 
@@ -4462,6 +4479,43 @@ namespace IQSMART.Shared.Migrations
                     b.ToTable("UserPreferences");
                 });
 
+            modelBuilder.Entity("IQSMART.Shared.Data.Master.MasterScreeenManagement_Module.TermsAndConditions", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Details")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("TermsAndConditions");
+                });
+
             modelBuilder.Entity("IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation.MfgQuote", b =>
                 {
                     b.Property<int>("QuoteId")
@@ -4469,6 +4523,14 @@ namespace IQSMART.Shared.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("QuoteId"));
+
+                    b.Property<decimal>("CGSTAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<decimal>("CGstRate")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
 
                     b.Property<string>("CreatedBy")
                         .HasColumnType("nvarchar(max)");
@@ -4485,8 +4547,11 @@ namespace IQSMART.Shared.Migrations
                     b.Property<string>("DeliveryTems")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("DiscAmtOrPer")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<bool>("DiscAmtOrPer")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("DueDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<decimal>("FreightCharges")
                         .HasPrecision(18, 4)
@@ -4496,8 +4561,16 @@ namespace IQSMART.Shared.Migrations
                         .HasPrecision(18, 4)
                         .HasColumnType("decimal(18,4)");
 
-                    b.Property<string>("InsuranceAmtOrPer")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<decimal>("IGSTAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<decimal>("IGstRate")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<bool>("InsuranceAmtOrPer")
+                        .HasColumnType("bit");
 
                     b.Property<decimal>("InsuranceCharges")
                         .HasPrecision(18, 4)
@@ -4535,8 +4608,8 @@ namespace IQSMART.Shared.Migrations
                         .HasPrecision(18, 4)
                         .HasColumnType("decimal(18,4)");
 
-                    b.Property<string>("PackingAmtOrPer")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<bool>("PackingAmtOrPer")
+                        .HasColumnType("bit");
 
                     b.Property<decimal>("PackingCharges")
                         .HasPrecision(18, 4)
@@ -4565,6 +4638,14 @@ namespace IQSMART.Shared.Migrations
                     b.Property<string>("RefEnqNo")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<decimal>("SGSTAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<decimal>("SGstRate")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
                     b.Property<int?>("ShipAddrsId")
                         .HasColumnType("int");
 
@@ -4578,22 +4659,6 @@ namespace IQSMART.Shared.Migrations
                     b.Property<decimal>("TotalBasicAmount")
                         .HasPrecision(18, 4)
                         .HasColumnType("decimal(18,4)");
-
-                    b.Property<decimal>("TotalGSTAmount")
-                        .HasPrecision(18, 4)
-                        .HasColumnType("decimal(18,4)");
-
-                    b.Property<decimal?>("TotalGstRate")
-                        .HasPrecision(18, 3)
-                        .HasColumnType("decimal(18,3)");
-
-                    b.Property<decimal>("TotalIGSTAmount")
-                        .HasPrecision(18, 4)
-                        .HasColumnType("decimal(18,4)");
-
-                    b.Property<decimal?>("TotalIGstRate")
-                        .HasPrecision(18, 3)
-                        .HasColumnType("decimal(18,3)");
 
                     b.HasKey("QuoteId");
 

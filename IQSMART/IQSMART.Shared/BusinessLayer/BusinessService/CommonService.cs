@@ -10,7 +10,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace IQSMART.Shared.BusinessLayer.BusinessService.MasterService
+namespace IQSMART.Shared.BusinessLayer.BusinessService
 {
     public class CommonService : ICommonService
     {

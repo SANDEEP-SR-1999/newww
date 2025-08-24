@@ -10,6 +10,7 @@ using IQSMART.Shared.Repository.IRepository.IMasterRepository.IHumanResourceMast
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItemRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItems;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IMasterSettings;
+using IQSMART.Shared.Repository.IRepository.IMasterRepository.ITermsAndConditions;
 using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.IMfgQuotation;
 using IQSMART.Shared.Repository.IRepository.IUtilitiesRepository;
 using Microsoft.EntityFrameworkCore.Storage;
@@ -24,6 +25,7 @@ namespace IQSMART.Shared.Repository.IRepository
         //Screen management
         IScreenManagementRepository ScreenManagements { get; }
         IScreenRepository Screens { get; }
+        ITermsAndConditionsRepository TermsAndConditions { get; }
 
         //Correspondance
         ICorrespondanceRepository Correspondances { get; }

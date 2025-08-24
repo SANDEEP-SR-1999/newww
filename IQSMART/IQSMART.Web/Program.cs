@@ -1,5 +1,6 @@
 
 using IQSMART.Shared.Authentication;
+using IQSMART.Shared.BusinessLayer.BusinessService;
 using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService;
 using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IMasterServices;
 using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IMasterServices.IAccountsService;
@@ -111,6 +112,7 @@ builder.Services.AddScoped<ICurrencyTodayRepository, CurrencyTodayRepository>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IBankService, BankService>();
 builder.Services.AddScoped<ICompanyService, CompanyService>();
+builder.Services.AddScoped<ITermsAndConditionsService, TermsAndConditionsService>();
 
 builder.Services.AddScoped<ICommonService, CommonService>();
 builder.Services.AddScoped<IMfgQuotationService, MfgQuotationService>();

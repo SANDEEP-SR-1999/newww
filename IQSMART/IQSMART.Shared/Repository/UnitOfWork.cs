@@ -13,6 +13,7 @@ using IQSMART.Shared.Repository.IRepository.IMasterRepository.IHumanResourceMast
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItemRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItems;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IMasterSettings;
+using IQSMART.Shared.Repository.IRepository.IMasterRepository.ITermsAndConditions;
 using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.IMfgQuotation;
 using IQSMART.Shared.Repository.IRepository.IUtilitiesRepository;
 using IQSMART.Shared.Repository.MasterRepository.Accounts;
@@ -26,6 +27,7 @@ using IQSMART.Shared.Repository.MasterRepository.HumanResourceMaster;
 using IQSMART.Shared.Repository.MasterRepository.Items;
 using IQSMART.Shared.Repository.MasterRepository.ItemsRepository;
 using IQSMART.Shared.Repository.MasterRepository.MasterSettings;
+using IQSMART.Shared.Repository.MasterRepository.TermsAndCondition;
 using IQSMART.Shared.Repository.SalesAndLabourRepository.MfgQuotation;
 using IQSMART.Shared.Repository.UtilitiesRepository;
 using IQSMART.Shared.Services;
@@ -42,8 +44,11 @@ namespace IQSMART.Shared.Repository
         public IScreenRepository Screens { get; private set; }
         public IScreenManagementRepository ScreenManagements { get; private set; }
 
+        public ITermsAndConditionsRepository TermsAndConditions { get; private set; }
+
         //Correspondence
         public ICorrespondanceRepository Correspondances { get; private set; }
+        
 
         //users
         public IUserRepository Users { get; private set; }
@@ -165,6 +170,7 @@ namespace IQSMART.Shared.Repository
 
             //Settings 
             ScreenManagements = new ScreenManagementRepository(db, loggingService);
+            TermsAndConditions = new TermsAndConditionsRepository(db, loggingService, currentUserService);
 
             //Manufacturing Quote
             MfgQuotes = new MfgQuoteRepository(db, loggingService, currentUserService);

@@ -27,7 +27,9 @@ namespace IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation
         public string QuoteNo { get; set; }
 
         [Required(ErrorMessage = "Quotation Date is Required!..")]
-        public DateTime QuoteDate { get; set; }
+        public DateTime QuoteDate { get; set; } = DateTime.Now;
+
+        public DateTime DueDate { get; set; } = DateTime.Now;
         public DateTime? QuoteDateNow { get; set; } = null;
 
         [Required(ErrorMessage ="Please Select the customer Name!..")]
@@ -62,7 +64,7 @@ namespace IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation
         public string? PayTerms { get; set; }
         public string? DeliveryTems { get; set; }
 
-        public string? DiscAmtOrPer { get; set; }
+        public bool DiscAmtOrPer { get; set; } = false;
 
         [Precision(18, 4)]
         public decimal MainDiscount { get; set; }
@@ -70,28 +72,34 @@ namespace IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation
         [Precision(18,4)]
         public decimal FreightCharges { get; set; }
 
-        public string? PackingAmtOrPer { get; set; }
+        public bool PackingAmtOrPer { get; set; } = false;
 
         [Precision(18,4)]
         public decimal PackingCharges { get; set; }
 
-        public string? InsuranceAmtOrPer { get; set; }
+        public bool InsuranceAmtOrPer { get; set; } = false;
         [Precision(18,4)]
         public decimal InsuranceCharges { get; set; }
 
         public string? TaxType { get; set; } = string.Empty;
 
         [Precision(18, 3)]
-        public decimal? TotalGstRate { get; set; }
-
-        [Precision(18, 4)]
-        public decimal TotalGSTAmount { get; set; }
+        public decimal CGstRate { get; set; }
 
         [Precision(18, 3)]
-        public decimal? TotalIGstRate { get; set; }
+        public decimal SGstRate { get; set; }
+
+        [Precision(18, 3)]
+        public decimal IGstRate { get; set; }
 
         [Precision(18, 4)]
-        public decimal TotalIGSTAmount { get; set; }
+        public decimal CGSTAmount { get; set; }
+
+        [Precision(18, 4)]
+        public decimal SGSTAmount { get; set; }
+
+        [Precision(18, 4)]
+        public decimal IGSTAmount { get; set; }
 
         [Precision(18,4)]
         public decimal OtherCharges { get; set; }

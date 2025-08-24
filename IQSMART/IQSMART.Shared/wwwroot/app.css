@@ -67,45 +67,75 @@ h1:focus {
     font-size: 12px !important;
 }
 
-/*table header use this header colour font-face all*/
-
+/* Freeze full header row */
 thead.custom-blue th {
+    position: sticky;
+    top: 0; /* Sticks to top inside scrollable container */
     background-color: #1f7fb9 !important;
     color: white !important;
     text-align: left;
-    vertical-align: middle !important; /* Vertical centering for header */
-    font-size: 14px !important;
+    vertical-align: middle;
+    font-size: 14px;
+    z-index: 60;
 }
 
+/* === Body Styling === */
 tbody.custom-size td {
     font-size: 12px;
     text-align: left !important;
-    vertical-align: middle !important; /* Vertical centering for body cells */
+    vertical-align: middle !important;
 }
 
-/* === Apply freeze only for desktop === */
-@media (min-width: 768px) {
-    /* Sticky first column */
-    .freeze-col-1 {
+/* Apply freeze only on large screens (desktop and above) */
+/*@media (min-width: 992px) {*/
+    /* Freeze first column */
+    /*.freeze-col-1 {
         position: sticky;
         left: 0;
-        background-color: #fff;
-        z-index: 3;
-    }
+        background-color: #f8f9fa;
+        z-index: 55;
+    }*/
 
-    /* Sticky second column */
-    .freeze-col-2 {
+    /* Freeze second column */
+    /*.freeze-col-2 {
         position: sticky;
-        left: 50px; /* width of first col */
-        background-color: #fff;
-        z-index: 3;
-    }
+        left: 60px;*/ /* Adjust based on col width */
+        /*background-color: #f8f9fa;
+        z-index: 55;
+    }*/
 
-    /* Sticky last column */
-    .freeze-last-col {
+     /*Freeze last column*/ 
+/*    .freeze-last-col {
         position: sticky;
         right: 0;
-        background-color: #fff;
-        z-index: 3;
+        background-color: #f8f9fa;
+        z-index: 55;
+    }*/
+
+    /* Freeze header row */
+    /*.freeze-header th {
+        position: sticky;
+        top: 0;
+        background-color: #f8f9fa;
+        z-index: 60;*/ /* Higher than cols */
+    /*}
+}*/
+
+/* For tablets and mobile - normal scroll, no sticky */
+/*@media (max-width: 991px) {
+    .freeze-col-1,
+    .freeze-col-2,
+    .freeze-last-col,
+    .freeze-header th {
+        position: static;
     }
-}
+}*/
+
+    /* Ensure header cells of frozen columns appear above body */
+    /*thead.custom-blue .freeze-col-1,
+    thead.custom-blue .freeze-col-2,
+    thead.custom-blue .freeze-last-col {
+        z-index: 65;
+    }*/
+/*
+}*/

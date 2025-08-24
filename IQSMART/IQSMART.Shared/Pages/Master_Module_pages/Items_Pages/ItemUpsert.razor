@@ -796,18 +796,24 @@ else
                                                     else
                                                     {
                                                         <div class="col-12 col-md-3">
-                                                            <MudAutocomplete T="ItemVM"
-                                                                                Label="Raw Material"
-                                                                                Value="selectedRawMaterial"
-                                                                                ValueChanged="OnCompRawMaterialChanged"
-                                                                                ToStringFunc="item => item?.ItemCode"
-                                                                                SearchFunc="SearchCompRawMaterials"
-                                                                                CoerceText="true"
-                                                                                Dense="true"
-                                                                                Variant="Variant.Outlined"
-                                                                                Clearable="true"
-                                                                                ResetValueOnEmptyText="true"
-                                                                                Class="w-100" />
+
+
+                                                             <MudAutocomplete
+                                                                        T="ItemVM"
+                                                                        Value="selectedRawMaterial"
+                                                                        ValueChanged="OnCompRawMaterialChanged"
+                                                                        ToStringFunc="item => item?.ItemCode"
+                                                                        SearchFunc="SearchCompRawMaterials"
+                                                                        CoerceText="true"
+                                                                        Clearable="true"
+                                                                        Label="Raw Material"
+                                                                        Dense="true"
+                                                                        Variant="Variant.Outlined"
+                                                                        Class="w-100 rounded-3"
+                                                                        Required="true"
+                                                                        RequiredError="Raw Material is required"
+                                                                        AvoidSubmit="true"
+                                                                        @onkeydown:preventDefault="true" />
                                                             <ValidationMessage For="@(() => compMaster.RMId)" />
                                                         </div>
                                                     }

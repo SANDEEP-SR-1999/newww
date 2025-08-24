@@ -17,11 +17,16 @@ namespace IQSMART.Shared.ViewModels.SalesAndLabourVM
     {
         public int Id { get; set; }
         public int? QuoteId { get; set; }
+
+        [ForeignKey(nameof(QuoteId))]
+        public MfgQuote MfgQuote { get; set; }
         public int? SlNo { get; set; }
 
         // ---------------- ITEM ----------------
         [Required(ErrorMessage = "Please select Item Code")]
         public int? ItemId { get; set; }
+        [ForeignKey(nameof(ItemId))]
+        public ItemVM ItemVM { get; set; }
 
         public string? ItemCode { get; set; }
         public string? ItemName { get; set; }
@@ -78,6 +83,9 @@ namespace IQSMART.Shared.ViewModels.SalesAndLabourVM
 
         // ---------------- OTHER ----------------
         public string? Remarks { get; set; }
+
+        public bool IsEditable { get; set; } = false;
+
     }
 
 }
