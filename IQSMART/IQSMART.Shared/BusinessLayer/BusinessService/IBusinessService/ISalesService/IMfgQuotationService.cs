@@ -1,5 +1,6 @@
 ﻿using IQSMART.Shared.Data.Master.Accounts;
 using IQSMART.Shared.Data.Master.General;
+using IQSMART.Shared.Data.Master.MasterScreeenManagement_Module;
 using IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation;
 using IQSMART.Shared.ViewModels;
 using System;
@@ -16,6 +17,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ISalesSe
         Task<List<CustomerVM>> GetCustomersAsync(int? custId = null);
         Task<CustomerVM?> GetCustomerByIdAsync(int custId);
         Task<List<ItemVM>> GetItemsAsync();
+        Task<List<TermsAndConditions>> GetTermsAsync();
         Task<List<Currency>> GetCurrenciesAsync();
         Task<List<ContactPerson>> GetContactPersonsAsync(int custId);
         Task<List<CustomerIndirect>> GetConsigneeAddressesAsync(int custId);

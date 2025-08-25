@@ -2,6 +2,7 @@
 using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ISalesService;
 using IQSMART.Shared.Data.Master.Accounts;
 using IQSMART.Shared.Data.Master.General;
+using IQSMART.Shared.Data.Master.MasterScreeenManagement_Module;
 using IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation;
 using IQSMART.Shared.Repository.IRepository;
 using IQSMART.Shared.Services;
@@ -47,6 +48,10 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
         // 🔹 Items
         public async Task<List<ItemVM>> GetItemsAsync()
             => await _commonService.GetAllActiveItemsAsync();
+
+        // 🔹 Terms
+        public async Task<List<TermsAndConditions>> GetTermsAsync()
+            => await _commonService.GetAllActiveTermsAsync();
 
         // 🔹 Currency
         public async Task<List<Currency>> GetCurrenciesAsync()

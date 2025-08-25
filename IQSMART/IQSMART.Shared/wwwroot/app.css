@@ -84,6 +84,8 @@ tbody.custom-size td {
     font-size: 12px;
     text-align: left !important;
     vertical-align: middle !important;
+    white-space: normal !important; /* allow wrapping */
+    word-break: break-word !important; /* wrap long words */
 }
 
 /* Apply freeze only on large screens (desktop and above) */

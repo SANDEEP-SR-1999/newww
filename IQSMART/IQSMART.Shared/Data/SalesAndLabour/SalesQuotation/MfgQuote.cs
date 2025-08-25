@@ -1,5 +1,6 @@
 ﻿using IQSMART.Shared.Data.Master.Accounts;
 using IQSMART.Shared.Data.Master.General;
+using IQSMART.Shared.Data.Master.MasterScreeenManagement_Module;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using System;
@@ -64,7 +65,7 @@ namespace IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation
         public string? PayTerms { get; set; }
         public string? DeliveryTems { get; set; }
 
-        public bool DiscAmtOrPer { get; set; } = false;
+        public bool DiscAmtOrPer { get; set; } = true;
 
         [Precision(18, 4)]
         public decimal MainDiscount { get; set; }
@@ -72,12 +73,12 @@ namespace IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation
         [Precision(18,4)]
         public decimal FreightCharges { get; set; }
 
-        public bool PackingAmtOrPer { get; set; } = false;
+        public bool PackingAmtOrPer { get; set; } = true;
 
         [Precision(18,4)]
         public decimal PackingCharges { get; set; }
 
-        public bool InsuranceAmtOrPer { get; set; } = false;
+        public bool InsuranceAmtOrPer { get; set; } = true;
         [Precision(18,4)]
         public decimal InsuranceCharges { get; set; }
 
@@ -109,6 +110,11 @@ namespace IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation
 
         [Precision(18, 4)]
         public decimal GrandTotal { get; set; }
+
+        public int? TermsId { get; set; }
+
+        [ForeignKey(nameof(TermsId))]
+        public TermsAndConditions TermsAndConditions { get; set; }
 
         public string? CreatedBy { get; set; }
         public DateTime? CreatedDate { get; set; }

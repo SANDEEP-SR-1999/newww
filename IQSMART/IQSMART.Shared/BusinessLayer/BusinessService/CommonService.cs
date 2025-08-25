@@ -1,6 +1,7 @@
 ﻿using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService;
 using IQSMART.Shared.Data.Master.Accounts;
 using IQSMART.Shared.Data.Master.General;
+using IQSMART.Shared.Data.Master.MasterScreeenManagement_Module;
 using IQSMART.Shared.Repository.IRepository;
 using IQSMART.Shared.Services;
 using IQSMART.Shared.ViewModels;
@@ -95,6 +96,12 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
                 .ToList();
 
             return items;
+        }
+
+        public async Task<List<TermsAndConditions>> GetAllActiveTermsAsync()
+        {
+            var terms = await _unitOfWork.TermsAndConditions.GetAllAsync(c => c.IsActive);
+            return terms.ToList();
         }
 
 

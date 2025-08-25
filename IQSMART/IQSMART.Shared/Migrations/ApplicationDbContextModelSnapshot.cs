@@ -4652,6 +4652,9 @@ namespace IQSMART.Shared.Migrations
                     b.Property<string>("TaxType")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("TermsId")
+                        .HasColumnType("int");
+
                     b.Property<decimal>("TodayVal")
                         .HasPrecision(18, 4)
                         .HasColumnType("decimal(18,4)");
@@ -4667,6 +4670,8 @@ namespace IQSMART.Shared.Migrations
                     b.HasIndex("CustId");
 
                     b.HasIndex("ShipAddrsId");
+
+                    b.HasIndex("TermsId");
 
                     b.ToTable("MfgQuote");
                 });
@@ -4687,6 +4692,17 @@ namespace IQSMART.Shared.Migrations
                         .HasPrecision(18, 4)
                         .HasColumnType("decimal(18,4)");
 
+                    b.Property<decimal>("CgstAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<decimal>("CgstRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<int?>("CostId")
+                        .HasColumnType("int");
+
                     b.Property<decimal>("DiscountAmount")
                         .HasPrecision(18, 4)
                         .HasColumnType("decimal(18,4)");
@@ -4694,14 +4710,6 @@ namespace IQSMART.Shared.Migrations
                     b.Property<decimal>("DiscountPercent")
                         .HasPrecision(18, 3)
                         .HasColumnType("decimal(18,3)");
-
-                    b.Property<decimal>("GSTAmount")
-                        .HasPrecision(18, 4)
-                        .HasColumnType("decimal(18,4)");
-
-                    b.Property<decimal>("GSTRate")
-                        .HasPrecision(18, 4)
-                        .HasColumnType("decimal(18,4)");
 
                     b.Property<decimal>("GrossAmount")
                         .HasPrecision(18, 4)
@@ -4735,13 +4743,26 @@ namespace IQSMART.Shared.Migrations
                     b.Property<bool>("Quotetally")
                         .HasColumnType("bit");
 
+                    b.Property<string>("RFQ")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Remarks")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("SgstAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<decimal>("SgstRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
 
                     b.Property<int>("SlNo")
                         .HasColumnType("int");
 
                     b.HasKey("QuoteSubId");
+
+                    b.HasIndex("CostId");
 
                     b.HasIndex("ItemId");
 
@@ -5226,15 +5247,27 @@ namespace IQSMART.Shared.Migrations
                         .HasForeignKey("ShipAddrsId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("IQSMART.Shared.Data.Master.MasterScreeenManagement_Module.TermsAndConditions", "TermsAndConditions")
+                        .WithMany()
+                        .HasForeignKey("TermsId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Consinee");
 
                     b.Navigation("Currency");
 
                     b.Navigation("Customer");
+
+                    b.Navigation("TermsAndConditions");
                 });
 
             modelBuilder.Entity("IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation.MfgQuoteSub", b =>
                 {
+                    b.HasOne("IQSMART.Shared.Data.Master.Accounts_Module.CostCenter", "CostCenter")
+                        .WithMany()
+                        .HasForeignKey("CostId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("IQSMART.Shared.Data.Master.Inventory.Item", "Item")
                         .WithMany()
                         .HasForeignKey("ItemId")
@@ -5246,6 +5279,8 @@ namespace IQSMART.Shared.Migrations
                         .HasForeignKey("QuoteId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("CostCenter");
 
                     b.Navigation("Item");
 

@@ -1,5 +1,6 @@
 ﻿using IQSMART.Shared.Data.Master.Accounts;
 using IQSMART.Shared.Data.Master.General;
+using IQSMART.Shared.Data.Master.MasterScreeenManagement_Module;
 using IQSMART.Shared.ViewModels;
 using System;
 using System.Collections.Generic;
@@ -26,6 +27,9 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService
 
         //Item related methods
         Task<List<ItemVM>> GetAllActiveItemsAsync();
+
+        //Terms related methods
+        Task<List<TermsAndConditions>> GetAllActiveTermsAsync();
 
 
         //Contact Person related methods
