@@ -68,7 +68,7 @@ namespace IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation
         public bool DiscAmtOrPer { get; set; } = true;
 
         [Precision(18, 4)]
-        public decimal MainDiscount { get; set; }
+        public decimal TotalDiscount { get; set; }
 
         [Precision(18,4)]
         public decimal FreightCharges { get; set; }
@@ -82,8 +82,6 @@ namespace IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation
         [Precision(18,4)]
         public decimal InsuranceCharges { get; set; }
 
-        public string? TaxType { get; set; } = string.Empty;
-
         [Precision(18, 3)]
         public decimal CGstRate { get; set; }
 
@@ -94,19 +92,25 @@ namespace IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation
         public decimal IGstRate { get; set; }
 
         [Precision(18, 4)]
-        public decimal CGSTAmount { get; set; }
+        public decimal TotalCGSTAmount { get; set; }
 
         [Precision(18, 4)]
-        public decimal SGSTAmount { get; set; }
+        public decimal TotalSGSTAmount { get; set; }
 
         [Precision(18, 4)]
-        public decimal IGSTAmount { get; set; }
+        public decimal TotalIGSTAmount { get; set; }
 
         [Precision(18,4)]
         public decimal OtherCharges { get; set; }
 
         [Precision(18, 4)]
+        public decimal TotalGrossAmount { get; set; }
+
+        [Precision(18, 4)]
         public decimal TotalBasicAmount { get; set; }
+
+        [Precision(18, 4)]
+        public decimal TotalTaxable { get; set; }
 
         [Precision(18, 4)]
         public decimal GrandTotal { get; set; }

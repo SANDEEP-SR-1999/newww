@@ -4524,10 +4524,6 @@ namespace IQSMART.Shared.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("QuoteId"));
 
-                    b.Property<decimal>("CGSTAmount")
-                        .HasPrecision(18, 4)
-                        .HasColumnType("decimal(18,4)");
-
                     b.Property<decimal>("CGstRate")
                         .HasPrecision(18, 3)
                         .HasColumnType("decimal(18,3)");
@@ -4561,10 +4557,6 @@ namespace IQSMART.Shared.Migrations
                         .HasPrecision(18, 4)
                         .HasColumnType("decimal(18,4)");
 
-                    b.Property<decimal>("IGSTAmount")
-                        .HasPrecision(18, 4)
-                        .HasColumnType("decimal(18,4)");
-
                     b.Property<decimal>("IGstRate")
                         .HasPrecision(18, 3)
                         .HasColumnType("decimal(18,3)");
@@ -4584,10 +4576,6 @@ namespace IQSMART.Shared.Migrations
 
                     b.Property<string>("KindAttn")
                         .HasColumnType("nvarchar(max)");
-
-                    b.Property<decimal>("MainDiscount")
-                        .HasPrecision(18, 4)
-                        .HasColumnType("decimal(18,4)");
 
                     b.Property<string>("MainRemark")
                         .HasColumnType("nvarchar(max)");
@@ -4638,19 +4626,12 @@ namespace IQSMART.Shared.Migrations
                     b.Property<string>("RefEnqNo")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<decimal>("SGSTAmount")
-                        .HasPrecision(18, 4)
-                        .HasColumnType("decimal(18,4)");
-
                     b.Property<decimal>("SGstRate")
                         .HasPrecision(18, 3)
                         .HasColumnType("decimal(18,3)");
 
                     b.Property<int?>("ShipAddrsId")
                         .HasColumnType("int");
-
-                    b.Property<string>("TaxType")
-                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("TermsId")
                         .HasColumnType("int");
@@ -4660,6 +4641,30 @@ namespace IQSMART.Shared.Migrations
                         .HasColumnType("decimal(18,4)");
 
                     b.Property<decimal>("TotalBasicAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<decimal>("TotalCGSTAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<decimal>("TotalDiscount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<decimal>("TotalGrossAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<decimal>("TotalIGSTAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<decimal>("TotalSGSTAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<decimal>("TotalTaxable")
                         .HasPrecision(18, 4)
                         .HasColumnType("decimal(18,4)");
 
@@ -4720,14 +4725,11 @@ namespace IQSMART.Shared.Migrations
                         .HasColumnType("decimal(18,4)");
 
                     b.Property<decimal>("IGSTRate")
-                        .HasColumnType("decimal(18,2)");
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
 
                     b.Property<int>("ItemId")
                         .HasColumnType("int");
-
-                    b.Property<decimal>("LineTotal")
-                        .HasPrecision(18, 4)
-                        .HasColumnType("decimal(18,4)");
 
                     b.Property<decimal>("Price")
                         .HasPrecision(18, 4)

@@ -68,6 +68,14 @@ namespace IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation
         [Precision(18, 4)]
         public decimal IGSTRate { get; set; }         // e.g., 18
 
+        [Precision(18, 4)]
+        public decimal CgstAmount { get; set; }
+
+        [Precision(18, 4)]
+        public decimal SgstAmount { get; set; }
+
+        [Precision(18, 4)]
+        public decimal IGSTAmount { get; set; }         // e.g., 18
         public string? Remarks { get; set; }
     }
 }

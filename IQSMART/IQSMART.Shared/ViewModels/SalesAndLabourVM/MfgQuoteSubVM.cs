@@ -11,8 +11,6 @@ using System.Threading.Tasks;
 
 namespace IQSMART.Shared.ViewModels.SalesAndLabourVM
 {
-    using System.ComponentModel.DataAnnotations;
-
     public class MfgQuoteSubVM
     {
         public int Id { get; set; }
@@ -100,10 +98,19 @@ namespace IQSMART.Shared.ViewModels.SalesAndLabourVM
 
         public decimal BasicAmount => Math.Round(GrossAmount - (DiscountAmount ?? 0), Precision);
 
+        // ✅ Tax Calculations
+        public decimal CgstAmount => Math.Round((BasicAmount * (CgstRate ?? 0)) / 100, Precision);
+
+        public decimal SgstAmount => Math.Round((BasicAmount * (SgstRate ?? 0)) / 100, Precision);
+
+        public decimal IgstAmount => Math.Round((BasicAmount * (IgstRate ?? 0)) / 100, Precision);
+
+
         // ---------------- OTHER ----------------
         public string? Remarks { get; set; }
         public bool IsEditable { get; set; } = false;
     }
+
 
 
 }
