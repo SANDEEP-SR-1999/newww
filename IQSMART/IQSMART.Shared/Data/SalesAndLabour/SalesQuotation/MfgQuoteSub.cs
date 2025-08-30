@@ -45,37 +45,45 @@ namespace IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation
         [Required(ErrorMessage="Please Enter the Pice")]
         [Range(0.0001, double.MaxValue, ErrorMessage = "Price must be greater than 0.")]
         [Precision(18, 4)]
-        public decimal Price { get; set; }
+        public decimal UnitPrice { get; set; }
         public bool Quotetally { get; set; } = false; // true if the item is quoted fully, false if not
 
+        //Gross
+        [Precision(18, 4)]
+        public decimal LineGross { get; set; }// Qty * Rate (before discount)
 
+        //Discount
         [Precision(18, 3)]
-        public decimal DiscountPercent { get; set; }
+        public decimal LineDiscountPercent { get; set; }
 
         [Precision(18, 4)]
-        public decimal DiscountAmount { get; set; }
+        public decimal LineDiscountAmount { get; set; }
+
+        //Basic
         [Precision(18, 4)]
-        public decimal GrossAmount { get; set; }// Qty * Rate (before discount)
+        public decimal LineBasicAmount { get; set; }// GrossAmount - DiscountAmount (taxable value before tax)
+
+
+        //Tax Details
         [Precision(18, 4)]
-        public decimal BasicAmount { get; set; }// GrossAmount - DiscountAmount (taxable value before tax)
+        public decimal LineCGSTRate { get; set; }       
 
         [Precision(18, 4)]
-        public decimal CgstRate { get; set; }       
+        public decimal LineSGSTRate { get; set; }       
 
         [Precision(18, 4)]
-        public decimal SgstRate { get; set; }       
+        public decimal LineIGSTRate { get; set; }         // e.g., 18
 
         [Precision(18, 4)]
-        public decimal IGSTRate { get; set; }         // e.g., 18
+        public decimal LineCgstAmount { get; set; }
 
         [Precision(18, 4)]
-        public decimal CgstAmount { get; set; }
+        public decimal LineSgstAmount { get; set; }
 
         [Precision(18, 4)]
-        public decimal SgstAmount { get; set; }
+        public decimal LineIGSTAmount { get; set; }         // e.g., 18
 
-        [Precision(18, 4)]
-        public decimal IGSTAmount { get; set; }         // e.g., 18
+
         public string? Remarks { get; set; }
     }
 }

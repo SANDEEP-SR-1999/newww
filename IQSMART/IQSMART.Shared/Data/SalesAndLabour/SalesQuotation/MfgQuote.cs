@@ -65,23 +65,48 @@ namespace IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation
         public string? PayTerms { get; set; }
         public string? DeliveryTems { get; set; }
 
+        [Precision(18, 4)]
+        public decimal TotalGrossAmount { get; set; }
+
+        //Discount Percent or Amount based on DiscAmtOrPer
+
         public bool DiscAmtOrPer { get; set; } = true;
 
         [Precision(18, 4)]
-        public decimal TotalDiscount { get; set; }
+        public decimal DiscountPercent { get; set; }
 
+        [Precision(18, 4)]
+        public decimal DiscountAmount { get; set; }
+
+
+        [Precision(18, 4)]
+        public decimal TotalBasicAmount { get; set; }
+
+        //Fright
         [Precision(18,4)]
         public decimal FreightCharges { get; set; }
 
+        //packing
         public bool PackingAmtOrPer { get; set; } = true;
+
+        [Precision(18, 4)]
+        public decimal PackingPercent { get; set; }
 
         [Precision(18,4)]
         public decimal PackingCharges { get; set; }
 
+
+        //Insurance
         public bool InsuranceAmtOrPer { get; set; } = true;
+
+        [Precision(18, 4)]
+        public decimal InsurancePercent { get; set; }
+
         [Precision(18,4)]
         public decimal InsuranceCharges { get; set; }
 
+
+        //Tax Rates and Amounts
         [Precision(18, 3)]
         public decimal CGstRate { get; set; }
 
@@ -100,14 +125,21 @@ namespace IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation
         [Precision(18, 4)]
         public decimal TotalIGSTAmount { get; set; }
 
+        //Other Charges
+
         [Precision(18,4)]
         public decimal OtherCharges { get; set; }
 
-        [Precision(18, 4)]
-        public decimal TotalGrossAmount { get; set; }
+        //TCS 
+        public bool TCSAmtorPer { get; set; } = true;
 
         [Precision(18, 4)]
-        public decimal TotalBasicAmount { get; set; }
+        public decimal TCSPercent { get; set; }
+
+        [Precision(18, 4)]
+        public decimal TCSAmount { get; set; }
+
+
 
         [Precision(18, 4)]
         public decimal TotalTaxable { get; set; }
@@ -115,11 +147,15 @@ namespace IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation
         [Precision(18, 4)]
         public decimal GrandTotal { get; set; }
 
+
+        //Terms and Conditions
         public int? TermsId { get; set; }
 
         [ForeignKey(nameof(TermsId))]
         public TermsAndConditions TermsAndConditions { get; set; }
 
+
+        //Additional Information
         public string? CreatedBy { get; set; }
         public DateTime? CreatedDate { get; set; }
         public string? ModifiedBy { get; set; }

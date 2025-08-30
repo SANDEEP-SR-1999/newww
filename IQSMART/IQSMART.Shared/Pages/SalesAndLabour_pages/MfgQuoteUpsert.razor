@@ -496,20 +496,20 @@ else
                                                                     <input type="number"
                                                                            class="form-control form-control-sm"
                                                                            placeholder="Price"
-                                                                           title="Enter Price"
-                                                                           @bind="subitem.Price"
+                                                                           title="Enter Unit Price"
+                                                                           @bind="subitem.UnitPrice"
                                                                            @bind:after="() => UpdateTotals()" />
-                                                                    <ValidationMessage For="@(() => subitem.Price)" />
+                                                                    <ValidationMessage For="@(() => subitem.UnitPrice)" />
                                                                 }
                                                                 else
                                                                 {
-                                                                    @subitem.Price
+                                                                    @subitem.UnitPrice
                                                                 }
                                                             </td>
 
                                                             <!--Gross Total-->
                                                             <td>
-                                                                 @subitem.GrossAmount
+                                                                 @subitem.LineGross
                                                             </td>
 
                                                             <!-- Discount -->
@@ -519,21 +519,21 @@ else
                                                                     @if (subitem.IsEditable)
                                                                     {
                                                                         <input type="number"
-                                                                               class="form-control form-control-sm"
-                                                                               placeholder="Disc %"
-                                                                               title="Enter Discount %"
-                                                                               @bind="subitem.DiscountPercent"
-                                                                               @bind:event="oninput"
-                                                                               @bind:after="() => UpdateTotals()" />
-                                                                        <ValidationMessage For="@(() => subitem.DiscountPercent)" />
-
+                                                                                class="form-control form-control-sm"
+                                                                                placeholder="Disc %"
+                                                                                title="Enter Discount %"
+                                                                                @bind="subitem.LineDiscountPercent"
+                                                                                @bind:event="oninput"
+                                                                                @bind:after="() => OnLineDiscountPercentChanged(subitem)" />
+                                                                        <ValidationMessage For="@(() => subitem.LineDiscountPercent)" />
                                                                     }
                                                                     else
                                                                     {
-                                                                        @subitem.DiscountPercent
+                                                                        @subitem.LineDiscountPercent
                                                                     }
                                                                 </td>
-                                                                <td>@subitem.DiscountAmount</td>
+
+                                                                <td>@subitem.LineDiscountAmount</td>
                                                             }
                                                             else
                                                             {
@@ -544,17 +544,16 @@ else
                                                                                 class="form-control form-control-sm"
                                                                                 placeholder="Disc Amt"
                                                                                 title="Enter Discount Amount"
-                                                                                @bind="subitem.DiscountAmount"
+                                                                                @bind="subitem.LineDiscountAmount"
                                                                                 @bind:after="() => UpdateTotals()" />
-                                                                        <ValidationMessage For="@(() => subitem.DiscountAmount)" />
+                                                                        <ValidationMessage For="@(() => subitem.LineDiscountAmount)" />
                                                                     }
                                                                     else
                                                                     {
-                                                                        @subitem.DiscountAmount
+                                                                        @subitem.LineDiscountAmount
                                                                     }
                                                                 </td>
                                                             }
-
 
                                                             <!-- Taxes -->
                                                             @if (SelectedCustomer?.BusiType == "Local")
@@ -563,7 +562,7 @@ else
                                                                     @if (subitem.IsEditable)
                                                                     {
                                                                        <select class="form-select form-select-sm rounded-3 w-100" 
-                                                                                @bind="subitem.CgstRate"
+                                                                                @bind="subitem.LineCGSTRate"
                                                                                 @bind:after="() => UpdateTotals()">
                                                                             <option value="0" disabled selected>CGST %</option>
                                                                             @foreach (var rate in CommonConstants.GSTRates)
@@ -575,17 +574,17 @@ else
                                                                     }
                                                                     else
                                                                     {
-                                                                        @subitem.CgstRate
+                                                                        @subitem.LineCGSTRate
                                                                     }
                                                                 </td>
                                                                 <td>
-                                                                    @subitem.CgstAmount
+                                                                    @subitem.LineCGSTAmount
                                                                 </td>
                                                                 <td>
                                                                     @if (subitem.IsEditable)
                                                                     {
                                                                         <select class="form-select form-select-sm rounded-3 w-100" 
-                                                                                @bind="subitem.SgstRate"
+                                                                                @bind="subitem.LineSGSTRate"
                                                                                 @bind:after="() => UpdateTotals()">
                                                                             <option value="0" disabled selected>SGST %</option>
                                                                             @foreach (var rate in CommonConstants.GSTRates)
@@ -596,11 +595,11 @@ else
                                                                     }
                                                                     else
                                                                     {
-                                                                        @subitem.SgstRate
+                                                                        @subitem.LineSGSTRate
                                                                     }
                                                                 </td>
                                                                 <td>
-                                                                    @subitem.SgstAmount
+                                                                    @subitem.LineSGSTAmount
                                                                 </td>
                                                             }
                                                             else
@@ -609,7 +608,7 @@ else
                                                                     @if (subitem.IsEditable)
                                                                     {
                                                                        <select class="form-select form-select-sm rounded-3 w-100" 
-                                                                                @bind="subitem.IgstRate"
+                                                                                @bind="subitem.LineIGSTRate"
                                                                                 @bind:after="() => UpdateTotals()">
                                                                             <option value="0" disabled selected>IGST %</option>
                                                                             @foreach (var rate in CommonConstants.IGSTRates)
@@ -620,16 +619,16 @@ else
                                                                     }
                                                                     else
                                                                     {
-                                                                        @subitem.IgstRate
+                                                                        @subitem.LineIGSTRate
                                                                     }
                                                                 </td>
                                                                  <td>
-                                                                    @subitem.IgstAmount
+                                                                    @subitem.LineIGSTAmount
                                                                 </td>
                                                             }
 
                                                             <!-- Line Total -->
-                                                            <td>@subitem.BasicAmount</td>
+                                                            <td>@subitem.LineBasicAmount</td>
 
                                                             <!-- Remarks -->
                                                             <td>
@@ -686,31 +685,31 @@ else
                                                         <td colspan="5" class="text-end fw-bold">Totals:</td>
                                                         <td>@QuoteItems.Sum(x => x.Qty)</td>
                                                         <td></td>
-                                                        <td>@QuoteItems.Sum(x =>x.GrossAmount)</td>
+                                                        <td>@QuoteItems.Sum(x =>x.LineGross)</td>
                                                         @if (SelectedToggle == "Percent")
                                                         {
                                                             <td></td>
-                                                            <td>@QuoteItems.Sum(x => x.DiscountAmount)</td>
+                                                            <td>@QuoteItems.Sum(x => x.LineDiscountAmount)</td>
                                                         }
                                                         else
                                                         {
-                                                            <td>@QuoteItems.Sum(x => x.DiscountAmount)</td>
+                                                            <td>@QuoteItems.Sum(x => x.LineDiscountAmount)</td>
                                                         }
 
                                                         @if (SelectedCustomer?.BusiType == "Local")
                                                         {
                                                             <td></td>
-                                                            <td>@QuoteItems.Sum(x => x.CgstAmount)</td>
+                                                            <td>@QuoteItems.Sum(x => x.LineCGSTAmount)</td>
                                                             <td></td>
-                                                            <td>@QuoteItems.Sum(x => x.SgstAmount)</td>
+                                                            <td>@QuoteItems.Sum(x => x.LineSGSTAmount)</td>
                                                         }
                                                         else
                                                         {
                                                             <td></td>
-                                                            <td>@QuoteItems.Sum(x => x.IgstAmount)</td>
+                                                            <td>@QuoteItems.Sum(x => x.LineIGSTAmount)</td>
                                                         }
 
-                                                        <td>@QuoteItems.Sum(x => x.BasicAmount)</td>
+                                                        <td>@QuoteItems.Sum(x => x.LineBasicAmount)</td>
                                                         <td colspan="2"></td>
                                                     </tr>
                                                 </tfoot>
@@ -795,34 +794,44 @@ else
 
                                 <!-- Discount -->
                                 <div class="row mb-2 gx-2">
+
                                     <label class="col-5 col-md-4 col-form-label text-dark">
                                         <small>Discount</small>
                                     </label>
+
                                     <div class="col-4 col-md-3">
                                         <div class="btn-group btn-group-sm w-100" role="group">
                                             <input type="radio" class="btn-check" name="discountToggle" id="discountRs"
                                                    @onchange="() => SetDiscountType(true)" checked="@MfgQuote.DiscAmtOrPer"
-                                                   disabled="@QuoteItems.Any(x => (x.DiscountAmount ?? 0) > 0)" />
+                                                   disabled="@QuoteItems?.Any(x => x.LineDiscountAmount > 0)" />
                                             <label class="btn btn-outline-primary" for="discountRs"><small>Rs</small></label>
 
                                             <input type="radio" class="btn-check" name="discountToggle" id="discountPercent"
                                                    @onchange="() => SetDiscountType(false)" checked="@(!MfgQuote.DiscAmtOrPer)"
-                                                   disabled="@QuoteItems.Any(x => (x.DiscountAmount ?? 0) > 0)" />
+                                                   disabled="@QuoteItems?.Any(x => x.LineDiscountAmount > 0)" />
                                             <label class="btn btn-outline-primary" for="discountPercent"><small>%</small></label>
                                         </div>
                                     </div>
 
-                                    <div class="col-3 col-md-5">
-                                        <input class="form-control form-control-sm rounded-3 text-end" 
-                                               type="number" 
-                                               @bind="MfgQuote.TotalDiscount"
-                                               @bind:after="() => UpdateTotals()"
-                                               disabled="@QuoteItems.Any(x => (x.DiscountAmount ?? 0) > 0)" />
-                                        @if (!MfgQuote.DiscAmtOrPer && !QuoteItems.Any(x => (x.DiscountAmount ?? 0) > 0))
-                                        {
-                                            <small class="text-muted">Amt: @GetDiscountAmount()</small>
-                                        }
-                                    </div>
+                                    @if (MfgQuote.DiscAmtOrPer)
+                                    {
+                                        <div class="col-3 col-md-5">
+                                            <input class="form-control form-control-sm rounded-3 text-end" 
+                                                   type="number" 
+                                                   @bind="MfgQuote.DiscountAmount"
+                                                   @bind:after="() => UpdateTotals()" />
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="col-3 col-md-5">
+                                          <input class="form-control form-control-sm rounded-3 text-end"
+                                               type="number"
+                                               @bind="MfgQuote.DiscountPercent"
+                                               @bind:after="OnDiscountPercentChanged" />
+                                           <small class="text-muted">Amt: @MfgQuote.DiscountAmount</small>
+                                        </div>
+                                    }
                                 </div>
 
                                 <!-- SubTotal -->
@@ -836,68 +845,91 @@ else
                                     </div>
                                 </div>
 
-                                @if(!HasItemWiseTax)
-                                {
-                                     <!-- Freight -->
-                                    <div class="row mb-2 gx-2">
-                                        <label class="col-5 col-md-4 col-form-label text-dark"><small>Freight Charges</small></label>
-                                        <div class="col-7 col-md-8">
-                                            <input class="form-control form-control-sm rounded-3 text-end"
-                                                   type="number" @bind="MfgQuote.FreightCharges"
-                                                   @bind:after="() => UpdateTotals()" />
+
+                                <!-- Freight -->
+                                <div class="row mb-2 gx-2">
+                                    <label class="col-5 col-md-4 col-form-label text-dark"><small>Freight Charges</small></label>
+                                    <div class="col-7 col-md-8">
+                                        <input class="form-control form-control-sm rounded-3 text-end"
+                                                type="number" @bind="MfgQuote.FreightCharges"
+                                                @bind:after="() => UpdateTotals()" />
+                                    </div>
+                                </div>
+
+                                <!-- P & F -->
+                                <div class="row mb-2 gx-2">
+                                    <label class="col-5 col-md-4 col-form-label text-dark"><small>P & F Charges</small></label>
+                                    <div class="col-4 col-md-3">
+                                        <div class="btn-group btn-group-sm w-100" role="group">
+                                            <input type="radio" class="btn-check" name="packingToggle" id="packingToggleRs"
+                                                    @onchange="() => SetPAndFType(true)" checked="@MfgQuote.PackingAmtOrPer" />
+                                            <label class="btn btn-outline-primary" for="packingToggleRs"><small>Rs</small></label>
+
+                                            <input type="radio" class="btn-check" name="packingToggle" id="packingTogglePercent"
+                                                    @onchange="() => SetPAndFType(false)" checked="@(!MfgQuote.PackingAmtOrPer)" />
+                                            <label class="btn btn-outline-primary" for="packingTogglePercent"><small>%</small></label>
                                         </div>
                                     </div>
 
-                                    <!-- P & F -->
-                                    <div class="row mb-2 gx-2">
-                                        <label class="col-5 col-md-4 col-form-label text-dark"><small>P & F Charges</small></label>
-                                        <div class="col-4 col-md-3">
-                                            <div class="btn-group btn-group-sm w-100" role="group">
-                                                <input type="radio" class="btn-check" name="packingToggle" id="packingToggleRs"
-                                                       @onchange="() => SetPAndFType(true)" checked="@MfgQuote.PackingAmtOrPer" />
-                                                <label class="btn btn-outline-primary" for="packingToggleRs"><small>Rs</small></label>
-
-                                                <input type="radio" class="btn-check" name="packingToggle" id="packingTogglePercent"
-                                                       @onchange="() => SetPAndFType(false)" checked="@(!MfgQuote.PackingAmtOrPer)" />
-                                                <label class="btn btn-outline-primary" for="packingTogglePercent"><small>%</small></label>
-                                            </div>
-                                        </div>
+                                    @if (MfgQuote.PackingAmtOrPer)
+                                    {
                                         <div class="col-3 col-md-5">
-                                            <input class="form-control form-control-sm rounded-3 text-end" type="number"
-                                                   @bind="MfgQuote.PackingCharges"
-                                                   @bind:after="() => UpdateTotals()" />
-                                            @if (!MfgQuote.PackingAmtOrPer)
-                                            {
-                                                <small class="text-muted text-end">Amt: @GetPandFAmount()</small>
-                                            }
+                                            <input class="form-control form-control-sm rounded-3 text-end" 
+                                                    type="number" 
+                                                    @bind="MfgQuote.PackingCharges"
+                                                    @bind:after="() => UpdateTotals()" />
                                         </div>
-                                    </div>
-
-                                    <!-- Insurance -->
-                                    <div class="row mb-2 gx-2">
-                                        <label class="col-5 col-md-4 col-form-label text-dark"><small>Insurance Charges</small></label>
-                                        <div class="col-4 col-md-3">
-                                            <div class="btn-group btn-group-sm w-100" role="group">
-                                                <input type="radio" class="btn-check" name="insuranceToggle" id="insuranceToggleRs"
-                                                       @onchange="() => SetInsuranceType(true)" checked="@MfgQuote.InsuranceAmtOrPer" />
-                                                <label class="btn btn-outline-primary" for="insuranceToggleRs"><small>Rs</small></label>
-
-                                                <input type="radio" class="btn-check" name="insuranceToggle" id="insuranceTogglePercent"
-                                                       @onchange="() => SetInsuranceType(false)" checked="@(!MfgQuote.InsuranceAmtOrPer)" />
-                                                <label class="btn btn-outline-primary" for="insuranceTogglePercent"><small>%</small></label>
-                                            </div>
-                                        </div>
+                                    }
+                                    else
+                                    {
                                         <div class="col-3 col-md-5">
-                                            <input class="form-control form-control-sm rounded-3 text-end" type="number"
-                                                   @bind="MfgQuote.InsuranceCharges"
-                                                   @bind:after="() => UpdateTotals()" />
-                                            @if (!MfgQuote.InsuranceAmtOrPer)
-                                            {
-                                                <small class="text-muted text-end">Amt: @GetInsuranceAmount()</small>
-                                            }
+                                            <input class="form-control form-control-sm rounded-3 text-end" 
+                                                    type="number" 
+                                                    @bind="MfgQuote.PackingPercent"
+                                                    @bind:after="() => OnPandFPercentChanged()" />
+                                            <small class="text-muted">Amt: @MfgQuote.PackingCharges</small>
+                                        </div>
+                                    }
+
+                                </div>
+
+                                <!-- Insurance -->
+                                <div class="row mb-2 gx-2">
+                                    <label class="col-5 col-md-4 col-form-label text-dark"><small>Insurance Charges</small></label>
+                                    <div class="col-4 col-md-3">
+                                        <div class="btn-group btn-group-sm w-100" role="group">
+                                            <input type="radio" class="btn-check" name="insuranceToggle" id="insuranceToggleRs"
+                                                    @onchange="() => SetInsuranceType(true)" checked="@MfgQuote.InsuranceAmtOrPer" />
+                                            <label class="btn btn-outline-primary" for="insuranceToggleRs"><small>Rs</small></label>
+
+                                            <input type="radio" class="btn-check" name="insuranceToggle" id="insuranceTogglePercent"
+                                                    @onchange="() => SetInsuranceType(false)" checked="@(!MfgQuote.InsuranceAmtOrPer)" />
+                                            <label class="btn btn-outline-primary" for="insuranceTogglePercent"><small>%</small></label>
                                         </div>
                                     </div>
-                                }
+
+                                    @if (MfgQuote.InsuranceAmtOrPer)
+                                    {
+                                        <div class="col-3 col-md-5">
+                                            <input class="form-control form-control-sm rounded-3 text-end" 
+                                                    type="number" 
+                                                    @bind="MfgQuote.InsuranceCharges"
+                                                    @bind:after="() => UpdateTotals()" />
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="col-3 col-md-5">
+                                            <input class="form-control form-control-sm rounded-3 text-end" 
+                                                    type="number" 
+                                                    @bind="MfgQuote.InsurancePercent"
+                                                    @bind:after="() => OnInsurancePercentChanged()" />
+                                            <small class="text-muted">Amt: @MfgQuote.InsuranceCharges</small>
+                                        </div>
+                                    }
+
+                                </div>
+                                
 
                                 <!-- Total Taxable -->
                                 <div class="row mb-2 gx-2">
@@ -920,7 +952,7 @@ else
                                                 {
                                                     <select class="form-select form-select-sm rounded-3 w-100"
                                                             @bind="MfgQuote.CGstRate"
-                                                            @bind:after="() => CalculateTaxes()">
+                                                            @bind:after='() => UpdateTotals()'>
                                                         <option value="0">CGST %</option>
                                                         @foreach (var rate in CommonConstants.GSTRates)
                                                         {
@@ -943,7 +975,7 @@ else
                                                 {
                                                     <select class="form-select form-select-sm rounded-3 w-100"
                                                             @bind="MfgQuote.SGstRate"
-                                                            @bind:after="() => CalculateTaxes()">
+                                                            @bind:after='() => UpdateTotals()'>
                                                         <option value="0">SGST %</option>
                                                         @foreach (var rate in CommonConstants.GSTRates)
                                                         {
@@ -968,7 +1000,7 @@ else
                                                 {
                                                     <select class="form-select form-select-sm rounded-3 w-100"
                                                             @bind="MfgQuote.IGstRate"
-                                                            @bind:after="() => CalculateTaxes()">
+                                                            @bind:after='() => UpdateTotals()'>
                                                         <option value="0">IGST %</option>
                                                         @foreach (var rate in CommonConstants.IGSTRates)
                                                         {
@@ -985,7 +1017,46 @@ else
                                     }
                                 </div>
 
-                                <!-- Other Charges -->
+                             
+
+
+                              <!-- TCS -->
+                                <div class="row mb-2 gx-2">
+                                    <label class="col-5 col-md-4 col-form-label text-dark"><small>TCS Charges</small></label>
+                                    <div class="col-4 col-md-3">
+                                        <div class="btn-group btn-group-sm w-100" role="group">
+                                            <input type="radio" class="btn-check" name="tcsToggle" id="tcsToggleRs"
+                                                   @onchange="() => SetTCSType(true)" checked="@MfgQuote.TCSAmtorPer" />
+                                            <label class="btn btn-outline-primary" for="tcsToggleRs"><small>Rs</small></label>
+
+                                            <input type="radio" class="btn-check" name="tcsToggle" id="tcsTogglePercent"
+                                                   @onchange="() => SetTCSType(false)" checked="@(!MfgQuote.TCSAmtorPer)" />
+                                            <label class="btn btn-outline-primary" for="tcsTogglePercent"><small>%</small></label>
+                                        </div>
+                                    </div>
+
+                                    @if (MfgQuote.TCSAmtorPer)
+                                    {
+                                        <div class="col-3 col-md-5">
+                                            <input class="form-control form-control-sm rounded-3 text-end" 
+                                                   type="number" 
+                                                   @bind="MfgQuote.TCSAmount"
+                                                   @bind:after="() => UpdateTotals()" />
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="col-3 col-md-5">
+                                            <input class="form-control form-control-sm rounded-3 text-end" 
+                                                   type="number" 
+                                                   @bind="MfgQuote.TCSPercent"
+                                                   @bind:after="() => OnTCSPercentChanged()" />
+                                            <small class="text-muted">Amt: @MfgQuote.TCSAmount</small>
+                                        </div>
+                                    }
+                                </div>
+
+                                   <!-- Other Charges -->
                                 <div class="row mb-2 gx-2">
                                     <label class="col-5 col-md-4 col-form-label text-dark"><small>Other Charges</small></label>
                                     <div class="col-7 col-md-8">
@@ -994,6 +1065,7 @@ else
                                                @bind:after="() => UpdateTotals()" />
                                     </div>
                                 </div>
+
 
                                 <!-- Grand Total -->
                                 <div class="row mb-2 gx-2">
@@ -1065,7 +1137,7 @@ else
     private List<TermsAndConditions> TermsList = new();
     private string SelectedTermsText { get; set; } = string.Empty;
 
-    private bool IsDiscountDisabled => MfgQuote.MfgQuoteSub?.Any(x => x.DiscountAmount > 0) == true;
+    private bool IsDiscountDisabled => MfgQuote.MfgQuoteSub?.Any(x => x.LineDiscountAmount > 0) == true;
     private string SelectedToggle { get; set; } = "Rs";
 
     private List<PageHeader.BreadcrumbItem> QuoteFormBreadcrumbs = new()
@@ -1117,11 +1189,14 @@ else
                         CostId = x.CostId,
                         CostCenterName = x.CostCenter?.CostCenterName,
                         Qty = x.Qty,
-                        Price = x.Price,
-                        DiscountPercent = x.DiscountPercent,
-                        CgstRate = x.CgstRate,
-                        SgstRate = x.SgstRate,
-                        IgstRate = x.IGSTRate
+                        UnitPrice = x.UnitPrice,
+                        LineDiscountPercent = x.LineDiscountPercent,
+                        LineDiscountAmount = x.LineDiscountAmount,
+                        LineCGSTRate = x.LineCGSTRate,
+                        LineSGSTRate = x.LineSGSTRate,
+                        LineIGSTRate = x.LineIGSTRate,
+
+
 
 
                     }).ToList() ?? new();
@@ -1375,7 +1450,7 @@ else
             subitem.ItemName = selectedItem.ItemName;
             subitem.HsnCode = selectedItem.HsnCode;
             subitem.UOM = selectedItem.measureUnit;
-            subitem.Price = selectedItem.Rate;
+            subitem.UnitPrice = selectedItem.Rate;
         }
         else
         {
@@ -1384,7 +1459,7 @@ else
             subitem.ItemName = null;
             subitem.HsnCode = null;
             subitem.UOM = null;
-            subitem.Price = 0;
+            subitem.UnitPrice = 0;
         }
     }
 
@@ -1428,148 +1503,136 @@ else
         }
     }
 
-    private decimal GetDiscountAmount()
+    private void OnLineDiscountPercentChanged(MfgQuoteSubVM subitem)
     {
-        var sumItemDiscount = QuoteItems.Sum(x => x.DiscountAmount ?? 0);
-        if (sumItemDiscount > 0) return sumItemDiscount;
-
-        return MfgQuote.DiscAmtOrPer
-            ? MfgQuote.TotalDiscount
-            : (MfgQuote.TotalGrossAmount * MfgQuote.TotalDiscount / 100m);
+        if (subitem.Qty > 0 && subitem.UnitPrice > 0)
+        {
+            var gross = subitem.Qty * subitem.UnitPrice;
+            subitem.LineDiscountAmount = (gross * subitem.LineDiscountPercent / 100m);
+        }
+        else
+        {
+            subitem.LineDiscountAmount = 0;
+        }
+        UpdateTotals();
     }
 
-    private decimal GetPandFAmount() =>
-        MfgQuote.PackingAmtOrPer
-            ? MfgQuote.PackingCharges
-            : (MfgQuote.TotalBasicAmount * MfgQuote.PackingCharges / 100m);
+    private void OnDiscountPercentChanged()
+    {
+        MfgQuote.DiscountAmount = (MfgQuote.TotalGrossAmount * MfgQuote.DiscountPercent / 100m);
+        UpdateTotals();
+    }
 
-    private decimal GetInsuranceAmount() =>
-        MfgQuote.InsuranceAmtOrPer
-            ? MfgQuote.InsuranceCharges
-            : (MfgQuote.TotalBasicAmount * MfgQuote.InsuranceCharges / 100m);
+    private void OnPandFPercentChanged() => UpdateTotals();
+    private void OnInsurancePercentChanged() => UpdateTotals();
+    private void OnTCSPercentChanged() => UpdateTotals();
 
-    private bool HasItemWiseTax => QuoteItems.Any(i => (i.CgstAmount) + (i.SgstAmount) + (i.IgstAmount) > 0);
+    private bool HasItemWiseTax => QuoteItems.Any(i =>
+        i.LineCGSTAmount + i.LineSGSTAmount + i.LineIGSTAmount > 0);
 
     protected override void OnParametersSet()
     {
         if (HasItemWiseTax)
         {
-            // Reset main taxes if item-wise tax exists
+            // Reset main tax rates if item-wise tax exists
             MfgQuote.CGstRate = 0;
             MfgQuote.SGstRate = 0;
             MfgQuote.IGstRate = 0;
         }
     }
 
-    private void UpdateTotals()
+   private void UpdateTotals()
     {
-        MfgQuote.TotalGrossAmount = QuoteItems.Sum(x => x.GrossAmount);
+        // SAFETY NET (null protection)
+        if (QuoteItems == null) QuoteItems = new List<MfgQuoteSubVM>();
 
-        decimal itemWiseDiscountSum = QuoteItems.Sum(x => x.DiscountAmount ?? 0m);
-        decimal effectiveCalculatedDiscountAmount = 0m;
+        // 1. Total Gross (sum of line gross)
+        MfgQuote.TotalGrossAmount = QuoteItems.Sum(x => x.LineGross);
 
-        if (itemWiseDiscountSum > 0)
+        // 2. Discount
+        // The following logic remains the same for calculating the total discount
+        if (QuoteItems.Any(x => x.LineDiscountAmount > 0))
         {
-            effectiveCalculatedDiscountAmount = itemWiseDiscountSum;
-            MfgQuote.TotalBasicAmount = QuoteItems.Sum(x => x.GrossAmount - (x.DiscountAmount ?? 0m));
-            MfgQuote.TotalDiscount = 0m;
+            MfgQuote.DiscountAmount = QuoteItems.Sum(x => x.LineDiscountAmount);
         }
-        else if (MfgQuote.TotalDiscount > 0)
+        else if (MfgQuote.DiscAmtOrPer)
         {
-            if (MfgQuote.DiscAmtOrPer) // True for amount (Rs)
-            {
-                effectiveCalculatedDiscountAmount = MfgQuote.TotalDiscount;
-            }
-            else 
-            {
-                effectiveCalculatedDiscountAmount = (MfgQuote.TotalGrossAmount * MfgQuote.TotalDiscount) / 100m;
-            }
-
-            effectiveCalculatedDiscountAmount = Math.Min(effectiveCalculatedDiscountAmount, MfgQuote.TotalGrossAmount);
-
-            MfgQuote.TotalBasicAmount = MfgQuote.TotalGrossAmount - effectiveCalculatedDiscountAmount;
+            // Keep entered value
         }
         else
         {
-            effectiveCalculatedDiscountAmount = 0m;
-            MfgQuote.TotalBasicAmount = MfgQuote.TotalGrossAmount;
+            MfgQuote.DiscountAmount = (MfgQuote.TotalGrossAmount * MfgQuote.DiscountPercent / 100m);
         }
-    
-        _effectiveDiscountForTax = effectiveCalculatedDiscountAmount;
 
-        MfgQuote.TotalBasicAmount = Math.Max(0m, MfgQuote.TotalBasicAmount);
+        // 3. SubTotal (after discount)
+        MfgQuote.TotalBasicAmount = MfgQuote.TotalGrossAmount - MfgQuote.DiscountAmount;
 
-        CalculateTaxes();
+        // 4. Freight (direct input only)
+        var freight = MfgQuote.FreightCharges;
+
+        // 5. Packing
+        if (!MfgQuote.PackingAmtOrPer)
+            MfgQuote.PackingCharges = (MfgQuote.TotalBasicAmount * MfgQuote.PackingPercent / 100m);
+
+        // 6. Insurance
+        if (!MfgQuote.InsuranceAmtOrPer)
+            MfgQuote.InsuranceCharges = (MfgQuote.TotalBasicAmount * MfgQuote.InsurancePercent / 100m);
+
+        // 7. Taxable Amount
+        MfgQuote.TotalTaxable = MfgQuote.TotalBasicAmount + freight + MfgQuote.PackingCharges + MfgQuote.InsuranceCharges;
+
+        // 8. Taxes - Corrected Logic for Item-wise Tax
+        if (HasItemWiseTax)
+        {
+            MfgQuote.TotalCGSTAmount = 0m;
+            MfgQuote.TotalSGSTAmount = 0m;
+            MfgQuote.TotalIGSTAmount = 0m;
+
+            decimal totalLineGross = QuoteItems.Sum(x => x.LineGross);
+
+            if (totalLineGross > 0)
+            {
+                // Apply the header-level discount proportionally to each item's basic amount
+                foreach (var item in QuoteItems)
+                {
+                    // Calculate item's basic amount after considering the proportional header-level discount
+                    decimal adjustedBasicAmount = item.LineBasicAmount;
+                    if (!QuoteItems.Any(x => x.LineDiscountAmount > 0) && MfgQuote.DiscountAmount > 0)
+                    {
+                        decimal proportionalDiscount = MfgQuote.DiscountAmount * (item.LineGross / totalLineGross);
+                        adjustedBasicAmount = item.LineGross - proportionalDiscount;
+                    }
+                
+                    // Add proportional freight, packing, and insurance to the taxable base
+                    decimal taxableBase = adjustedBasicAmount +
+                                          (freight * (item.LineGross / totalLineGross)) +
+                                          (MfgQuote.PackingCharges * (item.LineGross / totalLineGross)) +
+                                          (MfgQuote.InsuranceCharges * (item.LineGross / totalLineGross));
+                
+                    MfgQuote.TotalCGSTAmount += taxableBase * item.LineCGSTRate / 100m;
+                    MfgQuote.TotalSGSTAmount += taxableBase * item.LineSGSTRate / 100m;
+                    MfgQuote.TotalIGSTAmount += taxableBase * item.LineIGSTRate / 100m;
+                }
+            }
+        }
+        else
+        {
+            MfgQuote.TotalCGSTAmount = (MfgQuote.TotalTaxable * MfgQuote.CGstRate / 100m);
+            MfgQuote.TotalSGSTAmount = (MfgQuote.TotalTaxable * MfgQuote.SGstRate / 100m);
+            MfgQuote.TotalIGSTAmount = (MfgQuote.TotalTaxable * MfgQuote.IGstRate / 100m);
+        }
+
+        // 9. Pre-TCS total
+        var grandBeforeTCS = MfgQuote.TotalTaxable + MfgQuote.TotalCGSTAmount + MfgQuote.TotalSGSTAmount + MfgQuote.TotalIGSTAmount;
+
+        // 10. TCS
+        if (!MfgQuote.TCSAmtorPer)
+            MfgQuote.TCSAmount = (grandBeforeTCS * MfgQuote.TCSPercent / 100m);
+
+        // 11. Grand Total (NO ROUNDING)
+        MfgQuote.GrandTotal = grandBeforeTCS + MfgQuote.TCSAmount + MfgQuote.OtherCharges;
     }
 
-    private void CalculateTaxes()
-    {
-        decimal totalCGST = 0m;
-        decimal totalSGST = 0m;
-        decimal totalIGST = 0m;
-
-        decimal itemWiseDiscountSum = QuoteItems.Sum(x => x.DiscountAmount ?? 0m);
-    
-        decimal effectiveOverallDiscountAmountForTaxDistribution = (itemWiseDiscountSum == 0 && _effectiveDiscountForTax > 0) ? _effectiveDiscountForTax : 0m;
-
-        foreach (var item in QuoteItems)
-        {
-            decimal itemDiscountApplied = 0m;
-
-            if (effectiveOverallDiscountAmountForTaxDistribution > 0 && MfgQuote.TotalGrossAmount > 0)
-            {
-                var share = item.GrossAmount / MfgQuote.TotalGrossAmount;
-                itemDiscountApplied = effectiveOverallDiscountAmountForTaxDistribution * share;
-            }
-            else
-            {
-                itemDiscountApplied = item.DiscountAmount ?? 0m;
-            }
-
-            decimal itemTaxBase = item.GrossAmount - itemDiscountApplied;
-            if (itemTaxBase < 0) itemTaxBase = 0m;
-
-            if ((item.CgstRate ?? 0m) > 0m || (item.SgstRate ?? 0m) > 0m || (item.IgstRate ?? 0m) > 0m)
-            {
-                totalCGST += (itemTaxBase * (item.CgstRate ?? 0m) / 100m);
-                totalSGST += (itemTaxBase * (item.SgstRate ?? 0m) / 100m);
-                totalIGST += (itemTaxBase * (item.IgstRate ?? 0m) / 100m);
-            }
-        }
-
-        MfgQuote.TotalTaxable = MfgQuote.TotalBasicAmount
-                              + GetPandFAmount()
-                              + GetInsuranceAmount()
-                              + MfgQuote.FreightCharges;
-
-        MfgQuote.TotalTaxable = Math.Max(0m, MfgQuote.TotalTaxable);
-
-        if (QuoteItems.Any() && totalCGST == 0m && totalSGST == 0m && totalIGST == 0m)
-        {
-            if (SelectedCustomer?.BusiType == "Local")
-            {
-                totalCGST += (MfgQuote.TotalTaxable * MfgQuote.CGstRate) / 100m;
-                totalSGST += (MfgQuote.TotalTaxable * MfgQuote.SGstRate) / 100m;
-            }
-            else
-            {
-                totalIGST += (MfgQuote.TotalTaxable * MfgQuote.IGstRate) / 100m;
-            }
-        }
-
-        MfgQuote.TotalCGSTAmount = Math.Round(totalCGST, 2);
-        MfgQuote.TotalSGSTAmount = Math.Round(totalSGST, 2);
-        MfgQuote.TotalIGSTAmount = Math.Round(totalIGST, 2);
-
-        MfgQuote.GrandTotal = Math.Round(
-            MfgQuote.TotalTaxable
-          + MfgQuote.TotalCGSTAmount
-          + MfgQuote.TotalSGSTAmount
-          + MfgQuote.TotalIGSTAmount
-          + MfgQuote.OtherCharges, 2);
-    }
-
-    private decimal _effectiveDiscountForTax;
 
     private string ConvertNumberToWords(decimal amount)
     {
@@ -1638,5 +1701,11 @@ else
         MfgQuote.InsuranceAmtOrPer = isRs;
         UpdateTotals();
     }
+    private void SetTCSType(bool isRs)
+    {
+        MfgQuote.TCSAmtorPer = isRs;
+        UpdateTotals();
+    }
+    
 
 }

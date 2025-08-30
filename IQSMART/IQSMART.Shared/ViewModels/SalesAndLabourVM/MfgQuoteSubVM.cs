@@ -33,84 +33,48 @@ namespace IQSMART.Shared.ViewModels.SalesAndLabourVM
         // ---------------- QUANTITY & PRICE ----------------
         [Required(ErrorMessage = "Please enter the Quantity")]
         [Range(0.001, double.MaxValue, ErrorMessage = "Quantity must be greater than 0")]
-        public decimal? Qty { get; set; }
+        [Precision(18, 4)]
+        public decimal Qty { get; set; }
 
-        public decimal? BalQty { get; set; }
+        [Precision(18, 4)]
+        public decimal BalQty { get; set; }
 
-        [Required(ErrorMessage = "Please enter the Price")]
+        [Required(ErrorMessage = "Please enter the Unit Price")]
         [Range(0.0001, double.MaxValue, ErrorMessage = "Price must be greater than 0")]
-        public decimal? Price { get; set; }
+        [Precision(18, 4)]
+        public decimal UnitPrice { get; set; }
 
         // ---------------- DISCOUNT ----------------
-        private decimal? _discountPercent;
-        private decimal? _discountAmount;
+        [Precision(18, 3)]
+        public decimal LineDiscountPercent { get; set; }
 
-        [Range(0, 100, ErrorMessage = "Discount % must be between 0 and 100")]
-        public decimal? DiscountPercent
-        {
-            get => _discountPercent;
-            set
-            {
-                _discountPercent = value;
-                if (value.HasValue && GrossAmount > 0)
-                {
-                    _discountAmount = Math.Round(GrossAmount * (value.Value / 100), Precision);
-                }
-                else if (!value.HasValue)
-                {
-                    _discountAmount = null;
-                }
-            }
-        }
+        [Precision(18, 4)]
+        public decimal LineDiscountAmount { get; set; }
 
-        [Range(0, double.MaxValue, ErrorMessage = "Discount Amount cannot be negative")]
-        public decimal? DiscountAmount
-        {
-            get => _discountAmount;
-            set
-            {
-                _discountAmount = value;
-                if (value.HasValue && GrossAmount > 0)
-                {
-                    _discountPercent = Math.Round((value.Value / GrossAmount) * 100, Precision);
-                }
-                else if (!value.HasValue)
-                {
-                    _discountPercent = null;
-                }
-            }
-        }
+        // ---------------- TAX RATES ----------------
+        [Precision(18, 2)]
+        public decimal LineCGSTRate { get; set; }
 
-        // ---------------- TAX ----------------
-        [Range(0, 100, ErrorMessage = "CGST % must be between 0 and 100")]
-        public decimal? CgstRate { get; set; }
+        [Precision(18, 2)]
+        public decimal LineSGSTRate { get; set; }
 
-        [Range(0, 100, ErrorMessage = "SGST % must be between 0 and 100")]
-        public decimal? SgstRate { get; set; }
+        [Precision(18, 2)]
+        public decimal LineIGSTRate { get; set; }
 
-        [Range(0, 100, ErrorMessage = "IGST % must be between 0 and 100")]
-        public decimal? IgstRate { get; set; }
+        // ---------------- COMPUTED PROPERTIES ----------------
+        public decimal LineGross => Qty * UnitPrice;
 
-        // ---------------- COMPUTED FIELDS ----------------
-        public int Precision { get; set; } = 4;
+        public decimal LineBasicAmount => LineGross - LineDiscountAmount;
 
-        public decimal GrossAmount => Math.Round((Qty ?? 0) * (Price ?? 0), Precision);
+        public decimal LineCGSTAmount => (LineBasicAmount * LineCGSTRate / 100m);
 
-        public decimal BasicAmount => Math.Round(GrossAmount - (DiscountAmount ?? 0), Precision);
+        public decimal LineSGSTAmount => (LineBasicAmount * LineSGSTRate / 100m);
 
-        // ✅ Tax Calculations
-        public decimal CgstAmount => Math.Round((BasicAmount * (CgstRate ?? 0)) / 100, Precision);
-
-        public decimal SgstAmount => Math.Round((BasicAmount * (SgstRate ?? 0)) / 100, Precision);
-
-        public decimal IgstAmount => Math.Round((BasicAmount * (IgstRate ?? 0)) / 100, Precision);
-
+        public decimal LineIGSTAmount => (LineBasicAmount * LineIGSTRate / 100m);
 
         // ---------------- OTHER ----------------
         public string? Remarks { get; set; }
         public bool IsEditable { get; set; } = false;
     }
-
-
 
 }
