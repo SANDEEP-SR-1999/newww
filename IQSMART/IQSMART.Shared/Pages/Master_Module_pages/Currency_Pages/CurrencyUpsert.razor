@@ -28,9 +28,12 @@ else
         <div class="container-fluid px-2 px-md-5 mt-4">
             <div class="card shadow-sm border-1">
 
-                <PageHeader TitleText="@(CurrId == 0 || CurrId == null ? "Create Currency" : "Update Currency")"
-                            TitleIcon="bi bi-cash-coin"
-                            Breadcrumbs="@currencyBreadcrumbs" />
+                @if (!IsModal)
+                {
+                    <PageHeader TitleText="@(CurrId == 0 || CurrId == null ? "Create Currency" : "Update Currency")"
+                                TitleIcon="bi bi-cash-coin"
+                                Breadcrumbs="@currencyBreadcrumbs" />
+                }
 
                 <div class="card-body">
                     <EditForm Model="Currency" OnValidSubmit="UpsertCurrency">
@@ -115,11 +118,14 @@ else
                                     </button>
                                 </div>
                             }
-                            <div class="col-6 col-md-3 mt-3">
-                                <a href="/currency" class="btn btn-secondary w-100" disabled="@isProcessing">
-                                    <i class="bi bi-arrow-bar-left me-1"></i> Back To List
-                                </a>
-                            </div>
+                            @if (!IsModal)
+                            {
+                                <div class="col-6 col-md-3 mt-3">
+                                    <a href="/currency" class="btn btn-secondary w-100" disabled="@isProcessing">
+                                        <i class="bi bi-arrow-bar-left me-1"></i> Back To List
+                                    </a>
+                                </div>
+                            }
                         </div>
                     </EditForm>
                 </div>
@@ -132,8 +138,10 @@ else
     //User Rights
     protected override string ScreenName => "Currency";
 
-    [Parameter]
-    public int? CurrId { get; set; }
+    [Parameter] public int? CurrId { get; set; }
+
+    [Parameter] public bool IsModal { get; set; }
+    [Parameter] public EventCallback OnSaved { get; set; }
 
     private bool isProcessing = true;
 
@@ -238,7 +246,16 @@ else
             }
 
             isProcessing = false;
-            _navigationManager.NavigateTo("/currency");
+
+            if (IsModal)
+            {
+                await OnSaved.InvokeAsync();
+            }
+            else
+            {
+                _navigationManager.NavigateTo("/currency");
+            }
+           
 
         }
         catch (Exception ex)

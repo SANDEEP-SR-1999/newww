@@ -1,0 +1,34 @@
+﻿using IQSMART.Shared.Data.Master.Accounts;
+using IQSMART.Shared.Data.Master.Admin;
+using IQSMART.Shared.Data.Master.General;
+using IQSMART.Shared.Data.SalesAndLabour.Leads;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ILeadservice
+{
+    public interface ILeadService
+    {
+        Task<Leads?> GetLeadsAsync(int LeadId);
+        Task<bool> IsDuplicateLeadsNameAsync(string LeadName, int? LeadId = null);
+        Task<Leads> CreateleadsAsync(Leads leads);
+        Task<bool> DeleteLeadsAsync(int LeadId);
+        Task<bool> DeleteContactByIdAsync(int Id);
+        Task<bool> DeleteContactbyLeadIdAsync(int LeadId);
+        Task<IEnumerable<Customer>> GetAllCustomerAsync();
+        Task<IEnumerable<Leads>> GetAllLeadsAsync();
+        Task<IEnumerable<User>> GetAllUsersAsync();
+        Task<IEnumerable<State>> GetAllStatesAsync();
+        Task<IEnumerable<Currency>> GetAllCurrencyAsync();
+        Task<IEnumerable<Leads>> GetAllLoadLeadsAsync();
+        Task<IEnumerable<ContactPerson>> GetContactPersonsByLeadAsync(int LeadId);
+        Task<Customer> GetCustomerByNameAsync(string? LeadName);
+        Task CreateOrUpdateContactsAsync(int leadId, string leadName, List<ContactPerson> contacts);
+        Task<Leads> CreateCustomerAsync(Leads leads);
+        Task<bool> CreateCurrencyAsync(Currency currency);
+
+    }
+}

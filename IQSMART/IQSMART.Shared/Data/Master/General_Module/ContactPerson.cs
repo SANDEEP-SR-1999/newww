@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using IQSMART.Shared.Data.SalesAndLabour.Leads;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace IQSMART.Shared.Data.Master.General
@@ -30,5 +31,9 @@ namespace IQSMART.Shared.Data.Master.General
 
         [StringLength(50, ErrorMessage = "Category cannot exceed 50 characters.")]
         public string? Category { get; set; }
+
+        [ForeignKey(nameof(LeadId))]
+        public int? LeadId { get; set; }
+        public Leads? Lead { get; set; }
     }
 }

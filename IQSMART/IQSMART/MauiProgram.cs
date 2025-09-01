@@ -3,10 +3,12 @@ using IQSMART.Services;
 using IQSMART.Shared.Authentication;
 using IQSMART.Shared.BusinessLayer.BusinessService;
 using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService;
+using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ILeadservice;
 using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IMasterServices;
 using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IMasterServices.IAccountsService;
 using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IMasterServices.IInventoryService;
 using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ISalesService;
+using IQSMART.Shared.BusinessLayer.BusinessService.LeadService;
 using IQSMART.Shared.BusinessLayer.BusinessService.MasterService;
 using IQSMART.Shared.BusinessLayer.BusinessService.MasterService.AccountsService;
 using IQSMART.Shared.BusinessLayer.BusinessService.MasterService.InventoryService;
@@ -125,6 +127,7 @@ namespace IQSMART
             builder.Services.AddScoped<IBankService, BankService>();
             builder.Services.AddScoped<ICompanyService, CompanyService>();
             builder.Services.AddScoped<ITermsAndConditionsService, TermsAndConditionsService>();
+            builder.Services.AddScoped<ILeadService, LeadService>();
 
 
             builder.Services.AddScoped<IMfgQuotationService, MfgQuotationService>();

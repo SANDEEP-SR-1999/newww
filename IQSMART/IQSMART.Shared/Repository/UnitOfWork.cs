@@ -14,6 +14,7 @@ using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItemRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItems;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IMasterSettings;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.ITermsAndConditions;
+using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.IMfgLeads;
 using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.IMfgQuotation;
 using IQSMART.Shared.Repository.IRepository.IUtilitiesRepository;
 using IQSMART.Shared.Repository.MasterRepository.Accounts;
@@ -28,6 +29,7 @@ using IQSMART.Shared.Repository.MasterRepository.Items;
 using IQSMART.Shared.Repository.MasterRepository.ItemsRepository;
 using IQSMART.Shared.Repository.MasterRepository.MasterSettings;
 using IQSMART.Shared.Repository.MasterRepository.TermsAndCondition;
+using IQSMART.Shared.Repository.SalesAndLabourRepository.MfgLeads;
 using IQSMART.Shared.Repository.SalesAndLabourRepository.MfgQuotation;
 using IQSMART.Shared.Repository.UtilitiesRepository;
 using IQSMART.Shared.Services;
@@ -107,7 +109,8 @@ namespace IQSMART.Shared.Repository
         //Company
         public ICompanyRepository Companies { get; private set; }
 
-        //Manufacturing Quotes
+        //Manufacturing
+        public ILeadsRepository Leads { get; private set; }
         public IMfgQuoteRepository MfgQuotes { get; private set; }
         public IMfgQuoteSubRepository MfgQuoteSubs { get; private set; }
 
@@ -172,7 +175,9 @@ namespace IQSMART.Shared.Repository
             ScreenManagements = new ScreenManagementRepository(db, loggingService);
             TermsAndConditions = new TermsAndConditionsRepository(db, loggingService, currentUserService);
 
-            //Manufacturing Quote
+            //Manufacturing
+            Leads = new LeadsRepository(db, loggingService, currentUserService);
+
             MfgQuotes = new MfgQuoteRepository(db, loggingService, currentUserService);
             MfgQuoteSubs = new MfgQuoteSubRepository(db, loggingService, currentUserService);
 
