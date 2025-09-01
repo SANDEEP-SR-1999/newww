@@ -2,6 +2,7 @@
 using IQSMART.Shared.Data.Master.Admin;
 using IQSMART.Shared.Data.Master.General;
 using IQSMART.Shared.Data.SalesAndLabour.Leads;
+using IQSMART.Shared.ViewModels;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,7 +19,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ILeadser
         Task<bool> DeleteLeadsAsync(int LeadId);
         Task<bool> DeleteContactByIdAsync(int Id);
         Task<bool> DeleteContactbyLeadIdAsync(int LeadId);
-        Task<IEnumerable<Customer>> GetAllCustomerAsync();
+        Task<List<CustomerVM>> GetCustomersAsync();
         Task<IEnumerable<Leads>> GetAllLeadsAsync();
         Task<IEnumerable<User>> GetAllUsersAsync();
         Task<IEnumerable<State>> GetAllStatesAsync();

@@ -24,7 +24,8 @@ namespace IQSMART.Shared.Repository
         public virtual async Task<T> GetAsync(int id) => await _dbSet.FindAsync(id);
 
         public virtual async Task<T?> GetAsync(Expression<Func<T, bool>> predicate)
-            => await _dbSet.FirstOrDefaultAsync(predicate);
+            => await _dbSet.AsNoTracking().FirstOrDefaultAsync(predicate);
+
 
         // Get single with includes (expression-based, type-safe)
         public virtual async Task<T?> GetWithIncludeAsync(Expression<Func<T, bool>> predicate,

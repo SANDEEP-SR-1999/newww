@@ -15,119 +15,186 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
 {
     public class CommonService : ICommonService
     {
-       
-            private readonly IUnitOfWork _unitOfWork;
-            private readonly CurrentUserService _userService;
-            private readonly ILoggingService _loggingService;
+        private readonly IUnitOfWork _unitOfWork;
+        private readonly CurrentUserService _userService;
+        private readonly ILoggingService _loggingService;
 
-            public CommonService(IUnitOfWork unitOfWork, CurrentUserService userService, ILoggingService loggingService)
-            {
-                _unitOfWork = unitOfWork;
-                _userService = userService;
-                _loggingService = loggingService;
-            }
-
+        public CommonService(IUnitOfWork unitOfWork, CurrentUserService userService, ILoggingService loggingService)
+        {
+            _unitOfWork = unitOfWork;
+            _userService = userService;
+            _loggingService = loggingService;
+        }
 
         public async Task<IEnumerable<State>> GetStatesAsync()
         {
-            return await _unitOfWork.States.GetAllAsync();
+            try
+            {
+                return await _unitOfWork.States.GetAllAsync();
+            }
+            catch (Exception ex)
+            {
+                await _loggingService.LogDeveloperError(ex, "Error fetching states");
+                return Enumerable.Empty<State>();
+            }
         }
 
         public async Task<IEnumerable<Currency>> GetCurrenciesAsync()
         {
-            return await _unitOfWork.Currencyis.GetAllAsync();
+            try
+            {
+                return await _unitOfWork.Currencyis.GetAllAsync();
+            }
+            catch (Exception ex)
+            {
+                await _loggingService.LogDeveloperError(ex, "Error fetching currencies");
+                return Enumerable.Empty<Currency>();
+            }
         }
 
         public async Task<CustomerVM> GetCustomerByIdAsync(int custId)
         {
-            if (custId <= 0) return null;
-
-            var cust = await _unitOfWork.Customers.GetAsync(custId);
-            if (cust == null) return null;
-
-            return new CustomerVM
+            try
             {
-                CustId = cust.CustId,
-                CustName = cust.CustName,
-                CustAddress = cust.CustAddr,
-                CustContact = cust.ContactNo,
-                CustGstin = cust.GSTNo,
-                BusiType = cust.BusiType,
-                TaxValidate = cust.TaxValidate,
-                CurrId = cust.CurrId
-            };
+                if (custId <= 0) return null;
+
+                var cust = await _unitOfWork.Customers.GetAsync(custId);
+                if (cust == null) return null;
+
+                return new CustomerVM
+                {
+                    CustId = cust.CustId,
+                    CustName = cust.CustName,
+                    CustAddress = cust.CustAddr,
+                    CustContact = cust.ContactNo,
+                    CustGstin = cust.GSTNo,
+                    BusiType = cust.BusiType,
+                    TaxValidate = cust.TaxValidate,
+                    CurrId = cust.CurrId
+                };
+            }
+            catch (Exception ex)
+            {
+                await _loggingService.LogDeveloperError(ex, $"Error fetching customer with ID: {custId}");
+                return null;
+            }
         }
+
         public async Task<List<CustomerVM>> GetAllActiveCustomersAsync()
         {
- 
+            try
+            {
+                var customers = (await _unitOfWork.Customers.FindAllProjectedAsync(
+                    c => !c.Inactive,
+                    c => new CustomerVM
+                    {
+                        CustId = c.CustId,
+                        CustName = c.CustName,
+                        CustAddress = c.CustAddr,
+                        CustContact = c.ContactNo,
+                        CustGstin = c.GSTNo,
+                        BusiType = c.BusiType,
+                        TaxValidate = c.TaxValidate,
+                        CurrId = c.CurrId
+                    })).ToList();
 
-            var customers = (await _unitOfWork.Customers.FindAllProjectedAsync(
-                c => !c.Inactive,
-                c => new CustomerVM
-                {
-                    CustId = c.CustId,
-                    CustName = c.CustName,
-                    CustAddress = c.CustAddr,
-                    CustContact = c.ContactNo,
-                    CustGstin = c.GSTNo,
-                    BusiType = c.BusiType,
-                    TaxValidate = c.TaxValidate,
-                    CurrId = c.CurrId
-                })).ToList();
-
-            return customers;
+                return customers;
+            }
+            catch (Exception ex)
+            {
+                await _loggingService.LogDeveloperError(ex, "Error fetching active customers");
+                return new List<CustomerVM>();
+            }
         }
 
         public async Task<List<ItemVM>> GetAllActiveItemsAsync()
         {
-            var items = (await _unitOfWork.ItemRepositories.FindAllProjectedAsync(
-                c => !c.Hide,
-                c => new ItemVM
-                {
-                    ItemId = c.ItemId,
-                    ItemCode = c.ItemCode,
-                    ItemName = c.ItemName,
-                    Rate = c.Rate,
-                    measureUnit = c.MeasureUnit,
-                    HsnCode = c.HSNCode,
-                    GstRate = c.CGST + c.IGST,
-                    IGstRate = c.IGST
-                }))
-                .ToList();
+            try
+            {
+                var items = (await _unitOfWork.ItemRepositories.FindAllProjectedAsync(
+                    c => !c.Hide,
+                    c => new ItemVM
+                    {
+                        ItemId = c.ItemId,
+                        ItemCode = c.ItemCode,
+                        ItemName = c.ItemName,
+                        Rate = c.Rate,
+                        measureUnit = c.MeasureUnit,
+                        HsnCode = c.HSNCode,
+                        GstRate = c.CGST + c.IGST,
+                        IGstRate = c.IGST
+                    }))
+                    .ToList();
 
-            return items;
+                return items;
+            }
+            catch (Exception ex)
+            {
+                await _loggingService.LogDeveloperError(ex, "Error fetching active items");
+                return new List<ItemVM>();
+            }
         }
 
         public async Task<List<TermsAndConditions>> GetAllActiveTermsAsync()
         {
-            var terms = await _unitOfWork.TermsAndConditions.GetAllAsync(c => c.IsActive);
-            return terms.ToList();
+            try
+            {
+                var terms = await _unitOfWork.TermsAndConditions.GetAllAsync(c => c.IsActive);
+                return terms.ToList();
+            }
+            catch (Exception ex)
+            {
+                await _loggingService.LogDeveloperError(ex, "Error fetching active terms and conditions");
+                return new List<TermsAndConditions>();
+            }
         }
-
 
         public async Task<List<ContactPerson>> GetContactPersonsAsync(int custId)
         {
-            var persons = await _unitOfWork.ContactPersons.FindAsync(cp => cp.CustId == custId);
+            try
+            {
+                var persons = await _unitOfWork.ContactPersons.FindAsync(cp => cp.CustId == custId);
 
-            return persons
-                .GroupBy(cp => cp.Id)
-                .Select(g => g.First())
-                .OrderBy(cp => cp.ContactPersonName)
-                .ToList();
+                return persons
+                    .GroupBy(cp => cp.Id)
+                    .Select(g => g.First())
+                    .OrderBy(cp => cp.ContactPersonName)
+                    .ToList();
+            }
+            catch (Exception ex)
+            {
+                await _loggingService.LogDeveloperError(ex, $"Error fetching contact persons for customer ID: {custId}");
+                return new List<ContactPerson>();
+            }
         }
 
         public async Task<CustomerIndirect?> GetConsigneeByAltCustIdAsync(int altCustId)
         {
-            return await _unitOfWork.CustomerIndirects.GetAsync(c => c.AltCustId == altCustId);
+            try
+            {
+                return await _unitOfWork.CustomerIndirects.GetAsync(c => c.AltCustId == altCustId);
+            }
+            catch (Exception ex)
+            {
+                await _loggingService.LogDeveloperError(ex, $"Error fetching consignee by AltCustId: {altCustId}");
+                return null;
+            }
         }
 
         public async Task<List<CustomerIndirect>> GetConsigneeAddressesAsync(int custId)
         {
-            return (await _unitOfWork.CustomerIndirects
-                    .GetAllAsync(c => c.CustId == custId))
-                    .DistinctBy(c => c.AltCustId) // avoid duplicates
-                    .ToList();
+            try
+            {
+                return (await _unitOfWork.CustomerIndirects
+                        .GetAllAsync(c => c.CustId == custId))
+                        .DistinctBy(c => c.AltCustId) // avoid duplicates
+                        .ToList();
+            }
+            catch (Exception ex)
+            {
+                await _loggingService.LogDeveloperError(ex, $"Error fetching consignee addresses for customer ID: {custId}");
+                return new List<CustomerIndirect>();
+            }
         }
-
     }
 }

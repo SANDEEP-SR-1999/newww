@@ -1,10 +1,12 @@
-﻿using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ILeadservice;
+﻿using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService;
+using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ILeadservice;
 using IQSMART.Shared.Data.Master.Accounts;
 using IQSMART.Shared.Data.Master.Admin;
 using IQSMART.Shared.Data.Master.General;
 using IQSMART.Shared.Data.SalesAndLabour.Leads;
 using IQSMART.Shared.Repository.IRepository;
 using IQSMART.Shared.Services;
+using IQSMART.Shared.ViewModels;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,12 +20,14 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.LeadService
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILoggingService _loggingService;
         private readonly CurrentUserService _currentUserService;
+        private readonly ICommonService _commonService;
 
-        public LeadService(IUnitOfWork unitOfWork, ILoggingService loggingService, CurrentUserService currentUserService)
+        public LeadService(IUnitOfWork unitOfWork, ILoggingService loggingService, CurrentUserService currentUserService, ICommonService commonService)
         {
             _unitOfWork = unitOfWork;
             _loggingService = loggingService;
             _currentUserService = currentUserService;
+            _commonService = commonService;
         }
         public async Task<Leads?> GetLeadsAsync(int LeadId)
         {
@@ -66,18 +70,11 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.LeadService
             }
         }
 
-        public async Task<IEnumerable<Customer>> GetAllCustomerAsync()
+        public async Task<List<CustomerVM>> GetCustomersAsync()
         {
-            try
-            {
-                return await _unitOfWork.Customers.GetAllAsync();
-            }
-            catch (Exception ex)
-            {
-                await _loggingService.LogDeveloperError(ex, $"Failed to get GetAllCustomerAsync with leads");
-                throw;
-            }
+            return await _commonService.GetAllActiveCustomersAsync();
         }
+
         public async Task<IEnumerable<Leads>> GetAllLeadsAsync()
         {
             try
@@ -104,29 +101,11 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.LeadService
         }
         public async Task<IEnumerable<State>> GetAllStatesAsync()
         {
-            try
-            {
-                return await _unitOfWork.States.GetAllAsync();
-
-            }
-            catch (Exception ex)
-            {
-                await _loggingService.LogDeveloperError(ex, $"Failed to Load in leads GetAllStatesAsync Method");
-                throw;
-            }
+            return await _commonService.GetStatesAsync();
         }
         public async Task<IEnumerable<Currency>> GetAllCurrencyAsync()
         {
-            try
-            {
-                return await _unitOfWork.Currencyis.GetAllAsync();
-
-            }
-            catch (Exception ex)
-            {
-                await _loggingService.LogDeveloperError(ex, $"Failed to Load in leads GetAllCurrencyAsync Method");
-                throw;
-            }
+            return await _commonService.GetCurrenciesAsync();
         }
 
         public async Task<IEnumerable<Leads>> GetAllLoadLeadsAsync()
@@ -237,6 +216,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.LeadService
         }
         public async Task<Leads> CreateCustomerAsync(Leads Leads)
         {
+            using var transaction = await _unitOfWork.BeginTransactionAsync(); // Start transaction
             try
             {
                 var UserName = await _currentUserService.GetUsernameAsync();
@@ -263,29 +243,45 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.LeadService
                     CreatedBy = Leads.CreatedBy,
                     CreatedDate = Leads.CreatedDate,
                 };
+
                 await _unitOfWork.Customers.CreateAsync(newCustomer);
                 await _unitOfWork.SaveAsync();
+
                 int newCustomerId = newCustomer.CustId;
+
                 var contactPersons = await _unitOfWork.ContactPersons.FindAsync(x => x.LeadId == Leads.LeadId);
                 foreach (var contact in contactPersons)
                 {
                     contact.CustId = newCustomerId;
                     await _unitOfWork.ContactPersons.UpdateAsync(contact);
                 }
+
                 Leads.LeadTally = true;
                 await _unitOfWork.Leads.UpdateAsync(Leads);
 
                 await _unitOfWork.SaveAsync();
-                await _loggingService.LogUserAction(await _currentUserService.GetUsernameAsync(), Environment.MachineName, _currentUserService.IpAddress, "Category", $"Created Customer: {Leads.LeadName}", "");
+
+                await transaction.CommitAsync(); // ✅ Commit all changes
+
+                await _loggingService.LogUserAction(
+                    UserName,
+                    Environment.MachineName,
+                    _currentUserService.IpAddress,
+                    "Category",
+                    $"Created Customer: {Leads.LeadName}",
+                    ""
+                );
 
                 return Leads;
             }
             catch (Exception ex)
             {
+                await transaction.RollbackAsync(); // ❌ Rollback everything
                 await _loggingService.LogDeveloperError(ex, $"Failed to create Customer: {Leads.LeadName}");
                 throw;
             }
         }
+
 
 
         public async Task CreateOrUpdateContactsAsync(int leadId, string leadName, List<ContactPerson> contacts)
