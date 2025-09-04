@@ -102,6 +102,9 @@ namespace IQSMART.Shared.Repository.IRepository
         Task<T?> GetLatestAsync<TKey>(
         Expression<Func<T, bool>> predicate,
         Expression<Func<T, TKey>> orderBy);
+
+        Task DeleteRangeAsync(IEnumerable<T> entities);
+        IQueryable<T> GetQueryable();
     }
 
 }

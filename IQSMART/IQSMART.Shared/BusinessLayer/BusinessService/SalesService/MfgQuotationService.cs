@@ -1,4 +1,6 @@
-﻿using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService;
+﻿using AutoMapper;
+using DocumentFormat.OpenXml.Office2010.Excel;
+using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService;
 using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ISalesService;
 using IQSMART.Shared.Data.Master.Accounts;
 using IQSMART.Shared.Data.Master.General;
@@ -7,6 +9,8 @@ using IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation;
 using IQSMART.Shared.Repository.IRepository;
 using IQSMART.Shared.Services;
 using IQSMART.Shared.ViewModels;
+using IQSMART.Shared.ViewModels.MfgAndlabourViewModel.QuotationVM;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,15 +24,21 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICommonService _commonService;
         private readonly CurrentUserService _currentUserService;
+        private readonly ILoggingService _logs;
+        private readonly IMapper _mapper;
 
         public MfgQuotationService(
             IUnitOfWork unitOfWork,
             ICommonService commonService,
-            CurrentUserService userService)
+            CurrentUserService userService,
+            ILoggingService logs,
+            IMapper mapper)
         {
             _unitOfWork = unitOfWork;
             _commonService = commonService;
             _currentUserService = userService;
+            _logs = logs;
+            _mapper = mapper;
         }
 
         // 🔹 Customers
@@ -42,12 +52,19 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
             return await _commonService.GetAllActiveCustomersAsync();
         }
 
+        public async Task<IEnumerable<CustomerVM>> SearchCustomersAsync(string searchText)
+        {
+            return await _unitOfWork.Customers.SearchCustomersAsync(searchText);
+        }
+
         public async Task<CustomerVM?> GetCustomerByIdAsync(int custId)
             => await _commonService.GetCustomerByIdAsync(custId);
 
         // 🔹 Items
-        public async Task<List<ItemVM>> GetItemsAsync()
-            => await _commonService.GetAllActiveItemsAsync();
+        public async Task<IEnumerable<ItemVM>> SearchItemsAsync(string searchText)
+        {
+            return await _unitOfWork.ItemRepositories.SearchItemsAsync(searchText);
+        }
 
         // 🔹 Terms
         public async Task<List<TermsAndConditions>> GetTermsAsync()
@@ -57,6 +74,14 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
         public async Task<List<Currency>> GetCurrenciesAsync()
             => (await _commonService.GetCurrenciesAsync()).ToList();
 
+        public async Task<Currency?> GetCurrencyByIdAsync(int currId)
+            => (await _commonService.GetCurrencyByIdAsync(currId));
+
+        // 🔹 Get latest currency rate (from CurrencyToday Service)
+        public async Task<decimal?> GetLatestCurrencyValueAsync(int currId)
+            => await _commonService.GetLatestCurrencyValueAsync(currId);
+
+
         // 🔹 Contacts
         public async Task<List<ContactPerson>> GetContactPersonsAsync(int custId)
             => await _commonService.GetContactPersonsAsync(custId);
@@ -65,16 +90,36 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
         public async Task<List<CustomerIndirect>> GetConsigneeAddressesAsync(int custId)
             => await _commonService.GetConsigneeAddressesAsync(custId);
 
-        public async Task<CustomerIndirect?> GetConsigneeByAltCustIdAsync(int altCustId)
-            => await _commonService.GetConsigneeByAltCustIdAsync(altCustId);
 
         // 🔹 Quotation operations
-        public async Task<MfgQuote?> GetQuotationAsync(int quoteId)
+        public async Task<MfgQuoteVM?> GetQuotationAsync(int quoteId)
         {
-            return await _unitOfWork.MfgQuotes.GetWithIncludeAsync(
-                q => q.QuoteId == quoteId,
-                q => q.MfgQuoteSub);
+            var entity = await _unitOfWork.MfgQuotes
+                .GetQueryable()
+                .Include(q => q.MfgQuoteSub)
+                    .ThenInclude(s => s.Item)
+                .Include(q => q.Customer)
+                    .ThenInclude(c => c.CustomerIndirects)       // if Customer has collection of Consinees
+                .Include(q => q.Customer)
+                    .ThenInclude(c => c.ContactPersons) // if Customer has collection of ContactPersons
+                .Include(q => q.Currency)
+                .FirstOrDefaultAsync(q => q.QuoteId == quoteId);
+
+            return _mapper.Map<MfgQuoteVM?>(entity);
         }
+
+
+        public async Task<IEnumerable<MfgQuoteVM>> GetAllQuoteAsync()
+        {
+            var entities = await _unitOfWork.MfgQuotes
+                .GetAllWithIncludeAsync(q => true,
+                                        q => q.Customer,
+                                        q => q.MfgQuoteSub);
+
+            return _mapper.Map<IEnumerable<MfgQuoteVM>>(entities);
+        }
+
+
 
         public async Task<MfgQuote?> GetLastQuoteAsync(int custId)
         {
@@ -87,30 +132,153 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
         {
             if (string.IsNullOrWhiteSpace(quoteNo)) return false;
 
-            return await _unitOfWork.Categories.ExistsByNameAsync(
-                "QuoteNo", quoteNo.Trim(),
-                "MfgQuote", quoteId == 0 ? null : quoteId);
+            return await _unitOfWork.MfgQuotes.ExistsByNameAsync(
+                "QuoteNo",
+                quoteNo.Trim(),
+                "QuoteId",
+                quoteId == 0 ? null : quoteId);
         }
 
-        public async Task<MfgQuote> UpsertQuoteAsync(MfgQuote quote, string currentUser)
+        public async Task<MfgQuoteVM> UpsertQuoteAsync(MfgQuoteVM quoteVM)
         {
-            var now = DateTime.Now;
+            var now = DateTime.UtcNow;
+            var currentUser = await _currentUserService.GetUsernameAsync();
 
-            if (quote.QuoteId == 0)
-            {
-                quote.CreatedBy = currentUser;
-                quote.CreatedDate = now;
-                await _unitOfWork.MfgQuotes.CreateAsync(quote);
-            }
-            else
-            {
-                quote.ModifiedBy = currentUser;
-                quote.ModifiedDate = now;
-                await _unitOfWork.MfgQuotes.UpdateAsync(quote);
-            }
+            using var transaction = await _unitOfWork.BeginTransactionAsync();
 
-            await _unitOfWork.SaveAsync();
-            return quote;
+            try
+            {
+                // Map VM to entity
+                var entity = _mapper.Map<MfgQuote>(quoteVM);
+
+                if (entity.QuoteId == 0)
+                {
+                    entity.CreatedBy = currentUser;
+                    entity.CreatedDate = now;
+
+                    await _unitOfWork.MfgQuotes.CreateAsync(entity);
+                }
+                else
+                {
+                    entity.ModifiedBy = currentUser;
+                    entity.ModifiedDate = now;
+
+                    await _unitOfWork.MfgQuotes.UpdateAsync(entity);
+
+                    // 🔹 Handle deleted subitems
+                    var existingSubItems = (await _unitOfWork.MfgQuoteSubs
+                        .FindAsync(x => x.QuoteId == entity.QuoteId))
+                        .ToList();
+
+                    var subItemsToDelete = existingSubItems
+                        .Where(existing => !entity.MfgQuoteSub.Any(current => current.QuoteSubId == existing.QuoteSubId))
+                        .ToList();
+
+                    if (subItemsToDelete.Any())
+                    {
+                        await _unitOfWork.MfgQuoteSubs.DeleteRangeAsync(subItemsToDelete);
+                    }
+                }
+
+                await _unitOfWork.SaveAsync();
+
+                // 🔹 Handle add/update subitems
+                foreach (var subItem in entity.MfgQuoteSub)
+                {
+                    subItem.QuoteId = entity.QuoteId;
+
+                    if (subItem.QuoteSubId == 0)
+                    {
+                        await _unitOfWork.MfgQuoteSubs.CreateAsync(subItem);
+                    }
+                    else
+                    {
+                        await _unitOfWork.MfgQuoteSubs.UpdateAsync(subItem);
+                    }
+                }
+
+                await _unitOfWork.SaveAsync();
+                await transaction.CommitAsync();
+
+                // Reload with includes so we return fresh VM with Customer/Items etc.
+                var savedEntity = await _unitOfWork.MfgQuotes
+                    .GetQueryable()
+                    .Include(q => q.MfgQuoteSub).ThenInclude(s => s.Item)
+                    .Include(q => q.Customer)
+                    .Include(q => q.Currency)
+                    .FirstOrDefaultAsync(q => q.QuoteId == entity.QuoteId);
+
+                return _mapper.Map<MfgQuoteVM>(savedEntity!);
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
         }
+
+
+        public async Task DeleteAndResequenceAsync(MfgQuoteSubVM subitem, MfgQuoteVM quote)
+        {
+            using var transaction = await _unitOfWork.BeginTransactionAsync();
+
+            try
+            {
+                if (subitem.QuoteSubId > 0)
+                {
+                    await _unitOfWork.MfgQuoteSubs.DeleteAsync(subitem.QuoteSubId);
+                    await _unitOfWork.SaveAsync();
+
+                    await _logs.LogUserAction(
+                        await _currentUserService.GetUsernameAsync(),
+                        _currentUserService.MachineName,
+                        _currentUserService.IpAddress,
+                        "Mfg Quote",
+                        $"Deleted Item: {subitem.ItemCode}",
+                        $"Quotation No: {quote?.QuoteNo}"
+                    );
+                }
+                else
+                {
+                    quote.MfgQuoteSubVM.Remove(subitem);
+                    return;
+                }
+
+                var remaining = await _unitOfWork.MfgQuoteSubs
+                    .GetQueryable()
+                    .Where(x => x.QuoteId == quote.QuoteId)
+                    .OrderBy(x => x.SlNo)
+                    .ToListAsync();
+
+                int slno = 1;
+                foreach (var item in remaining)
+                {
+                    item.SlNo = slno++;
+                }
+
+                await _unitOfWork.SaveAsync();
+
+                await transaction.CommitAsync();
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
+        }
+
+        public async Task<List<MfgQuoteSubVM>> GetQuoteSubByQuoteIdAsync(int quoteId)
+        {
+            var subs = await _unitOfWork.MfgQuoteSubs
+                .GetQueryable()
+                .Include(s => s.Item)
+                .Where(s => s.QuoteId == quoteId)
+                .OrderBy(s => s.SlNo)
+                .ToListAsync();
+
+            return _mapper.Map<List<MfgQuoteSubVM>>(subs);
+        }
+
+
     }
 }

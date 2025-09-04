@@ -162,7 +162,7 @@ else
                                                     @foreach (var sub in q.MfgQuoteSub)
                                                     {
                                                         <tr>
-                                                            <td>@sub.Item.ItemCode</td>
+                                                            <td>@sub.Item?.ItemCode</td>
                                                             <td>@sub.Qty</td>
                                                             <td>@sub.UnitPrice</td>
                                                             <td>@sub.LineBasicAmount</td>

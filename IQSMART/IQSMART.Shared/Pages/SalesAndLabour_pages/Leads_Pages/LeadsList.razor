@@ -104,130 +104,132 @@ else
                    
                    @if (PagedStaff.Any())
                    {
-                        <QuickGrid Items="PagedStaff.AsQueryable()" Class="table table-hover text-center table-bordered">
-                            @if (Columns.Count(c => c.IsVisible) >= 1)
-                            {
-                                foreach (var col in Columns.Where(c => c.IsVisible))
+                       <div class="table-responsive">
+                            <QuickGrid Items="PagedStaff.AsQueryable()" Class="table table-hover text-center table-bordered">
+                                @if (Columns.Count(c => c.IsVisible) >= 1)
                                 {
-                                    <div>
-                                        @switch (col.Field)
-                                        {
-                                            case "LeadName" :
-                                                <PropertyColumn Title="Company Name" Property="@(c => c.LeadName)"  />
-                                                break;
-                                            case "ContactPerson" :
-                                                     <PropertyColumn Title="ContactPerson" Property="@(c => c.ContactPerson)" />
-                                               break;
-                                            case "Designation" :
-                                                <PropertyColumn Title="Designation" Property="@(c => c.Designation)"  />
-                                                break;
-                                            case "PhoneNo" :
-                                                <PropertyColumn Title="Phone Numbmer" Property="@(c => c.PhoneNo)" />
-                                              break;
+                                    foreach (var col in Columns.Where(c => c.IsVisible))
+                                    {
+                                        <div>
+                                            @switch (col.Field)
+                                            {
+                                                case "LeadName" :
+                                                    <PropertyColumn Title="Company Name" Property="@(c => c.LeadName)"  />
+                                                    break;
+                                                case "ContactPerson" :
+                                                         <PropertyColumn Title="ContactPerson" Property="@(c => c.ContactPerson)" />
+                                                   break;
+                                                case "Designation" :
+                                                    <PropertyColumn Title="Designation" Property="@(c => c.Designation)"  />
+                                                    break;
+                                                case "PhoneNo" :
+                                                    <PropertyColumn Title="Phone Numbmer" Property="@(c => c.PhoneNo)" />
+                                                  break;
 
-                                             case "LeadOwner":
-                                                  <PropertyColumn Title="Lead Owner" Property="@(c => c.LeadOwner)" />
-                                              break;
+                                                 case "LeadOwner":
+                                                      <PropertyColumn Title="Lead Owner" Property="@(c => c.LeadOwner)" />
+                                                  break;
 
-                                             case "LeadSource":
-                                                  <PropertyColumn Title="Lead Source" Property="@(c => c.LeadSource)" />
-                                               break;
+                                                 case "LeadSource":
+                                                      <PropertyColumn Title="Lead Source" Property="@(c => c.LeadSource)" />
+                                                   break;
 
-                                            case "LeadStatus":
-                                                <PropertyColumn Title="Lead Status" Property="@(c => c.LeadStatus)" />
-                                                break;
-                                            case "Address":
-                                                <PropertyColumn Title="Address" Property="@(c => c.Address)" />
-                                                break;
-                                            case "StateName":
-                                                <PropertyColumn Title="StateName" Property="@(c => c.StateName)" />
-                                                break;
-                                            case "Country":
-                                                <PropertyColumn Title="Country" Property="@(c => c.Country)" />
-                                                break;
-                                            case "City":
-                                                <PropertyColumn Title="City" Property="@(c => c.City)" />
-                                                break;
-                                            case "PinCode":
-                                                <PropertyColumn Title="PinCode" Property="@(c => c.PinCode)" />
-                                                break;
-                                            case "WebSite":
-                                                <PropertyColumn Title="WebSite" Property="@(c => c.WebSite)" />
-                                                break;
-                                            case "BusiType":
-                                                <PropertyColumn Title="BusiType" Property="@(c => c.BusiType)" />
-                                                break;
-                                            case "SupType":
-                                                <PropertyColumn Title="SupType" Property="@(c => c.SupType)" />
-                                                break;
-                                            case "GSTNo":
-                                                <PropertyColumn Title="GST Number" Property="@(c => c.GSTNo)" />
-                                                break;
-                                            case "PANNo":
-                                                <PropertyColumn Title="PAN Number" Property="@(c => c.PANNo)" />
-                                                break;
-                                            case "Remarks":
-                                                <PropertyColumn Title="Remarks" Property="@(c => c.Remarks)" />
-                                                break;
-                                            case "CreatedBy":
-                                                <PropertyColumn Title="CreatedBy" Property="@(c => c.CreatedBy)" />
-                                                break;
-                                            case "CreatedDate":
-                                                <PropertyColumn Title="Created Date" Property="@(c => c.CreatedDate)" />
-                                                break;
-                                            case "ModifiedBy":
-                                                <PropertyColumn Title="ModifiedBy" Property="@(c => c.ModifiedBy)" />
-                                                break;
-                                            case "ModifiedDate":
-                                                <PropertyColumn Title="ModifiedDate" Property="@(c => c.ModifiedDate)" />
-                                                break;
+                                                case "LeadStatus":
+                                                    <PropertyColumn Title="Lead Status" Property="@(c => c.LeadStatus)" />
+                                                    break;
+                                                case "Address":
+                                                    <PropertyColumn Title="Address" Property="@(c => c.Address)" />
+                                                    break;
+                                                case "StateName":
+                                                    <PropertyColumn Title="StateName" Property="@(c => c.StateName)" />
+                                                    break;
+                                                case "Country":
+                                                    <PropertyColumn Title="Country" Property="@(c => c.Country)" />
+                                                    break;
+                                                case "City":
+                                                    <PropertyColumn Title="City" Property="@(c => c.City)" />
+                                                    break;
+                                                case "PinCode":
+                                                    <PropertyColumn Title="PinCode" Property="@(c => c.PinCode)" />
+                                                    break;
+                                                case "WebSite":
+                                                    <PropertyColumn Title="WebSite" Property="@(c => c.WebSite)" />
+                                                    break;
+                                                case "BusiType":
+                                                    <PropertyColumn Title="BusiType" Property="@(c => c.BusiType)" />
+                                                    break;
+                                                case "SupType":
+                                                    <PropertyColumn Title="SupType" Property="@(c => c.SupType)" />
+                                                    break;
+                                                case "GSTNo":
+                                                    <PropertyColumn Title="GST Number" Property="@(c => c.GSTNo)" />
+                                                    break;
+                                                case "PANNo":
+                                                    <PropertyColumn Title="PAN Number" Property="@(c => c.PANNo)" />
+                                                    break;
+                                                case "Remarks":
+                                                    <PropertyColumn Title="Remarks" Property="@(c => c.Remarks)" />
+                                                    break;
+                                                case "CreatedBy":
+                                                    <PropertyColumn Title="CreatedBy" Property="@(c => c.CreatedBy)" />
+                                                    break;
+                                                case "CreatedDate":
+                                                    <PropertyColumn Title="Created Date" Property="@(c => c.CreatedDate)" />
+                                                    break;
+                                                case "ModifiedBy":
+                                                    <PropertyColumn Title="ModifiedBy" Property="@(c => c.ModifiedBy)" />
+                                                    break;
+                                                case "ModifiedDate":
+                                                    <PropertyColumn Title="ModifiedDate" Property="@(c => c.ModifiedDate)" />
+                                                    break;
                                           
-                                        }
+                                            }
 
-                                    </div>
+                                        </div>
+                                    }
                                 }
-                            }
-                            else
-                            { 
+                                else
+                                { 
                               
-                                 <PropertyColumn Title="Company Name" Property="@(c => c.LeadName)" />
-                                 <PropertyColumn Title="ContactPerson" Property="@(c => c.ContactPerson)" />
-                                 <PropertyColumn Title="Phone Numbmer" Property="@(c => c.PhoneNo)" />
-                                 <PropertyColumn Title="Lead Status" Property="@(c => c.LeadStatus)" />
+                                     <PropertyColumn Title="Company Name" Property="@(c => c.LeadName)" />
+                                     <PropertyColumn Title="ContactPerson" Property="@(c => c.ContactPerson)" />
+                                     <PropertyColumn Title="Phone Numbmer" Property="@(c => c.PhoneNo)" />
+                                     <PropertyColumn Title="Lead Status" Property="@(c => c.LeadStatus)" />
                             
-                            }
-                                <TemplateColumn Title="Actions" Context="c">
-                                    <div class="d-flex gap-2 justify-content-center">
-                                            @if (CanEdit)
-                                            {
-                                                <a href="@($"Leads-details/update/{c.LeadId}")" class="btn btn-sm btn-outline-primary" title="Edit">
-                                                    <i class="bi bi-pencil-square"></i>
-                                                </a>
-                                            }
-                                            @if (CanDelete)
-                                            {
-                                                <button class="btn btn-sm btn-outline-danger" @onclick="() => HandleDelete(c.LeadId ,Delete)" title="Delete">
-                                                <i class="bi bi-trash3"></i>
-                                        </button>
-                                                @if (c.LeadTally == false || c.LeadTally == null)
+                                }
+                                    <TemplateColumn Title="Actions" Context="c">
+                                        <div class="d-flex gap-2 justify-content-center">
+                                                @if (CanEdit)
                                                 {
-                                                    <button class="btn btn-sm btn-outline-success"
-                                                            @onclick="() => HandleMasterConvert(c.LeadId, MasterConvert)"
-                                                            title="Convert to Master Customer">
-                                                        <i class="bi bi-person-plus"></i>
-                                                    </button>
+                                                    <a href="@($"Leads-details/update/{c.LeadId}")" class="btn btn-sm btn-outline-primary" title="Edit">
+                                                        <i class="bi bi-pencil-square"></i>
+                                                    </a>
                                                 }
-                                                else
+                                                @if (CanDelete)
                                                 {
-                                                    <button class="btn btn-sm btn-outline-secondary" disabled title="Already Converted">
-                                                        <i class="bi bi-person-check"></i>
-                                                    </button>
-                                                }
+                                                    <button class="btn btn-sm btn-outline-danger" @onclick="() => HandleDelete(c.LeadId ,Delete)" title="Delete">
+                                                    <i class="bi bi-trash3"></i>
+                                            </button>
+                                                    @if (c.LeadTally == false || c.LeadTally == null)
+                                                    {
+                                                        <button class="btn btn-sm btn-outline-success"
+                                                                @onclick="() => HandleMasterConvert(c.LeadId, MasterConvert)"
+                                                                title="Convert to Master Customer">
+                                                            <i class="bi bi-person-plus"></i>
+                                                        </button>
+                                                    }
+                                                    else
+                                                    {
+                                                        <button class="btn btn-sm btn-outline-secondary" disabled title="Already Converted">
+                                                            <i class="bi bi-person-check"></i>
+                                                        </button>
+                                                    }
 
-                                            }
-                                    </div>
-                                </TemplateColumn>
-                        </QuickGrid>
+                                                }
+                                        </div>
+                                    </TemplateColumn>
+                            </QuickGrid>
+                       </div>
 
                         <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap">
                             <div class="text-muted small ms-2">

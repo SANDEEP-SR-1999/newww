@@ -3,6 +3,7 @@ using IQSMART.Shared.Data.Master.General;
 using IQSMART.Shared.Data.Master.MasterScreeenManagement_Module;
 using IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation;
 using IQSMART.Shared.ViewModels;
+using IQSMART.Shared.ViewModels.MfgAndlabourViewModel.QuotationVM;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,21 +14,30 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ISalesSe
 {
     public interface IMfgQuotationService
     {
-        // Customer + Item data reused from Common Service
+        // 🔹 Customer + Item data reused from Common Service
         Task<List<CustomerVM>> GetCustomersAsync(int? custId = null);
         Task<CustomerVM?> GetCustomerByIdAsync(int custId);
-        Task<List<ItemVM>> GetItemsAsync();
+        Task<IEnumerable<CustomerVM>> SearchCustomersAsync(string searchText);
+
+
+        Task<IEnumerable<ItemVM>> SearchItemsAsync(string searchText);
+
         Task<List<TermsAndConditions>> GetTermsAsync();
         Task<List<Currency>> GetCurrenciesAsync();
+        Task<Currency?> GetCurrencyByIdAsync(int currId);
+
+        Task<decimal?> GetLatestCurrencyValueAsync(int currId);
+
         Task<List<ContactPerson>> GetContactPersonsAsync(int custId);
         Task<List<CustomerIndirect>> GetConsigneeAddressesAsync(int custId);
-        Task<CustomerIndirect?> GetConsigneeByAltCustIdAsync(int altCustId);
 
-
-        // Quotation-specific logic
-        Task<MfgQuote?> GetQuotationAsync(int quoteId);
+        // 🔹 Quotation-specific logic
+        Task<MfgQuoteVM?> GetQuotationAsync(int quoteId);
+        Task<IEnumerable<MfgQuoteVM>> GetAllQuoteAsync();
         Task<MfgQuote?> GetLastQuoteAsync(int custId);
         Task<bool> IsDuplicateQuoteAsync(string? quoteNo, int quoteId);
-        Task<MfgQuote> UpsertQuoteAsync(MfgQuote quote, string currentUser);
+        Task<MfgQuoteVM> UpsertQuoteAsync(MfgQuoteVM quote);
+        Task DeleteAndResequenceAsync(MfgQuoteSubVM subitem, MfgQuoteVM quote);
+        Task<List<MfgQuoteSubVM>> GetQuoteSubByQuoteIdAsync(int quoteId);
     }
 }

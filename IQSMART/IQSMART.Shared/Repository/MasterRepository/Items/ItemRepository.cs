@@ -1,7 +1,9 @@
-﻿using IQSMART.Shared.Data;
+﻿using DocumentFormat.OpenXml.InkML;
+using IQSMART.Shared.Data;
 using IQSMART.Shared.Data.Master.Inventory;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItemRepository;
 using IQSMART.Shared.Services;
+using IQSMART.Shared.ViewModels;
 using Microsoft.EntityFrameworkCore;
 using System.Text;
 
@@ -135,6 +137,28 @@ namespace IQSMART.Shared.Repository.MasterRepository.ItemsRepository
                 await _loggingService.LogDeveloperError(ex, "Error in ItemRepository.UpdateAsync");
                 return new Item();
             }
+        }
+
+
+        public async Task<IEnumerable<ItemVM>> SearchItemsAsync(string searchText)
+        {
+            return await _db.Item
+                .Where(i => i.ItemCode.Contains(searchText) || i.ItemName.Contains(searchText))
+                .Select(i => new ItemVM
+                {
+                    ItemId = i.ItemId,
+                    ItemCode = i.ItemCode,
+                    ItemName = i.ItemName,
+                    HsnCode = i.HSNCode,
+                    SacCode = i.SACCode,
+                    measureUnit = i.MeasureUnit,
+                    Rate = i.Rate,
+                    CGstRate = i.CGST,
+                    SGstRate = i.SGST,
+                    IGstRate = i.SGST
+                })
+                .Take(50)
+                .ToListAsync();
         }
 
     }

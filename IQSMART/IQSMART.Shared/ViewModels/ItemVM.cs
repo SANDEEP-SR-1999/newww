@@ -14,7 +14,9 @@ namespace IQSMART.Shared.ViewModels
         [Required(ErrorMessage ="Please Select The UOM")]
         public string?  measureUnit { get; set; }
         public string HsnCode { get; set; }
-        public decimal GstRate { get; set; }
+        public string SacCode { get; set; }
+        public decimal CGstRate { get; set; }
+        public decimal SGstRate { get; set; }
         public decimal IGstRate { get; set; }
     }
 }

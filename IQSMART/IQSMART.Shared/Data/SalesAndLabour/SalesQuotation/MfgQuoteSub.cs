@@ -1,5 +1,6 @@
 ﻿using IQSMART.Shared.Data.Master.Accounts_Module;
 using IQSMART.Shared.Data.Master.Inventory;
+using IQSMART.Shared.Utility_Constants;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -15,75 +16,64 @@ namespace IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation
     {
         [Key]
         public int QuoteSubId { get; set; }
-        public int QuoteId { get; set; }
 
+        public int QuoteId { get; set; }
         [ForeignKey(nameof(QuoteId))]
         public MfgQuote MfgQuote { get; set; }
 
         public int SlNo { get; set; }
-
         public string? RFQ { get; set; }
 
-        [Required(ErrorMessage="Please select ItemCode")]
+        [Required(ErrorMessage = "Please select ItemCode")]
         public int? ItemId { get; set; }
 
         [ForeignKey(nameof(ItemId))]
-        public Item Item { get; set; }
+        public Item? Item { get; set; }
 
-        [Required(ErrorMessage="Please Enter the Quantity")]
+        public int? CostId { get; set; }
+
+        [ForeignKey(nameof(CostId))]
+        public CostCenter? CostCenter { get; set; }
+
+        [Required(ErrorMessage = "Please Enter the Quantity")]
         [Range(0.001, double.MaxValue, ErrorMessage = "Quantity must be greater than 0.")]
         [Precision(18, 3)]
         public decimal Qty { get; set; }
 
-        public int? CostId { get; set; }
-        [ForeignKey(nameof(CostId))]
-        public CostCenter? CostCenter { get; set; }
-
         [Precision(18, 3)]
         public decimal BalQty { get; set; }
 
-        [Required(ErrorMessage="Please Enter the Pice")]
+        [Required(ErrorMessage = "Please Enter the Price")]
         [Range(0.0001, double.MaxValue, ErrorMessage = "Price must be greater than 0.")]
         [Precision(18, 4)]
         public decimal UnitPrice { get; set; }
-        public bool Quotetally { get; set; } = false; // true if the item is quoted fully, false if not
 
-        //Gross
         [Precision(18, 4)]
-        public decimal LineGross { get; set; }// Qty * Rate (before discount)
+        public decimal LineGross { get; set; }
 
-        //Discount
+        public bool Quotetally { get; set; } = false;
+
+        public bool IsLineDiscAmtorPcent { get; set; } = true;
+
         [Precision(18, 3)]
-        public decimal LineDiscountPercent { get; set; }
+        public decimal? LineDiscountPercent { get; set; }
 
         [Precision(18, 4)]
-        public decimal LineDiscountAmount { get; set; }
-
-        //Basic
-        [Precision(18, 4)]
-        public decimal LineBasicAmount { get; set; }// GrossAmount - DiscountAmount (taxable value before tax)
-
-
-        //Tax Details
-        [Precision(18, 4)]
-        public decimal LineCGSTRate { get; set; }       
+        public decimal? LineDiscountAmount { get; set; }
 
         [Precision(18, 4)]
-        public decimal LineSGSTRate { get; set; }       
+        public decimal LineBasicAmount { get; set; }
 
         [Precision(18, 4)]
-        public decimal LineIGSTRate { get; set; }         // e.g., 18
+        public decimal? LineCGSTRate { get; set; }
 
         [Precision(18, 4)]
-        public decimal LineCgstAmount { get; set; }
+        public decimal? LineSGSTRate { get; set; }
 
         [Precision(18, 4)]
-        public decimal LineSgstAmount { get; set; }
-
-        [Precision(18, 4)]
-        public decimal LineIGSTAmount { get; set; }         // e.g., 18
-
+        public decimal? LineIGSTRate { get; set; }
 
         public string? Remarks { get; set; }
     }
+
 }

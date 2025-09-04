@@ -11,8 +11,8 @@ namespace IQSMART.Shared.ViewModels
         public int CustId { get; set; }
         public string CustName { get; set; }
         public string? CustAddress { get; set; }
-        public string? CustContact { get; set; }
-        public string? CustGstin { get; set; }
+        public string? ContactNo { get; set; }
+        public string? GSTNo { get; set; }
         public bool TaxValidate { get; set; }
         public string BusiType { get; set; }
 

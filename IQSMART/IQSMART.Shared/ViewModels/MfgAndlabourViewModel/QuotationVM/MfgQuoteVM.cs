@@ -1,0 +1,171 @@
+﻿using DocumentFormat.OpenXml.Presentation;
+using IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation;
+using IQSMART.Shared.Utility_Constants;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace IQSMART.Shared.ViewModels.MfgAndlabourViewModel.QuotationVM
+{
+    using System.ComponentModel.DataAnnotations;
+
+    public class MfgQuoteVM : ICalculationDocument
+    {
+        public int QuoteId { get; set; }
+
+        [Required(ErrorMessage = "Please select whether it is Manufacturing or Labour.")]
+        public bool MfgOrLab { get; set; } = true;
+
+        public string? Prefix { get; set; }
+
+        [Required(ErrorMessage = "Quote number is required.")]
+        public string QuoteNo { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Quote date is required.")]
+        public DateTime QuoteDate { get; set; } = DateTime.Now;
+        public DateTime QuoteDateNow { get; set; } = DateTime.Now;
+
+        [Required(ErrorMessage = "Due date is required.")]
+        public DateTime DueDate { get; set; } = DateTime.Now;
+
+        [Required(ErrorMessage = "Customer selection is required.")]
+        public int CustId { get; set; }
+
+        public string? CustName { get; set; }
+        public string? CustAddress { get; set; }
+
+        [Phone(ErrorMessage = "Invalid contact number.")]
+        public string? ContactNo { get; set; }
+
+        [RegularExpression(@"^([0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1})?$", ErrorMessage = "Invalid GST number.")]
+        public string? GSTNo { get; set; }
+
+        [RegularExpression(@"^[A-Z]{5}[0-9]{4}[A-Z]{1}$", ErrorMessage = "Invalid PAN number.")]
+        public string? PANNo { get; set; }
+
+        public int? ContactId { get; set; }
+        public string? ContactPerson { get; set; }
+
+        public bool IsSameAsShipping { get; set; } = true;
+
+        public int? ShipAddrsId { get; set; }
+        public string? ShippingName { get; set; }
+        public string? ShippingAddress { get; set; }
+        public string? ShippingGstin { get; set; }
+        public string? ShippingContactNo { get; set; }
+
+        public int? NoOfItems { get; set; }
+        public string? MainRemark { get; set; }
+
+        [Required(ErrorMessage = "Currency is required.")]
+        public int CurrId { get; set; } = 1;
+
+        public string? CurrName { get; set; }
+        public string? Symbol { get; set; }
+
+        [Range(0, double.MaxValue, ErrorMessage = "Today's value must be non-negative.")]
+        public decimal TodayVal { get; set; }
+
+        public bool IsCancel { get; set; } = false;
+
+        public string? RefEnqNo { get; set; }
+        public DateTime? RefEnqDate { get; set; }
+
+        [StringLength(300, ErrorMessage = "Payment Terms cannot exceed 300 characters.")]
+        public string? PayTerms { get; set; }
+
+        [StringLength(300, ErrorMessage = "Delivery Terms cannot exceed 300 characters.")]
+        public string? DeliveryTems { get; set; }
+
+        // Calculation properties
+        [Range(0, double.MaxValue, ErrorMessage = "Total Gross Amount must be non-negative.")]
+        public decimal TotalGrossAmount { get; set; }
+
+        public bool DiscAmtOrPer { get; set; } = true;
+
+        [Range(0, 100, ErrorMessage = "Discount percent must be between 0 and 100.")]
+        public decimal DiscountPercent { get; set; }
+
+        [Range(0, double.MaxValue, ErrorMessage = "Discount amount must be non-negative.")]
+        public decimal DiscountAmount { get; set; }
+
+        [Range(0, double.MaxValue, ErrorMessage = "Total Basic Amount must be non-negative.")]
+        public decimal TotalBasicAmount { get; set; }
+
+        [Range(0, double.MaxValue, ErrorMessage = "Freight charges must be non-negative.")]
+        public decimal FreightCharges { get; set; }
+
+        public bool PackingAmtOrPer { get; set; } = true;
+
+        [Range(0, 100, ErrorMessage = "Packing percent must be between 0 and 100.")]
+        public decimal PackingPercent { get; set; }
+
+        [Range(0, double.MaxValue, ErrorMessage = "Packing charges must be non-negative.")]
+        public decimal PackingCharges { get; set; }
+
+        public bool InsuranceAmtOrPer { get; set; } = true;
+
+        [Range(0, 100, ErrorMessage = "Insurance percent must be between 0 and 100.")]
+        public decimal InsurancePercent { get; set; }
+
+        [Range(0, double.MaxValue, ErrorMessage = "Insurance charges must be non-negative.")]
+        public decimal InsuranceCharges { get; set; }
+
+        [Range(0, 100, ErrorMessage = "CGST rate must be between 0 and 100.")]
+        public decimal CGstRate { get; set; }
+
+        [Range(0, 100, ErrorMessage = "SGST rate must be between 0 and 100.")]
+        public decimal SGstRate { get; set; }
+
+        [Range(0, 100, ErrorMessage = "IGST rate must be between 0 and 100.")]
+        public decimal IGstRate { get; set; }
+
+        [Range(0, double.MaxValue, ErrorMessage = "Total CGST amount must be non-negative.")]
+        public decimal TotalCGSTAmount { get; set; }
+
+        [Range(0, double.MaxValue, ErrorMessage = "Total SGST amount must be non-negative.")]
+        public decimal TotalSGSTAmount { get; set; }
+
+        [Range(0, double.MaxValue, ErrorMessage = "Total IGST amount must be non-negative.")]
+        public decimal TotalIGSTAmount { get; set; }
+
+        [Range(0, double.MaxValue, ErrorMessage = "Other charges must be non-negative.")]
+        public decimal OtherCharges { get; set; }
+
+        public bool TCSAmtorPer { get; set; } = true;
+
+        [Range(0, 100, ErrorMessage = "TCS percent must be between 0 and 100.")]
+        public decimal TCSPercent { get; set; }
+
+        [Range(0, double.MaxValue, ErrorMessage = "TCS amount must be non-negative.")]
+        public decimal TCSAmount { get; set; }
+
+        [Range(0, double.MaxValue, ErrorMessage = "Total taxable amount must be non-negative.")]
+        public decimal TotalTaxable { get; set; }
+
+        [Range(0, double.MaxValue, ErrorMessage = "Grand total must be non-negative.")]
+        public decimal GrandTotal { get; set; }
+
+        public int? TermsId { get; set; }
+        public string? Details { get; set; }
+
+        public string? CreatedBy { get; set; }
+        public DateTime? CreatedDate { get; set; }
+        public string? ModifiedBy { get; set; }
+        public DateTime? ModifiedDate { get; set; }
+
+        [MinLength(1, ErrorMessage = "At least one quote item is required.")]
+        public List<MfgQuoteSubVM> MfgQuoteSubVM { get; set; } = new();
+
+        // ICalculationDocument implementation
+        // Use this attribute to tell the validator to check the collection.
+        [ValidateComplexType]
+        public IEnumerable<ICalculationDocumentSubItem> CalculationDocumentSubItem => MfgQuoteSubVM;
+        public bool HasItemWiseTax =>
+            CalculationDocumentSubItem?.Any(i => i.LineCGSTRate > 0 || i.LineSGSTRate > 0 || i.LineIGSTRate > 0) == true;
+    }
+
+
+}

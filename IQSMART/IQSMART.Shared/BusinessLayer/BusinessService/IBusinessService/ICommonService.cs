@@ -19,6 +19,10 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService
         //Currency related methods
         Task<IEnumerable<Currency>> GetCurrenciesAsync();
 
+        Task<Currency?> GetCurrencyByIdAsync(int currId);
+
+        Task<decimal?> GetLatestCurrencyValueAsync(int currId);
+
 
         //Customer related methods
         Task<List<CustomerVM>> GetAllActiveCustomersAsync();

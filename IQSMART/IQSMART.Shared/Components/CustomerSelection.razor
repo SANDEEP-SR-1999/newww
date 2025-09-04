@@ -87,8 +87,8 @@
                     CustId = c.CustId,
                     CustName = c.CustName,
                     CustAddress = c.CustAddr,
-                    CustContact = c.ContactNo,
-                    CustGstin = c.GSTNo,
+                    ContactNo = c.ContactNo,
+                    GSTNo = c.GSTNo,
                     BusiType = c.BusiType,
                     TaxValidate = c.TaxValidate,
                     CurrId = c.CurrId
@@ -109,7 +109,7 @@
 
         var result = Customers.Where(c =>
             c.CustName.Contains(value, StringComparison.OrdinalIgnoreCase) ||
-            (c.CustGstin != null && c.CustGstin.Contains(value, StringComparison.OrdinalIgnoreCase)));
+            (c.GSTNo != null && c.GSTNo.Contains(value, StringComparison.OrdinalIgnoreCase)));
 
         return Task.FromResult(result);
     }

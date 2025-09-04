@@ -2,6 +2,7 @@
 using IQSMART.Shared.Data.Master.Accounts;
 using IQSMART.Shared.Data.Master.General;
 using IQSMART.Shared.Data.Master.MasterScreeenManagement_Module;
+using IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation;
 using IQSMART.Shared.Repository.IRepository;
 using IQSMART.Shared.Services;
 using IQSMART.Shared.ViewModels;
@@ -52,6 +53,28 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
             }
         }
 
+        public async Task<Currency?> GetCurrencyByIdAsync(int currId)
+        {
+            try
+            {
+                return await _unitOfWork.Currencyis.GetAsync(currId);
+            }
+            catch (Exception ex)
+            {
+                await _loggingService.LogDeveloperError(ex, "Error fetching currency");
+                return null;
+            }
+        }
+
+        public async Task<decimal?> GetLatestCurrencyValueAsync(int currId)
+        {
+            var latestCurrency = await _unitOfWork.CurrencyTodays
+                .GetLatestAsync(c => c.CurrId == currId, c => c.Id);
+
+            return latestCurrency?.CurrValueInRs;
+        }
+
+
         public async Task<CustomerVM> GetCustomerByIdAsync(int custId)
         {
             try
@@ -66,8 +89,8 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
                     CustId = cust.CustId,
                     CustName = cust.CustName,
                     CustAddress = cust.CustAddr,
-                    CustContact = cust.ContactNo,
-                    CustGstin = cust.GSTNo,
+                    ContactNo = cust.ContactNo,
+                    GSTNo = cust.GSTNo,
                     BusiType = cust.BusiType,
                     TaxValidate = cust.TaxValidate,
                     CurrId = cust.CurrId
@@ -91,8 +114,8 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
                         CustId = c.CustId,
                         CustName = c.CustName,
                         CustAddress = c.CustAddr,
-                        CustContact = c.ContactNo,
-                        CustGstin = c.GSTNo,
+                        ContactNo = c.ContactNo,
+                        GSTNo = c.GSTNo,
                         BusiType = c.BusiType,
                         TaxValidate = c.TaxValidate,
                         CurrId = c.CurrId
@@ -121,7 +144,9 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
                         Rate = c.Rate,
                         measureUnit = c.MeasureUnit,
                         HsnCode = c.HSNCode,
-                        GstRate = c.CGST + c.IGST,
+                        SacCode = c.SACCode,
+                        CGstRate = c.CGST,
+                        SGstRate = c.SGST,
                         IGstRate = c.IGST
                     }))
                     .ToList();

@@ -75,6 +75,7 @@ namespace IQSMART
 
             // Add device-specific services used by the IQSMART.Shared project
             builder.Services.AddMudServices();
+            builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
 
             // Registering HttpClient with a custom timeout
             builder.Services.AddScoped<HttpClient>(sp =>
@@ -122,6 +123,8 @@ namespace IQSMART
 
             //Services for Master Data
             builder.Services.AddScoped<ICommonService, CommonService>();
+            builder.Services.AddScoped<ICalculationService, CalculationService>();
+
 
             builder.Services.AddScoped<ICategoryService, CategoryService>();
             builder.Services.AddScoped<IBankService, BankService>();

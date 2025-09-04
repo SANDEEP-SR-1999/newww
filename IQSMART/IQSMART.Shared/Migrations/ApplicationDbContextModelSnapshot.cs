@@ -4663,8 +4663,11 @@ namespace IQSMART.Shared.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("QuoteId"));
 
                     b.Property<decimal>("CGstRate")
-                        .HasPrecision(18, 3)
-                        .HasColumnType("decimal(18,3)");
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<int?>("ContactId")
+                        .HasColumnType("int");
 
                     b.Property<string>("CreatedBy")
                         .HasColumnType("nvarchar(max)");
@@ -4704,8 +4707,8 @@ namespace IQSMART.Shared.Migrations
                         .HasColumnType("decimal(18,4)");
 
                     b.Property<decimal>("IGstRate")
-                        .HasPrecision(18, 3)
-                        .HasColumnType("decimal(18,3)");
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
 
                     b.Property<bool>("InsuranceAmtOrPer")
                         .HasColumnType("bit");
@@ -4723,9 +4726,6 @@ namespace IQSMART.Shared.Migrations
 
                     b.Property<bool>("IsSameAsShipping")
                         .HasColumnType("bit");
-
-                    b.Property<string>("KindAttn")
-                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("MainRemark")
                         .HasColumnType("nvarchar(max)");
@@ -4767,7 +4767,7 @@ namespace IQSMART.Shared.Migrations
                     b.Property<DateTime>("QuoteDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<DateTime?>("QuoteDateNow")
+                    b.Property<DateTime>("QuoteDateNow")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("QuoteNo")
@@ -4781,8 +4781,8 @@ namespace IQSMART.Shared.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal>("SGstRate")
-                        .HasPrecision(18, 3)
-                        .HasColumnType("decimal(18,3)");
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
 
                     b.Property<int?>("ShipAddrsId")
                         .HasColumnType("int");
@@ -4791,7 +4791,7 @@ namespace IQSMART.Shared.Migrations
                         .HasPrecision(18, 4)
                         .HasColumnType("decimal(18,4)");
 
-                    b.Property<bool>("TCSAmtorPer")
+                    b.Property<bool>("TCSAmtOrPer")
                         .HasColumnType("bit");
 
                     b.Property<decimal>("TCSPercent")
@@ -4802,8 +4802,7 @@ namespace IQSMART.Shared.Migrations
                         .HasColumnType("int");
 
                     b.Property<decimal>("TodayVal")
-                        .HasPrecision(18, 4)
-                        .HasColumnType("decimal(18,4)");
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<decimal>("TotalBasicAmount")
                         .HasPrecision(18, 4)
@@ -4831,6 +4830,8 @@ namespace IQSMART.Shared.Migrations
 
                     b.HasKey("QuoteId");
 
+                    b.HasIndex("ContactId");
+
                     b.HasIndex("CurrId");
 
                     b.HasIndex("CustId");
@@ -4857,6 +4858,9 @@ namespace IQSMART.Shared.Migrations
                     b.Property<int?>("CostId")
                         .HasColumnType("int");
 
+                    b.Property<bool>("IsLineDiscAmtorPcent")
+                        .HasColumnType("bit");
+
                     b.Property<int>("ItemId")
                         .HasColumnType("int");
 
@@ -4864,19 +4868,15 @@ namespace IQSMART.Shared.Migrations
                         .HasPrecision(18, 4)
                         .HasColumnType("decimal(18,4)");
 
-                    b.Property<decimal>("LineCGSTRate")
+                    b.Property<decimal?>("LineCGSTRate")
                         .HasPrecision(18, 4)
                         .HasColumnType("decimal(18,4)");
 
-                    b.Property<decimal>("LineCgstAmount")
+                    b.Property<decimal?>("LineDiscountAmount")
                         .HasPrecision(18, 4)
                         .HasColumnType("decimal(18,4)");
 
-                    b.Property<decimal>("LineDiscountAmount")
-                        .HasPrecision(18, 4)
-                        .HasColumnType("decimal(18,4)");
-
-                    b.Property<decimal>("LineDiscountPercent")
+                    b.Property<decimal?>("LineDiscountPercent")
                         .HasPrecision(18, 3)
                         .HasColumnType("decimal(18,3)");
 
@@ -4884,19 +4884,11 @@ namespace IQSMART.Shared.Migrations
                         .HasPrecision(18, 4)
                         .HasColumnType("decimal(18,4)");
 
-                    b.Property<decimal>("LineIGSTAmount")
+                    b.Property<decimal?>("LineIGSTRate")
                         .HasPrecision(18, 4)
                         .HasColumnType("decimal(18,4)");
 
-                    b.Property<decimal>("LineIGSTRate")
-                        .HasPrecision(18, 4)
-                        .HasColumnType("decimal(18,4)");
-
-                    b.Property<decimal>("LineSGSTRate")
-                        .HasPrecision(18, 4)
-                        .HasColumnType("decimal(18,4)");
-
-                    b.Property<decimal>("LineSgstAmount")
+                    b.Property<decimal?>("LineSGSTRate")
                         .HasPrecision(18, 4)
                         .HasColumnType("decimal(18,4)");
 
@@ -5418,6 +5410,11 @@ namespace IQSMART.Shared.Migrations
 
             modelBuilder.Entity("IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation.MfgQuote", b =>
                 {
+                    b.HasOne("IQSMART.Shared.Data.Master.General.ContactPerson", "ContactPerson")
+                        .WithMany()
+                        .HasForeignKey("ContactId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("IQSMART.Shared.Data.Master.Accounts.Currency", "Currency")
                         .WithMany()
                         .HasForeignKey("CurrId")
@@ -5441,6 +5438,8 @@ namespace IQSMART.Shared.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Consinee");
+
+                    b.Navigation("ContactPerson");
 
                     b.Navigation("Currency");
 

@@ -1,7 +1,9 @@
-﻿using IQSMART.Shared.Data;
+﻿using DocumentFormat.OpenXml.InkML;
+using IQSMART.Shared.Data;
 using IQSMART.Shared.Data.Master.General;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IGeneralRepository;
 using IQSMART.Shared.Services;
+using IQSMART.Shared.ViewModels;
 using Microsoft.EntityFrameworkCore;
 using System.Text;
 
@@ -35,6 +37,27 @@ namespace IQSMART.Shared.Repository.MasterRepository.GeneralRepository
                 .Include(c => c.ContactPersons)
                 .FirstOrDefaultAsync(c => c.CustId == id);
         }
+
+        public async Task<IEnumerable<CustomerVM>> SearchCustomersAsync(string searchText)
+        {
+            return await _db.Customer
+                .Where(c => c.CustName.Contains(searchText)) // Perform the search in the database
+                .Select(c => new CustomerVM
+                {
+                    CustId = c.CustId,
+                    CustName = c.CustName,
+                    CustAddress = c.CustAddr,
+                    GSTNo = c.GSTNo,
+                    ContactNo = c.ContactNo,
+                    CurrId = c.CurrId,
+                    BusiType= c.BusiType,
+                    TaxValidate= c.TaxValidate
+
+                })
+                .Take(25) // Return a limited number of results
+                .ToListAsync();
+        }
+
 
         public override async Task<Customer> UpdateAsync(Customer obj)
         {

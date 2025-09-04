@@ -73,6 +73,7 @@ builder.Services.AddDbContext<MasterDbContext>(options =>
 
 // Add device-specific services used by the IQSMART.Shared project
 builder.Services.AddMudServices();
+builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
 
 builder.Services.AddHttpClient();
 builder.Services.AddAuthorizationCore();
@@ -110,13 +111,16 @@ builder.Services.AddScoped<IVendorContactRepository, VendorContactRepository>();
 builder.Services.AddScoped<IVendorInDirectRepository, VendorInDirectRepository>();
 builder.Services.AddScoped<ICurrencyTodayRepository, CurrencyTodayRepository>();
 
-
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IBankService, BankService>();
 builder.Services.AddScoped<ICompanyService, CompanyService>();
 builder.Services.AddScoped<ITermsAndConditionsService, TermsAndConditionsService>();
 
+//Common services for Master Data
 builder.Services.AddScoped<ICommonService, CommonService>();
+builder.Services.AddScoped<ICalculationService, CalculationService>();
+
+
 builder.Services.AddScoped<IMfgQuotationService, MfgQuotationService>();
 builder.Services.AddScoped<ILeadService, LeadService>();
 
