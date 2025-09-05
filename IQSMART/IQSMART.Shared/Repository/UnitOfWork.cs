@@ -103,6 +103,8 @@ namespace IQSMART.Shared.Repository
         public ILeaveTypeRepository LeaveTypes { get; private set; }
         public IEmployeeLeaveBalanceRepository EmployeeLeaveBalances { get; private set; }
         public ILeaveApplicationRepository LeaveApplications { get; private set; }
+
+        public IDailyLeaveRecordRepository DailyLeaveRecords { get; private set; }
         public IShiftAllocationRepository ShiftAllocations { get; private set; }
         public IHolidayListRepository HolidayLists { get; private set; }
 
@@ -169,6 +171,7 @@ namespace IQSMART.Shared.Repository
             LeaveTypes = new LeaveTypeRepository(db, loggingService, currentUserService);
             EmployeeLeaveBalances = new EmployeeLeaveBalanceRepository(db, loggingService, currentUserService);
             LeaveApplications = new LeaveApplicationRepository(db, loggingService, currentUserService);
+            DailyLeaveRecords = new DailyLeaveRecordRepository(db, loggingService, currentUserService);
             ShiftAllocations = new ShiftAllocationRepository(db, loggingService, currentUserService);
 
             //Settings 

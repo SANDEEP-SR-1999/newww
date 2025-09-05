@@ -1444,7 +1444,7 @@ namespace IQSMART.Shared.Migrations
 
                     b.HasIndex("StateCode");
 
-                    b.ToTable("Company");
+                    b.ToTable("CompanyDetails");
                 });
 
             modelBuilder.Entity("IQSMART.Shared.Data.Master.General.ContactPerson", b =>
@@ -2294,6 +2294,34 @@ namespace IQSMART.Shared.Migrations
                     b.ToTable("VendorInDirect");
                 });
 
+            modelBuilder.Entity("IQSMART.Shared.Data.Master.HumanResourceMaster_Module.DailyLeaveRecord", b =>
+                {
+                    b.Property<int>("DailyLeaveRecordID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("DailyLeaveRecordID"));
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DayType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsWeekend")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("LeaveApplicationID")
+                        .HasColumnType("int");
+
+                    b.HasKey("DailyLeaveRecordID");
+
+                    b.HasIndex("LeaveApplicationID");
+
+                    b.ToTable("DailyLeaveRecord");
+                });
+
             modelBuilder.Entity("IQSMART.Shared.Data.Master.HumanResourceMaster_Module.EmployeeLeaveBalance", b =>
                 {
                     b.Property<int>("LeaveBalanceID")
@@ -2328,7 +2356,7 @@ namespace IQSMART.Shared.Migrations
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<decimal>("OpeningBalance")
+                    b.Property<decimal>("TotalAllocatedLeave")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
@@ -2490,6 +2518,9 @@ namespace IQSMART.Shared.Migrations
                     b.Property<bool>("IsUser")
                         .HasColumnType("bit");
 
+                    b.Property<int?>("LeaveApplicationLeaveAppID")
+                        .HasColumnType("int");
+
                     b.Property<string>("LngRead")
                         .HasMaxLength(250)
                         .HasColumnType("nvarchar(250)");
@@ -2582,6 +2613,8 @@ namespace IQSMART.Shared.Migrations
 
                     b.HasKey("StaffID");
 
+                    b.HasIndex("LeaveApplicationLeaveAppID");
+
                     b.ToTable("Staff");
                 });
 
@@ -2602,6 +2635,9 @@ namespace IQSMART.Shared.Migrations
                     b.Property<string>("ApprovedBy")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("Authorized")
+                        .HasColumnType("bit");
+
                     b.Property<decimal>("BalDaysBeforeLeaveApp")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
@@ -2621,14 +2657,33 @@ namespace IQSMART.Shared.Migrations
                     b.Property<DateTime>("FromDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<byte[]>("ImageURL")
-                        .HasColumnType("varbinary(max)");
+                    b.Property<string>("LeaveApplicationNo")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("LeaveStatus")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("LeaveTypeId")
                         .HasColumnType("int");
+
+                    b.Property<bool>("Level1")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Level1_Sign")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("Level2")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Level2_sign")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("Level3")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Level3_sign")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("ModifiedBy")
                         .HasColumnType("nvarchar(max)");
@@ -2638,6 +2693,9 @@ namespace IQSMART.Shared.Migrations
 
                     b.Property<string>("Reason")
                         .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RejectReason")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("ToDate")
@@ -4663,8 +4721,8 @@ namespace IQSMART.Shared.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("QuoteId"));
 
                     b.Property<decimal>("CGstRate")
-                        .HasPrecision(18, 4)
-                        .HasColumnType("decimal(18,4)");
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
 
                     b.Property<int?>("ContactId")
                         .HasColumnType("int");
@@ -4707,8 +4765,8 @@ namespace IQSMART.Shared.Migrations
                         .HasColumnType("decimal(18,4)");
 
                     b.Property<decimal>("IGstRate")
-                        .HasPrecision(18, 4)
-                        .HasColumnType("decimal(18,4)");
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
 
                     b.Property<bool>("InsuranceAmtOrPer")
                         .HasColumnType("bit");
@@ -4781,8 +4839,8 @@ namespace IQSMART.Shared.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal>("SGstRate")
-                        .HasPrecision(18, 4)
-                        .HasColumnType("decimal(18,4)");
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
 
                     b.Property<int?>("ShipAddrsId")
                         .HasColumnType("int");
@@ -5148,6 +5206,17 @@ namespace IQSMART.Shared.Migrations
                     b.Navigation("Vendor");
                 });
 
+            modelBuilder.Entity("IQSMART.Shared.Data.Master.HumanResourceMaster_Module.DailyLeaveRecord", b =>
+                {
+                    b.HasOne("IQSMART.Shared.Data.Master.HumanResourceMaster_Module.LeaveApplication", "LeaveApplication")
+                        .WithMany("DailyLeaveRecords")
+                        .HasForeignKey("LeaveApplicationID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("LeaveApplication");
+                });
+
             modelBuilder.Entity("IQSMART.Shared.Data.Master.HumanResourceMaster_Module.EmployeeLeaveBalance", b =>
                 {
                     b.HasOne("IQSMART.Shared.Data.Master.HumanResourceMaster_Module.IQSMART.Shared.Data.Master.HumanResourceMaster_Module.Staff", "Staff")
@@ -5165,6 +5234,14 @@ namespace IQSMART.Shared.Migrations
                     b.Navigation("LeaveType");
 
                     b.Navigation("Staff");
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.Master.HumanResourceMaster_Module.IQSMART.Shared.Data.Master.HumanResourceMaster_Module.Staff", b =>
+                {
+                    b.HasOne("IQSMART.Shared.Data.Master.HumanResourceMaster_Module.LeaveApplication", null)
+                        .WithMany("Employee")
+                        .HasForeignKey("LeaveApplicationLeaveAppID")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("IQSMART.Shared.Data.Master.HumanResourceMaster_Module.LeaveApplication", b =>
@@ -5502,6 +5579,13 @@ namespace IQSMART.Shared.Migrations
                     b.Navigation("VendorContacts");
 
                     b.Navigation("VendorInDirects");
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.Master.HumanResourceMaster_Module.LeaveApplication", b =>
+                {
+                    b.Navigation("DailyLeaveRecords");
+
+                    b.Navigation("Employee");
                 });
 
             modelBuilder.Entity("IQSMART.Shared.Data.Master.Inventory.Category", b =>

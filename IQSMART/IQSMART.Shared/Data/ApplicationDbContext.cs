@@ -82,11 +82,12 @@ namespace IQSMART.Shared.Data
         public DbSet<LeaveType> LeaveType { get; set; }
         public DbSet<EmployeeLeaveBalance> EmployeeLeaveBalance { get; set; }
         public DbSet<LeaveApplication> LeaveApplication { get; set; }
+        public DbSet<DailyLeaveRecord> DailyLeaveRecord { get; set; }
         public DbSet<HolidayList> HolidayList { get; set; }
         public DbSet<ShiftAllocation> ShiftAllocation { get; set; }
 
         //Comapny Details
-        public DbSet<Companydetails> Company { get; set; }
+        public DbSet<Companydetails> CompanyDetails { get; set; }
 
         //Leeds
         public DbSet<Leads> Leads { get; set; }

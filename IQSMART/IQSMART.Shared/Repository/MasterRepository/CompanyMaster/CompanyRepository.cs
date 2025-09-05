@@ -28,7 +28,7 @@ namespace IQSMART.Shared.Repository.MasterRepository.Company
         {
             try
             {
-                var tracked = await _db.Company
+                var tracked = await _db.CompanyDetails
                     .Include(c => c.State)
                     .Include(c => c.Currency)
                     .FirstOrDefaultAsync(c => c.CompanyId == obj.CompanyId);

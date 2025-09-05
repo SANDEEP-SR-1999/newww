@@ -3,10 +3,10 @@
 
 @inherits BaseUserRightsComponent
 @inject ILoggingService LoggingService
-@inject IUnitOfWork _unitofwork
+@inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
 @inject IJSRuntime _JS
-@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject CurrentUserService _userService
 
 @if (isProcessing)
 {
@@ -24,151 +24,88 @@ else
     {
         <div class="container-fluid px-2 px-md-5 mt-4">
             <div class="card shadow-sm border-1">
-
-                <PageHeader TitleText="@leaveBalanceTitle"
+                <PageHeader TitleText="@(LeaveBalanceID > 0 ? "Update Employee Leave Balance" : "Create Employee Leave Balance")"
                             TitleIcon="bi bi-person"
                             Breadcrumbs="@leaveBalanceBreadcrumbs" />
 
-
                 <div class="card-body">
-                    <EditForm Model="EmployeeLeaveBalance" OnValidSubmit="UpsertEmployeeLeaveBalances">
+                    <EditForm Model="EmployeeLeaveBalance" OnValidSubmit="SaveEmployeeLeaveBalance">
                         <DataAnnotationsValidator />
                         <ValidationSummary />
 
                         <div class="row g-3">
-
-                            <div class="col-12 col-md-6">
+                            <div class="col-12 col-md-4">
                                 <div class="form-floating">
-                                    <InputSelect @bind-Value="EmployeeLeaveBalance.EmployeeID" class="form-select" id="employeeName">
-                                        <option value="">--Select Employee--</option>
-                                        @foreach (var employee in Staffs)
+                                    <select value="@EmployeeLeaveBalance.Year" class="form-select" id="leaveYear"
+                                            disabled="@(LeaveBalanceID > 0)" @onchange="OnYearChanged">
+                                        <option value="0">--Select Year--</option>
+                                        @foreach (var year in AvailableYears)
                                         {
-                                            <option value="@employee.StaffID">@employee.StaffName</option>
+                                            <option value="@year">@year</option>
+                                        }
+                                    </select>
+                                    <label for="leaveYear">Leave Year</label>
+                                </div>
+                                <ValidationMessage For="@(() => EmployeeLeaveBalance.Year)" />
+                            </div>
+
+                            <div class="col-12 col-md-4">
+                                <div class="form-floating">
+                                    <select value="@EmployeeLeaveBalance.LeaveTypeId" class="form-select" id="leaveType"
+                                            disabled="@(!IsYearSelected || LeaveBalanceID > 0)" @onchange="OnLeaveTypeChanged">
+                                        <option value="0">--Select Leave Type--</option>
+                                        @foreach (var lt in LeaveTypes)
+                                        {
+                                            <option value="@lt.LeaveTypeId">@lt.LeaveName</option>
+                                        }
+                                    </select>
+                                    <label for="leaveType">Leave Type</label>
+                                </div>
+                                <ValidationMessage For="@(() => EmployeeLeaveBalance.LeaveTypeId)" />
+                            </div>
+
+                            <div class="col-12 col-md-4">
+                                <div class="form-floating">
+                                    <InputSelect @bind-Value="EmployeeLeaveBalance.EmployeeID" class="form-select" id="employeeName"
+                                                 disabled="@(!IsLeaveTypeSelected || LeaveBalanceID > 0)">
+                                        <option value="0">--Select Employee--</option>
+                                        @foreach (var emp in FilteredEmployees)
+                                        {
+                                            <option value="@emp.StaffID">@emp.StaffName</option>
                                         }
                                     </InputSelect>
-                                    <label for="employee">Employee</label>
-                                    <ValidationMessage For="@(() => EmployeeLeaveBalance.EmployeeID)" />
+                                    <label for="employeeName">Employee</label>
                                 </div>
-                            </div>
-
-                            <div class="col-12 col-md-6">
-                                <div class="form-floating">
-                                    <InputSelect @bind-Value="EmployeeLeaveBalance.LeaveTypeId" class="form-select" id="leaveName">
-                                        <option value="">--Select LeaveName--</option>
-                                        @foreach (var leavetype in LeaveTypes)
-                                        {
-                                            <option value="@leavetype.LeaveTypeId">@leavetype.LeaveName</option>
-                                        }
-                                    </InputSelect>
-                                    <label for="leaveType">LeaveType</label>
-                                    <ValidationMessage For="@(() => EmployeeLeaveBalance.EmployeeID)" />
-                                </div>
-                            </div>
-
-                            <div class="col-md-3">
-                                <div class="form-floating">
-                                    <InputNumber @bind-Value="EmployeeLeaveBalance.Year"
-                                                 Id="Year"
-                                                 Placeholder="e.g., 2025"
-                                                 class="form-control" />
-                                    <label for="Year">YEAR e.g., 2025</label>
-                                    <ValidationMessage For="@(() => EmployeeLeaveBalance.Year)" />
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="form-floating">
-                                    <InputNumber @bind-Value="EmployeeLeaveBalance.OpeningBalance"
-                                                 Id="OpeningBalance"
-                                                 Placeholder="Opening Balance"
-                                                 class="form-control" />
-                                    <label for="OpeningBalance">Opening Balance</label>
-                                    <ValidationMessage For="@(() => EmployeeLeaveBalance.OpeningBalance)" />
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="form-floating">
-                                    <InputNumber @bind-Value="EmployeeLeaveBalance.LeavesTaken"
-                                                 Id="LeavesTaken"
-                                                 Placeholder="Leaves Taken"
-                                                 class="form-control" />
-                                    <label for="LeavesTaken">Leaves Taken</label>
-                                    <ValidationMessage For="@(() => EmployeeLeaveBalance.LeavesTaken)" />
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="form-floating">
-                                    <InputNumber @bind-Value="EmployeeLeaveBalance.Balance"
-                                                 Id="Balance"
-                                                 Placeholder="Balance"
-                                                 class="form-control" />
-                                    <label for="Balance">Balance</label>
-                                    <ValidationMessage For="@(() => EmployeeLeaveBalance.Balance)" />
-                                </div>
-                            </div>
-
-                        </div>
-                        <div class="row mt-3">
-
-                            <!-- Created By -->
-                            <div class="col-md-3">
-                                <div class="form-floating">
-                                    <InputText @bind-Value="EmployeeLeaveBalance.CreatedBy"
-                                               id="CreatedBy"
-                                               class="form-control"
-                                               readonly />
-                                    <label for="CreatedBy">Created By</label>
-                                    <ValidationMessage For="@(() => EmployeeLeaveBalance.CreatedBy)" />
-                                </div>
-                            </div>
-
-                            <!-- Created Date -->
-                            <div class="col-md-3">
-                                <div class="form-floating">
-                                    <input type="text"
-                                           id="CreatedDate"
-                                           class="form-control"
-                                           value="@((EmployeeLeaveBalance.CreatedDate.HasValue) ? EmployeeLeaveBalance.CreatedDate.Value.ToString("dd/MM/yyyy") : "")"
-                                           readonly />
-                                    <label for="CreatedDate">Created Date</label>
-                                </div>
-                            </div>
-
-                            <!-- Modified By -->
-                            <div class="col-md-3">
-                                <div class="form-floating">
-                                    <InputText @bind-Value="EmployeeLeaveBalance.ModifiedBy"
-                                               id="ModifiedBy"
-                                               class="form-control"
-                                               readonly />
-                                    <label for="ModifiedBy">Modified By</label>
-                                    <ValidationMessage For="@(() => EmployeeLeaveBalance.ModifiedBy)" />
-                                </div>
-                            </div>
-
-                            <!-- Modified Date -->
-                            <div class="col-md-3">
-                                <div class="form-floating">
-                                    <input type="text"
-                                           id="ModifiedDate"
-                                           class="form-control"
-                                           value="@((EmployeeLeaveBalance.ModifiedDate.HasValue) ? EmployeeLeaveBalance.ModifiedDate.Value.ToString("dd/MM/yyyy") : "")"
-                                           readonly />
-                                    <label for="ModifiedDate">Modified Date</label>
-                                </div>
+                                <ValidationMessage For="@(() => EmployeeLeaveBalance.EmployeeID)" />
                             </div>
                         </div>
 
-                        <div class="row mt-3">
-                            @if (CanCreate || CanEdit)
-                            {
-                                <div class="col-6 col-md-3 mt-3">
-                                    <button type="submit" class="btn btn-primary w-100" disabled="@isProcessing">
-                                        <i class="bi bi-floppy2-fill me-1"></i> @(LeaveBalanceID == 0 || LeaveBalanceID == null ? "Create" : "Update")
-                                    </button>
+                        <div class="row g-3 mt-2">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <InputNumber @bind-Value="EmployeeLeaveBalance.TotalAllocatedLeave" class="form-control" />
+                                    <label>Total Allocated Leaves</label>
                                 </div>
-                            }
-                            <div class="col-6 col-md-3 mt-3">
-                                <a href="/employeeLeaveBalance" class="btn btn-secondary w-100" disabled="@isProcessing">
+                                <ValidationMessage For="@(() => EmployeeLeaveBalance.TotalAllocatedLeave)" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <InputNumber @bind-Value="EmployeeLeaveBalance.LeavesTaken" class="form-control" />
+                                    <label>Leaves Taken</label>
+                                </div>
+                                <ValidationMessage For="@(() => EmployeeLeaveBalance.LeavesTaken)" />
+                            </div>
+                        </div>
+
+                        <div class="row mt-4">
+                            <div class="col-6 col-md-3">
+                                <button type="submit" class="btn btn-primary w-100" disabled="@isProcessing">
+                                    <i class="bi bi-floppy2-fill me-1"></i> @(LeaveBalanceID > 0 ? "Update" : "Save")
+                                </button>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <a href="/employeeLeaveBalance" class="btn btn-secondary w-100">
                                     <i class="bi bi-arrow-bar-left me-1"></i> Back To List
                                 </a>
                             </div>
@@ -180,18 +117,24 @@ else
     }
 }
 
-
 @code {
     protected override string ScreenName => "EmployeeLeaveBalance";
 
-    [Parameter]
-    public int? LeaveBalanceID { get; set; }
+    [Parameter] public int? LeaveBalanceID { get; set; }
 
     private bool isProcessing = true;
     private EmployeeLeaveBalance EmployeeLeaveBalance { get; set; } = new();
 
-    private IEnumerable<Staff> Staffs = new List<Staff>();
+    private IEnumerable<Staff> AllEmployees = new List<Staff>();
+    private IEnumerable<Staff> FilteredEmployees = new List<Staff>();
     private IEnumerable<LeaveType> LeaveTypes = new List<LeaveType>();
+    private IEnumerable<int> AvailableYears = new List<int>();
+
+    private int SelectedYear { get; set; }
+    private int SelectedLeaveTypeId { get; set; }
+
+    private bool IsYearSelected => SelectedYear > 0;
+    private bool IsLeaveTypeSelected => SelectedLeaveTypeId > 0;
 
     private string currentUser = "";
 
@@ -202,131 +145,155 @@ else
         new PageHeader.BreadcrumbItem { Text = "Employee Leave Balance", IsLast = true }
     };
 
-    private string leaveBalanceTitle => (LeaveBalanceID == 0 || LeaveBalanceID == null) 
-        ? "Create Employee Leave Balance" 
-        : "Update Employee Leave Balance";
-
     protected override async Task OnInitializedAsync()
     {
         try
         {
-            await LoadRightsAsync(); // sets CanView, CanCreate, etc.
-
+            await LoadRightsAsync();
             if (!CanView)
             {
                 _navigationManager.NavigateTo("/access-denied");
                 return;
             }
 
-            await loadEmployeeLeaveBalances();
+            currentUser = await _userService.GetUsernameAsync();
 
-            await loadEmployees();
-            await LoadLeaveTypes();
+            AllEmployees = await _unitOfWork.Staffs.GetAllAsync();
+            LeaveTypes = await _unitOfWork.LeaveTypes.GetAllAsync();
 
-            isProcessing = false;
-        }
-        catch (Exception ex)
-        {
+            var currentYear = DateTime.Now.Year;
+            AvailableYears = Enumerable.Range(currentYear - 3, 7).ToList();
 
-            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the OnInitializedAsync() Method for EmployeeLeaveBalances");
-        }
-    }
-
-    private async Task loadEmployeeLeaveBalances()
-    {
-        try
-        {
             if (LeaveBalanceID > 0)
             {
                 var existing = await _unitOfWork.EmployeeLeaveBalances.GetAsync(LeaveBalanceID.Value);
                 if (existing != null)
                 {
                     EmployeeLeaveBalance = existing;
+                    SelectedYear = existing.Year;
+                    SelectedLeaveTypeId = existing.LeaveTypeId ?? 0;
+                    FilteredEmployees = AllEmployees.Where(e => e.StaffID == existing.EmployeeID).ToList();
                 }
             }
-        }
-        catch (Exception ex)
-        {
-
-            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the loadEmployeeLeaveBalances() Method for EmployeeLeaveBalances");
-        }
-    }
-
-    private async Task loadEmployees()
-    {
-        try
-        {
-            var existing = await _unitOfWork.Staffs.GetAllAsync();
-            if (existing != null)
+            else
             {
-                Staffs = existing;
+                EmployeeLeaveBalance.Year = DateTime.Now.Year;
+                SelectedYear = EmployeeLeaveBalance.Year;
             }
 
+            isProcessing = false;
         }
         catch (Exception ex)
         {
-
-            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the loadEmployees() Method for Employees");
+            await LoggingService.LogDeveloperError(ex, "EmployeeLeaveBalance - OnInitializedAsync");
         }
     }
 
-    private async Task LoadLeaveTypes()
+    private async Task OnYearChanged(ChangeEventArgs e)
     {
-        try
+        SelectedYear = int.Parse(e.Value?.ToString() ?? "0");
+        EmployeeLeaveBalance.Year = SelectedYear;
+        ResetSelections();
+    }
+
+    private async Task OnLeaveTypeChanged(ChangeEventArgs e)
+    {
+        SelectedLeaveTypeId = int.Parse(e.Value?.ToString() ?? "0");
+        EmployeeLeaveBalance.LeaveTypeId = SelectedLeaveTypeId;
+        EmployeeLeaveBalance.EmployeeID = 0;
+
+        if (SelectedYear > 0 && SelectedLeaveTypeId > 0)
         {
-            var existing = await _unitOfWork.LeaveTypes.GetAllAsync();
-            if (existing != null)
+            var existingBalances = await _unitOfWork.EmployeeLeaveBalances
+                .FindAsync(lb => lb.Year == SelectedYear && lb.LeaveTypeId == SelectedLeaveTypeId);
+
+            var existingEmployeeIds = existingBalances.Select(lb => lb.EmployeeID).ToList();
+            FilteredEmployees = AllEmployees.Where(emp => !existingEmployeeIds.Contains(emp.StaffID)).ToList();
+
+            if (!FilteredEmployees.Any())
             {
-                LeaveTypes = existing;
+                await _JS.ToastrWarning("All employees already have records for this Year and Leave Type.");
             }
-
         }
-        catch (Exception ex)
+        else
         {
-
-            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the loadLeavetypes() Method for EmployeeLeaveBalances");
+            FilteredEmployees = new List<Staff>();
         }
     }
 
-    private async Task UpsertEmployeeLeaveBalances()
+    private void ResetSelections()
+    {
+        SelectedLeaveTypeId = 0;
+        EmployeeLeaveBalance.LeaveTypeId = 0;
+        EmployeeLeaveBalance.EmployeeID = 0;
+        FilteredEmployees = new List<Staff>();
+    }
+
+    private async Task SaveEmployeeLeaveBalance()
     {
         try
         {
             isProcessing = true;
 
-            var now = DateTime.Now;
-
-            if (EmployeeLeaveBalance.LeaveBalanceID == 0)
+            if (EmployeeLeaveBalance.EmployeeID == 0 || SelectedYear == 0 || SelectedLeaveTypeId == 0)
             {
-                EmployeeLeaveBalance.CreatedBy = currentUser;
-                EmployeeLeaveBalance.CreatedDate = now;
-
-                await _unitOfWork.EmployeeLeaveBalances.CreateAsync(EmployeeLeaveBalance);
-                await _unitOfWork.SaveAsync();
-                await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress,
-                screen: "EmployeeLeaveBalance", action: $"User Created a new record for EmployeeLeaveBalances. {EmployeeLeaveBalance.EmployeeID}",
-                additionalInfo: $"LeaveBalanceID: {EmployeeLeaveBalance.LeaveBalanceID}");
-                await _JS.ToastrSuccess("EmployeeLeaveBalance Created Successfully");
+                await _JS.ToastrError("Please select Year, Leave Type, and Employee.");
+                isProcessing = false;
+                return;
             }
-            else
+
+            EmployeeLeaveBalance.RecalculateBalance();
+
+            if (LeaveBalanceID > 0)
             {
+                // Update
                 EmployeeLeaveBalance.ModifiedBy = currentUser;
-                EmployeeLeaveBalance.ModifiedDate = now;
+                EmployeeLeaveBalance.ModifiedDate = DateTime.Now;
 
                 await _unitOfWork.EmployeeLeaveBalances.UpdateAsync(EmployeeLeaveBalance);
                 await _unitOfWork.SaveAsync();
-                await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress,
-                screen: "EmployeeLeaveBalance", action: $"User Modified a record for EmployeeLeaveBalances. {EmployeeLeaveBalance.EmployeeID}",
-                additionalInfo: $"LeaveBalanceID: {EmployeeLeaveBalance.LeaveBalanceID}");
-                await _JS.ToastrSuccess("EmployeeLeaveBalance Updated Successfully");
+
+                await LoggingService.LogUserAction(
+                    UserName: currentUser,
+                    Machine: _userService.MachineName,
+                    IP_Address: _userService.IpAddress,
+                    screen: "Leave Allocation",
+                    action: "Updated Employee Leave Balance",
+                    additionalInfo: $"LeaveBalanceID={EmployeeLeaveBalance.LeaveBalanceID}, EmployeeID={EmployeeLeaveBalance.EmployeeID}"
+                );
+
+                await _JS.ToastrSuccess("Employee Leave Balance Updated Successfully");
+            }
+            else
+            {
+                // Create
+                EmployeeLeaveBalance.CreatedBy = currentUser;
+                EmployeeLeaveBalance.CreatedDate = DateTime.Now;
+
+                await _unitOfWork.EmployeeLeaveBalances.CreateAsync(EmployeeLeaveBalance);
+                await _unitOfWork.SaveAsync();
+
+                await LoggingService.LogUserAction(
+                    UserName: currentUser,
+                    Machine: _userService.MachineName,
+                    IP_Address: _userService.IpAddress,
+                    screen: "Leave Allocation",
+                    action: "Created Employee Leave Balance",
+                    additionalInfo: $"EmployeeID={EmployeeLeaveBalance.EmployeeID}, Year={EmployeeLeaveBalance.Year}"
+                );
+
+                await _JS.ToastrSuccess("Employee Leave Balance Created Successfully");
             }
 
-            isProcessing = false;
             _navigationManager.NavigateTo("/employeeLeaveBalance");
         }
         catch (Exception ex)
         {
-            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the UpsertEmployeeLeaveBalances() Method for EmployeeLeaveBalances");
+            await LoggingService.LogDeveloperError(ex, "EmployeeLeaveBalance - SaveEmployeeLeaveBalance");
+            await _JS.ToastrError("An error occurred while saving. Please try again.");
+        }
+        finally
+        {
             isProcessing = false;
         }
     }

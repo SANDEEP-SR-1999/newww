@@ -37,7 +37,6 @@ namespace IQSMART.Shared.Repository.MasterRepository.HumanResourceMaster
                 existing.EmployeeID = obj.EmployeeID;
                 existing.LeaveTypeId = obj.LeaveTypeId;
                 existing.Year = obj.Year;
-                existing.OpeningBalance = obj.OpeningBalance;
                 existing.LeavesTaken = obj.LeavesTaken;
                 existing.Balance = obj.Balance;
                 existing.CreatedBy = obj.CreatedBy;

@@ -87,6 +87,7 @@ namespace IQSMART.Shared.Repository.IRepository
         ILeaveTypeRepository LeaveTypes { get; }
         IEmployeeLeaveBalanceRepository EmployeeLeaveBalances { get; }
         ILeaveApplicationRepository LeaveApplications { get; }
+        IDailyLeaveRecordRepository DailyLeaveRecords { get; }
         IShiftAllocationRepository ShiftAllocations { get; }
 
         //Company

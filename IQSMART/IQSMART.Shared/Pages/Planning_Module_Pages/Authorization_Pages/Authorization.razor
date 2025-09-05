@@ -1,0 +1,232 @@
+﻿@page "/authorisation"
+@using IQSMART.Shared.Pages.Master_Module_pages.LeaveApplication_Pages
+@inherits BaseUserRightsComponent
+@inject ILoggingService LoggingService
+@inject CurrentUserService CurrentUserService
+@inject IUnitOfWork _unitOfWork
+@inject NavigationManager _navigationManager
+@inject IJSRuntime _JS
+
+@if (isProcessing)
+{
+    <div class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-white z-3">
+        <img src="/_content/IQSMART.Shared/images/loading.gif" alt="loading.." style="max-width: 100px;" />
+    </div>
+}
+else if (!CanView)
+{
+    <RedirectToLogin />
+}
+else
+{
+    @if (ShowLeaveDialog)
+    {
+        <div class="modal fade show d-flex align-items-center justify-content-center"
+             tabindex="-1"
+             style="background-color: rgba(0,0,0,0.5); min-height: 100vh; padding-top: 70px;">
+            <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
+                <div class="modal-content">
+                    <div class="modal-header d-flex justify-content-between align-items-center">
+                        <div class="flex-grow-1 text-center">
+                            <h5 class="modal-title mb-0">Leave Application Details</h5>
+                        </div>
+                        <button type="button" class="btn-close ms-2" @onclick="() => ShowLeaveDialog = false"></button>
+                    </div>
+                    <div class="modal-body">
+                        <LeaveApplicationUpsert LeaveAppID="@SelectedLeaveAppID"
+                                                IsAuth="true"
+                                                />
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+
+    <div class="container-fluid px-2 px-md-5 mt-4">
+        <div class="card shadow-sm border-1">
+
+            <div class="card-header text-white rounded-top-1 py-3 px-4" style="background: #6b2220; font-family: Georgia;">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0 bg-transparent p-0 align-items-center">
+                            <li class="breadcrumb-item d-flex align-items-center">
+                                <i class="bi bi-house-door-fill me-1 text-warning"></i>
+                                <a href="/" class="text-white text-decoration-none fw-semibold">Home</a>
+                            </li>
+                            <li class="px-2 text-warning"><i class="bi bi-arrow-right"></i></li>
+                            <li class="breadcrumb-item text-white fw-semibold">Planning</li>
+                            <li class="px-2 text-warning"><i class="bi bi-arrow-right"></i></li>
+                            <li class="breadcrumb-item active fw-bold text-white" aria-current="page">Authorization</li>
+                        </ol>
+                    </nav>
+
+                    <div class="d-flex align-items-center">
+                        <h5 class="mb-0 fw-bold">
+                            <span class="badge bg-warning text-dark fs-6">
+                                <i class="bi bi-tag me-1"></i> Approval Screen
+                            </span>
+                        </h5>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <div class="d-flex align-items-center gap-2">
+                    <label for="pendingType" class="form-label mb-0">Select Pending Type:</label>
+
+                    <select id="pendingType" class="form-select w-auto" @bind="SelectedPendingType" style="min-width: 300px;">
+                        <option value="">-- Select --</option>
+                        <option value="Purchase Requisition">Purchase Requisition</option>
+                        <option value="Purchase Order">Purchase Order</option>
+                        <option value="Leave Application">Leave Application</option>
+                    </select>
+
+                    <button type="button" class="btn btn-primary px-5 py-2 fs-5" @onclick="OnViewClick">
+                        <i class="bi bi-eye"></i> View
+                    </button>
+                </div>
+
+                @if (PendingData != null && PendingData.Any())
+                {
+                    <div class="mt-4" style="max-height: 400px; overflow: auto; width: 100%;">
+                        <table class="table table-bordered table-sm align-middle text-center"
+                               style="min-width: 1200px; table-layout: fixed;">
+                            <thead class="custom-blue"
+                                   style="position: sticky; top: 0; z-index: 2;">
+                                <tr>
+                                    <th style="width: 60px;">SlNo</th>
+                                    <th style="width: 80px;">Details</th>
+                                    <th style="width: 150px;">Leave Application No</th>
+                                    <th style="width: 180px;">Employee Name</th>
+                                    <th style="width: 150px;">Leave Name</th>
+                                    <th style="width: 180px;">Requested Leave Days</th>
+                                    <th style="width: 200px;">Existing Leave Before Application</th>
+                                    <th style="width: 130px;">From Date</th>
+                                    <th style="width: 130px;">To Date</th>
+                                </tr>
+                            </thead>
+                            <tbody class="custom-size">
+                                @for (int i = 0; i < PendingData.Count; i++)
+                                {
+                                    var leave = PendingData[i];
+                                    <tr>
+                                        <td>@(i + 1)</td>
+                                        <td>
+                                            <button class="btn btn-info btn-sm" @onclick="() => OnViewDetailsClick(leave.LeaveAppID)">
+                                                <i class="bi bi-eye-fill"></i> View
+                                            </button>
+                                        </td>
+                                        <td>@leave.LeaveApplicationNo</td>
+                                        <td>@leave.Staff?.StaffName</td>
+                                        <td>@leave.LeaveType?.LeaveName</td>
+                                        <td>@leave.TotalDays</td>
+                                        <td>@leave.BalDaysBeforeLeaveApp</td>
+                                        <td>@(leave.FromDate.HasValue? leave.FromDate.Value.ToString("dd/MM/yyyy") : "")</td>
+                                        <td>@(leave.ToDate.HasValue? leave.ToDate.Value.ToString("dd/MM/yyyy") : "")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-info mt-4">
+                        No pending leave applications to display.
+                    </div>
+                }
+
+                <div class="mt-3 mb-3">
+                    <span class="text-danger fw-bold">Note:</span> Please click on view details to Authorize / Un-Authorize levels.
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    protected override string ScreenName => "Category";
+    private bool isProcessing = true;
+
+    private bool ShowLeaveDialog { get; set; }
+    private int SelectedLeaveAppID { get; set; }
+    private string SelectedPendingType { get; set; }
+
+    private List<LeaveApplication> PendingData { get; set; } = new List<LeaveApplication>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            await LoadRightsAsync();
+
+            if (!CanView)
+            {
+                _navigationManager.NavigateTo("/access-denied");
+                return;
+            }
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "Error initializing Authorization page.");
+        }
+        finally
+        {
+            isProcessing = false;
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private void OnViewDetailsClick(int leaveAppId)
+    {
+        SelectedLeaveAppID = leaveAppId;
+        ShowLeaveDialog = true;
+    }
+
+    private void HandleLeaveApproved(int leaveAppId)
+    {
+        ShowLeaveDialog = false;
+        // Optionally, refresh the list to remove the approved item.
+        OnViewClick();
+    }
+
+    private async Task OnViewClick()
+    {
+        try
+        {
+            if (string.IsNullOrEmpty(SelectedPendingType))
+            {
+                await _JS.ToastrError("Please select a pending type before viewing.");
+                return;
+            }
+
+            if (SelectedPendingType == "Leave Application")
+            {
+                var data = await _unitOfWork.LeaveApplications.GetPendingAsync();
+                if (data == null || !data.Any())
+                {
+                    PendingData.Clear();
+                    await _JS.ToastrInfo("No pending leave applications found.");
+                }
+                else
+                {
+                    PendingData = data.ToList();
+                }
+            }
+            else
+            {
+                PendingData.Clear();
+                await _JS.ToastrInfo("Feature not implemented yet.");
+            }
+
+            await InvokeAsync(StateHasChanged);
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "Error executing OnViewClick.");
+            await _JS.ToastrError("Error loading data.");
+        }
+    }
+}

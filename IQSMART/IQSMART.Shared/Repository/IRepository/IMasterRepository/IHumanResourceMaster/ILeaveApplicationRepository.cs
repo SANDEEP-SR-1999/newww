@@ -4,5 +4,7 @@ namespace IQSMART.Shared.Repository.IRepository.IMasterRepository.IHumanResource
 {
     public interface ILeaveApplicationRepository : IRepository<LeaveApplication>
     {
+        Task<string> GenerateLeaveApplicationNoAsync();
+        Task<List<LeaveApplication>> GetPendingAsync();
     }
 }

@@ -28,11 +28,47 @@ namespace IQSMART.Shared.Repository.MasterRepository.HumanResourceMaster
                 .ToListAsync();
         }
 
+        public async Task<List<LeaveApplication>> GetPendingAsync()
+        {
+            return await _db.LeaveApplication
+                 .Include(l => l.Staff)
+                 .Include(l => l.LeaveType)
+                 .Where(l => l.LeaveStatus == "Pending" && !l.Authorized)
+                 .ToListAsync();
+
+        }
+
+        public async Task<string> GenerateLeaveApplicationNoAsync()
+        {
+            var today = DateTime.Now;
+            int startYear = today.Month >= 4 ? today.Year : today.Year - 1;
+            string financialYear = $"{startYear % 100:D2}-{(startYear + 1) % 100:D2}";
+
+            var lastRecord = await _db.LeaveApplication
+                .Where(l => l.LeaveApplicationNo.EndsWith(financialYear))
+                .OrderByDescending(l => l.LeaveAppID)
+                .FirstOrDefaultAsync();
+
+            int nextNumber = 1;
+            if (lastRecord != null)
+            {
+                var numberPart = lastRecord.LeaveApplicationNo?.Split('/')[0];
+                if (int.TryParse(numberPart, out int num))
+                {
+                    nextNumber = num + 1;
+                }
+            }
+
+            return $"{nextNumber}/{financialYear}";
+        }
+
+
         public override async Task<LeaveApplication> UpdateAsync(LeaveApplication obj)
         {
             var existing = await _db.LeaveApplication.FirstOrDefaultAsync(a => a.LeaveAppID == obj.LeaveAppID);
             if (existing != null)
             {
+                existing.LeaveApplicationNo = obj.LeaveApplicationNo;
                 existing.LeaveAppID = obj.LeaveAppID;
                 existing.EmployeeID = obj.EmployeeID;
                 existing.LeaveTypeId = obj.LeaveTypeId;
@@ -54,4 +90,5 @@ namespace IQSMART.Shared.Repository.MasterRepository.HumanResourceMaster
             return new LeaveApplication();
         }
     }
+
 }

@@ -26,16 +26,14 @@ else if (!CanView)
 }
 else
 {
-     <div class="container-fluid px-2 px-md-5 mt-4">
-            <div class="card shadow-sm border-1">
-            <!-- Card Header -->
+    <div class="container-fluid px-2 px-md-5 mt-4">
+        <div class="card shadow-sm border-1">
             <PageHeader
                 TitleText="@leaveBalanceTitle"
                 TitleIcon="@leaveBalanceIcon"
                 Breadcrumbs="@leaveBalanceBreadcrumbs" />
 
             <div class="card-body">
-                <!-- Filter Controls -->
                 <div class="row g-3 align-items-center mb-3">
                     <div class="col-12 col-md-4">
                         <div class="input-group input-group-sm">
@@ -43,17 +41,17 @@ else
                                 <i class="bi bi-search text-muted"></i>
                             </span>
                             <input type="text"
-                                    class="form-control border-start-0"
-                                    placeholder="Search by LeaveName Name..." 
-                                    value="@employeeLeaveBalNameFilter"
-                                    @oninput="OnSearchChanged"/>
+                                   class="form-control border-start-0"
+                                   placeholder="Search by Employee, Leave Type or Year..."
+                                   value="@employeeLeaveBalNameFilter"
+                                   @oninput="OnSearchChanged" />
                         </div>
                     </div>
 
                     <div class="col-6 col-md-2">
-                        <select class="form-select form-select-sm shadow-sm" 
-                            @onchange="OnPageSizeChanged"
-                            title="Select number of records per page">
+                        <select class="form-select form-select-sm shadow-sm"
+                                @onchange="OnPageSizeChanged"
+                                title="Select number of records per page">
                             <option value="10" selected>10 per page</option>
                             <option value="20">20 per page</option>
                             <option value="50">50 per page</option>
@@ -64,8 +62,8 @@ else
                     {
                         <div class="col-12 col-md-2 ms-md-auto text-end">
                             <a href="/employeeLeaveBalance/create"
-                                class="btn btn-success btn-sm shadow-sm d-block d-md-inline-block w-100 w-md-auto"
-                                title="Create a new Employee Leave Balance">
+                               class="btn btn-success btn-sm shadow-sm d-block d-md-inline-block w-100 w-md-auto"
+                               title="Create a new Employee Leave Balance">
                                 <i class="bi bi-plus-square me-1"></i> Add New Employee LeaveBalance
                             </a>
                         </div>
@@ -83,13 +81,11 @@ else
                             <PropertyColumn Title="Employee Name" Property="@(e => e.Staff.StaffName)" Sortable="true" />
                             <PropertyColumn Title="Leave Name" Property="@(e => e.LeaveType.LeaveName)" Sortable="true" />
                             <PropertyColumn Title="Year" Property="@(e => e.Year)" Sortable="true" />
-                            <PropertyColumn Title="Opening Balance " Property="@(e => e.OpeningBalance)" Sortable="true" />
+                            <PropertyColumn Title="Total Allocated Leaves" Property="@(e => e.TotalAllocatedLeave)" Sortable="true" />
                             <PropertyColumn Title="Leaves Taken" Property="@(e => e.LeavesTaken)" Sortable="true" />
                             <PropertyColumn Title="Balance" Property="@(e => e.Balance)" Sortable="true" />
                             <PropertyColumn Title="Created By" Property="@(e => e.CreatedBy)" Sortable="true" />
                             <PropertyColumn Title="Created Date" Property="@(e => e.CreatedDate)" Format="dd/MM/yyyy hh:mm tt" Sortable="true" />
-                            @*  <PropertyColumn Title="Modified By" Property="@(l => l.ModifiedBy)" Sortable="true" />
-                            <PropertyColumn Title="Modified Date" Property="@(l => l.ModifiedDate)" Format="dd/MM/yyyy hh:mm tt" Sortable="true" /> *@
                             <TemplateColumn Title="Actions" Context="e">
                                 <div class="d-flex gap-2">
                                     @if (CanEdit)
@@ -121,9 +117,6 @@ else
         </div>
     </div>
 }
-
-
-
 
 @code {
     // User Rights
@@ -161,11 +154,9 @@ else
 
             await loadEmployeeLeavebal();
             isProcessing = false;
-
         }
         catch (Exception ex)
         {
-
             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the OnInitializedAsync() method for LeaveTypeList");
         }
     }
@@ -174,24 +165,32 @@ else
     {
         try
         {
-            var allempleavebalance = await _unitOfWork.EmployeeLeaveBalances.GetAllAsync();
+            var allEmpLeaveBalance = await _unitOfWork.EmployeeLeaveBalances
+                .GetAllWithIncludeAsync(q => true,
+                                        q => q.Staff,
+                                        q => q.LeaveType);
+
 
             if (string.IsNullOrWhiteSpace(employeeLeaveBalNameFilter))
             {
-                employeeLeaveBalances = allempleavebalance;
+                employeeLeaveBalances = allEmpLeaveBalance;
             }
             else
             {
                 string keyword = employeeLeaveBalNameFilter.Trim().ToLower();
-                // employeeleavebalances = employeeleavebalances.Where(e =>
-                //     (!string.IsNullOrEmpty(e.EmployeeID) && e.EmployeeID.ToLower().Contains(keyword))
-                // );
+                employeeLeaveBalances = allEmpLeaveBalance.Where(e =>
+                    // Search by Employee Name
+                    (e.Staff != null && e.Staff.StaffName.ToLower().Contains(keyword)) ||
+                    // Search by Leave Type Name
+                    (e.LeaveType != null && e.LeaveType.LeaveName.ToLower().Contains(keyword)) ||
+                    // Search by Year (convert int to string for Contains)
+                    e.Year.ToString().Contains(keyword)
+                );
             }
         }
         catch (Exception ex)
         {
-
-            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the loadLeavetypes() method for EmployeeLeaveBalanceList");
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the loadEmployeeLeavebal() method for EmployeeLeaveBalanceList");
         }
     }
 
@@ -213,7 +212,6 @@ else
         }
         catch (Exception ex)
         {
-
             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the OnSearchChanged() event for EmployeeLeaveBalanceList");
         }
     }
@@ -230,7 +228,6 @@ else
         }
         catch (Exception ex)
         {
-
             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the OnPageSizeChanged() event for EmployeeLeaveBalanceList");
         }
     }
@@ -268,12 +265,10 @@ else
                 await loadEmployeeLeavebal();
                 isProcessing = false;
             }
-
             LeaveBalanceID = 0;
         }
         catch (Exception ex)
         {
-
             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the confirmDelete_Click() Method for EmployeeLeaveBalanceList");
         }
     }
