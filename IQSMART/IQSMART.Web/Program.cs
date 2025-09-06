@@ -126,6 +126,7 @@ builder.Services.AddScoped<ICalculationService, CalculationService>();
 
 builder.Services.AddScoped<IMfgQuotationService, MfgQuotationService>();
 builder.Services.AddScoped<ILeadService, LeadService>();
+builder.Services.AddScoped<IEnquirySalesService, EnquirySalesService>();
 
 
 var app = builder.Build();

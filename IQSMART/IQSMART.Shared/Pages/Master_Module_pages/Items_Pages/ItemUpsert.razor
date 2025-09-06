@@ -65,9 +65,13 @@ else
         <div class="container-fluid px-2 px-md-5 mt-4">
             <div class="card shadow-sm border-1">
 
-                <PageHeader TitleText="@itemTitle"
+                 @if(!isModelVisible)
+                 {
+                     <PageHeader TitleText="@itemTitle"
                     TitleIcon="@itemIcon"
                     Breadcrumbs="@itemBreadcrumbs" />
+                 }
+                
 
 
                 <div class="card-body">
@@ -796,24 +800,18 @@ else
                                                     else
                                                     {
                                                         <div class="col-12 col-md-3">
-
-
-                                                             <MudAutocomplete
-                                                                        T="ItemVM"
-                                                                        Value="selectedRawMaterial"
-                                                                        ValueChanged="OnCompRawMaterialChanged"
-                                                                        ToStringFunc="item => item?.ItemCode"
-                                                                        SearchFunc="SearchCompRawMaterials"
-                                                                        CoerceText="true"
-                                                                        Clearable="true"
-                                                                        Label="Raw Material"
-                                                                        Dense="true"
-                                                                        Variant="Variant.Outlined"
-                                                                        Class="w-100 rounded-3"
-                                                                        Required="true"
-                                                                        RequiredError="Raw Material is required"
-                                                                        AvoidSubmit="true"
-                                                                        @onkeydown:preventDefault="true" />
+                                                            <MudAutocomplete T="ItemVM"
+                                                                                Label="Raw Material"
+                                                                                Value="selectedRawMaterial"
+                                                                                ValueChanged="OnCompRawMaterialChanged"
+                                                                                ToStringFunc="item => item?.ItemCode"
+                                                                                SearchFunc="SearchCompRawMaterials"
+                                                                                CoerceText="true"
+                                                                                Dense="true"
+                                                                                Variant="Variant.Outlined"
+                                                                                Clearable="true"
+                                                                                ResetValueOnEmptyText="true"
+                                                                                Class="w-100" />
                                                             <ValidationMessage For="@(() => compMaster.RMId)" />
                                                         </div>
                                                     }
@@ -1692,12 +1690,17 @@ else
                                 }
 
                                 <!-- Back To List -->
-                                <div class="col-12 col-md-6 col-lg-3">
-                                    <a href="/itemList" class="btn btn-secondary w-100 d-flex align-items-center justify-content-center" disabled="@isProcessing">
-                                        <i class="bi bi-arrow-left-circle me-2"></i>
-                                        Back to List
-                                    </a>
-                                </div>
+                                @if(!isModelVisible)
+                                {
+                                   <div class="col-12 col-md-6 col-lg-3">
+                                        <a href="/itemList" class="btn btn-secondary w-100 d-flex align-items-center justify-content-center" disabled="@isProcessing">
+                                            <i class="bi bi-arrow-left-circle me-2"></i>
+                                            Back to List
+                                        </a>
+                                   </div>
+                                }
+                                
+
 
                                 @if (ItemId > 0)
                                 {
@@ -1734,6 +1737,7 @@ else
 }
 
 @code {
+
     //User Rights
     protected override string ScreenName => "Item";
 
@@ -1741,6 +1745,12 @@ else
     public int? ItemId { get; set; }
     private bool isProcessing = true;
     private Item Items { get; set; } = new Item();
+
+    [Parameter]
+    public bool isModelVisible { get; set; } = false;
+
+    [Parameter] 
+    public EventCallback OnClose { get; set; }
 
     private string ModalTitle =string.Empty;
     private string buttontext = string.Empty;
@@ -1819,11 +1829,11 @@ else
                 _navigationManager.NavigateTo("/access-denied");
                 return;
             }
-                await LoadItems();
-                await LoadCategories();
-                await LoadUOM();
-                await LoadHSN();
-                await LoadRm();
+            await LoadItems();
+            await LoadCategories();
+            await LoadUOM();
+            await LoadHSN();
+            await LoadRm();
 
             if (ItemId == 0 || ItemId == null)
             {
@@ -2016,7 +2026,7 @@ else
         }
     }
 
-  private async Task LoadRm()
+    private async Task LoadRm()
     {
         try
         {
@@ -2254,7 +2264,7 @@ else
         }
     }
 
-   private async Task OnCgstChanged(ChangeEventArgs e)
+    private async Task OnCgstChanged(ChangeEventArgs e)
     {
         try
         {
@@ -2560,8 +2570,16 @@ else
                     $"ItemId: {Items.ItemId}, ItemCode: {Items.ItemCode}, ItemName: {Items.ItemName}"
                 );
             }
+            if(!isModelVisible)
+            {
+                _navigationManager.NavigateTo("/itemList");
+            }
+            else
+            {
+                await OnClose.InvokeAsync();
+                
+            }
 
-            _navigationManager.NavigateTo("/itemList");
         }
         catch (Exception ex)
         {

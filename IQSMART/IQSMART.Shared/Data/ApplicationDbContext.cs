@@ -13,6 +13,7 @@ using IQSMART.Shared.Data.Master.Inventory_module;
 using IQSMART.Shared.Data.Master.MasterScreeenManagement;
 using IQSMART.Shared.Data.Master.MasterScreeenManagement_Module;
 using IQSMART.Shared.Data.SalesAndLabour.Leads;
+using IQSMART.Shared.Data.SalesAndLabour.SalesEnquiry;
 using IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation;
 using IQSMART.Shared.Data.Utilities.Correspondence;
 using Microsoft.EntityFrameworkCore;
@@ -89,11 +90,11 @@ namespace IQSMART.Shared.Data
         //Comapny Details
         public DbSet<Companydetails> CompanyDetails { get; set; }
 
-        //Leeds
+
+        //Sales And labour
         public DbSet<Leads> Leads { get; set; }
-
-        //Sales Quotation
-
+        public DbSet<EnquirySales> EnquirySales { get; set; }
+        public DbSet<EnquirySalesSub> EnquirySalesSub { get; set; }
         public DbSet<MfgQuote> MfgQuote { get; set; }
         public DbSet<MfgQuoteSub> MfgQuoteSub { get; set; }
 
@@ -206,7 +207,8 @@ namespace IQSMART.Shared.Data
                 new Screens { Id = 35, ScreenCode = 35, ScreenName = "ItemRateUpdation" },
                 new Screens { Id = 36, ScreenCode = 36, ScreenName = "Mfg-Quotation" },
                 new Screens { Id = 37, ScreenCode = 37, ScreenName = "TermsAndConditions" },
-                new Screens { Id = 38, ScreenCode = 38, ScreenName = "Leads" }
+                new Screens { Id = 38, ScreenCode = 38, ScreenName = "Leads" },
+                new Screens { Id = 39, ScreenCode = 39, ScreenName = "EnquirySales" }
 
             );
 
@@ -248,7 +250,9 @@ namespace IQSMART.Shared.Data
                 new UserRight { Id = 35, UserId = 1, ScreenCode = 35, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
                 new UserRight { Id = 36, UserId = 1, ScreenCode = 36, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
                 new UserRight { Id = 37, UserId = 1, ScreenCode = 37, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
-                new UserRight { Id = 38, UserId = 1, ScreenCode = 38, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true }
+                new UserRight { Id = 38, UserId = 1, ScreenCode = 38, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
+                new UserRight { Id = 39, UserId = 1, ScreenCode = 39, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true }
+
             );
 
             builder.Entity<ScreenManagement>().HasData(

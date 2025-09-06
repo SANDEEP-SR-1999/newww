@@ -92,6 +92,7 @@ else
                                     <label for="LeaveApplicationNo">Application No.</label>
                                 </div>
                             </div>
+
                             <div class="col-12 col-lg-4">
                                 <div class="form-floating">
                                     <select value="@LeaveApplication.EmployeeID" id="employeeName" class="form-select" @onchange="OnEmployeeChanged">
@@ -105,6 +106,7 @@ else
                                 </div>
                                 <ValidationMessage For="@(() => LeaveApplication.EmployeeID)" class="text-danger small mt-1" />
                             </div>
+
                             <div class="col-12 col-lg-4">
                                 <div class="form-floating">
                                     <InputText @bind-Value="LeaveApplication.Department" id="department" class="form-control" readonly />
@@ -114,6 +116,7 @@ else
                         </div>
 
                         <div class="row g-4 mb-4">
+
                             <div class="col-12 col-lg-4">
                                 <div class="form-floating">
                                     <select value="@LeaveApplication.LeaveTypeId" id="LeaveType" class="form-select" @onchange="OnLeaveTypeChanged">
@@ -127,12 +130,14 @@ else
                                 </div>
                                 <ValidationMessage For="@(() => LeaveApplication.LeaveTypeId)" class="text-danger small mt-1" />
                             </div>
+
                             <div class="col-12 col-lg-4">
                                 <div class="form-floating">
                                     <InputNumber @bind-Value="LeaveApplication.BalDaysBeforeLeaveApp" id="BalDaysBeforeLeaveApp" class="form-control" readonly />
                                     <label for="BalDaysBeforeLeaveApp">Balance Before Leave</label>
                                 </div>
                             </div>
+
                             <div class="col-12 col-lg-4">
                                 <div class="form-floating">
                                     <InputText @bind-Value="LeaveApplication.Reason" id="Reason" class="form-control" />

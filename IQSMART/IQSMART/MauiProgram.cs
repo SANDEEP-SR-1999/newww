@@ -132,10 +132,11 @@ namespace IQSMART
             builder.Services.AddScoped<IBankService, BankService>();
             builder.Services.AddScoped<ICompanyService, CompanyService>();
             builder.Services.AddScoped<ITermsAndConditionsService, TermsAndConditionsService>();
+
             builder.Services.AddScoped<ILeadService, LeadService>();
-
-
+            builder.Services.AddScoped<IEnquirySalesService, EnquirySalesService>();
             builder.Services.AddScoped<IMfgQuotationService, MfgQuotationService>();
+
 
             builder.Services.AddMauiBlazorWebView();
 

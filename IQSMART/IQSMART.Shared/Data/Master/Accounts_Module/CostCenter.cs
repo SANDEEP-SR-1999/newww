@@ -55,9 +55,9 @@ namespace IQSMART.Shared.Data.Master.Accounts_Module
         [StringLength(200, ErrorMessage = "Description must be less than 200 characters.")]
         public string? Description { get; set; }
 
-        public string? AssToEnq { get; set; }
-        public string? AssToQuote { get; set; }
-        public string? AssToMfgPO { get; set; }
+        public bool AssToEnq { get; set; }
+        public bool AssToQuote { get; set; }
+        public bool AssToMfgPO { get; set; }
 
         public DateTime? StartDate { get; set; }
         public DateTime? EndDate { get; set; }

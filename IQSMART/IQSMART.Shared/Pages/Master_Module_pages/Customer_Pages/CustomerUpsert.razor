@@ -30,10 +30,13 @@ else
     {
         <div class="container-fluid px-2 px-md-5 mt-4">
             <div class="card shadow-sm border-1">
+                @if (!isCustModelVisible)
+                {
+                    <PageHeader TitleText="@(CustId == 0 || CustId == null ? "Create Customer" : "Update Customer")"
+                                TitleIcon="bi bi-person"
+                                Breadcrumbs="@customerFormBreadcrumbs" />
+                }
 
-                <PageHeader TitleText="@(CustId == 0 || CustId == null ? "Create Customer" : "Update Customer")"
-                            TitleIcon="bi bi-person"
-                            Breadcrumbs="@customerFormBreadcrumbs" />
 
                 <div class="card-body">
                     <EditForm Model="Customer" OnValidSubmit="UpsertCustomer">
@@ -608,11 +611,17 @@ else
                                     </button>
                                 </div>
                             }
-                            <div class="col-md-3">
-                                <a href="/customer" class="btn btn-secondary w-100" disabled="@isProcessing">
-                                    <i class="bi bi-arrow-bar-left me-1"></i> Back To List
-                                </a>
-                            </div>
+                            @if (!isCustModelVisible)
+                            {
+
+                                <div class="col-md-3">
+                                    <a href="/customer" class="btn btn-secondary w-100" disabled="@isProcessing">
+                                        <i class="bi bi-arrow-bar-left me-1"></i> Back To List
+                                    </a>
+                                </div>
+                            }
+
+
                         </div>
                     </EditForm>
                 </div>
@@ -629,6 +638,11 @@ else
 
     [Parameter]
     public int? CustId { get; set; }
+
+    [Parameter]
+    public bool isCustModelVisible { get; set; } = false;
+
+    [Parameter] public EventCallback OnClose { get; set; }
 
     private bool isProcessing = true;
     private Customer Customer { get; set; } = new Customer();
@@ -893,17 +907,11 @@ else
         using var transaction = await _unitOfWork.BeginTransactionAsync();
         try
         {
-            bool isDuplicate = await _unitOfWork.Customers.ExistsByNameAsync(
-                "CustName",
-                Customer.CustName?.Trim(),
-                "CustId",
-                Customer.CustId == 0 ? null : Customer.CustId);
-
+            bool isDuplicate = await _unitOfWork.Customers.ExistsByNameAsync("CustName", Customer.CustName?.Trim(), "CustId", Customer.CustId == 0 ? null : Customer.CustId);
             if (isDuplicate)
             {
                 await _JS.ToastrError("Customer name already exists.");
                 isProcessing = false;
-                await transaction.RollbackAsync(); // Ensure rollback on early exit
                 return;
             }
 
@@ -911,10 +919,10 @@ else
             if (errors.Any())
             {
                 foreach (var err in errors)
+                {
                     await _JS.ToastrError(err);
-
+                }
                 isProcessing = false;
-                await transaction.RollbackAsync(); // Ensure rollback on early exit
                 return;
             }
 
@@ -931,66 +939,116 @@ else
                 Customer.OpenBalDate = null;
             }
 
-            if (Customer.CustId == 0) // NEW CUSTOMER
+            if (Customer.CustId == 0)
             {
                 Customer.CreatedBy = currentUsername;
                 Customer.CreatedDate = DateTime.Now;
 
                 await _unitOfWork.Customers.CreateAsync(Customer);
-                await _unitOfWork.SaveAsync(); // Save to get the new CustId
+                await _unitOfWork.SaveAsync();
 
-                // Add new indirect customers
                 foreach (var indirect in Indirects.Where(i => !string.IsNullOrWhiteSpace(i.AltCustName)))
                 {
                     indirect.CustId = Customer.CustId;
                     await _unitOfWork.CustomerIndirects.CreateAsync(indirect);
                 }
 
-                // Add new contact persons
                 foreach (var contact in ContactPersons.Where(c => !string.IsNullOrWhiteSpace(c.ContactPersonName)))
                 {
                     contact.CustId = Customer.CustId;
                     await _unitOfWork.ContactPersons.CreateAsync(contact);
                 }
+
+                await _unitOfWork.SaveAsync();
+                await transaction.CommitAsync();
+
+                await LoggingService.LogUserAction(
+                    UserName: currentUsername,
+                    Machine: _userService.MachineName,
+                    IP_Address: _userService.IpAddress,
+                    screen: "Customer",
+                    action: $"Customer Created: {Customer.CustName}",
+                    additionalInfo: $"CustomerName: {Customer.CustName}");
+
+                await _JS.ToastrSuccess("Customer Created Successfully");
             }
-            else // UPDATE CUSTOMER
+            else
             {
+                var currentIndirectIds = Indirects.Where(i => i.AltCustId != 0).Select(i => i.AltCustId).ToHashSet();
+                var currentContactIds = ContactPersons.Where(c => c.Id != 0).Select(c => c.Id).ToHashSet();
+
                 Customer.ModifiedBy = currentUsername;
                 Customer.ModifiedDate = DateTime.Now;
 
                 await _unitOfWork.Customers.UpdateAsync(Customer);
-                await _unitOfWork.CustomerIndirects.DeleteByCustIdAsync(Customer.CustId);
-                await _unitOfWork.ContactPersons.DeleteByCustIdAsync(Customer.CustId);
-                await _unitOfWork.SaveAsync(); // Save to ensure deletion before re-adding
+
+                var indirectsToDelete = Customer.CustomerIndirects
+                                            .Where(originalIndirect => !currentIndirectIds.Contains(originalIndirect.AltCustId))
+                                            .ToList();
+
+                foreach (var indirectToDelete in indirectsToDelete)
+                {
+                    await _unitOfWork.CustomerIndirects.DeleteAsync(indirectToDelete.AltCustId);
+                }
 
                 foreach (var indirect in Indirects.Where(i => !string.IsNullOrWhiteSpace(i.AltCustName)))
                 {
-                    indirect.AltCustId = 0; 
                     indirect.CustId = Customer.CustId;
-                    await _unitOfWork.CustomerIndirects.CreateAsync(indirect);
+                    if (indirect.AltCustId == 0)
+                    {
+                        await _unitOfWork.CustomerIndirects.CreateAsync(indirect);
+
+                    }
+                    else
+                    {
+                        await _unitOfWork.CustomerIndirects.UpdateAsync(indirect);
+
+                    }
                 }
 
-                // Re-create new/updated contact persons
+                var contactPersonsToDelete = Customer.ContactPersons.Where(originalContact => !currentContactIds.Contains(originalContact.Id)).ToList();
+
+                foreach (var contactToDelete in contactPersonsToDelete)
+                {
+                    await _unitOfWork.ContactPersons.DeleteAsync(contactToDelete.Id);
+                }
+
                 foreach (var contact in ContactPersons.Where(c => !string.IsNullOrWhiteSpace(c.ContactPersonName)))
                 {
-                    contact.Id = 0;
                     contact.CustId = Customer.CustId;
-                    await _unitOfWork.ContactPersons.CreateAsync(contact);
+                    if (contact.Id == 0)
+                    {
+                        await _unitOfWork.ContactPersons.CreateAsync(contact);
+                    }
+                    else
+                    {
+                        await _unitOfWork.ContactPersons.UpdateAsync(contact);
+                    }
                 }
+
+                await _unitOfWork.SaveAsync();
+                await transaction.CommitAsync();
+
+                await LoggingService.LogUserAction(
+                    UserName: currentUsername,
+                    Machine: _userService.MachineName,
+                    IP_Address: _userService.IpAddress,
+                    screen: "Customer",
+                    action: $"Customer Updated: {Customer.CustName}",
+                    additionalInfo: $"CustomerName: {Customer.CustName}");
+
+                await _JS.ToastrSuccess("Customer Updated Successfully");
             }
 
-            await _unitOfWork.SaveAsync();
-            await transaction.CommitAsync();
+            if (!isCustModelVisible)
+            {
+                _navigationManager.NavigateTo("/customer");
+            }
+            else
+            {
+                await OnClose.InvokeAsync();
+            }
 
-            await LoggingService.LogUserAction(
-                currentUsername, _userService.MachineName, _userService.IpAddress,
-                "Customer",
-                Customer.CustId == 0 ? $"Customer Created: {Customer.CustName}" : $"Customer Updated: {Customer.CustName}",
-                $"CustomerName: {Customer.CustName}");
-
-            await _JS.ToastrSuccess(Customer.CustId == 0 ? "Customer Created Successfully" : "Customer Updated Successfully");
-
-            _navigationManager.NavigateTo("/customer");
         }
         catch (Exception ex)
         {

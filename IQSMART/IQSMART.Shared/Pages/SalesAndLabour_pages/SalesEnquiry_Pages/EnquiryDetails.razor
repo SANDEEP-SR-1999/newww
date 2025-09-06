@@ -1,0 +1,275 @@
+﻿@page "/enquiryDetails/{EnquiryId:int}"
+@using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ISalesService
+@using IQSMART.Shared.Data.SalesAndLabour.SalesEnquiry
+@using IQSMART.Shared.ViewModels.MfgAndlabourViewModel.SalesEnquiryVM
+@inject IEnquirySalesService enquiryService
+
+@if (EnquirySales == null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <div class="po-wrapper mt-3">
+
+        <!-- Company Info -->
+        @if (company != null)
+        {
+            <div class="company-header">
+                <h2>@company.CompanyName</h2>
+                <p>@company.RegisteredAddress</p>
+            </div>
+            <hr style="border: 0; height: 1px; background-color: #007bff; margin: 10px 0;" />
+        }
+
+        <!-- Customer and Document Info -->
+        <div class="section-two-cols">
+            <div class="section-box">
+                <h3>Customer Details</h3>
+                <p><strong>Customer Name:</strong> @EnquirySales.CustomerName</p>
+                <p><strong>Address:</strong> @address</p>
+                <p><strong>GST No.:</strong> @gst</p>
+                <p><strong>Contact No.:</strong> @contactno</p>
+                <p><strong>Contact Person:</strong> @EnquirySales.KindOfAttention</p>
+            </div>
+
+            <div class="section-box">
+                <h3>Document Details</h3>
+                <p><strong>Enquiry No:</strong> @EnquirySales.Prefix @EnquirySales.EnquiryNo</p>
+                <p><strong>Enquiry Date:</strong> @EnquirySales.EnquiryDate?.ToString("dd-MM-yyyy")</p>
+                <p><strong>POC Name:</strong> @EnquirySales.POCName</p>
+                <p><strong>POC Contact No.:</strong> @EnquirySales.POCContactNo</p>
+                <p><strong>Expected Replay Date:</strong> @EnquirySales.ExpactedReplayDate?.ToString("dd-MM-yyyy")</p>
+            </div>
+        </div>
+
+        <!-- Enquiry Items -->
+        <div class="section-box">
+            <h3>Enquiry Items</h3>
+            <table class="po-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Item Code</th>
+                        <th>Item Description</th>
+                        <th>UOM</th>
+                        <th>HSN</th>
+                        <th>Qty</th>
+                        <th>Bal. Qty</th>
+                        <th>Remarks</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in enquirySubItems.Select((value, index) => new { value, index }))
+                    {
+                        <tr>
+                            <td>@(item.index + 1)</td>
+                            <td>@item.value.ItemCode</td>
+                            <td>@item.value.ItemName</td>
+                            <td>@item.value.Uom</td>
+                            <td>@item.value.Hsn</td>
+                            <td>@item.value.Qty</td>
+                            <td>@item.value.BalQty</td>
+                            <td>@item.value.Remarks</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Notes -->
+        <div class="section-box">
+            <h3>Notes / Remarks</h3>
+            <div class="remarks">@EnquirySales.MainRemarks</div>
+        </div>
+
+        <!-- Back Button -->
+        <div class="row mt-3">
+
+            <div class="row g-2 mt-3 ms-2">
+                <div class="col-6 col-md-2">
+                    <a href="/enquirysales" class="btn btn-secondary w-100 h-100 d-flex align-items-center justify-content-center">
+                        <i class="bi bi-arrow-left-circle"></i> Back To List
+                    </a>
+                </div>
+                <div class="col-6 col-md-2">
+                    <a href="@($"/enquirysales/update/{EnquiryId}")" class="btn btn-primary w-100 h-100 d-flex align-items-center justify-content-center">
+                        <i class="bi bi-pencil-square"></i> Modify
+                    </a>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+
+    <style>
+        .po-wrapper {
+            padding: 30px;
+            border: 1px solid #ccc;
+            margin: 0 auto;
+            max-width: 1100px;
+            font-family: 'Segoe UI', sans-serif;
+            color: #333;
+            border-radius: 5px;
+            background-color: #fff;
+        }
+
+        .company-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+            .company-header h2 {
+                margin-bottom: 5px;
+                color: #007bff;
+            }
+
+        .section-two-cols {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .section-box {
+            background: #f9f9f9;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 20px;
+            flex: 1;
+            min-width: 320px;
+        }
+
+            .section-box h3 {
+                margin-bottom: 15px;
+                font-size: 1.2em;
+                border-bottom: 2px solid #007bff;
+                padding-bottom: 6px;
+                color: #007bff;
+            }
+
+            .section-box p {
+                margin: 5px 0;
+            }
+
+        .po-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+            .po-table th, .po-table td {
+                border: 1px solid #ccc;
+                padding: 10px;
+                text-align: left;
+            }
+
+            .po-table th {
+                background-color: #007bff;
+                color: white;
+            }
+
+            .po-table tr:nth-child(even) {
+                background-color: #f2f2f2;
+            }
+
+        .remarks {
+            background-color: #f1f1f1;
+            padding: 12px;
+            border-left: 4px solid #007BFF;
+            border-radius: 4px;
+            white-space: pre-wrap;
+            min-height: 60px;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            border: none;
+            color: #fff;
+            padding: 10px 16px;
+            border-radius: 4px;
+            text-decoration: none;
+        }
+
+            .btn-secondary:hover {
+                background-color: #5a6268;
+            }
+
+        .mt-3 {
+            margin-top: 1rem;
+        }
+    </style>
+
+}
+
+@code {
+    [Parameter]
+    public int EnquiryId { get; set; }
+
+    private EnquirySales EnquirySales { get; set; } = new EnquirySales();
+    private List<EnquirySubItemVM> enquirySubItems { get; set; } = new();
+    private List<ItemVM> items = new List<ItemVM>();
+    private Companydetails company { get; set; } = new Companydetails();
+
+    private string address = "", gst = "", contactno = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        items = await enquiryService.ToGetItemDetails();
+        company = await enquiryService.get_Companydetails();
+        await GetDetails();
+    }
+
+    public async Task GetDetails()
+    {
+        if (EnquiryId > 0)
+        {
+            var existEnquirySales = await enquiryService.GetEnquiryAsync(EnquiryId);
+            if (existEnquirySales != null)
+            {
+                EnquirySales = existEnquirySales;
+
+                // Strip suffix if needed
+                var parts = existEnquirySales.EnquiryNo.Split('/');
+                EnquirySales.EnquiryNo = parts.Length >= 2 ? parts[0] : existEnquirySales.EnquiryNo;
+
+                enquirySubItems = existEnquirySales.EnquirySalesSubs
+                    .Select((x, idx) =>
+                    {
+                        var foundItem = items.FirstOrDefault(i => i.ItemId == x.ItemId);
+                        return new EnquirySubItemVM
+                        {
+                            Slno = idx + 1,
+                            ItemId = (int)x.ItemId,
+                            ItemCode = foundItem?.ItemCode ?? string.Empty,
+                            ItemName = foundItem?.ItemName ?? string.Empty,
+                            Hsn = foundItem?.HsnCode ?? string.Empty,
+                            Uom = foundItem?.measureUnit ?? string.Empty,
+                            Qty = x.Qty,
+                            BalQty = x.BalQty ?? x.Qty,
+                            Price = x.Rate,
+                            CostId = x.CostCenterId ?? 0,
+                            Remarks = x.Remark,
+                            SelectedItem = foundItem
+                        };
+                    })
+                    .ToList();
+
+                if (existEnquirySales.Customer != null)
+                {
+                    EnquirySales.CustomerName = existEnquirySales.Customer.CustName;
+                    address = existEnquirySales.Customer.CustAddr;
+                    gst = existEnquirySales.Customer.GSTNo;
+                    contactno = existEnquirySales.Customer.ContactNo;
+                }
+            }
+        }
+    }
+}

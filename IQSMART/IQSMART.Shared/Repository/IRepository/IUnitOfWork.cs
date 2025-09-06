@@ -13,6 +13,7 @@ using IQSMART.Shared.Repository.IRepository.IMasterRepository.IMasterSettings;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.ITermsAndConditions;
 using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.IMfgLeads;
 using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.IMfgQuotation;
+using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.ISalesEnquiry;
 using IQSMART.Shared.Repository.IRepository.IUtilitiesRepository;
 using Microsoft.EntityFrameworkCore.Storage;
 
@@ -93,8 +94,10 @@ namespace IQSMART.Shared.Repository.IRepository
         //Company
         ICompanyRepository Companies { get; }
 
-        //Sales Quotation
+        //Sales and labour
         ILeadsRepository Leads { get; }
+        IEnquirySalesRepository EnquirySaless { get; }
+        IEnquirySalesSubRepository EnquirySalesSubs { get; }
         IMfgQuoteRepository MfgQuotes { get; }
         IMfgQuoteSubRepository MfgQuoteSubs { get; }
     }
