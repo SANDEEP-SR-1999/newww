@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace IQSMART.Shared.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20250905104846_EmployeeLeaveBalace1")]
-    partial class EmployeeLeaveBalace1
+    [Migration("20250906090658_InitialCreate1")]
+    partial class InitialCreate1
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -2358,6 +2358,10 @@ namespace IQSMART.Shared.Migrations
 
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<decimal>("TotalAllocatedLeave")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<int>("Year")
                         .HasColumnType("int");
@@ -5207,13 +5211,11 @@ namespace IQSMART.Shared.Migrations
 
             modelBuilder.Entity("IQSMART.Shared.Data.Master.HumanResourceMaster_Module.DailyLeaveRecord", b =>
                 {
-                    b.HasOne("IQSMART.Shared.Data.Master.HumanResourceMaster_Module.LeaveApplication", "LeaveApplication")
+                    b.HasOne("IQSMART.Shared.Data.Master.HumanResourceMaster_Module.LeaveApplication", null)
                         .WithMany("DailyLeaveRecords")
                         .HasForeignKey("LeaveApplicationID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.Navigation("LeaveApplication");
                 });
 
             modelBuilder.Entity("IQSMART.Shared.Data.Master.HumanResourceMaster_Module.EmployeeLeaveBalance", b =>

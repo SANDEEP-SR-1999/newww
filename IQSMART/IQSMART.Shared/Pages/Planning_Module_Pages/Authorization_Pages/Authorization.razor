@@ -123,8 +123,8 @@ else
                                         <td>@leave.LeaveType?.LeaveName</td>
                                         <td>@leave.TotalDays</td>
                                         <td>@leave.BalDaysBeforeLeaveApp</td>
-                                        <td>@(leave.FromDate.HasValue? leave.FromDate.Value.ToString("dd/MM/yyyy") : "")</td>
-                                        <td>@(leave.ToDate.HasValue? leave.ToDate.Value.ToString("dd/MM/yyyy") : "")</td>
+                                        <td>@(leave.FromDate)</td>
+                                        <td>@(leave.ToDate)</td>
                                     </tr>
                                 }
                             </tbody>

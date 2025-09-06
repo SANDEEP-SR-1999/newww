@@ -256,37 +256,101 @@ else
         try
         {
             await _JS.InvokeVoidAsync("HideConfirmationModal");
-
+            
             if (isConfirmed && LeaveAppID != 0)
             {
                 isProcessing = true;
+
+                // 1️⃣ Fetch leave application first
                 var emp_leaves = await _unitOfWork.LeaveApplications.GetAsync(LeaveAppID);
-                var deleted = await _unitOfWork.LeaveApplications.DeleteAsync(LeaveAppID);
 
-                if (deleted)
+                if (emp_leaves == null)
                 {
-                    await _unitOfWork.SaveAsync();
-                    await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress, screen: "LeaveApplication", action: $"User deleted an existing LeaveApplication. {emp_leaves.EmployeeID}",
-                    additionalInfo: $"EmployeeID: {emp_leaves.EmployeeID}");
-                    await _JS.ToastrSuccess("LeaveApplication deleted successfully.");
-                }
-                else
-                {
-                    await _JS.ToastrError("Error encountered while deleting LeaveApplication.");
+                    await _JS.ToastrError("Leave Application not found.");
+                    isProcessing = false;
+                    return;
                 }
 
-                await loadLeaveApplication();
-                isProcessing = false;
+                // 2️⃣ Business rule checks
+                if (emp_leaves.LeaveStatus == "Approved" || emp_leaves.LeaveStatus == "Rejected")
+                {
+                    await _JS.ToastrError("You cannot delete an Approved or Rejected Leave Application.");
+                    isProcessing = false;
+                    return;
+                }
+
+                if (emp_leaves.FromDate.Date < DateTime.Today)
+                {
+                    await _JS.ToastrError("You cannot delete a past Leave Application.");
+                    isProcessing = false;
+                    return;
+                }
+
+                // 3️⃣ If validation passed → go with transaction
+                using (var transaction = await _unitOfWork.BeginTransactionAsync())
+                {
+                    try
+                    {
+                        var empBalance = await _unitOfWork.EmployeeLeaveBalances
+                            .GetAsync(b => b.EmployeeID == emp_leaves.EmployeeID
+                                        && b.LeaveTypeId == emp_leaves.LeaveTypeId);
+
+                        if (empBalance != null)
+                        {
+                            empBalance.LeavesTaken -= emp_leaves.TotalDays;
+                            empBalance.Balance += emp_leaves.TotalDays;
+
+                            await _unitOfWork.EmployeeLeaveBalances.UpdateAsync(empBalance);
+                        }
+
+                        var deleted = await _unitOfWork.LeaveApplications.DeleteAsync(LeaveAppID);
+
+                        if (deleted)
+                        {
+                            await _unitOfWork.SaveAsync();
+                            await transaction.CommitAsync();
+
+                            await LoggingService.LogUserAction(
+                                UserName: await _userService.GetUsernameAsync(),
+                                Machine: _userService.MachineName,
+                                IP_Address: _userService.IpAddress,
+                                screen: "LeaveApplication",
+                                action: $"User deleted an existing LeaveApplication. {emp_leaves.EmployeeID}",
+                                additionalInfo: $"EmployeeID: {emp_leaves.EmployeeID}, LeaveTypeId: {emp_leaves.LeaveTypeId}, Days Rolled Back: {emp_leaves.TotalDays}"
+                            );
+
+                            await _JS.ToastrSuccess("Leave Application deleted successfully, leave balance updated.");
+                        }
+                        else
+                        {
+                            await transaction.RollbackAsync();
+                            await _JS.ToastrError("Error encountered while deleting Leave Application.");
+                        }
+
+                        await loadLeaveApplication();
+                    }
+                    catch (Exception exInner)
+                    {
+                        await transaction.RollbackAsync();
+                        await LoggingService.LogDeveloperError(exInner, "Transaction rolled back in confirmDelete_Click()");
+                        await _JS.ToastrError("Transaction failed. No changes were saved.");
+                    }
+                    finally
+                    {
+                        isProcessing = false;
+                    }
+                }
             }
 
             LeaveAppID = 0;
         }
         catch (Exception ex)
         {
-
-            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the confirmDelete_Click() Method for LeaveApplicationList");
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling confirmDelete_Click() for LeaveApplicationList");
         }
     }
+
+
 
     public void Dispose()
     {

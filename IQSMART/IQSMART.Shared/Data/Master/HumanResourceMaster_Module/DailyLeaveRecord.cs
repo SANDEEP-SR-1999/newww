@@ -17,8 +17,6 @@ namespace IQSMART.Shared.Data.Master.HumanResourceMaster_Module
         public string DayType { get; set; }
         public int LeaveApplicationID { get; set; }
 
-        [ForeignKey(nameof(LeaveApplicationID))]
-        public LeaveApplication LeaveApplication { get; set; }
     }
 
 }

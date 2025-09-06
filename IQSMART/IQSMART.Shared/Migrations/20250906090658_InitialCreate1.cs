@@ -5,24 +5,18 @@
 namespace IQSMART.Shared.Migrations
 {
     /// <inheritdoc />
-    public partial class ChangesinLeaveApplication : Migration
+    public partial class InitialCreate1 : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropColumn(
-                name: "ImageURL",
-                table: "LeaveApplication");
+
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.AddColumn<byte[]>(
-                name: "ImageURL",
-                table: "LeaveApplication",
-                type: "varbinary(max)",
-                nullable: true);
+
         }
     }
 }

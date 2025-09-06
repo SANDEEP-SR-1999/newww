@@ -1,4 +1,5 @@
-﻿using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IMasterServices.IHRMasterservice;
+﻿using DocumentFormat.OpenXml.Vml.Office;
+using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IMasterServices.IHRMasterservice;
 using IQSMART.Shared.Data.Master.HumanResourceMaster_Module;
 using IQSMART.Shared.Data.Master.HumanResourceMaster_Module.IQSMART.Shared.Data.Master.HumanResourceMaster_Module;
 using IQSMART.Shared.Repository.IRepository;
@@ -44,25 +45,51 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.MasterService.HRMasterSer
 
         public async Task<string> CreateOrUpdateLeaveApplicationAsync(LeaveApplication leaveApplication)
         {
-            if (leaveApplication.FromDate > leaveApplication.ToDate)
-            {
-                return "To Date cannot be before From Date.";
-            }
+            // ✅ Validation
+            if (leaveApplication.FromDate == null || leaveApplication.ToDate == null)
+                return "From Date and To Date are required.";
 
+            if (leaveApplication.FromDate > leaveApplication.ToDate)
+                return "To Date cannot be before From Date.";
+
+            if (leaveApplication.EmployeeID == 0)
+                return "Employee is required.";
+
+            if (leaveApplication.LeaveTypeId == 0)
+                return "Leave Type is required.";
+
+            if (string.IsNullOrWhiteSpace(leaveApplication.Reason))
+                return "Reason for leave is required.";
+
+            if (leaveApplication.BalDaysBeforeLeaveApp <= 0)
+                return "Leave balance not found for this employee.";
+
+            // ✅ Recalculate total days + generate daily records
             RecalculateTotalDays(leaveApplication);
 
             try
             {
                 if (leaveApplication.LeaveAppID == 0)
                 {
-                    // Create
-                    leaveApplication.LeaveStatus = "Applied";
+                    // CREATE
+                    leaveApplication.LeaveStatus = "Pending";
                     leaveApplication.CreatedBy = await _currentUserService.GetUsernameAsync();
                     leaveApplication.CreatedDate = DateTime.Now;
-                    await _unitOfWork.LeaveApplications.CreateAsync(leaveApplication);
 
+                    await _unitOfWork.LeaveApplications.CreateAsync(leaveApplication);
+                    await _unitOfWork.SaveAsync(); // Save parent first to generate ID
+
+                    // Add children
+                    foreach (var record in leaveApplication.DailyLeaveRecords)
+                    {
+                        record.DailyLeaveRecordID = 0;
+                        record.LeaveApplicationID = leaveApplication.LeaveAppID;
+                        await _unitOfWork.DailyLeaveRecords.CreateAsync(record);
+                    }
                     await _unitOfWork.SaveAsync();
 
+                    // 🔹 Update EmployeeLeaveBalance
+                    await UpdateEmployeeLeaveBalance(leaveApplication, isUpdate: false);
 
                     await _loggingService.LogUserAction(
                         UserName: leaveApplication.CreatedBy,
@@ -72,43 +99,114 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.MasterService.HRMasterSer
                         action: "User Created a new Leave Application",
                         additionalInfo: $"LeaveApplicationNo: {leaveApplication.LeaveApplicationNo}"
                     );
-                    return "Leave Application Created Successfully";
+
+                    return "Leave Application Created Successfully.";
                 }
                 else
                 {
-                    // Update
+                    // UPDATE
                     leaveApplication.ModifiedBy = await _currentUserService.GetUsernameAsync();
                     leaveApplication.ModifiedDate = DateTime.Now;
 
-                    var existingRecords = await _unitOfWork.DailyLeaveRecords.GetAllAsync(r => r.LeaveApplicationID == leaveApplication.LeaveAppID);
-                    await _unitOfWork.DailyLeaveRecords.DeleteRangeAsync(existingRecords);
+                    await _unitOfWork.LeaveApplications.UpdateAsync(leaveApplication);
 
+                    // 🔹 Fetch existing child records
+                    var existingRecords = (await _unitOfWork.DailyLeaveRecords
+                        .GetAllAsync(r => r.LeaveApplicationID == leaveApplication.LeaveAppID))
+                        .ToList();
+
+                    // 🔹 Update or Insert children
                     foreach (var record in leaveApplication.DailyLeaveRecords)
                     {
                         record.LeaveApplicationID = leaveApplication.LeaveAppID;
-                        record.DailyLeaveRecordID = 0;
+
+                        if (record.DailyLeaveRecordID == 0)
+                        {
+                            await _unitOfWork.DailyLeaveRecords.CreateAsync(record);
+                        }
+                        else
+                        {
+                            var existing = existingRecords
+                                .FirstOrDefault(r => r.DailyLeaveRecordID == record.DailyLeaveRecordID);
+                            if (existing != null)
+                            {
+                                existing.Date = record.Date;
+                                existing.IsWeekend = record.IsWeekend;
+                                existing.DayType = record.DayType;
+
+                                await _unitOfWork.DailyLeaveRecords.UpdateAsync(existing);
+                            }
+                        }
                     }
 
-                    await _unitOfWork.LeaveApplications.UpdateAsync(leaveApplication);
+                    // 🔹 Delete records that were removed
+                    var incomingIds = leaveApplication.DailyLeaveRecords
+                        .Where(r => r.DailyLeaveRecordID > 0)
+                        .Select(r => r.DailyLeaveRecordID)
+                        .ToHashSet();
+
+                    var toDelete = existingRecords
+                        .Where(r => !incomingIds.Contains(r.DailyLeaveRecordID))
+                        .ToList();
+
+                    if (toDelete.Any())
+                        await _unitOfWork.DailyLeaveRecords.DeleteRangeAsync(toDelete);
+
                     await _unitOfWork.SaveAsync();
+
+                    // 🔹 Update EmployeeLeaveBalance
+                    await UpdateEmployeeLeaveBalance(leaveApplication, isUpdate: true);
 
                     await _loggingService.LogUserAction(
                         UserName: leaveApplication.ModifiedBy,
-                         Machine: _currentUserService.MachineName,
+                        Machine: _currentUserService.MachineName,
                         IP_Address: _currentUserService.IpAddress,
                         screen: "LeaveApplication",
                         action: "User Updated a Leave Application",
                         additionalInfo: $"LeaveAppID: {leaveApplication.LeaveAppID}"
                     );
-                    return "Leave Application Updated Successfully";
+
+                    return "Leave Application Updated Successfully.";
                 }
             }
             catch (Exception ex)
             {
-                await _loggingService.LogDeveloperError(ex, "UpsertLeaveApplications error");
-                return "An error occurred. Please try again.";
+                await _loggingService.LogDeveloperError(ex, "CreateOrUpdateLeaveApplicationAsync error");
+                return "An unexpected error occurred while saving leave application.";
             }
         }
+
+
+
+        private async Task UpdateEmployeeLeaveBalance(LeaveApplication leaveApplication, bool isUpdate)
+        {
+            var balance = await _unitOfWork.EmployeeLeaveBalances
+                .GetAsync(b => b.EmployeeID == leaveApplication.EmployeeID &&
+                               b.LeaveTypeId == leaveApplication.LeaveTypeId);
+
+            if (balance == null) return;
+
+            if (isUpdate)
+            {
+                var allLeaves = await _unitOfWork.LeaveApplications
+                    .GetAllAsync(l => l.EmployeeID == leaveApplication.EmployeeID &&
+                                      l.LeaveTypeId == leaveApplication.LeaveTypeId &&
+                                      l.LeaveStatus != "Rejected");
+
+                decimal totalTaken = allLeaves.Sum(l => l.TotalDays);
+                balance.LeavesTaken = totalTaken;
+                balance.Balance = balance.TotalAllocatedLeave - totalTaken;
+            }
+            else
+            {
+                balance.LeavesTaken += leaveApplication.TotalDays;
+                balance.Balance -= leaveApplication.TotalDays;
+            }
+
+            await _unitOfWork.EmployeeLeaveBalances.UpdateAsync(balance);
+            await _unitOfWork.SaveAsync();
+        }
+
 
         public async Task<string> AuthorizeLeaveApplicationAsync(int leaveAppId, string status)
         {

@@ -25,10 +25,10 @@ namespace IQSMART.Shared.Data.Master.HumanResourceMaster_Module
         public LeaveType LeaveType { get; set; }
 
         [Required(ErrorMessage = "FromDate is Required...")]
-        public DateTime? FromDate { get; set; }
+        public DateTime FromDate { get; set; }= DateTime.Now;
 
         [Required(ErrorMessage = "ToDate is Required...")]
-        public DateTime? ToDate { get; set; }
+        public DateTime ToDate { get; set; }= DateTime.Now;
 
 
         [Precision(18, 2)]

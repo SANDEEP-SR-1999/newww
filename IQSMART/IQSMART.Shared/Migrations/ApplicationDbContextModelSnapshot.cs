@@ -5208,13 +5208,11 @@ namespace IQSMART.Shared.Migrations
 
             modelBuilder.Entity("IQSMART.Shared.Data.Master.HumanResourceMaster_Module.DailyLeaveRecord", b =>
                 {
-                    b.HasOne("IQSMART.Shared.Data.Master.HumanResourceMaster_Module.LeaveApplication", "LeaveApplication")
+                    b.HasOne("IQSMART.Shared.Data.Master.HumanResourceMaster_Module.LeaveApplication", null)
                         .WithMany("DailyLeaveRecords")
                         .HasForeignKey("LeaveApplicationID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.Navigation("LeaveApplication");
                 });
 
             modelBuilder.Entity("IQSMART.Shared.Data.Master.HumanResourceMaster_Module.EmployeeLeaveBalance", b =>

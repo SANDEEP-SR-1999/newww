@@ -28,35 +28,14 @@ else
     }
     else
     {
-        <div class="container-fluid px-4 px-md-5 mt-4">
-            <div class="card shadow-lg border-0 rounded-4">
+        <div class="container-fluid px-2 px-md-5 mt-4">
+            <div class="card shadow-sm border-1">
 
-                <div class="card-header bg-dark text-white rounded-top-4 py-4">
-                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
-                        <nav aria-label="breadcrumb" class="mb-3 mb-md-0">
-                            <ol class="breadcrumb mb-0 bg-transparent p-0">
-                                <li class="breadcrumb-item">
-                                    <a href="/" class="text-white text-decoration-none opacity-75-hover">
-                                        <i class="bi bi-house-door-fill me-1 text-warning"></i> Home
-                                    </a>
-                                </li>
-                                <li class="breadcrumb-item text-white opacity-75">Master</li>
-                                <li class="breadcrumb-item text-white opacity-75">Human Resource</li>
-                                <li class="breadcrumb-item active fw-bold text-warning" aria-current="page">
-                                    Leave Application
-                                </li>
-                            </ol>
-                        </nav>
-                        <h5 class="mb-0">
-                            <span class="badge bg-warning text-dark fs-6 fw-bold p-2">
-                                <i class="bi bi-card-list me-2"></i>
-                                @(LeaveAppID == 0 ? "Create" : "Update") Leave Application
-                            </span>
-                        </h5>
-                    </div>
-                </div>
+                <PageHeader TitleText="@(LeaveAppID > 0 ? "Update Leave Application" : "Create Leave Application")"
+                    TitleIcon="bi bi-person"
+                    Breadcrumbs="@leaveBalanceBreadcrumbs" />
 
-                <div class="card-body p-4 p-md-5">
+                <div class="card-body p-4">
 
                     @if (LeaveApplication != null && LeaveApplication.LeaveAppID > 0)
                     {
@@ -137,13 +116,13 @@ else
                         <div class="row g-4 mb-4">
                             <div class="col-12 col-lg-4">
                                 <div class="form-floating">
-                                    <InputSelect @bind-Value="LeaveApplication.LeaveTypeId" id="LeaveType" class="form-select" @onchange="OnLeaveTypeChanged">
+                                    <select value="@LeaveApplication.LeaveTypeId" id="LeaveType" class="form-select" @onchange="OnLeaveTypeChanged">
                                         <option value="0">--Select Leave Type--</option>
                                         @foreach (var leavetype in LeaveTypes)
                                         {
                                             <option value="@leavetype.LeaveTypeId">@leavetype.LeaveName</option>
                                         }
-                                    </InputSelect>
+                                    </select>
                                     <label for="LeaveType">Leave Type</label>
                                 </div>
                                 <ValidationMessage For="@(() => LeaveApplication.LeaveTypeId)" class="text-danger small mt-1" />
@@ -166,14 +145,14 @@ else
                         <div class="row g-4 mb-4">
                             <div class="col-12 col-md-4">
                                 <div class="form-floating">
-                                    <input type="date" class="form-control" @bind-Value="LeaveApplication.FromDate" @bind-Value:event="oninput" @onchange="GenerateDailyLeaveRecords" />
+                                    <input type="date" class="form-control" @bind="LeaveApplication.FromDate" @bind:event="oninput" @onchange="GenerateDailyLeaveRecords" />
                                     <label for="FromDate">From Date</label>
                                 </div>
                                 <ValidationMessage For="@(() => LeaveApplication.FromDate)" class="text-danger small mt-1" />
                             </div>
                             <div class="col-12 col-md-4">
                                 <div class="form-floating">
-                                    <input type="date" class="form-control" @bind-Value="LeaveApplication.ToDate" @bind-Value:event="oninput" @onchange="GenerateDailyLeaveRecords" />
+                                    <input type="date" class="form-control" @bind="LeaveApplication.ToDate" @bind:event="oninput" @onchange="GenerateDailyLeaveRecords" />
                                     <label for="ToDate">To Date</label>
                                 </div>
                                 <ValidationMessage For="@(() => LeaveApplication.ToDate)" class="text-danger small mt-1" />
@@ -214,13 +193,14 @@ else
                                                             </button>
                                                             <ul class="dropdown-menu">
                                                                 <li>
-                                                                    <a class="dropdown-item" href="#" @onclick='() => SetDayType(record, "Full Day")'>Full Day</a>
+                                                                    <button type="button" class="dropdown-item" @onclick='() => SetDayType(record, "Full Day")'>Full Day</button>
                                                                 </li>
                                                                 <li>
-                                                                    <a class="dropdown-item" href="#" @onclick='() => SetDayType(record, "Half Day")'>Half Day</a>
+                                                                    <button type="button" class="dropdown-item" @onclick='() => SetDayType(record, "Half Day")'>Half Day</button>
                                                                 </li>
                                                             </ul>
                                                         </div>
+
                                                     }
                                                 </td>
                                             </tr>
@@ -288,6 +268,14 @@ else
     private string ConfirmationAction = string.Empty;
     private string BtnColour = string.Empty;
 
+    private List<PageHeader.BreadcrumbItem> leaveBalanceBreadcrumbs = new()
+    {
+        new PageHeader.BreadcrumbItem { Text = "Master" },
+        new PageHeader.BreadcrumbItem { Text = "Human Resource" },
+        new PageHeader.BreadcrumbItem { Text = "Leave Application", IsLast = true }
+    };
+
+
     protected override async Task OnInitializedAsync()
     {
         await LoadRightsAsync();
@@ -299,6 +287,7 @@ else
 
         try
         {
+            // The service call returns a tuple, which is being deconstructed.
             (Staffs, LeaveTypes, EmployeeLeaveBalances, string appNo) = await _leaveApplicationService.GetFormDataAsync();
 
             if (LeaveAppID > 0)
@@ -312,16 +301,13 @@ else
             else
             {
                 LeaveApplication.LeaveApplicationNo = appNo;
-                if (Staffs.Any())
-                {
-                    LeaveApplication.EmployeeID = Staffs.First().StaffID;
-                    OnEmployeeChanged(new ChangeEventArgs { Value = LeaveApplication.EmployeeID });
-                }
+                GenerateDailyLeaveRecords();
             }
         }
         catch (Exception ex)
         {
-            await _JS.ToastrError("Failed to load data. An error occurred.");
+            // It's good practice to re-throw or log the exception if the service doesn't handle logging.
+            // await _JS.ToastrError("Failed to load data. An error occurred.");
             // Service handles logging, so no need to log here again.
         }
         finally
@@ -345,12 +331,19 @@ else
 
     private void GenerateDailyLeaveRecords()
     {
-        var existingRecords = LeaveApplication.DailyLeaveRecords.ToDictionary(r => r.Date.Date);
+        // ✅ Deduplicate before converting to dictionary
+        var existingRecords = LeaveApplication.DailyLeaveRecords
+            .GroupBy(r => r.Date.Date)
+            .ToDictionary(g => g.Key, g => g.First());
+
         LeaveApplication.DailyLeaveRecords.Clear();
 
-        if (LeaveApplication.FromDate.HasValue && LeaveApplication.ToDate.HasValue && LeaveApplication.FromDate.Value <= LeaveApplication.ToDate.Value)
+        DateTime start = LeaveApplication.FromDate.Date;
+        DateTime end = LeaveApplication.ToDate.Date;
+
+        if (start <= end)
         {
-            for (DateTime date = LeaveApplication.FromDate.Value; date <= LeaveApplication.ToDate.Value; date = date.AddDays(1))
+            for (DateTime date = start; date <= end; date = date.AddDays(1))
             {
                 if (existingRecords.TryGetValue(date.Date, out var existingRecord))
                 {
@@ -358,7 +351,7 @@ else
                 }
                 else
                 {
-                    bool isWeekend = date.DayOfWeek == DayOfWeek.Sunday;
+                    bool isWeekend = date.DayOfWeek == DayOfWeek.Sunday; // adjust if Sat+Sun are weekends
                     LeaveApplication.DailyLeaveRecords.Add(new DailyLeaveRecord
                     {
                         Date = date,
@@ -368,6 +361,7 @@ else
                 }
             }
         }
+
         _leaveApplicationService.RecalculateTotalDays(LeaveApplication);
     }
 

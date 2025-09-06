@@ -374,64 +374,6 @@ namespace IQSMART.Shared.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Staff",
-                columns: table => new
-                {
-                    StaffID = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    StaffRefId = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
-                    StaffName = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
-                    DOB = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    Gender = table.Column<string>(type: "nvarchar(25)", maxLength: 25, nullable: false),
-                    Designation = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
-                    Department = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
-                    DOJ = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    PhoneNo = table.Column<string>(type: "nvarchar(13)", maxLength: 13, nullable: false),
-                    Gmail = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
-                    presentAddr = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: false),
-                    permanentAddr = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
-                    RelationType = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    FatherHusbName = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: true),
-                    City = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
-                    Height = table.Column<float>(type: "real", nullable: false),
-                    BloodGroup = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
-                    Criteria = table.Column<string>(type: "nvarchar(25)", maxLength: 25, nullable: true),
-                    Reporting = table.Column<string>(type: "nvarchar(25)", maxLength: 25, nullable: false),
-                    LngRead = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
-                    LngWrite = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
-                    LngSpeak = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
-                    TotExp = table.Column<float>(type: "real", nullable: false),
-                    RelExp = table.Column<float>(type: "real", nullable: false),
-                    Status = table.Column<string>(type: "nvarchar(15)", maxLength: 15, nullable: false),
-                    WorkingHrs = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true),
-                    GraceHrs = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true),
-                    OtCount = table.Column<bool>(type: "bit", nullable: false),
-                    IsUser = table.Column<bool>(type: "bit", nullable: false),
-                    OtherDet = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Img = table.Column<byte[]>(type: "varbinary(max)", nullable: true),
-                    UANNo = table.Column<string>(type: "nvarchar(25)", maxLength: 25, nullable: true),
-                    Aadhaar = table.Column<string>(type: "nvarchar(25)", maxLength: 25, nullable: true),
-                    PAN = table.Column<string>(type: "nvarchar(25)", maxLength: 25, nullable: true),
-                    ESICodeNo = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
-                    PFCodeNo = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
-                    Password = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: true),
-                    AccNo = table.Column<string>(type: "nvarchar(25)", maxLength: 25, nullable: true),
-                    IFSC = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
-                    BankName = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: true),
-                    BranchName = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
-                    BankAddress = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
-                    BankState = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
-                    CreatedBy = table.Column<string>(type: "nvarchar(40)", maxLength: 40, nullable: true),
-                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    ModifiedBy = table.Column<string>(type: "nvarchar(40)", maxLength: 40, nullable: true),
-                    ModifiedDate = table.Column<DateTime>(type: "datetime2", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Staff", x => x.StaffID);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "State",
                 columns: table => new
                 {
@@ -573,186 +515,7 @@ namespace IQSMART.Shared.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "EmployeeLeaveBalance",
-                columns: table => new
-                {
-                    LeaveBalanceID = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    EmployeeID = table.Column<int>(type: "int", nullable: false),
-                    LeaveTypeId = table.Column<int>(type: "int", nullable: false),
-                    Year = table.Column<int>(type: "int", nullable: false),
-                    OpeningBalance = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
-                    LeavesTaken = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
-                    Balance = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
-                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    ModifiedDate = table.Column<DateTime>(type: "datetime2", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_EmployeeLeaveBalance", x => x.LeaveBalanceID);
-                    table.ForeignKey(
-                        name: "FK_EmployeeLeaveBalance_LeaveType_LeaveTypeId",
-                        column: x => x.LeaveTypeId,
-                        principalTable: "LeaveType",
-                        principalColumn: "LeaveTypeId",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_EmployeeLeaveBalance_Staff_EmployeeID",
-                        column: x => x.EmployeeID,
-                        principalTable: "Staff",
-                        principalColumn: "StaffID",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "LeaveApplication",
-                columns: table => new
-                {
-                    LeaveAppID = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    EmployeeID = table.Column<int>(type: "int", nullable: false),
-                    Department = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    LeaveTypeId = table.Column<int>(type: "int", nullable: false),
-                    ImageURL = table.Column<byte[]>(type: "varbinary(max)", nullable: true),
-                    FromDate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    ToDate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    TotalDays = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
-                    BalDaysBeforeLeaveApp = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
-                    LeaveStatus = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Reason = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    AppliedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    ApprovedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    ApprovalDate = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    ModifiedDate = table.Column<DateTime>(type: "datetime2", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_LeaveApplication", x => x.LeaveAppID);
-                    table.ForeignKey(
-                        name: "FK_LeaveApplication_LeaveType_LeaveTypeId",
-                        column: x => x.LeaveTypeId,
-                        principalTable: "LeaveType",
-                        principalColumn: "LeaveTypeId",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_LeaveApplication_Staff_EmployeeID",
-                        column: x => x.EmployeeID,
-                        principalTable: "Staff",
-                        principalColumn: "StaffID",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "StaffEducation",
-                columns: table => new
-                {
-                    Slno = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    StaffID = table.Column<int>(type: "int", nullable: false),
-                    Degree = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
-                    Institution = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: true),
-                    FromYear = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: true),
-                    ToYear = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_StaffEducation", x => x.Slno);
-                    table.ForeignKey(
-                        name: "FK_StaffEducation_Staff_StaffID",
-                        column: x => x.StaffID,
-                        principalTable: "Staff",
-                        principalColumn: "StaffID",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "StaffEmergency",
-                columns: table => new
-                {
-                    SlNo = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    StaffID = table.Column<int>(type: "int", nullable: false),
-                    Name = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: true),
-                    Relation = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
-                    Landline = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
-                    MobileNo = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_StaffEmergency", x => x.SlNo);
-                    table.ForeignKey(
-                        name: "FK_StaffEmergency_Staff_StaffID",
-                        column: x => x.StaffID,
-                        principalTable: "Staff",
-                        principalColumn: "StaffID",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "StaffFamilyDetail",
-                columns: table => new
-                {
-                    Slno = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    StaffID = table.Column<int>(type: "int", nullable: false),
-                    Name = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    Relation = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
-                    Landline = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true),
-                    Mobno = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_StaffFamilyDetail", x => x.Slno);
-                    table.ForeignKey(
-                        name: "FK_StaffFamilyDetail_Staff_StaffID",
-                        column: x => x.StaffID,
-                        principalTable: "Staff",
-                        principalColumn: "StaffID",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Users",
-                columns: table => new
-                {
-                    UserId = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    StaffId = table.Column<int>(type: "int", nullable: true),
-                    UserName = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    UserPassword = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: false),
-                    PhoneNumber = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    IsActive = table.Column<bool>(type: "bit", nullable: false),
-                    Role = table.Column<int>(type: "int", nullable: false),
-                    LevelAuthorization = table.Column<bool>(type: "bit", nullable: false),
-                    EmailId = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    EmailAppPassword = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    EmailServerName = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    EmailPortNo = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    StateCodesCsv = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    IsViewOnly = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    ModifiedDate = table.Column<DateTime>(type: "datetime2", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Users", x => x.UserId);
-                    table.ForeignKey(
-                        name: "FK_Users_Staff_StaffId",
-                        column: x => x.StaffId,
-                        principalTable: "Staff",
-                        principalColumn: "StaffID",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Company",
+                name: "CompanyDetails",
                 columns: table => new
                 {
                     CompanyId = table.Column<int>(type: "int", nullable: false)
@@ -825,15 +588,15 @@ namespace IQSMART.Shared.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Company", x => x.CompanyId);
+                    table.PrimaryKey("PK_CompanyDetails", x => x.CompanyId);
                     table.ForeignKey(
-                        name: "FK_Company_Currency_CurrencyCode",
+                        name: "FK_CompanyDetails_Currency_CurrencyCode",
                         column: x => x.CurrencyCode,
                         principalTable: "Currency",
                         principalColumn: "CurrId",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_Company_State_StateCode",
+                        name: "FK_CompanyDetails_State_StateCode",
                         column: x => x.StateCode,
                         principalTable: "State",
                         principalColumn: "StateCode",
@@ -1100,86 +863,6 @@ namespace IQSMART.Shared.Migrations
                         column: x => x.MeasureUnit,
                         principalTable: "UOM",
                         principalColumn: "UnitCode",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "UserAuthority",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    UserName = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    IsMfgQuote = table.Column<bool>(type: "bit", nullable: false),
-                    IsMfgQuoteLevel = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    IsPR = table.Column<bool>(type: "bit", nullable: false),
-                    IsPRLevel = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    IsPO = table.Column<bool>(type: "bit", nullable: false),
-                    IsPOLevel = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    IsPurchSCN = table.Column<bool>(type: "bit", nullable: false),
-                    IsPurchSCNLevel = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    IsSubConSCN = table.Column<bool>(type: "bit", nullable: false),
-                    IsSubConSCNLevel = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    IsProdAssySCN = table.Column<bool>(type: "bit", nullable: false),
-                    IsProdAssySCNLevel = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    IsProdCompSCN = table.Column<bool>(type: "bit", nullable: false),
-                    IsProdCompSCNLevel = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    IsLabourSCN = table.Column<bool>(type: "bit", nullable: false),
-                    IsLabourSCNLevel = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    IsLeave = table.Column<bool>(type: "bit", nullable: false),
-                    IsLeaveLevel = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    IsRc = table.Column<bool>(type: "bit", nullable: false),
-                    IsRcLevel = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    ModifiedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    UserId = table.Column<int>(type: "int", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_UserAuthority", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_UserAuthority_Users_UserId",
-                        column: x => x.UserId,
-                        principalTable: "Users",
-                        principalColumn: "UserId",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "UserRights",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    UserId = table.Column<int>(type: "int", nullable: false),
-                    ScreenCode = table.Column<int>(type: "int", nullable: false),
-                    CanView = table.Column<bool>(type: "bit", nullable: false),
-                    CanCreate = table.Column<bool>(type: "bit", nullable: false),
-                    CanEdit = table.Column<bool>(type: "bit", nullable: false),
-                    CanDelete = table.Column<bool>(type: "bit", nullable: false),
-                    IsHide = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    CreatedBy = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    UpdatedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    UpdatedBy = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    Remarks = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_UserRights", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_UserRights_Screens_ScreenCode",
-                        column: x => x.ScreenCode,
-                        principalTable: "Screens",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_UserRights_Users_UserId",
-                        column: x => x.UserId,
-                        principalTable: "Users",
-                        principalColumn: "UserId",
                         onDelete: ReferentialAction.Cascade);
                 });
 
@@ -1514,9 +1197,9 @@ namespace IQSMART.Shared.Migrations
                     QuoteNo = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     QuoteDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     DueDate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    QuoteDateNow = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    QuoteDateNow = table.Column<DateTime>(type: "datetime2", nullable: false),
                     CustId = table.Column<int>(type: "int", nullable: false),
-                    KindAttn = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ContactId = table.Column<int>(type: "int", nullable: true),
                     IsSameAsShipping = table.Column<bool>(type: "bit", nullable: false),
                     ShipAddrsId = table.Column<int>(type: "int", nullable: true),
                     NoOfItems = table.Column<int>(type: "int", nullable: true),
@@ -1540,9 +1223,9 @@ namespace IQSMART.Shared.Migrations
                     InsuranceAmtOrPer = table.Column<bool>(type: "bit", nullable: false),
                     InsurancePercent = table.Column<decimal>(type: "decimal(18,4)", precision: 18, scale: 4, nullable: false),
                     InsuranceCharges = table.Column<decimal>(type: "decimal(18,4)", precision: 18, scale: 4, nullable: false),
-                    CGstRate = table.Column<decimal>(type: "decimal(18,4)", precision: 18, scale: 4, nullable: false),
-                    SGstRate = table.Column<decimal>(type: "decimal(18,4)", precision: 18, scale: 4, nullable: false),
-                    IGstRate = table.Column<decimal>(type: "decimal(18,4)", precision: 18, scale: 4, nullable: false),
+                    CGstRate = table.Column<decimal>(type: "decimal(18,3)", precision: 18, scale: 3, nullable: false),
+                    SGstRate = table.Column<decimal>(type: "decimal(18,3)", precision: 18, scale: 3, nullable: false),
+                    IGstRate = table.Column<decimal>(type: "decimal(18,3)", precision: 18, scale: 3, nullable: false),
                     TotalCGSTAmount = table.Column<decimal>(type: "decimal(18,4)", precision: 18, scale: 4, nullable: false),
                     TotalSGSTAmount = table.Column<decimal>(type: "decimal(18,4)", precision: 18, scale: 4, nullable: false),
                     TotalIGSTAmount = table.Column<decimal>(type: "decimal(18,4)", precision: 18, scale: 4, nullable: false),
@@ -1561,6 +1244,12 @@ namespace IQSMART.Shared.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_MfgQuote", x => x.QuoteId);
+                    table.ForeignKey(
+                        name: "FK_MfgQuote_ContactPerson_ContactId",
+                        column: x => x.ContactId,
+                        principalTable: "ContactPerson",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_MfgQuote_Currency_CurrId",
                         column: x => x.CurrId,
@@ -1698,6 +1387,342 @@ namespace IQSMART.Shared.Migrations
                         column: x => x.QuoteId,
                         principalTable: "MfgQuote",
                         principalColumn: "QuoteId",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "DailyLeaveRecord",
+                columns: table => new
+                {
+                    DailyLeaveRecordID = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Date = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    IsWeekend = table.Column<bool>(type: "bit", nullable: false),
+                    DayType = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    LeaveApplicationID = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_DailyLeaveRecord", x => x.DailyLeaveRecordID);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "EmployeeLeaveBalance",
+                columns: table => new
+                {
+                    LeaveBalanceID = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    EmployeeID = table.Column<int>(type: "int", nullable: false),
+                    LeaveTypeId = table.Column<int>(type: "int", nullable: false),
+                    Year = table.Column<int>(type: "int", nullable: false),
+                    TotalAllocatedLeave = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    LeavesTaken = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    Balance = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ModifiedDate = table.Column<DateTime>(type: "datetime2", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_EmployeeLeaveBalance", x => x.LeaveBalanceID);
+                    table.ForeignKey(
+                        name: "FK_EmployeeLeaveBalance_LeaveType_LeaveTypeId",
+                        column: x => x.LeaveTypeId,
+                        principalTable: "LeaveType",
+                        principalColumn: "LeaveTypeId",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "LeaveApplication",
+                columns: table => new
+                {
+                    LeaveAppID = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    LeaveApplicationNo = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    EmployeeID = table.Column<int>(type: "int", nullable: false),
+                    Department = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    LeaveTypeId = table.Column<int>(type: "int", nullable: false),
+                    FromDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    ToDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    TotalDays = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    BalDaysBeforeLeaveApp = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    LeaveStatus = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Reason = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    AppliedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    Level1 = table.Column<bool>(type: "bit", nullable: false),
+                    Level2 = table.Column<bool>(type: "bit", nullable: false),
+                    Level3 = table.Column<bool>(type: "bit", nullable: false),
+                    Level1_Sign = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Level2_sign = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Level3_sign = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Authorized = table.Column<bool>(type: "bit", nullable: false),
+                    ApprovedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ApprovalDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    RejectReason = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ModifiedDate = table.Column<DateTime>(type: "datetime2", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_LeaveApplication", x => x.LeaveAppID);
+                    table.ForeignKey(
+                        name: "FK_LeaveApplication_LeaveType_LeaveTypeId",
+                        column: x => x.LeaveTypeId,
+                        principalTable: "LeaveType",
+                        principalColumn: "LeaveTypeId",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Staff",
+                columns: table => new
+                {
+                    StaffID = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    StaffRefId = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
+                    StaffName = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
+                    DOB = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    Gender = table.Column<string>(type: "nvarchar(25)", maxLength: 25, nullable: false),
+                    Designation = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
+                    Department = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
+                    DOJ = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    PhoneNo = table.Column<string>(type: "nvarchar(13)", maxLength: 13, nullable: false),
+                    Gmail = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    presentAddr = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: false),
+                    permanentAddr = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RelationType = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    FatherHusbName = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: true),
+                    City = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
+                    Height = table.Column<float>(type: "real", nullable: false),
+                    BloodGroup = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    Criteria = table.Column<string>(type: "nvarchar(25)", maxLength: 25, nullable: true),
+                    Reporting = table.Column<string>(type: "nvarchar(25)", maxLength: 25, nullable: false),
+                    LngRead = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    LngWrite = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    LngSpeak = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    TotExp = table.Column<float>(type: "real", nullable: false),
+                    RelExp = table.Column<float>(type: "real", nullable: false),
+                    Status = table.Column<string>(type: "nvarchar(15)", maxLength: 15, nullable: false),
+                    WorkingHrs = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true),
+                    GraceHrs = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true),
+                    OtCount = table.Column<bool>(type: "bit", nullable: false),
+                    IsUser = table.Column<bool>(type: "bit", nullable: false),
+                    OtherDet = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Img = table.Column<byte[]>(type: "varbinary(max)", nullable: true),
+                    UANNo = table.Column<string>(type: "nvarchar(25)", maxLength: 25, nullable: true),
+                    Aadhaar = table.Column<string>(type: "nvarchar(25)", maxLength: 25, nullable: true),
+                    PAN = table.Column<string>(type: "nvarchar(25)", maxLength: 25, nullable: true),
+                    ESICodeNo = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    PFCodeNo = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    Password = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: true),
+                    AccNo = table.Column<string>(type: "nvarchar(25)", maxLength: 25, nullable: true),
+                    IFSC = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    BankName = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: true),
+                    BranchName = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    BankAddress = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    BankState = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    CreatedBy = table.Column<string>(type: "nvarchar(40)", maxLength: 40, nullable: true),
+                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ModifiedBy = table.Column<string>(type: "nvarchar(40)", maxLength: 40, nullable: true),
+                    ModifiedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    LeaveApplicationLeaveAppID = table.Column<int>(type: "int", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Staff", x => x.StaffID);
+                    table.ForeignKey(
+                        name: "FK_Staff_LeaveApplication_LeaveApplicationLeaveAppID",
+                        column: x => x.LeaveApplicationLeaveAppID,
+                        principalTable: "LeaveApplication",
+                        principalColumn: "LeaveAppID",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "StaffEducation",
+                columns: table => new
+                {
+                    Slno = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    StaffID = table.Column<int>(type: "int", nullable: false),
+                    Degree = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    Institution = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: true),
+                    FromYear = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: true),
+                    ToYear = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_StaffEducation", x => x.Slno);
+                    table.ForeignKey(
+                        name: "FK_StaffEducation_Staff_StaffID",
+                        column: x => x.StaffID,
+                        principalTable: "Staff",
+                        principalColumn: "StaffID",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "StaffEmergency",
+                columns: table => new
+                {
+                    SlNo = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    StaffID = table.Column<int>(type: "int", nullable: false),
+                    Name = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: true),
+                    Relation = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    Landline = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    MobileNo = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_StaffEmergency", x => x.SlNo);
+                    table.ForeignKey(
+                        name: "FK_StaffEmergency_Staff_StaffID",
+                        column: x => x.StaffID,
+                        principalTable: "Staff",
+                        principalColumn: "StaffID",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "StaffFamilyDetail",
+                columns: table => new
+                {
+                    Slno = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    StaffID = table.Column<int>(type: "int", nullable: false),
+                    Name = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    Relation = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    Landline = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true),
+                    Mobno = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_StaffFamilyDetail", x => x.Slno);
+                    table.ForeignKey(
+                        name: "FK_StaffFamilyDetail_Staff_StaffID",
+                        column: x => x.StaffID,
+                        principalTable: "Staff",
+                        principalColumn: "StaffID",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Users",
+                columns: table => new
+                {
+                    UserId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    StaffId = table.Column<int>(type: "int", nullable: true),
+                    UserName = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    UserPassword = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: false),
+                    PhoneNumber = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false),
+                    Role = table.Column<int>(type: "int", nullable: false),
+                    LevelAuthorization = table.Column<bool>(type: "bit", nullable: false),
+                    EmailId = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    EmailAppPassword = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    EmailServerName = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    EmailPortNo = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    StateCodesCsv = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    IsViewOnly = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ModifiedDate = table.Column<DateTime>(type: "datetime2", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Users", x => x.UserId);
+                    table.ForeignKey(
+                        name: "FK_Users_Staff_StaffId",
+                        column: x => x.StaffId,
+                        principalTable: "Staff",
+                        principalColumn: "StaffID",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "UserAuthority",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    UserName = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    IsMfgQuote = table.Column<bool>(type: "bit", nullable: false),
+                    IsMfgQuoteLevel = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    IsPR = table.Column<bool>(type: "bit", nullable: false),
+                    IsPRLevel = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    IsPO = table.Column<bool>(type: "bit", nullable: false),
+                    IsPOLevel = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    IsPurchSCN = table.Column<bool>(type: "bit", nullable: false),
+                    IsPurchSCNLevel = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    IsSubConSCN = table.Column<bool>(type: "bit", nullable: false),
+                    IsSubConSCNLevel = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    IsProdAssySCN = table.Column<bool>(type: "bit", nullable: false),
+                    IsProdAssySCNLevel = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    IsProdCompSCN = table.Column<bool>(type: "bit", nullable: false),
+                    IsProdCompSCNLevel = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    IsLabourSCN = table.Column<bool>(type: "bit", nullable: false),
+                    IsLabourSCNLevel = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    IsLeave = table.Column<bool>(type: "bit", nullable: false),
+                    IsLeaveLevel = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    IsRc = table.Column<bool>(type: "bit", nullable: false),
+                    IsRcLevel = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ModifiedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UserId = table.Column<int>(type: "int", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_UserAuthority", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_UserAuthority_Users_UserId",
+                        column: x => x.UserId,
+                        principalTable: "Users",
+                        principalColumn: "UserId",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "UserRights",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    UserId = table.Column<int>(type: "int", nullable: false),
+                    ScreenCode = table.Column<int>(type: "int", nullable: false),
+                    CanView = table.Column<bool>(type: "bit", nullable: false),
+                    CanCreate = table.Column<bool>(type: "bit", nullable: false),
+                    CanEdit = table.Column<bool>(type: "bit", nullable: false),
+                    CanDelete = table.Column<bool>(type: "bit", nullable: false),
+                    IsHide = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    CreatedBy = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    UpdatedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    Remarks = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_UserRights", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_UserRights_Screens_ScreenCode",
+                        column: x => x.ScreenCode,
+                        principalTable: "Screens",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_UserRights_Users_UserId",
+                        column: x => x.UserId,
+                        principalTable: "Users",
+                        principalColumn: "UserId",
                         onDelete: ReferentialAction.Cascade);
                 });
 
@@ -1974,13 +1999,13 @@ namespace IQSMART.Shared.Migrations
                 column: "ProcessId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Company_CurrencyCode",
-                table: "Company",
+                name: "IX_CompanyDetails_CurrencyCode",
+                table: "CompanyDetails",
                 column: "CurrencyCode");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Company_StateCode",
-                table: "Company",
+                name: "IX_CompanyDetails_StateCode",
+                table: "CompanyDetails",
                 column: "StateCode");
 
             migrationBuilder.CreateIndex(
@@ -2027,6 +2052,11 @@ namespace IQSMART.Shared.Migrations
                 name: "IX_CustomerIndirect_CustId",
                 table: "CustomerIndirect",
                 column: "CustId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_DailyLeaveRecord_LeaveApplicationID",
+                table: "DailyLeaveRecord",
+                column: "LeaveApplicationID");
 
             migrationBuilder.CreateIndex(
                 name: "IX_EmployeeLeaveBalance_EmployeeID",
@@ -2109,6 +2139,11 @@ namespace IQSMART.Shared.Migrations
                 column: "LeaveTypeId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_MfgQuote_ContactId",
+                table: "MfgQuote",
+                column: "ContactId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_MfgQuote_CurrId",
                 table: "MfgQuote",
                 column: "CurrId");
@@ -2174,6 +2209,11 @@ namespace IQSMART.Shared.Migrations
                 column: "VendorCode");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Staff_LeaveApplicationLeaveAppID",
+                table: "Staff",
+                column: "LeaveApplicationLeaveAppID");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_StaffEducation_StaffID",
                 table: "StaffEducation",
                 column: "StaffID");
@@ -2222,11 +2262,39 @@ namespace IQSMART.Shared.Migrations
                 name: "IX_VendorInDirect_VendorCode",
                 table: "VendorInDirect",
                 column: "VendorCode");
+
+            migrationBuilder.AddForeignKey(
+                name: "FK_DailyLeaveRecord_LeaveApplication_LeaveApplicationID",
+                table: "DailyLeaveRecord",
+                column: "LeaveApplicationID",
+                principalTable: "LeaveApplication",
+                principalColumn: "LeaveAppID",
+                onDelete: ReferentialAction.Cascade);
+
+            migrationBuilder.AddForeignKey(
+                name: "FK_EmployeeLeaveBalance_Staff_EmployeeID",
+                table: "EmployeeLeaveBalance",
+                column: "EmployeeID",
+                principalTable: "Staff",
+                principalColumn: "StaffID",
+                onDelete: ReferentialAction.Cascade);
+
+            migrationBuilder.AddForeignKey(
+                name: "FK_LeaveApplication_Staff_EmployeeID",
+                table: "LeaveApplication",
+                column: "EmployeeID",
+                principalTable: "Staff",
+                principalColumn: "StaffID",
+                onDelete: ReferentialAction.Cascade);
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropForeignKey(
+                name: "FK_Staff_LeaveApplication_LeaveApplicationLeaveAppID",
+                table: "Staff");
+
             migrationBuilder.DropTable(
                 name: "AssmblyDef");
 
@@ -2234,16 +2302,16 @@ namespace IQSMART.Shared.Migrations
                 name: "Bank");
 
             migrationBuilder.DropTable(
-                name: "Company");
-
-            migrationBuilder.DropTable(
-                name: "ContactPerson");
+                name: "CompanyDetails");
 
             migrationBuilder.DropTable(
                 name: "Correspondences");
 
             migrationBuilder.DropTable(
                 name: "CurrencyToday");
+
+            migrationBuilder.DropTable(
+                name: "DailyLeaveRecord");
 
             migrationBuilder.DropTable(
                 name: "EmployeeLeaveBalance");
@@ -2268,9 +2336,6 @@ namespace IQSMART.Shared.Migrations
 
             migrationBuilder.DropTable(
                 name: "ItemSub");
-
-            migrationBuilder.DropTable(
-                name: "LeaveApplication");
 
             migrationBuilder.DropTable(
                 name: "MfgQuoteSub");
@@ -2312,16 +2377,10 @@ namespace IQSMART.Shared.Migrations
                 name: "VendorInDirect");
 
             migrationBuilder.DropTable(
-                name: "Leads");
-
-            migrationBuilder.DropTable(
                 name: "Factors");
 
             migrationBuilder.DropTable(
                 name: "Grouping");
-
-            migrationBuilder.DropTable(
-                name: "LeaveType");
 
             migrationBuilder.DropTable(
                 name: "CostCenter");
@@ -2351,6 +2410,9 @@ namespace IQSMART.Shared.Migrations
                 name: "ProjectTypeMaster");
 
             migrationBuilder.DropTable(
+                name: "ContactPerson");
+
+            migrationBuilder.DropTable(
                 name: "CustomerIndirect");
 
             migrationBuilder.DropTable(
@@ -2360,7 +2422,7 @@ namespace IQSMART.Shared.Migrations
                 name: "Item");
 
             migrationBuilder.DropTable(
-                name: "Staff");
+                name: "Leads");
 
             migrationBuilder.DropTable(
                 name: "Customer");
@@ -2379,6 +2441,15 @@ namespace IQSMART.Shared.Migrations
 
             migrationBuilder.DropTable(
                 name: "State");
+
+            migrationBuilder.DropTable(
+                name: "LeaveApplication");
+
+            migrationBuilder.DropTable(
+                name: "LeaveType");
+
+            migrationBuilder.DropTable(
+                name: "Staff");
         }
     }
 }
