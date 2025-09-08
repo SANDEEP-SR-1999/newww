@@ -6,206 +6,145 @@
 
 @if (EnquirySales == null)
 {
-    <p>Loading...</p>
+    <div class="text-center my-5">
+        <div class="spinner-border text-primary" role="status"></div>
+        <p class="mt-2">Loading...</p>
+    </div>
 }
 else
 {
-    <div class="po-wrapper mt-3">
+    <div class="container border rounded-3 shadow-sm bg-white my-5 mx-auto p-5" style="max-width: 1000px;">
 
-        <!-- Company Info -->
-        @if (company != null)
-        {
-            <div class="company-header">
-                <h2>@company.CompanyName</h2>
-                <p>@company.RegisteredAddress</p>
-            </div>
-            <hr style="border: 0; height: 1px; background-color: #007bff; margin: 10px 0;" />
-        }
-
-        <!-- Customer and Document Info -->
-        <div class="section-two-cols">
-            <div class="section-box">
-                <h3>Customer Details</h3>
-                <p><strong>Customer Name:</strong> @EnquirySales.CustomerName</p>
-                <p><strong>Address:</strong> @address</p>
-                <p><strong>GST No.:</strong> @gst</p>
-                <p><strong>Contact No.:</strong> @contactno</p>
-                <p><strong>Contact Person:</strong> @EnquirySales.KindOfAttention</p>
+        <!-- Header -->
+        <div class="row align-items-center mb-4">
+            <!-- Logo -->
+            <div class="col-12 col-lg-3 text-center">
+                @if (!string.IsNullOrEmpty(company?.LogoUrl))
+                {
+                    <img src="@company.LogoUrl" alt="Company Logo" class="img-fluid" style="max-height:120px;" />
+                }
             </div>
 
-            <div class="section-box">
-                <h3>Document Details</h3>
-                <p><strong>Enquiry No:</strong> @EnquirySales.Prefix @EnquirySales.EnquiryNo</p>
-                <p><strong>Enquiry Date:</strong> @EnquirySales.EnquiryDate?.ToString("dd-MM-yyyy")</p>
-                <p><strong>POC Name:</strong> @EnquirySales.POCName</p>
-                <p><strong>POC Contact No.:</strong> @EnquirySales.POCContactNo</p>
-                <p><strong>Expected Replay Date:</strong> @EnquirySales.ExpactedReplayDate?.ToString("dd-MM-yyyy")</p>
+            <!-- Company Info & Title -->
+            <div class="col-12 col-lg-9 text-start">
+                <h2 class="text-primary fw-bold mb-1">@company.CompanyName</h2>
+                <p class="text-muted mb-1">@company.RegisteredAddress</p>
+            </div>
+        </div>
+
+        <hr class="border-2 border-primary-subtle mb-4" />
+
+        <div class="text-center">
+            <h4 class="fw-semibold mt-3">Enquiry Details</h4>
+        </div>
+
+        <hr class="border-2 border-primary-subtle mb-4" />
+
+        <!-- Customer & Document Info -->
+        <div class="row g-3 mb-4">
+            <!-- Customer Details -->
+            <div class="col-md-6">
+                <div class="card border-1 shadow-sm rounded-3 h-100">
+                    <div class="card-header bg-primary-subtle text-primary fw-semibold">
+                        Customer Details
+                    </div>
+                    <div class="card-body small">
+                        <p><strong>Name:</strong> @EnquirySales.CustomerName</p>
+                        <p><strong>Address:</strong> @address</p>
+                        <p><strong>GST No.:</strong> @gst</p>
+                        <p><strong>Contact No.:</strong> @contactno</p>
+                        <p><strong>Contact Person:</strong> @EnquirySales.KindOfAttention</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Document Details -->
+            <div class="col-md-6">
+                <div class="card border-1 shadow-sm rounded-3 h-100">
+                    <div class="card-header bg-primary-subtle text-primary fw-semibold">
+                        Document Details
+                    </div>
+                    <div class="card-body small">
+                        <p><strong>Enquiry No:</strong> @EnquirySales.Prefix @EnquirySales.EnquiryNo</p>
+                        <p><strong>Enquiry Date:</strong> @EnquirySales.EnquiryDate?.ToString("dd-MM-yyyy")</p>
+                        <p><strong>POC Name:</strong> @EnquirySales.POCName</p>
+                        <p><strong>POC Contact:</strong> @EnquirySales.POCContactNo</p>
+                        <p><strong>Expected Reply:</strong> @EnquirySales.ExpactedReplayDate?.ToString("dd-MM-yyyy")</p>
+                    </div>
+                </div>
             </div>
         </div>
 
         <!-- Enquiry Items -->
-        <div class="section-box">
-            <h3>Enquiry Items</h3>
-            <table class="po-table">
-                <thead>
-                    <tr>
-                        <th>#</th>
-                        <th>Item Code</th>
-                        <th>Item Description</th>
-                        <th>UOM</th>
-                        <th>HSN</th>
-                        <th>Qty</th>
-                        <th>Bal. Qty</th>
-                        <th>Remarks</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var item in enquirySubItems.Select((value, index) => new { value, index }))
-                    {
+        <div class="card border-1 shadow-sm rounded-3 mb-4">
+            <div class="card-header bg-info-subtle text-info fw-semibold">
+                Enquiry Items
+            </div>
+            <div class="table-responsive">
+                <table class="table table-bordered table-sm align-middle mb-0">
+                    <thead class="table-light text-center">
                         <tr>
-                            <td>@(item.index + 1)</td>
-                            <td>@item.value.ItemCode</td>
-                            <td>@item.value.ItemName</td>
-                            <td>@item.value.Uom</td>
-                            <td>@item.value.Hsn</td>
-                            <td>@item.value.Qty</td>
-                            <td>@item.value.BalQty</td>
-                            <td>@item.value.Remarks</td>
+                            <th>Sl No.</th>
+                            <th>Item Code</th>
+                            <th>Description</th>
+                            <th>UOM</th>
+                            <th>HSN</th>
+                            <th class="text-end">Qty</th>
+                            <th class="text-end">Bal. Qty</th>
+                            <th>Remarks</th>
                         </tr>
-                    }
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        @if (enquirySubItems.Any())
+                        {
+                            @foreach (var item in enquirySubItems)
+                            {
+                                <tr>
+                                    <td class="text-center">@item.Slno</td>
+                                    <td>@item.ItemCode</td>
+                                    <td>@item.ItemName</td>
+                                    <td class="text-center">@item.Uom</td>
+                                    <td class="text-center">@item.Hsn</td>
+                                    <td class="text-end">@item.Qty</td>
+                                    <td class="text-end">@item.BalQty</td>
+                                    <td>@item.Remarks</td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="8" class="text-center text-muted">No items found</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
         </div>
 
         <!-- Notes -->
-        <div class="section-box">
-            <h3>Notes / Remarks</h3>
-            <div class="remarks">@EnquirySales.MainRemarks</div>
+        <div class="card border-1 shadow-sm rounded-3 mb-4">
+            <div class="card-header bg-warning-subtle text-primary fw-semibold">
+                Notes / Remarks
+            </div>
+            <div class="card-body small">
+                <p class="mb-0">@(string.IsNullOrEmpty(EnquirySales.MainRemarks) ? "No remarks provided." : EnquirySales.MainRemarks)</p>
+            </div>
         </div>
 
-        <!-- Back Button -->
-        <div class="row mt-3">
-
-            <div class="row g-2 mt-3 ms-2">
-                <div class="col-6 col-md-2">
-                    <a href="/enquirysales" class="btn btn-secondary w-100 h-100 d-flex align-items-center justify-content-center">
-                        <i class="bi bi-arrow-left-circle"></i> Back To List
-                    </a>
-                </div>
-                <div class="col-6 col-md-2">
-                    <a href="@($"/enquirysales/update/{EnquiryId}")" class="btn btn-primary w-100 h-100 d-flex align-items-center justify-content-center">
-                        <i class="bi bi-pencil-square"></i> Modify
-                    </a>
-                </div>
-
-            </div>
-
+        <!-- Actions -->
+        <div class="d-flex gap-2 justify-content-end">
+            <a href="/enquirysales" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left-circle"></i> Back To List
+            </a>
+            <a href="@($"/enquirysales/update/{EnquiryId}")" class="btn btn-outline-primary">
+                <i class="bi bi-pencil-square"></i> Modify
+            </a>
+            <button class="btn btn-outline-success" onclick="window.print()">
+                <i class="bi bi-printer"></i> Print
+            </button>
         </div>
     </div>
-
-
-    <style>
-        .po-wrapper {
-            padding: 30px;
-            border: 1px solid #ccc;
-            margin: 0 auto;
-            max-width: 1100px;
-            font-family: 'Segoe UI', sans-serif;
-            color: #333;
-            border-radius: 5px;
-            background-color: #fff;
-        }
-
-        .company-header {
-            text-align: center;
-            margin-bottom: 20px;
-        }
-
-            .company-header h2 {
-                margin-bottom: 5px;
-                color: #007bff;
-            }
-
-        .section-two-cols {
-            display: flex;
-            gap: 20px;
-            flex-wrap: wrap;
-            margin-bottom: 30px;
-        }
-
-        .section-box {
-            background: #f9f9f9;
-            border: 1px solid #ddd;
-            border-radius: 6px;
-            padding: 20px;
-            flex: 1;
-            min-width: 320px;
-        }
-
-            .section-box h3 {
-                margin-bottom: 15px;
-                font-size: 1.2em;
-                border-bottom: 2px solid #007bff;
-                padding-bottom: 6px;
-                color: #007bff;
-            }
-
-            .section-box p {
-                margin: 5px 0;
-            }
-
-        .po-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 10px;
-            font-size: 14px;
-        }
-
-            .po-table th, .po-table td {
-                border: 1px solid #ccc;
-                padding: 10px;
-                text-align: left;
-            }
-
-            .po-table th {
-                background-color: #007bff;
-                color: white;
-            }
-
-            .po-table tr:nth-child(even) {
-                background-color: #f2f2f2;
-            }
-
-        .remarks {
-            background-color: #f1f1f1;
-            padding: 12px;
-            border-left: 4px solid #007BFF;
-            border-radius: 4px;
-            white-space: pre-wrap;
-            min-height: 60px;
-        }
-
-        .text-right {
-            text-align: right;
-        }
-
-        .btn-secondary {
-            background-color: #6c757d;
-            border: none;
-            color: #fff;
-            padding: 10px 16px;
-            border-radius: 4px;
-            text-decoration: none;
-        }
-
-            .btn-secondary:hover {
-                background-color: #5a6268;
-            }
-
-        .mt-3 {
-            margin-top: 1rem;
-        }
-    </style>
 
 }
 
@@ -236,7 +175,6 @@ else
             {
                 EnquirySales = existEnquirySales;
 
-                // Strip suffix if needed
                 var parts = existEnquirySales.EnquiryNo.Split('/');
                 EnquirySales.EnquiryNo = parts.Length >= 2 ? parts[0] : existEnquirySales.EnquiryNo;
 

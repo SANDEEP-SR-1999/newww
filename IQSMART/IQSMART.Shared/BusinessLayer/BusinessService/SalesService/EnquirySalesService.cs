@@ -412,6 +412,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                     CompanyName = company.CompanyName,
                     RegisteredAddress = company.RegisteredAddress,
                     GSTIN = company.GSTIN,
+                    LogoUrl = company.LogoUrl
 
                 };
 

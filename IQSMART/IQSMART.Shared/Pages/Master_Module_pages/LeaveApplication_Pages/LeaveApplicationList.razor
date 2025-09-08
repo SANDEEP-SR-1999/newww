@@ -29,46 +29,30 @@ else
      <div class="container-fluid px-2 px-md-5 mt-4">
         <div class="card shadow-sm border-1">
             <!-- Card Header -->
-            <div class="card-header text-white rounded-top-1 py-3 px-4" style="background: #6b2220; font-family: Georgia;">
-                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
 
-                    <!-- Breadcrumbs -->
-                    <nav aria-label="breadcrumb">
-                        <ol class="breadcrumb mb-0 bg-transparent p-0 align-items-center">
-                            <li class="breadcrumb-item d-flex align-items-center">
-                                <i class="bi bi-house-door-fill me-1 text-warning"></i>
-                                <a href="/" class="text-white text-decoration-none fw-semibold">Home</a>
-                            </li>
-                            <li class="px-2 text-warning"><i class="bi bi-arrow-right"></i></li>
-                            <li class="breadcrumb-item text-white fw-semibold">Master</li>
-                            <li class="px-2 text-warning"><i class="bi bi-arrow-right"></i></li>
-                            <li class="breadcrumb-item text-white fw-semibold">Human Resource</li>
-                            <li class="px-2 text-warning"><i class="bi bi-arrow-right"></i></li>
-                            <li class="breadcrumb-item active fw-bold text-white" aria-current="page">Leave Application</li>
-                        </ol>
-                    </nav>
-
-                    <!-- Title Badge -->
-                    <div class="d-flex align-items-center">
-                        <h5 class="mb-0 fw-bold">
-                            <span class="badge bg-warning text-dark fs-6">
-                                <i class="bi bi-card-list me-2"></i> Leave Application List
-                            </span>
-                        </h5>
-                    </div>
-                </div>
-            </div>
+             <PageHeader TitleText="Leave Application list"
+                    TitleIcon="bi bi-person"
+                    Breadcrumbs="@leaveBalanceBreadcrumbs" />
 
             <div class="card-body">
+
                 <div class="row g-3 align-items-center mb-3">
-                    <div class="col-12 col-md-4">
-                        <input value="@leaveApplicationNameFilter"
-                               @oninput="OnSearchChanged"
-                               class="form-control form-control-sm"
-                               placeholder="Search by LeaveName Name..." />
+
+                    <!-- 🔍 Search -->
+                    <div class="col-12 col-lg-4">
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text bg-white border-end-0">
+                                <i class="bi bi-search text-muted"></i>
+                            </span>
+                            <input value="@leaveApplicationNameFilter"
+                                   @oninput="OnSearchChanged"
+                                   class="form-control form-control-sm"
+                                   placeholder="Search by Employee or Leave Name..." />
+                        </div>
                     </div>
 
-                    <div class="col-6 col-md-2">
+                    <!-- 📄 Page size -->
+                    <div class="col-6 col-lg-2">
                         <select class="form-select form-select-sm" @onchange="OnPageSizeChanged">
                             <option value="5" selected>5</option>
                             <option value="10">10</option>
@@ -77,16 +61,36 @@ else
                         </select>
                     </div>
 
+                    <!-- ✅ Status filter -->
+                    <div class="col-6 col-lg-3">
+                        <select class="form-select form-select-sm shadow-sm"
+                                value="@selectedStatus"
+                                @onchange="OnStatusChanged"
+                                title="Select status of records">
+                            <option value="">-- Select Status --</option>
+                            <option value="All">All</option>
+                            <option value="Approved">Approved</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Rejected">Rejected</option>
+                            <option value="Canceled">Cancelled</option>
+                        </select>
+                    </div>
+
+                    <!-- ➕ Add New -->
                     @if (CanCreate)
                     {
-                        <div class="col-12 col-md-6 text-md-end">
-                            <a href="/leaveApplication/create" class="btn btn-success btn-sm d-block d-md-inline-block w-50 w-md-auto">
+                        <div class="col-12 col-lg-3 text-lg-end">
+                            <a href="/leaveApplication/create" 
+                               class="btn btn-success btn-sm w-100 w-lg-auto">
                                 <i class="bi bi-plus-square me-1"></i> Add New Leave Application
                             </a>
                         </div>
                     }
+
                 </div>
 
+
+                
                 @if (leaveApplications.Any())
                 {
                     <div class="table-responsive">
@@ -102,14 +106,36 @@ else
                             <PropertyColumn Title="Total Days" Property="@(a => a.TotalDays)" Sortable="true" />
                             <PropertyColumn Title="Reason" Property="@(a => a.Reason)" Sortable="true" />
                             <PropertyColumn Title="BalDays Before LeaveApp" Property="@(a => a.BalDaysBeforeLeaveApp)" Sortable="true" />
-                            @* <PropertyColumn Title="Balance" Property="@(a => a.Status)" Sortable="true" />  *@
-                            <PropertyColumn Title="Created Date" Property="@(a => a.AppliedDate)" Format="dd/MM/yyyy hh:mm tt" Sortable="true" />
-                            <PropertyColumn Title="Created By" Property="@(a => a.ApprovedBy)" Sortable="true" />
-                            <PropertyColumn Title="Created Date" Property="@(a => a.ApprovalDate)" Format="dd/MM/yyyy hh:mm tt" Sortable="true" />
+
+                            <TemplateColumn Title="Status" Context="a" Sortable="true">
+                                            @if (a.LeaveStatus == "Applied")
+                                            {
+                                                <span class="badge bg-primary">Applied</span>
+                                            }
+                                            else if (a.LeaveStatus == "Pending")
+                                            {
+                                                <span class="badge bg-warning text-dark">Pending</span>
+                                            }
+                                            else if (a.LeaveStatus == "Approved")
+                                            {
+                                                <span class="badge bg-success">Approved</span>
+                                            }
+                                            else if (a.LeaveStatus == "Rejected")
+                                            {
+                                                <span class="badge bg-danger">Rejected</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-secondary">@a.LeaveStatus</span>
+                                            }
+                            </TemplateColumn>
+
+                            <PropertyColumn Title="Reject reason" Property="@(a => a.RejectReason)" Sortable="true" />
+                            <PropertyColumn Title="Applied Date" Property="@(a => a.AppliedDate)" Format="dd/MM/yyyy hh:mm tt" Sortable="true" />
+                            <PropertyColumn Title="Approved By" Property="@(a => a.ApprovedBy)" Sortable="true" />
+                            <PropertyColumn Title="Approval Date" Property="@(a => a.ApprovalDate)" Format="dd/MM/yyyy hh:mm tt" Sortable="true" />
                             <PropertyColumn Title="Created By" Property="@(a => a.CreatedBy)" Sortable="true" />
                             <PropertyColumn Title="Created Date" Property="@(a => a.CreatedDate)" Format="dd/MM/yyyy hh:mm tt" Sortable="true" />
-                            @*  <PropertyColumn Title="Modified By" Property="@(l => l.ModifiedBy)" Sortable="true" />
-                            <PropertyColumn Title="Modified Date" Property="@(l => l.ModifiedDate)" Format="dd/MM/yyyy hh:mm tt" Sortable="true" /> *@
                             <TemplateColumn Title="Actions" Context="e">
                                 <div class="d-flex gap-2">
                                     @if (CanEdit)
@@ -142,9 +168,6 @@ else
     </div>
 }
 
-
-
-
 @code {
     // User Rights
     protected override string ScreenName => "LeaveApplication";
@@ -153,9 +176,17 @@ else
     private int LeaveAppID = 0;
     private IEnumerable<LeaveApplication> leaveApplications = new List<LeaveApplication>();
     private string? leaveApplicationNameFilter;
+    private string? selectedStatus = "";
     private PaginationState paginationState = new() { ItemsPerPage = 5 };
 
     private Timer? debounceTimer;
+
+     private List<PageHeader.BreadcrumbItem> leaveBalanceBreadcrumbs = new()
+    {
+        new PageHeader.BreadcrumbItem { Text = "Master" },
+        new PageHeader.BreadcrumbItem { Text = "Human Resource" },
+        new PageHeader.BreadcrumbItem { Text = "Leave Application", IsLast = true }
+    };
 
     protected override async Task OnInitializedAsync()
     {
@@ -171,12 +202,10 @@ else
 
             await loadLeaveApplication();
             isProcessing = false;
-
         }
         catch (Exception ex)
         {
-
-            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the OnInitializedAsync() method for LeaveTypeList");
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the OnInitializedAsync() method for LeaveApplicationList");
         }
     }
 
@@ -186,22 +215,29 @@ else
         {
             var allleaveapplication = await _unitofwork.LeaveApplications.GetAllAsync();
 
-            if (string.IsNullOrWhiteSpace(leaveApplicationNameFilter))
-            {
-                leaveApplications = allleaveapplication;
-            }
-            else
+            // 🔍 Apply Name Filter
+            if (!string.IsNullOrWhiteSpace(leaveApplicationNameFilter))
             {
                 string keyword = leaveApplicationNameFilter.Trim().ToLower();
-                // employeeleavebalances = employeeleavebalances.Where(e =>
-                //     (!string.IsNullOrEmpty(e.EmployeeID) && e.EmployeeID.ToLower().Contains(keyword))
-                // );
+                allleaveapplication = allleaveapplication
+                    .Where(a => (!string.IsNullOrEmpty(a.Staff.StaffName) && a.Staff.StaffName.ToLower().Contains(keyword))
+                             || (!string.IsNullOrEmpty(a.LeaveType.LeaveName) && a.LeaveType.LeaveName.ToLower().Contains(keyword)))
+                    .ToList();
             }
+
+            // 🔍 Apply Status Filter
+            if (!string.IsNullOrEmpty(selectedStatus) && selectedStatus != "All")
+            {
+                allleaveapplication = allleaveapplication
+                    .Where(a => a.LeaveStatus != null && a.LeaveStatus.Equals(selectedStatus, StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+            }
+
+            leaveApplications = allleaveapplication;
         }
         catch (Exception ex)
         {
-
-            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the loadLeaveApplication(); method for EmployeeLeaveBalanceList");
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the loadLeaveApplication(); method for LeaveApplicationList");
         }
     }
 
@@ -223,7 +259,6 @@ else
         }
         catch (Exception ex)
         {
-
             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the OnSearchChanged() event for LeaveApplicationList");
         }
     }
@@ -240,9 +275,14 @@ else
         }
         catch (Exception ex)
         {
-
             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the OnPageSizeChanged() event for LeaveApplicationList");
         }
+    }
+
+    private async Task OnStatusChanged(ChangeEventArgs e)
+    {
+        selectedStatus = e.Value?.ToString();
+        await loadLeaveApplication();
     }
 
     private async Task HandleDelete(int id)
@@ -256,13 +296,12 @@ else
         try
         {
             await _JS.InvokeVoidAsync("HideConfirmationModal");
-            
+
             if (isConfirmed && LeaveAppID != 0)
             {
                 isProcessing = true;
 
-                // 1️⃣ Fetch leave application first
-                var emp_leaves = await _unitOfWork.LeaveApplications.GetAsync(LeaveAppID);
+                var emp_leaves = await _unitofwork.LeaveApplications.GetAsync(LeaveAppID);
 
                 if (emp_leaves == null)
                 {
@@ -271,7 +310,6 @@ else
                     return;
                 }
 
-                // 2️⃣ Business rule checks
                 if (emp_leaves.LeaveStatus == "Approved" || emp_leaves.LeaveStatus == "Rejected")
                 {
                     await _JS.ToastrError("You cannot delete an Approved or Rejected Leave Application.");
@@ -286,12 +324,11 @@ else
                     return;
                 }
 
-                // 3️⃣ If validation passed → go with transaction
-                using (var transaction = await _unitOfWork.BeginTransactionAsync())
+                using (var transaction = await _unitofwork.BeginTransactionAsync())
                 {
                     try
                     {
-                        var empBalance = await _unitOfWork.EmployeeLeaveBalances
+                        var empBalance = await _unitofwork.EmployeeLeaveBalances
                             .GetAsync(b => b.EmployeeID == emp_leaves.EmployeeID
                                         && b.LeaveTypeId == emp_leaves.LeaveTypeId);
 
@@ -300,14 +337,14 @@ else
                             empBalance.LeavesTaken -= emp_leaves.TotalDays;
                             empBalance.Balance += emp_leaves.TotalDays;
 
-                            await _unitOfWork.EmployeeLeaveBalances.UpdateAsync(empBalance);
+                            await _unitofwork.EmployeeLeaveBalances.UpdateAsync(empBalance);
                         }
 
-                        var deleted = await _unitOfWork.LeaveApplications.DeleteAsync(LeaveAppID);
+                        var deleted = await _unitofwork.LeaveApplications.DeleteAsync(LeaveAppID);
 
                         if (deleted)
                         {
-                            await _unitOfWork.SaveAsync();
+                            await _unitofwork.SaveAsync();
                             await transaction.CommitAsync();
 
                             await LoggingService.LogUserAction(
@@ -349,8 +386,6 @@ else
             await LoggingService.LogDeveloperError(ex, "An error occurred while handling confirmDelete_Click() for LeaveApplicationList");
         }
     }
-
-
 
     public void Dispose()
     {

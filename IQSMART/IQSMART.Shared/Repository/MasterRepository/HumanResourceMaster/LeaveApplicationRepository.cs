@@ -1,18 +1,24 @@
 ﻿using IQSMART.Shared.Data;
 using IQSMART.Shared.Data.Master.HumanResourceMaster_Module;
+using IQSMART.Shared.Data.Master.Inventory;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IHumanResourceMaster;
+using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItemRepository;
 using IQSMART.Shared.Services;
 using Microsoft.EntityFrameworkCore;
+using System.Text;
 
-namespace IQSMART.Shared.Repository.MasterRepository.HumanResourceMaster
+namespace IQSMART.Shared.Repository.MasterRepository.ItemsRepository
 {
     public class LeaveApplicationRepository : Repository<LeaveApplication>, ILeaveApplicationRepository
     {
         private readonly ApplicationDbContext _db;
         private readonly ILoggingService _loggingService;
         private readonly CurrentUserService _currentUserService;
-        public LeaveApplicationRepository(ApplicationDbContext db, ILoggingService loggingService, CurrentUserService currentUserService)
-                  : base(db, loggingService)
+
+        public LeaveApplicationRepository(
+            ApplicationDbContext db,
+            ILoggingService loggingService,
+            CurrentUserService currentUserService) : base(db, loggingService)
         {
             _db = db;
             _loggingService = loggingService;
@@ -31,11 +37,10 @@ namespace IQSMART.Shared.Repository.MasterRepository.HumanResourceMaster
         public async Task<List<LeaveApplication>> GetPendingAsync()
         {
             return await _db.LeaveApplication
-                 .Include(l => l.Staff)
-                 .Include(l => l.LeaveType)
-                 .Where(l => l.LeaveStatus == "Pending" && !l.Authorized)
-                 .ToListAsync();
-
+                .Include(l => l.Staff)
+                .Include(l => l.LeaveType)
+                .Where(l => l.LeaveStatus == "Pending" && !l.Authorized)
+                .ToListAsync();
         }
 
         public async Task<string> GenerateLeaveApplicationNoAsync()
@@ -62,32 +67,57 @@ namespace IQSMART.Shared.Repository.MasterRepository.HumanResourceMaster
             return $"{nextNumber}/{financialYear}";
         }
 
-
         public override async Task<LeaveApplication> UpdateAsync(LeaveApplication obj)
         {
-            var existing = await _db.LeaveApplication.FirstOrDefaultAsync(a => a.LeaveAppID == obj.LeaveAppID);
-            if (existing != null)
+            try
             {
-                existing.LeaveApplicationNo = obj.LeaveApplicationNo;
-                existing.LeaveAppID = obj.LeaveAppID;
-                existing.EmployeeID = obj.EmployeeID;
-                existing.LeaveTypeId = obj.LeaveTypeId;
-                existing.FromDate = obj.FromDate;
-                existing.ToDate = obj.ToDate;
-                existing.TotalDays = obj.TotalDays;
-                existing.Reason = obj.Reason;
-                // existing.Status = obj.Status;
-                existing.AppliedDate = obj.AppliedDate;
-                existing.ApprovedBy = obj.ApprovedBy;
-                existing.ApprovalDate = obj.ApprovalDate;
-                existing.CreatedBy = obj.CreatedBy;
-                existing.CreatedDate = obj.CreatedDate;
-                existing.ModifiedBy = obj.ModifiedBy;
-                existing.ModifiedDate = obj.ModifiedDate;
+                var tracked = await _db.LeaveApplication
+                    .FirstOrDefaultAsync(l => l.LeaveAppID == obj.LeaveAppID);
 
-                return existing;
+                if (tracked == null)
+                    return new LeaveApplication();
+
+                var entry = _db.Entry(tracked);
+                var originalValues = entry.OriginalValues.Clone();
+
+                // Apply new values from incoming object
+                entry.CurrentValues.SetValues(obj);
+
+                var changes = new StringBuilder();
+                foreach (var prop in entry.Properties)
+                {
+                    if (prop.IsModified)
+                    {
+                        var oldVal = originalValues[prop.Metadata.Name]?.ToString() ?? "null";
+                        var newVal = prop.CurrentValue?.ToString() ?? "null";
+
+                        if (oldVal != newVal)
+                            changes.AppendLine($"{prop.Metadata.Name}: '{oldVal}' → '{newVal}'");
+                    }
+                }
+
+                if (changes.Length == 0)
+                    return tracked; // No changes detected
+
+                tracked.ModifiedDate = DateTime.UtcNow;
+                tracked.ModifiedBy = await _currentUserService.GetUsernameAsync();
+
+                await _loggingService.LogUserAction(
+                    UserName: tracked.ModifiedBy,
+                    Machine: _currentUserService.MachineName,
+                    IP_Address: _currentUserService.IpAddress,
+                    screen: "Leave Application",
+                    action: "Leave Application modified",
+                    additionalInfo: changes.ToString()
+                );
+
+                return tracked;
             }
-            return new LeaveApplication();
+            catch (Exception ex)
+            {
+                await _loggingService.LogDeveloperError(ex, $"Error in {nameof(UpdateAsync)} (LeaveApplication)");
+                return new LeaveApplication();
+            }
         }
     }
 

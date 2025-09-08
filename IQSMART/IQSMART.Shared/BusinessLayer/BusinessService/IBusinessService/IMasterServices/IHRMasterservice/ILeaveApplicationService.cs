@@ -13,7 +13,6 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IMasterS
         Task<LeaveApplication> GetLeaveApplicationWithDetailsAsync(int leaveAppID);
         Task<(IEnumerable<Staff> Staffs, IEnumerable<LeaveType> LeaveTypes, IEnumerable<EmployeeLeaveBalance> EmployeeLeaveBalances, string LeaveApplicationNo)> GetFormDataAsync();
         Task<string> CreateOrUpdateLeaveApplicationAsync(LeaveApplication leaveApplication);
-        Task<string> AuthorizeLeaveApplicationAsync(int leaveAppId, string status);
         void RecalculateTotalDays(LeaveApplication leaveApplication);
     }
 }

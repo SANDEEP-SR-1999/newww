@@ -208,41 +208,6 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.MasterService.HRMasterSer
         }
 
 
-        public async Task<string> AuthorizeLeaveApplicationAsync(int leaveAppId, string status)
-        {
-            try
-            {
-                var leaveApplication = await _unitOfWork.LeaveApplications.GetAsync(l => l.LeaveAppID == leaveAppId);
-                if (leaveApplication == null)
-                {
-                    return "Leave Application not found.";
-                }
-
-                leaveApplication.LeaveStatus = status;
-                leaveApplication.ApprovedBy = await _currentUserService.GetUsernameAsync();
-                leaveApplication.ApprovalDate = DateTime.Now;
-
-                await _unitOfWork.LeaveApplications.UpdateAsync(leaveApplication);
-                await _unitOfWork.SaveAsync();
-
-                await _loggingService.LogUserAction(
-                    UserName: leaveApplication.ApprovedBy,
-                     Machine: _currentUserService.MachineName,
-                    IP_Address: _currentUserService.IpAddress,
-                    screen: "LeaveApplication",
-                    action: $"User {status} Leave Application ID: {leaveApplication.LeaveAppID}",
-                    additionalInfo: $"LeaveAppID: {leaveApplication.LeaveAppID}"
-                );
-
-                return $"Leave Application {status} Successfully.";
-            }
-            catch (Exception ex)
-            {
-                await _loggingService.LogDeveloperError(ex, $"Error while authorizing Leave Application.");
-                return $"An error occurred while processing the authorization.";
-            }
-        }
-
         // Moved from component
         public void RecalculateTotalDays(LeaveApplication leaveApplication)
         {

@@ -5,6 +5,7 @@
 @inject IJSRuntime _JS
 @inject IColumnPreferenceService PreferenceService
 @inject NavigationManager _navigation
+@inject ILoggingService loggingService
 
 <BsModal OnModalConfirmation="confirmDelete_Click"
          ButtonBootstrapStyle="btn-danger"
@@ -441,18 +442,35 @@ else
         }
     }
 
-    private async Task HandleDelete(int id)
+    private async Task HandleDelete(int ItemId)
     {
-        DeleteItemId = id;
-
-        var category = await _unitOfWork.ItemRepositories.GetAsync(DeleteItemId);
-        if (category == null)
+        // DeleteItemId = id;
+        // var category = await _unitOfWork.ItemRepositories.GetAsync(DeleteItemId);
+        // if (category == null)
+        // {
+        //     DeleteItemId = 0;
+        //     return;
+        // }
+        try
         {
-            DeleteItemId = 0;
-            return;
+             bool enq = await _unitOfWork.EnquirySalesSubs
+            .AnyAsync(cc => cc.ItemId == ItemId);
+
+            if (enq)
+            {
+                await _JS.ToastrWarning("Cannot delete. Item is referenced in Enquiry Sales.");
+                return;
+            }
+
+            DeleteItemId = ItemId;
+            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+        }
+        catch (Exception ex)
+        {
+            await loggingService.LogDeveloperError(ex, "An error occurred while handling the ItemList HandleDelete() Event");
         }
 
-        await _JS.InvokeVoidAsync("ShowConfirmationModal");
+    
     }
 
     private async Task confirmDelete_Click(bool isConfirmed)

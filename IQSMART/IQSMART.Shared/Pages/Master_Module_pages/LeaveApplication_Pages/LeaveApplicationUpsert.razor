@@ -7,12 +7,12 @@
 @inject ILeaveApplicationService _leaveApplicationService
 @inject NavigationManager _navigationManager
 @inject IJSRuntime _JS
-
-<BsModal OnModalConfirmation="@HandleModalConfirmation"
+s
+@* <BsModal OnModalConfirmation="@HandleModalConfirmation"
          ButtonBootstrapStyle="@BtnColour"
          ButtonText="@ButtonText"
          Title="@ModalTitle">
-</BsModal>
+</BsModal> *@
 
 @if (isProcessing)
 {
@@ -47,8 +47,8 @@ else
                                 <div class="d-flex justify-content-between align-items-center status-bar-container">
                                     @foreach (var status in new[] { "Applied", "Pending", "Approved", "Rejected" })
                                     {
-                                        <div class="d-flex flex-column align-items-center flex-grow-1 text-center">
-                                            <span class="badge rounded-pill fw-semibold @(GetStatusClass(status)) text-dark">
+                                        <div class="d-flex flex-column align-items-center flex-grow-1 text-center text-dark">
+                                            <span class="badge rounded-pill fw-semibold @(GetStatusClass(status))">
                                                 @status
                                             </span>
                                         </div>
@@ -138,16 +138,17 @@ else
                                 </div>
                             </div>
 
-                            <div class="col-12 col-lg-4">
+                            <div class="col-12 col-md-4">
                                 <div class="form-floating">
-                                    <InputText @bind-Value="LeaveApplication.Reason" id="Reason" class="form-control" />
-                                    <label for="Reason">Reason for Leave</label>
+                                    <InputNumber @bind-Value="LeaveApplication.TotalDays" id="TotalDays" class="form-control" readonly />
+                                    <label for="TotalDays">Total Days</label>
                                 </div>
-                                <ValidationMessage For="@(() => LeaveApplication.Reason)" class="text-danger small mt-1" />
                             </div>
+
                         </div>
 
                         <div class="row g-4 mb-4">
+
                             <div class="col-12 col-md-4">
                                 <div class="form-floating">
                                     <input type="date" class="form-control" @bind="LeaveApplication.FromDate" @bind:event="oninput" @onchange="GenerateDailyLeaveRecords" />
@@ -155,6 +156,7 @@ else
                                 </div>
                                 <ValidationMessage For="@(() => LeaveApplication.FromDate)" class="text-danger small mt-1" />
                             </div>
+
                             <div class="col-12 col-md-4">
                                 <div class="form-floating">
                                     <input type="date" class="form-control" @bind="LeaveApplication.ToDate" @bind:event="oninput" @onchange="GenerateDailyLeaveRecords" />
@@ -162,12 +164,7 @@ else
                                 </div>
                                 <ValidationMessage For="@(() => LeaveApplication.ToDate)" class="text-danger small mt-1" />
                             </div>
-                            <div class="col-12 col-md-4">
-                                <div class="form-floating">
-                                    <InputNumber @bind-Value="LeaveApplication.TotalDays" id="TotalDays" class="form-control" readonly />
-                                    <label for="TotalDays">Total Days</label>
-                                </div>
-                            </div>
+
                         </div>
 
                         @if (LeaveApplication.DailyLeaveRecords.Any())
@@ -215,6 +212,14 @@ else
                             </div>
                         }
 
+                        <div class="col-12 col-lg-12">
+                            <div class="form-floating">
+                                <InputTextArea @bind-Value="LeaveApplication.Reason" id="Reason" class="form-control" />
+                                <label for="Reason">Reason for Leave</label>
+                            </div>
+                            <ValidationMessage For="@(() => LeaveApplication.Reason)" class="text-danger small mt-1" />
+                        </div>
+
                         <div class="d-flex flex-wrap align-items-center gap-3 mt-4 pt-3 border-top">
                             @if (CanCreate || CanEdit)
                             {
@@ -226,27 +231,13 @@ else
                                 <i class="bi bi-arrow-bar-left me-1"></i> Back To List
                             </a>
 
-                            @if (LeaveAppID > 0 && !IsAuth && LeaveApplication?.LeaveStatus == "Pending")
+                            @if (LeaveAppID > 0 && LeaveApplication?.LeaveStatus == "Pending")
                             {
                                 <div class="alert alert-warning small m-0 flex-grow-1 p-2 text-danger">
                                     This Application needs Authorization
                                 </div>
                             }
 
-                            @if (LeaveAppID > 0 && IsAuth)
-                            {
-                                <div class="d-flex align-items-center gap-3 ms-auto">
-                                    <span class="fw-bold text-danger small">Authorize:</span>
-                                    <div class="form-check form-check-inline">
-                                        <input class="form-check-input" type="radio" id="authYes" name="authorize" value="Approve" @onclick="ConfirmApprove">
-                                        <label class="form-check-label text-success small" for="authYes">Approve</label>
-                                    </div>
-                                    <div class="form-check form-check-inline">
-                                        <input class="form-check-input" type="radio" id="authNo" name="authorize" value="Reject" @onclick="ConfirmReject">
-                                        <label class="form-check-label text-danger small" for="authNo">Reject</label>
-                                    </div>
-                                </div>
-                            }
                         </div>
                     </EditForm>
                 </div>
@@ -259,7 +250,6 @@ else
     protected override string ScreenName => "LeaveApplication";
 
     [Parameter] public int LeaveAppID { get; set; }
-    [Parameter] public bool IsAuth { get; set; } = false;
 
     private bool isProcessing = true;
     private LeaveApplication LeaveApplication { get; set; } = new();
@@ -323,16 +313,17 @@ else
 
     #region UI Helpers
     private string GetStatusClass(string status) =>
-        LeaveApplication?.LeaveStatus == status
-            ? status switch
-            {
-                "Applied" => "bg-info",
-                "Pending" => "bg-primary",
-                "Approved" => "bg-success",
-                "Rejected" => "bg-danger",
-                _ => "bg-light"
-            }
-            : "bg-light";
+    LeaveApplication?.LeaveStatus == status
+        ? status switch
+        {
+            "Applied" => "bg-info text-white",
+            "Pending" => "bg-primary text-white",
+            "Approved" => "bg-success text-white",
+            "Rejected" => "bg-danger text-white",
+            _ => "bg-light text-dark"
+        }
+        : "bg-white text-dark";
+
 
     private void GenerateDailyLeaveRecords()
     {
@@ -423,42 +414,5 @@ else
         isProcessing = false;
     }
 
-    private async Task ConfirmApprove()
-    {
-        ModalTitle = "Are you sure you want to Approve this Leave Application?";
-        BtnColour = "btn-success";
-        ButtonText = "Yes, Approve";
-        ConfirmationAction = "Approved";
-        await _JS.InvokeVoidAsync("ShowConfirmationModal");
-    }
-
-    private async Task ConfirmReject()
-    {
-        ModalTitle = "Are you sure you want to Reject this Leave Application?";
-        BtnColour = "btn-danger";
-        ButtonText = "Yes, Reject";
-        ConfirmationAction = "Rejected";
-        await _JS.InvokeVoidAsync("ShowConfirmationModal");
-    }
-
-    private async Task HandleModalConfirmation()
-    {
-        await _JS.InvokeVoidAsync("HideConfirmationModal");
-        if (string.IsNullOrEmpty(ConfirmationAction)) return;
-
-        isProcessing = true;
-        var message = await _leaveApplicationService.AuthorizeLeaveApplicationAsync(LeaveAppID, ConfirmationAction);
-
-        if (message.Contains("Successfully"))
-        {
-            await _JS.ToastrSuccess(message);
-            _navigationManager.NavigateTo("/leaveApplication");
-        }
-        else
-        {
-            await _JS.ToastrError(message);
-        }
-        isProcessing = false;
-    }
     #endregion
 }

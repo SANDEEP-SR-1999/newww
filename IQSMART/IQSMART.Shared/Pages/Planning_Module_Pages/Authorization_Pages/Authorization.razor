@@ -1,8 +1,8 @@
-﻿@page "/authorisation"
+﻿@page "/approval"
 @using IQSMART.Shared.Pages.Master_Module_pages.LeaveApplication_Pages
+
 @inherits BaseUserRightsComponent
 @inject ILoggingService LoggingService
-@inject CurrentUserService CurrentUserService
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
 @inject IJSRuntime _JS
@@ -19,214 +19,458 @@ else if (!CanView)
 }
 else
 {
-    @if (ShowLeaveDialog)
-    {
-        <div class="modal fade show d-flex align-items-center justify-content-center"
-             tabindex="-1"
-             style="background-color: rgba(0,0,0,0.5); min-height: 100vh; padding-top: 70px;">
-            <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
-                <div class="modal-content">
-                    <div class="modal-header d-flex justify-content-between align-items-center">
-                        <div class="flex-grow-1 text-center">
-                            <h5 class="modal-title mb-0">Leave Application Details</h5>
-                        </div>
-                        <button type="button" class="btn-close ms-2" @onclick="() => ShowLeaveDialog = false"></button>
-                    </div>
-                    <div class="modal-body">
-                        <LeaveApplicationUpsert LeaveAppID="@SelectedLeaveAppID"
-                                                IsAuth="true"
-                                                />
-                    </div>
-                </div>
-            </div>
-        </div>
-    }
-
-
+    <!-- Header -->
     <div class="container-fluid px-2 px-md-5 mt-4">
-        <div class="card shadow-sm border-1">
+        <div class="card shadow-sm border-0">
 
-            <div class="card-header text-white rounded-top-1 py-3 px-4" style="background: #6b2220; font-family: Georgia;">
-                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-
+            <div class="card-header text-white py-3 px-4 rounded-top-2" style="background: #004d66;">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
                     <nav aria-label="breadcrumb">
                         <ol class="breadcrumb mb-0 bg-transparent p-0 align-items-center">
-                            <li class="breadcrumb-item d-flex align-items-center">
-                                <i class="bi bi-house-door-fill me-1 text-warning"></i>
-                                <a href="/" class="text-white text-decoration-none fw-semibold">Home</a>
-                            </li>
+                            <li class="breadcrumb-item"><a href="/" class="text-warning fw-semibold text-decoration-none"><i class="bi bi-house-door-fill me-1"></i> Home</a></li>
                             <li class="px-2 text-warning"><i class="bi bi-arrow-right"></i></li>
-                            <li class="breadcrumb-item text-white fw-semibold">Planning</li>
-                            <li class="px-2 text-warning"><i class="bi bi-arrow-right"></i></li>
-                            <li class="breadcrumb-item active fw-bold text-white" aria-current="page">Authorization</li>
+                            <li class="breadcrumb-item active fw-bold text-white">Master Approval</li>
                         </ol>
                     </nav>
-
-                    <div class="d-flex align-items-center">
-                        <h5 class="mb-0 fw-bold">
-                            <span class="badge bg-warning text-dark fs-6">
-                                <i class="bi bi-tag me-1"></i> Approval Screen
-                            </span>
-                        </h5>
-                    </div>
+                    <span class="badge bg-warning text-dark fs-6"><i class="bi bi-check2-circle me-1"></i> Common Approval Screen</span>
                 </div>
             </div>
 
+            <!-- Filter -->
             <div class="card-body">
-                <div class="d-flex align-items-center gap-2">
-                    <label for="pendingType" class="form-label mb-0">Select Pending Type:</label>
-
-                    <select id="pendingType" class="form-select w-auto" @bind="SelectedPendingType" style="min-width: 300px;">
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <label for="pendingType" class="form-label mb-0">Select Approval Type:</label>
+                    <select id="pendingType" class="form-select w-auto" @bind="SelectedType" style="min-width: 250px;">
                         <option value="">-- Select --</option>
-                        <option value="Purchase Requisition">Purchase Requisition</option>
-                        <option value="Purchase Order">Purchase Order</option>
-                        <option value="Leave Application">Leave Application</option>
+                        <option value="Leave">Leave Application</option>
+                        <option value="Indent">Purchase Requisition / Indent</option>
+                        <option value="PO">Purchase Order</option>
+                        <option value="RouteCard">Route Card</option>
                     </select>
-
-                    <button type="button" class="btn btn-primary px-5 py-2 fs-5" @onclick="OnViewClick">
-                        <i class="bi bi-eye"></i> View
-                    </button>
+                    <button class="btn btn-primary px-4" @onclick="OnViewClick"><i class="bi bi-eye"></i> View</button>
                 </div>
 
+                <!-- Table Desktop -->
                 @if (PendingData != null && PendingData.Any())
                 {
-                    <div class="mt-4" style="max-height: 400px; overflow: auto; width: 100%;">
-                        <table class="table table-bordered table-sm align-middle text-center"
-                               style="min-width: 1200px; table-layout: fixed;">
-                            <thead class="custom-blue"
-                                   style="position: sticky; top: 0; z-index: 2;">
+                    <div class="d-none d-md-block mt-3" style="max-height: 500px; overflow:auto;">
+                        <table class="table table-bordered table-hover align-middle text-center">
+                            <thead class="table-dark sticky-top">
                                 <tr>
-                                    <th style="width: 60px;">SlNo</th>
-                                    <th style="width: 80px;">Details</th>
-                                    <th style="width: 150px;">Leave Application No</th>
-                                    <th style="width: 180px;">Employee Name</th>
-                                    <th style="width: 150px;">Leave Name</th>
-                                    <th style="width: 180px;">Requested Leave Days</th>
-                                    <th style="width: 200px;">Existing Leave Before Application</th>
-                                    <th style="width: 130px;">From Date</th>
-                                    <th style="width: 130px;">To Date</th>
+                                    <th><input type="checkbox" @onchange="ToggleSelectAll" /></th>
+                                    <th>SlNo</th>
+                                    <th>Details</th>
+                                    <th>Doc No</th>
+                                    <th>Name</th>
+                                    <th>Type</th>
+                                    <th>From Date</th>
+                                    <th>To Date</th>
+                                    <th>Status</th>
                                 </tr>
                             </thead>
-                            <tbody class="custom-size">
+                            <tbody>
                                 @for (int i = 0; i < PendingData.Count; i++)
                                 {
-                                    var leave = PendingData[i];
+                                    var item = PendingData[i];
                                     <tr>
+                                        <td><input type="checkbox" @bind="item.IsSelected" /></td>
                                         <td>@(i + 1)</td>
                                         <td>
-                                            <button class="btn btn-info btn-sm" @onclick="() => OnViewDetailsClick(leave.LeaveAppID)">
+                                            <button class="btn btn-info btn-sm" @onclick="() => OnViewDetailsClick(item)">
                                                 <i class="bi bi-eye-fill"></i> View
                                             </button>
                                         </td>
-                                        <td>@leave.LeaveApplicationNo</td>
-                                        <td>@leave.Staff?.StaffName</td>
-                                        <td>@leave.LeaveType?.LeaveName</td>
-                                        <td>@leave.TotalDays</td>
-                                        <td>@leave.BalDaysBeforeLeaveApp</td>
-                                        <td>@(leave.FromDate)</td>
-                                        <td>@(leave.ToDate)</td>
+                                        <td>@item.DocNo</td>
+                                        <td>@item.Name</td>
+                                        <td>@item.Type</td>
+                                        <td>@item.FromDate?.ToShortDateString()</td>
+                                        <td>@item.ToDate?.ToShortDateString()</td>
+                                        <td>
+                                            <span class="badge bg-warning text-dark">Pending</span>
+                                        </td>
                                     </tr>
                                 }
                             </tbody>
                         </table>
                     </div>
+
+                    <!-- Bulk Action Buttons -->
+                    @if (PendingData.Any(p => p.IsSelected))
+                    {
+                        <div class="mt-3 d-flex gap-2">
+                            <button class="btn btn-success" @onclick="ApproveSelected">
+                                <i class="bi bi-check2-circle"></i> Approve Selected
+                            </button>
+                            <button class="btn btn-danger" @onclick="() => ShowBulkRejectModal = true">
+                                <i class="bi bi-x-circle"></i> Reject Selected
+                            </button>
+                        </div>
+                    }
+
+                    <!-- Mobile Card View -->
+                    <div class="d-md-none mt-3">
+                        @foreach (var item in PendingData)
+                        {
+                            <div class="card mb-3 shadow-sm">
+                                <div class="card-body">
+                                    <input type="checkbox" @bind="item.IsSelected" class="form-check-input me-2" />
+                                    <h6 class="fw-bold">@item.DocNo - @item.Name</h6>
+                                    <p class="mb-1"><b>Type:</b> @item.Type</p>
+                                    <p class="mb-1"><b>From:</b> @item.FromDate?.ToShortDateString() - <b>To:</b> @item.ToDate?.ToShortDateString()</p>
+                                    <p class="mb-2"><span class="badge bg-warning text-dark">Pending</span></p>
+                                    <button class="btn btn-sm btn-info" @onclick="() => OnViewDetailsClick(item)">View Details</button>
+                                </div>
+                            </div>
+                        }
+                    </div>
                 }
                 else
                 {
-                    <div class="alert alert-info mt-4">
-                        No pending leave applications to display.
-                    </div>
+                    <div class="alert alert-info mt-4">No pending records found.</div>
                 }
-
-                <div class="mt-3 mb-3">
-                    <span class="text-danger fw-bold">Note:</span> Please click on view details to Authorize / Un-Authorize levels.
-                </div>
             </div>
         </div>
     </div>
+
+    @if (ShowDialog && SelectedRecord != null)
+    {
+        <div class="modal d-flex align-items-start justify-content-center position-fixed top-0 start-0 w-100 h-100" 
+             style="padding-top: 60px; background-color: rgba(0,0,0,0.6); z-index:1050;">
+            <div class="modal-dialog modal-dialog-scrollable" style="max-width: 95vw;">
+                <div class="modal-content d-flex flex-column" style="max-height: calc(90vh - 60px);">
+
+                    <!-- Modal Header -->
+                    <div class="modal-header border-0 bg-info">
+                        <h5 class="modal-title fw-bold">Approval Details</h5>
+                        <button type="button" class="btn-close" @onclick="() => ShowDialog = false"></button>
+                    </div>
+
+                    <!-- Modal Body -->
+                    <div class="modal-body overflow-auto px-3 pt-3" style="flex: 1 1 auto;">
+                        <div class="w-100">
+                            <LeaveDetails leaveAppId="@SelectedRecord.ID" isOtherScreen="true"/>
+                        </div>
+
+                        @if (IsRejecting)
+                        {
+                            <div class="mt-3">
+                                <label class="form-label">Reason for Rejection:</label>
+                                <textarea class="form-control" @bind="RejectReason" rows="3"></textarea>
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Modal Footer -->
+                    <div class="modal-footer border-top bg-light flex-wrap">
+                        @if (!IsRejecting)
+                        {
+                            <button class="btn btn-success px-4 me-2 mb-2" @onclick="() => ApproveRecord(SelectedRecord)">
+                                <i class="bi bi-check-circle"></i> Approve
+                            </button>
+                            <button class="btn btn-danger px-4 mb-2" @onclick="() => IsRejecting = true">
+                                <i class="bi bi-x-circle"></i> Reject
+                            </button>
+                        }
+                        else
+                        {
+                            <button class="btn btn-secondary px-4 me-2 mb-2" @onclick="() => IsRejecting = false">Cancel</button>
+                            <button class="btn btn-danger px-4 mb-2" @onclick="() => RejectRecord(SelectedRecord)">
+                                Confirm Reject
+                            </button>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+
+
+    <!-- Bulk Reject Modal -->
+    @if (ShowBulkRejectModal)
+    {
+        <div class="modal fade show" style="display:block; background-color: rgba(0,0,0,0.6);">
+            <div class="modal-dialog modal-md modal-dialog-centered">
+                <div class="modal-content rounded-3 shadow-lg">
+                    <div class="modal-header border-0">
+                        <h5 class="modal-title fw-bold">Reject Selected Records</h5>
+                        <button type="button" class="btn-close" @onclick="() => ShowBulkRejectModal = false"></button>
+                    </div>
+                    <div class="modal-body">
+                        <label class="form-label">Reason for Rejection:</label>
+                        <textarea class="form-control" @bind="RejectReason"></textarea>
+                    </div>
+                    <div class="modal-footer border-0">
+                        <button class="btn btn-secondary px-4" @onclick="() => ShowBulkRejectModal = false">Cancel</button>
+                        <button class="btn btn-danger px-4" @onclick="RejectSelected">Confirm Reject</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
 }
 
 @code {
-    protected override string ScreenName => "Category";
     private bool isProcessing = true;
+    private string SelectedType { get; set; }
+    private bool ShowDialog { get; set; }
+    private bool ShowBulkRejectModal { get; set; }
+    private ApprovalDTO SelectedRecord { get; set; }
+    private List<ApprovalDTO> PendingData { get; set; } = new();
 
-    private bool ShowLeaveDialog { get; set; }
-    private int SelectedLeaveAppID { get; set; }
-    private string SelectedPendingType { get; set; }
+    private bool IsRejecting { get; set; }
+    private string RejectReason { get; set; }
+    private bool SelectAll { get; set; }
 
-    private List<LeaveApplication> PendingData { get; set; } = new List<LeaveApplication>();
+    protected override string ScreenName => "LeaveApplication";
 
     protected override async Task OnInitializedAsync()
     {
-        try
-        {
-            await LoadRightsAsync();
-
-            if (!CanView)
-            {
-                _navigationManager.NavigateTo("/access-denied");
-                return;
-            }
-        }
-        catch (Exception ex)
-        {
-            await LoggingService.LogDeveloperError(ex, "Error initializing Authorization page.");
-        }
-        finally
-        {
-            isProcessing = false;
-            await InvokeAsync(StateHasChanged);
-        }
-    }
-
-    private void OnViewDetailsClick(int leaveAppId)
-    {
-        SelectedLeaveAppID = leaveAppId;
-        ShowLeaveDialog = true;
-    }
-
-    private void HandleLeaveApproved(int leaveAppId)
-    {
-        ShowLeaveDialog = false;
-        // Optionally, refresh the list to remove the approved item.
-        OnViewClick();
+        await LoadRightsAsync();
+        isProcessing = false;
     }
 
     private async Task OnViewClick()
     {
         try
         {
-            if (string.IsNullOrEmpty(SelectedPendingType))
-            {
-                await _JS.ToastrError("Please select a pending type before viewing.");
-                return;
-            }
+            PendingData.Clear();
 
-            if (SelectedPendingType == "Leave Application")
+            switch (SelectedType)
             {
-                var data = await _unitOfWork.LeaveApplications.GetPendingAsync();
-                if (data == null || !data.Any())
-                {
-                    PendingData.Clear();
-                    await _JS.ToastrInfo("No pending leave applications found.");
-                }
-                else
-                {
-                    PendingData = data.ToList();
-                }
-            }
-            else
-            {
-                PendingData.Clear();
-                await _JS.ToastrInfo("Feature not implemented yet.");
-            }
+                case "Leave":
+                    var leaves = await _unitOfWork.LeaveApplications.GetPendingAsync();
+                    PendingData = leaves.Select(l => new ApprovalDTO
+                    {
+                        ID = l.LeaveAppID,
+                        DocNo = l.LeaveApplicationNo,
+                        Name = l.Staff?.StaffName,
+                        Type = "Leave",
+                        FromDate = l.FromDate,
+                        ToDate = l.ToDate,
+                        Status = l.LeaveStatus
+                    }).ToList();
+                    break;
 
-            await InvokeAsync(StateHasChanged);
+                case "Indent":
+                    // TODO: Load Indent pending approvals
+                    break;
+
+                case "PO":
+                    // TODO: Load PO pending approvals
+                    break;
+
+                case "RouteCard":
+                    // TODO: Load RouteCard pending approvals
+                    break;
+
+                default:
+                    await _JS.ToastrError("Please select a valid type.");
+                    break;
+            }
         }
         catch (Exception ex)
         {
-            await LoggingService.LogDeveloperError(ex, "Error executing OnViewClick.");
-            await _JS.ToastrError("Error loading data.");
+            await LoggingService.LogDeveloperError(ex, "Error loading approvals");
         }
+    }
+
+    private void OnViewDetailsClick(ApprovalDTO record)
+    {
+        SelectedRecord = record;
+        ShowDialog = true;
+        IsRejecting = false;
+        RejectReason = string.Empty;
+    }
+
+    private void ToggleSelectAll(ChangeEventArgs e)
+    {
+        SelectAll = (bool)e.Value;
+        foreach (var item in PendingData)
+            item.IsSelected = SelectAll;
+    }
+
+    private async Task ApproveRecord(ApprovalDTO record)
+    {
+        try
+        {
+            switch (record.Type)
+            {
+                case "Leave":
+                    var leave = await _unitOfWork.LeaveApplications.GetAsync(l => l.LeaveAppID == record.ID);
+                    if (leave != null)
+                    {
+                        leave.LeaveStatus = "Approved";
+                        await _unitOfWork.LeaveApplications.UpdateAsync(leave);
+                        await _unitOfWork.SaveAsync();
+                    }
+                    break;
+
+                case "Indent":
+                    // Update Indent approval
+                    break;
+
+                case "PO":
+                    // Update PO approval
+                    break;
+
+                case "RouteCard":
+                    // Update RouteCard approval
+                    break;
+            }
+
+            await OnViewClick();
+            ShowDialog = false;
+            await _JS.ToastrSuccess("Record approved successfully!");
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "Error approving record");
+            await _JS.ToastrError("Error approving record.");
+        }
+    }
+
+    private async Task RejectRecord(ApprovalDTO record)
+    {
+        if (string.IsNullOrWhiteSpace(RejectReason))
+        {
+            await _JS.ToastrWarning("Please enter a rejection reason.");
+            return;
+        }
+
+        try
+        {
+            switch (record.Type)
+            {
+                case "Leave":
+                    var leave = await _unitOfWork.LeaveApplications.GetAsync(l => l.LeaveAppID == record.ID);
+                    if (leave != null)
+                    {
+                        leave.LeaveStatus = "Rejected";
+                        leave.RejectReason = RejectReason;
+                        await _unitOfWork.LeaveApplications.UpdateAsync(leave);
+                        await _unitOfWork.SaveAsync();
+                    }
+                    break;
+
+                case "Indent":
+                    // Update Indent rejection
+                    break;
+
+                case "PO":
+                    // Update PO rejection
+                    break;
+
+                case "RouteCard":
+                    // Update RouteCard rejection
+                    break;
+            }
+
+            await OnViewClick();
+            ShowDialog = false;
+            await _JS.ToastrSuccess("Record rejected successfully!");
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "Error rejecting record");
+            await _JS.ToastrError("Error rejecting record.");
+        }
+    }
+
+    private async Task ApproveSelected()
+    {
+        var selected = PendingData.Where(p => p.IsSelected).ToList();
+        if (!selected.Any())
+        {
+            await _JS.ToastrWarning("No records selected.");
+            return;
+        }
+
+        try
+        {
+            foreach (var record in selected)
+            {
+                switch (record.Type)
+                {
+                    case "Leave":
+                        var leave = await _unitOfWork.LeaveApplications.GetAsync(l => l.LeaveAppID == record.ID);
+                        if (leave != null)
+                        {
+                            leave.LeaveStatus = "Approved";
+                            await _unitOfWork.LeaveApplications.UpdateAsync(leave);
+                        }
+                        break;
+
+                        // TODO: Handle Indent, PO, RouteCard
+                }
+                await OnViewClick();
+            }
+
+            await _unitOfWork.SaveAsync();
+            await _JS.ToastrSuccess("Selected records approved successfully!");
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "Error approving multiple records");
+            await _JS.ToastrError("Error approving multiple records.");
+        }
+    }
+
+    private async Task RejectSelected()
+    {
+        var selected = PendingData.Where(p => p.IsSelected).ToList();
+        if (!selected.Any())
+        {
+            await _JS.ToastrWarning("No records selected.");
+            return;
+        }
+        if (string.IsNullOrWhiteSpace(RejectReason))
+        {
+            await _JS.ToastrWarning("Please enter a rejection reason.");
+            return;
+        }
+
+        try
+        {
+            foreach (var record in selected)
+            {
+                switch (record.Type)
+                {
+                    case "Leave":
+                        var leave = await _unitOfWork.LeaveApplications.GetAsync(l => l.LeaveAppID == record.ID);
+                        if (leave != null)
+                        {
+                            leave.LeaveStatus = "Rejected";
+                            leave.RejectReason = RejectReason;
+                            await _unitOfWork.LeaveApplications.UpdateAsync(leave);
+                        }
+                        break;
+
+                    // TODO: Handle Indent, PO, RouteCard
+                }
+                await OnViewClick();
+            }
+
+            await _unitOfWork.SaveAsync();
+            ShowBulkRejectModal = false;
+            await _JS.ToastrSuccess("Selected records rejected successfully!");
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "Error rejecting multiple records");
+            await _JS.ToastrError("Error rejecting multiple records.");
+        }
+    }
+
+    public class ApprovalDTO
+    {
+        public int ID { get; set; }
+        public string DocNo { get; set; }
+        public string Name { get; set; }
+        public string Type { get; set; }
+        public DateTime? FromDate { get; set; }
+        public DateTime? ToDate { get; set; }
+        public string Status { get; set; }
+        public bool IsSelected { get; set; } 
     }
 }

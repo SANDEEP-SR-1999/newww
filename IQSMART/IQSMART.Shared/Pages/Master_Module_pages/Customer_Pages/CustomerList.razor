@@ -473,51 +473,89 @@ else
     }
 
 
-    private void HandleDelete(int id)
-    {
-        DeleteCustID = id;
-        _JS.InvokeVoidAsync("ShowConfirmationModal");
-    }
+     private async Task HandleDelete(int id)
+  {
+      try
+      {
+          bool hasConsignees = await _unitOfWork.CustomerIndirects
+          .AnyAsync(cc => cc.CustId == id);
 
-    private async Task confirmDelete_Click(bool isConfirmed)
-    {
-        try
-        {
-            await _JS.InvokeVoidAsync("HideConfirmationModal");
+          if (hasConsignees)
+          {
+              await _JS.ToastrWarning("Cannot delete. Customer is referenced in Customer Consignee.");
+              return;
+          }
 
-            if (isConfirmed && DeleteCustID != 0)
-            {
-                isProcessing = true;
+          bool Cont = await _unitOfWork.ContactPersons
+          .AnyAsync(ci => ci.CustId == id);
 
-                var customerToDelete = await _unitOfWork.Customers.GetAsync(DeleteCustID);
-                var deleted = await _unitOfWork.Customers.DeleteAsync(DeleteCustID);
-                
-                if (deleted)
-                {
-                    await _unitOfWork.SaveAsync();
-                    await LoggingService.LogUserAction(
-                        UserName: await CurrentUserService.GetUsernameAsync(),
-                        Machine: CurrentUserService.MachineName,
-                        IP_Address: CurrentUserService.IpAddress,
-                        screen: "Customer List",
-                        action: "Deleted Customer",
-                        additionalInfo: $"Customer: {customerToDelete?.CustName ?? "Unknown"}"
-                    );
-                    await _JS.ToastrSuccess("Customer deleted successfully.");
-                }
-                else
-                {
-                    await _JS.ToastrError("Error encountered while deleting Customer.");
-                }
+          if (Cont)
+          {
+              await _JS.ToastrWarning("Cannot delete. Customer is referenced in Contact Person.");
+              return;
+          }
 
-                await loadAllCustomers();
-                isProcessing = false;
-            }
-            DeleteCustID = 0;
-        }
-        catch (Exception ex)
-        {
-            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CustomerList confirmDelete_Click() Method");
-        }
-    }
+
+          bool isUsed = await _unitOfWork.EnquirySaless
+                    .AnyAsync(e => e.CustId == id);
+          if (isUsed)
+          {
+              await _JS.ToastrWarning("Cannot delete. Customer is referenced in Sales Enquiry.");
+              return;
+          }
+          
+            DeleteCustID = id;
+            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+          
+
+      }
+      catch (Exception ex)
+      {
+          await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CustomerList OnStatusChanged() Event");
+      }
+
+      
+  }
+
+  private async Task confirmDelete_Click(bool isConfirmed)
+  {
+      try
+      {
+          await _JS.InvokeVoidAsync("HideConfirmationModal");
+
+          if (isConfirmed && DeleteCustID != 0)
+          {
+              isProcessing = true;
+
+              var customerToDelete = await _unitOfWork.Customers.GetAsync(DeleteCustID);
+              var deleted = await _unitOfWork.Customers.DeleteAsync(DeleteCustID);
+              
+              if (deleted)
+              {
+                  await _unitOfWork.SaveAsync();
+                  await LoggingService.LogUserAction(
+                      UserName: await CurrentUserService.GetUsernameAsync(),
+                      Machine: CurrentUserService.MachineName,
+                      IP_Address: CurrentUserService.IpAddress,
+                      screen: "Customer List",
+                      action: "Deleted Customer",
+                      additionalInfo: $"Customer: {customerToDelete?.CustName ?? "Unknown"}"
+                  );
+                  await _JS.ToastrSuccess("Customer deleted successfully.");
+              }
+              else
+              {
+                  await _JS.ToastrError("Error encountered while deleting Customer.");
+              }
+
+              await loadAllCustomers();
+              isProcessing = false;
+          }
+          DeleteCustID = 0;
+      }
+      catch (Exception ex)
+      {
+          await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CustomerList confirmDelete_Click() Method");
+      }
+  }
 }
