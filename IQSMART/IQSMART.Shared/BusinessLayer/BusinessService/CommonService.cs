@@ -1,11 +1,13 @@
 ﻿using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService;
 using IQSMART.Shared.Data.Master.Accounts;
+using IQSMART.Shared.Data.Master.Admin_Module;
 using IQSMART.Shared.Data.Master.General;
 using IQSMART.Shared.Data.Master.MasterScreeenManagement_Module;
 using IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation;
 using IQSMART.Shared.Repository.IRepository;
 using IQSMART.Shared.Services;
 using IQSMART.Shared.ViewModels;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -26,6 +28,22 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
             _userService = userService;
             _loggingService = loggingService;
         }
+
+        public async Task<UserAuthority?> GetUserAuthorityAsync(string userName)
+        {
+            try
+            {
+                return await _unitOfWork.UserAuthorities
+                    .GetQueryable()
+                    .FirstOrDefaultAsync(ua => ua.UserName == userName);
+            }
+            catch (Exception ex)
+            {
+                await _loggingService.LogDeveloperError(ex, "Error fetching user authority");
+                return null; // Return null if not found or error
+            }
+        }
+
 
         public async Task<IEnumerable<State>> GetStatesAsync()
         {

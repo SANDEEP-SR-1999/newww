@@ -12,11 +12,13 @@ using IQSMART.Shared.Data.Master.Inventory;
 using IQSMART.Shared.Data.Master.Inventory_module;
 using IQSMART.Shared.Data.Master.MasterScreeenManagement;
 using IQSMART.Shared.Data.Master.MasterScreeenManagement_Module;
+using IQSMART.Shared.Data.Planning;
 using IQSMART.Shared.Data.SalesAndLabour.Leads;
 using IQSMART.Shared.Data.SalesAndLabour.SalesEnquiry;
 using IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation;
 using IQSMART.Shared.Data.Utilities.Correspondence;
 using Microsoft.EntityFrameworkCore;
+using System.Reflection.Emit;
 
 namespace IQSMART.Shared.Data
 {
@@ -99,11 +101,19 @@ namespace IQSMART.Shared.Data
         public DbSet<MfgQuoteSub> MfgQuoteSub { get; set; }
 
 
+        //Planning
+        public DbSet<ApprovalHistory> ApprovalHistory { get; set; }
+
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
 
-            base.OnModelCreating(builder);
+            builder.Entity<ApprovalHistory>()
+           .HasIndex(h => h.RecordId);
+
+            builder.Entity<ApprovalHistory>()
+                .HasIndex(h => h.ActionDate);
+
 
             // --- AssmblyDef configuration ---
             builder.Entity<AssmblyDef>()
@@ -208,7 +218,8 @@ namespace IQSMART.Shared.Data
                 new Screens { Id = 36, ScreenCode = 36, ScreenName = "Mfg-Quotation" },
                 new Screens { Id = 37, ScreenCode = 37, ScreenName = "TermsAndConditions" },
                 new Screens { Id = 38, ScreenCode = 38, ScreenName = "Leads" },
-                new Screens { Id = 39, ScreenCode = 39, ScreenName = "EnquirySales" }
+                new Screens { Id = 39, ScreenCode = 39, ScreenName = "EnquirySales" },
+                new Screens { Id = 40, ScreenCode = 40, ScreenName = "Authorization" }
 
             );
 
@@ -251,7 +262,8 @@ namespace IQSMART.Shared.Data
                 new UserRight { Id = 36, UserId = 1, ScreenCode = 36, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
                 new UserRight { Id = 37, UserId = 1, ScreenCode = 37, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
                 new UserRight { Id = 38, UserId = 1, ScreenCode = 38, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
-                new UserRight { Id = 39, UserId = 1, ScreenCode = 39, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true }
+                new UserRight { Id = 39, UserId = 1, ScreenCode = 39, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
+                new UserRight { Id = 40, UserId = 1, ScreenCode = 40, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true }
 
             );
 

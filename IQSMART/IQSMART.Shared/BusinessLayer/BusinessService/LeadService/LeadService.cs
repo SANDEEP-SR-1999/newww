@@ -216,7 +216,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.LeadService
         }
         public async Task<Leads> CreateCustomerAsync(Leads Leads)
         {
-            using var transaction = await _unitOfWork.BeginTransactionAsync(); // Start transaction
+            using var transaction = await _unitOfWork.BeginTransactionAsync();
             try
             {
                 var UserName = await _currentUserService.GetUsernameAsync();
@@ -261,7 +261,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.LeadService
 
                 await _unitOfWork.SaveAsync();
 
-                await transaction.CommitAsync(); // ✅ Commit all changes
+                await transaction.CommitAsync();
 
                 await _loggingService.LogUserAction(
                     UserName,
@@ -276,7 +276,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.LeadService
             }
             catch (Exception ex)
             {
-                await transaction.RollbackAsync(); // ❌ Rollback everything
+                await transaction.RollbackAsync(); 
                 await _loggingService.LogDeveloperError(ex, $"Failed to create Customer: {Leads.LeadName}");
                 throw;
             }

@@ -34,13 +34,31 @@ namespace IQSMART.Shared.Repository.MasterRepository.ItemsRepository
                 .ToListAsync();
         }
 
-        public async Task<List<LeaveApplication>> GetPendingAsync()
+        public async Task<List<LeaveApplication>> GetPendingByLevelAsync(string Level)
         {
-            return await _db.LeaveApplication
+            // Build the query dynamically based on the user's level.
+            var query = _db.LeaveApplication
                 .Include(l => l.Staff)
                 .Include(l => l.LeaveType)
-                .Where(l => l.LeaveStatus == "Pending" && !l.Authorized)
-                .ToListAsync();
+                .Where(l => l.LeaveStatus == "Pending");
+
+            switch (Level)
+            {
+                case "level1":
+                    query = query.Where(l => l.Level1 == true && l.Level1_Sign == null);
+                    break;
+                case "level2":
+                    query = query.Where(l => l.Level2 == true && l.Level2_sign == null);
+                    break;
+                case "level3":
+                    query = query.Where(l => l.Level3 == true && l.Level3_sign == null);
+                    break;
+                default:
+                    // Return an empty list or handle the invalid level case.
+                    return new List<LeaveApplication>();
+            }
+
+            return await query.ToListAsync();
         }
 
         public async Task<string> GenerateLeaveApplicationNoAsync()

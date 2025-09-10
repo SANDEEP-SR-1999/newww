@@ -22,6 +22,8 @@
          Title=@ModalTitle>
 </BsModal>
 
+
+
 @if (isProcessing)
 {
     <div class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-white z-3">
@@ -241,25 +243,28 @@ else
                         </div>
 
                         <!-- =================== Quotation Detail Card =================== -->
-                        <div class="col-12 col-md-12 col-lg-7">
+                        <div class="col-12 col-lg-7">
                             <div class="card h-100 shadow-sm">
 
                                 <!-- Header -->
                                 <div class="card-header d-flex justify-content-between align-items-center bg-dark-subtle text-dark">
                                     <span class="fw-bold fs-6">Quotation Detail</span>
                                 </div>
-
                                 <div class="card-body">
-
-                                    <!-- Quotation No & Date -->
-                                   <div class="mb-2 row g-2 align-items-center">
+                                    <div class="mb-3 row g-2 align-items-center">
                                         <!-- Quotation No -->
-                                        <label class="col-12 col-sm-4 col-md-2 col-form-label pt-1 text-dark"><small>Quotation No.</small></label>
-                                        <div class="col-12 col-sm-8 col-md-5">
-                                            <div class="d-flex flex-column flex-sm-row gap-1">
-                                                <input type="text" class="form-control form-control-sm" placeholder="Prefix" maxlength="10" @bind="MfgQuoteVM.Prefix" style="max-width:80px;" />
-                                                <input type="text" class="form-control form-control-sm" placeholder="Quotation Number" @bind="MfgQuoteVM.QuoteNo" style="max-width:130px;" />
-                                                <span class="input-group-text form-control-sm text-dark" style="min-width:80px; justify-content:center;">
+                                        <label class="col-12 col-lg-2 col-form-label pt-1 text-dark">
+                                            <small>Quotation No.</small>
+                                        </label>
+                                        <div class="col-12 col-lg-5">
+                                            <div class="input-group input-group-sm flex-column flex-lg-row">
+                                                <input type="text" class="form-control"
+                                                        placeholder="Prefix" maxlength="10"
+                                                        @bind="MfgQuoteVM.Prefix" style="max-width:100px;" />
+                                                <input type="text" class="form-control"
+                                                        placeholder="Quotation Number"
+                                                        @bind="MfgQuoteVM.QuoteNo" style="max-width:160px;" />
+                                                <span class="input-group-text text-dark">
                                                     <small>/2025-26</small>
                                                 </span>
                                             </div>
@@ -268,69 +273,79 @@ else
                                         </div>
 
                                         <!-- Date -->
-                                        <label class="col-12 col-sm-4 col-md-2 col-form-label pt-1 text-dark"><small>Date</small></label>
-                                        <div class="col-12 col-sm-8 col-md-3">
-                                            <InputDate class="form-control form-control-sm w-100" @bind-Value="MfgQuoteVM.QuoteDate" />
+                                        <label class="col-12 col-lg-2 col-form-label pt-1 text-dark">
+                                            <small>Date</small>
+                                        </label>
+                                        <div class="col-12 col-lg-3">
+                                            <InputDate class="form-control form-control-sm w-100"
+                                                        @bind-Value="MfgQuoteVM.QuoteDate" />
                                             <ValidationMessage For="@(() => MfgQuoteVM.QuoteDate)" />
                                         </div>
                                     </div>
 
                                     <!-- Ref Enquiry -->
-                                    <div class="mb-2 row">
-                                        <label class="col-12 col-sm-4 col-md-2 col-form-label pt-1 text-dark"><small>Ref. Enquiry No.</small></label>
-                                        <div class="col-12 col-sm-8 col-md-5">
-                                            <input type="text" class="form-control form-control-sm rounded-3 w-100" @bind="MfgQuoteVM.RefEnqNo" />
+                                    <div class="mb-3 row g-2">
+                                        <label class="col-12 col-sm-4 col-md-3 col-lg-2 col-form-label pt-1 text-dark">
+                                            <small>Ref. Enquiry</small>
+                                        </label>
+                                        <div class="col-12 col-sm-8 col-md-5 d-flex flex-wrap gap-2">
+                                            <button type="button" class="btn btn-sm btn-primary"
+                                                    @onclick="ShowEnquiryDetails">
+                                                Enquiry Details
+                                            </button>
                                             <ValidationMessage For="@(() => MfgQuoteVM.RefEnqNo)" />
-                                        </div>
-
-                                        <label class="col-12 col-sm-4 col-md-2 col-form-label pt-1 text-dark"><small>Ref. Enquiry Date</small></label>
-                                        <div class="col-12 col-sm-8 col-md-3">
-                                            <InputDate class="form-control form-control-sm rounded-3 w-100" @bind-Value="MfgQuoteVM.RefEnqDate" />
-                                            <ValidationMessage For="@(() => MfgQuoteVM.RefEnqDate)" />
                                         </div>
                                     </div>
 
                                     <!-- Currency -->
-                                    <div class="mb-2 row">
-                                        <label class="col-12 col-sm-4 col-md-2 col-form-label pt-1 text-dark"><small>Currency</small></label>
-                                        <div class="col-12 col-sm-8 col-md-10 d-flex gap-2">
-                                                <select value="@MfgQuoteVM.CurrId"
-                                                         class="form-select form-select-sm rounded-3 w-100"
-                                                         @onchange="OnCurrencyChanged" disabled>
+                                    <div class="mb-3 row g-2">
+                                        <label class="col-12 col-sm-4 col-md-3 col-lg-2 col-form-label pt-1 text-dark">
+                                            <small>Currency</small>
+                                        </label>
+                                        <div class="col-12 col-sm-8 col-md-9">
+                                            <select value="@MfgQuoteVM.CurrId"
+                                                    class="form-select form-select-sm rounded-3 w-100"
+                                                    @onchange="OnCurrencyChanged" disabled>
                                                 @foreach (var currency in Currencies)
                                                 {
                                                     <option value="@currency.CurrId">@currency.CurrName</option>
                                                 }
                                             </select>
-                                            <button type="button" class="btn btn-sm btn-primary rounded-3">
-                                                <i class="bi bi-plus-circle"></i> Add
-                                            </button>
                                         </div>
                                     </div>
 
                                     <!-- Payment Terms -->
-                                    <div class="mb-2 row">
-                                        <label class="col-12 col-sm-4 col-md-2 col-form-label pt-1 text-dark"><small>Payment Terms</small></label>
-                                        <div class="col-12 col-sm-8 col-md-10">
-                                            <textarea class="form-control form-control-sm rounded-3 w-100" rows="1" @bind="MfgQuoteVM.PayTerms"></textarea>
+                                    <div class="mb-3 row g-2">
+                                        <label class="col-12 col-sm-4 col-md-3 col-lg-2 col-form-label pt-1 text-dark">
+                                            <small>Payment Terms</small>
+                                        </label>
+                                        <div class="col-12 col-sm-8 col-md-9">
+                                            <textarea class="form-control form-control-sm rounded-3 w-100"
+                                                        rows="1" @bind="MfgQuoteVM.PayTerms"></textarea>
                                             <ValidationMessage For="@(() => MfgQuoteVM.PayTerms)" />
                                         </div>
                                     </div>
 
                                     <!-- Delivery Terms -->
-                                    <div class="mb-2 row">
-                                        <label class="col-12 col-sm-4 col-md-2 col-form-label pt-1 text-dark"><small>Delivery Terms</small></label>
-                                        <div class="col-12 col-sm-8 col-md-10">
-                                            <textarea class="form-control form-control-sm rounded-3 w-100" rows="1" @bind="MfgQuoteVM.DeliveryTems"></textarea>
+                                    <div class="mb-3 row g-2">
+                                        <label class="col-12 col-sm-4 col-md-3 col-lg-2 col-form-label pt-1 text-dark">
+                                            <small>Delivery Terms</small>
+                                        </label>
+                                        <div class="col-12 col-sm-8 col-md-9">
+                                            <textarea class="form-control form-control-sm rounded-3 w-100"
+                                                        rows="1" @bind="MfgQuoteVM.DeliveryTems"></textarea>
                                             <ValidationMessage For="@(() => MfgQuoteVM.DeliveryTems)" />
                                         </div>
                                     </div>
 
                                     <!-- Remarks -->
-                                    <div class="mb-2 row">
-                                        <label class="col-12 col-sm-4 col-md-2 col-form-label pt-1 text-dark"><small>Remarks</small></label>
-                                        <div class="col-12 col-sm-8 col-md-10">
-                                            <textarea class="form-control form-control-sm rounded-3 w-100" rows="1" @bind="MfgQuoteVM.MainRemark"></textarea>
+                                    <div class="mb-3 row g-2">
+                                        <label class="col-12 col-sm-4 col-md-3 col-lg-2 col-form-label pt-1 text-dark">
+                                            <small>Remarks</small>
+                                        </label>
+                                        <div class="col-12 col-sm-8 col-md-9">
+                                            <textarea class="form-control form-control-sm rounded-3 w-100"
+                                                        rows="1" @bind="MfgQuoteVM.MainRemark"></textarea>
                                             <ValidationMessage For="@(() => MfgQuoteVM.MainRemark)" />
                                         </div>
                                     </div>
@@ -338,6 +353,7 @@ else
                                 </div>
                             </div>
                         </div>
+
 
                             <!-- =================== Item Details =================== -->
                         <div class="col-12">
@@ -1092,6 +1108,8 @@ else
     private string confirmation = string.Empty;
     private string btnColour = string.Empty;
 
+    private List<Dictionary<string, object>>? EnquiryData;
+
     private MfgQuoteSubVM? rowToDelete;
 
     private List<PageHeader.BreadcrumbItem> QuoteFormBreadcrumbs = new()
@@ -1740,6 +1758,40 @@ else
         _calculationService.UpdateTotalsAsync(MfgQuoteVM);
         StateHasChanged();
     }
+
+    private async Task ShowEnquiryDetails()
+    {
+        if (MfgQuoteVM?.CustId != null)
+        {
+            // Fetch the enquiry data
+            EnquiryData = await mfgQuotationService.GetEnquiryDetailsByCustId(MfgQuoteVM.CustId);
+        }
+    }
+
+
+    private async Task OnEnquirySelected(List<Dictionary<string, object>> selectedRows)
+    {
+        if (selectedRows == null || !selectedRows.Any()) return;
+
+        // Add selected rows into your Sub grid
+        foreach (var row in selectedRows)
+        {
+            MfgQuoteVM.MfgQuoteSubVM.Add(new MfgQuoteSubVM
+            {
+                //EnquiryNo = row["EnquiryNo"].ToString(),
+                ItemCode = row["Item"].ToString(),
+                Qty = Convert.ToInt32(row["Qty"]),
+                ItemName = row["Description"].ToString(),
+                IsEditable = true
+            });
+        }
+
+        // Optionally update totals
+        await _calculationService.UpdateTotalsAsync(MfgQuoteVM);
+
+        StateHasChanged();
+}
+
 
     private string ConvertNumberToWords(decimal amount)
     {

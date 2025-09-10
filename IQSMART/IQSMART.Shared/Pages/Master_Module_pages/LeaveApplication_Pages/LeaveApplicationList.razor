@@ -317,13 +317,6 @@ else
                     return;
                 }
 
-                if (emp_leaves.FromDate.Date < DateTime.Today)
-                {
-                    await _JS.ToastrError("You cannot delete a past Leave Application.");
-                    isProcessing = false;
-                    return;
-                }
-
                 using (var transaction = await _unitofwork.BeginTransactionAsync())
                 {
                     try

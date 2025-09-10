@@ -1,5 +1,6 @@
 ﻿using IQSMART.Shared.Data;
 using IQSMART.Shared.Data.Master.Admin;
+using IQSMART.Shared.Data.Planning;
 using IQSMART.Shared.Repository.IRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccounts;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccountsRepository;
@@ -14,6 +15,7 @@ using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItemRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItems;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IMasterSettings;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.ITermsAndConditions;
+using IQSMART.Shared.Repository.IRepository.IPlanningRepository;
 using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.IMfgLeads;
 using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.IMfgQuotation;
 using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.ISalesEnquiry;
@@ -30,6 +32,7 @@ using IQSMART.Shared.Repository.MasterRepository.Items;
 using IQSMART.Shared.Repository.MasterRepository.ItemsRepository;
 using IQSMART.Shared.Repository.MasterRepository.MasterSettings;
 using IQSMART.Shared.Repository.MasterRepository.TermsAndCondition;
+using IQSMART.Shared.Repository.PlanningRepository;
 using IQSMART.Shared.Repository.SalesAndLabourRepository.MfgLeads;
 using IQSMART.Shared.Repository.SalesAndLabourRepository.MfgQuotation;
 using IQSMART.Shared.Repository.SalesAndLabourRepository.SalesEnquiry;
@@ -122,6 +125,10 @@ namespace IQSMART.Shared.Repository
         public IMfgQuoteRepository MfgQuotes { get; private set; }
         public IMfgQuoteSubRepository MfgQuoteSubs { get; private set; }
 
+        //Planning 
+        public IApprovalHistoryRepository ApprovalHistories { get; private set; }
+
+
         public UnitOfWork(ApplicationDbContext db, IPasswordHasher<User> passwordHasher, ILoggingService loggingService, CurrentUserService currentUserService)
         {
             _db = db;
@@ -192,6 +199,10 @@ namespace IQSMART.Shared.Repository
 
             MfgQuotes = new MfgQuoteRepository(db, loggingService, currentUserService);
             MfgQuoteSubs = new MfgQuoteSubRepository(db, loggingService, currentUserService);
+
+            //Planning
+            ApprovalHistories = new ApprovalHistoryRepository(db, loggingService, currentUserService);
+
 
             //Correspondence
             Correspondances = new CorrespondanceRepository(db, loggingService, currentUserService);

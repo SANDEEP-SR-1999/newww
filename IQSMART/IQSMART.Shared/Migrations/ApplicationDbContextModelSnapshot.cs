@@ -1094,6 +1094,17 @@ namespace IQSMART.Shared.Migrations
                             IsHide = false,
                             ScreenCode = 39,
                             UserId = 1
+                        },
+                        new
+                        {
+                            Id = 40,
+                            CanCreate = true,
+                            CanDelete = true,
+                            CanEdit = true,
+                            CanView = true,
+                            IsHide = false,
+                            ScreenCode = 40,
+                            UserId = 1
                         });
                 });
 
@@ -4551,6 +4562,12 @@ namespace IQSMART.Shared.Migrations
                             Id = 39,
                             ScreenCode = 39,
                             ScreenName = "EnquirySales"
+                        },
+                        new
+                        {
+                            Id = 40,
+                            ScreenCode = 40,
+                            ScreenName = "Authorization"
                         });
                 });
 
@@ -4611,6 +4628,44 @@ namespace IQSMART.Shared.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("TermsAndConditions");
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.Planning.ApprovalHistory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ActionBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ActionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ApprovalType")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Level")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Reason")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("RecordId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActionDate");
+
+                    b.HasIndex("RecordId");
+
+                    b.ToTable("ApprovalHistory");
                 });
 
             modelBuilder.Entity("IQSMART.Shared.Data.SalesAndLabour.Leads.Leads", b =>

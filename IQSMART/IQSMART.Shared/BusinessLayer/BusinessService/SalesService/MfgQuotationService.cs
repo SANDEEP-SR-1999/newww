@@ -280,5 +280,37 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
         }
 
 
+        public async Task<List<Dictionary<string, object>>> GetEnquiryDetailsByCustId(int custId)
+        {
+            var result = await (from e in _unitOfWork.EnquirySaless.GetQueryable()
+                                join es in _unitOfWork.EnquirySalesSubs.GetQueryable()
+                                on e.EnquiryId equals es.EnquiryId
+                                where e.CustId == custId
+                                select new
+                                {
+                                    e.EnquiryNo,
+                                    e.EnquiryDate,
+                                    es.ItemId,
+                                    es.Item.ItemCode,
+                                    es.Item.ItemName,
+                                    es.Qty
+                                }).ToListAsync();
+
+            // Convert to List<Dictionary<string, object>>
+            var list = result.Select(r => new Dictionary<string, object>
+            {
+                ["Selected"] = false,
+                ["EnquiryNo"] = r.EnquiryNo,
+                ["Date"] = r.EnquiryDate,
+                ["ItemCode"] = r.ItemCode,
+                ["ItemName"] = r.ItemName,
+                ["Qty"] = r.Qty
+            }).ToList();
+
+            return list;
+        }
+
+
+
     }
 }

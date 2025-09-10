@@ -4,6 +4,7 @@ using IQSMART.Shared.Data.Master.HumanResourceMaster_Module;
 using IQSMART.Shared.Data.Master.HumanResourceMaster_Module.IQSMART.Shared.Data.Master.HumanResourceMaster_Module;
 using IQSMART.Shared.Repository.IRepository;
 using IQSMART.Shared.Services;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -45,7 +46,9 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.MasterService.HRMasterSer
 
         public async Task<string> CreateOrUpdateLeaveApplicationAsync(LeaveApplication leaveApplication)
         {
-            // ✅ Validation
+            if (leaveApplication.LeaveStatus == "Approved")
+                return "This Application Already Approved You can't Modify this record";
+
             if (leaveApplication.FromDate == null || leaveApplication.ToDate == null)
                 return "From Date and To Date are required.";
 
@@ -108,6 +111,30 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.MasterService.HRMasterSer
                     leaveApplication.ModifiedBy = await _currentUserService.GetUsernameAsync();
                     leaveApplication.ModifiedDate = DateTime.Now;
 
+                    // 🔹 Check if the leave was previously Rejected
+                    var existingLeave = await _unitOfWork.LeaveApplications
+                        .FirstOrDefaultAsync(l => l.LeaveAppID == leaveApplication.LeaveAppID);
+
+                    if (existingLeave == null)
+                        return "Leave Application not found.";
+
+                    if (existingLeave.LeaveStatus == "Rejected")
+                    {
+                        // Reset approval status
+                        leaveApplication.LeaveStatus = "Pending";
+                        leaveApplication.Authorized = false;
+                        leaveApplication.ApprovedBy = null;
+                        leaveApplication.ApprovalDate = null;
+
+                        leaveApplication.Level1 = false;
+                        leaveApplication.Level2 = false;
+                        leaveApplication.Level3 = false;
+
+                        leaveApplication.Level1_Sign = null;
+                        leaveApplication.Level2_sign = null;
+                        leaveApplication.Level3_sign = null;
+                    }
+
                     await _unitOfWork.LeaveApplications.UpdateAsync(leaveApplication);
 
                     // 🔹 Fetch existing child records
@@ -154,9 +181,8 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.MasterService.HRMasterSer
 
                     await _unitOfWork.SaveAsync();
 
-                    // 🔹 Update EmployeeLeaveBalance
                     await UpdateEmployeeLeaveBalance(leaveApplication, isUpdate: true);
-
+                  
                     await _loggingService.LogUserAction(
                         UserName: leaveApplication.ModifiedBy,
                         Machine: _currentUserService.MachineName,
@@ -180,25 +206,34 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.MasterService.HRMasterSer
 
         private async Task UpdateEmployeeLeaveBalance(LeaveApplication leaveApplication, bool isUpdate)
         {
+            // 🔹 Determine leave year
+            var year = leaveApplication.FromDate.Year;
+
+            // 🔹 Get leave balance for the employee and leave type for that year
             var balance = await _unitOfWork.EmployeeLeaveBalances
                 .GetAsync(b => b.EmployeeID == leaveApplication.EmployeeID &&
-                               b.LeaveTypeId == leaveApplication.LeaveTypeId);
+                               b.LeaveTypeId == leaveApplication.LeaveTypeId &&
+                               b.Year == year);
 
             if (balance == null) return;
 
             if (isUpdate)
             {
-                var allLeaves = await _unitOfWork.LeaveApplications
-                    .GetAllAsync(l => l.EmployeeID == leaveApplication.EmployeeID &&
-                                      l.LeaveTypeId == leaveApplication.LeaveTypeId &&
-                                      l.LeaveStatus != "Rejected");
+                // 🔹 Sum all approved/pending leaves for the same year
+                var totalTaken = await _unitOfWork.LeaveApplications
+                    .GetQueryable()
+                    .Where(l => l.EmployeeID == leaveApplication.EmployeeID &&
+                                l.LeaveTypeId == leaveApplication.LeaveTypeId &&
+                                l.LeaveStatus != "Rejected" &&
+                                l.FromDate.Year == year)
+                    .SumAsync(l => l.TotalDays);
 
-                decimal totalTaken = allLeaves.Sum(l => l.TotalDays);
                 balance.LeavesTaken = totalTaken;
                 balance.Balance = balance.TotalAllocatedLeave - totalTaken;
             }
             else
             {
+                // 🔹 New leave application — just adjust the balance
                 balance.LeavesTaken += leaveApplication.TotalDays;
                 balance.Balance -= leaveApplication.TotalDays;
             }

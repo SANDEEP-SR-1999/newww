@@ -39,5 +39,8 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ISalesSe
         Task<MfgQuoteVM> UpsertQuoteAsync(MfgQuoteVM quote);
         Task DeleteAndResequenceAsync(MfgQuoteSubVM subitem, MfgQuoteVM quote);
         Task<List<MfgQuoteSubVM>> GetQuoteSubByQuoteIdAsync(int quoteId);
+
+        Task<List<Dictionary<string, object>>> GetEnquiryDetailsByCustId(int custId);
+
     }
 }

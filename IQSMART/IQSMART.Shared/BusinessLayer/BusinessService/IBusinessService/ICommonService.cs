@@ -1,4 +1,5 @@
 ﻿using IQSMART.Shared.Data.Master.Accounts;
+using IQSMART.Shared.Data.Master.Admin_Module;
 using IQSMART.Shared.Data.Master.General;
 using IQSMART.Shared.Data.Master.MasterScreeenManagement_Module;
 using IQSMART.Shared.ViewModels;
@@ -12,6 +13,11 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService
 {
     public interface ICommonService
     {
+
+        //User Authority ByUserId
+
+        Task<UserAuthority> GetUserAuthorityAsync(string userName);
+
         //State related methods
         Task<IEnumerable<State>> GetStatesAsync();
 

@@ -379,7 +379,9 @@ else
             {
                 EmployeeImageBytes = employee.Img?.Length > 0 ? employee.Img : null;
                 LeaveApplication.Department = employee.Department ?? string.Empty;
-                var balance = EmployeeLeaveBalances.FirstOrDefault(lb => lb.LeaveTypeId == LeaveApplication.LeaveTypeId && lb.EmployeeID == LeaveApplication.EmployeeID);
+                var balance = EmployeeLeaveBalances.FirstOrDefault(lb => lb.LeaveTypeId == LeaveApplication.LeaveTypeId 
+                    && lb.EmployeeID == LeaveApplication.EmployeeID 
+                    && lb.Year == DateTime.Now.Year);
                 LeaveApplication.BalDaysBeforeLeaveApp = balance?.Balance ?? 0;
             }
         }
@@ -390,7 +392,9 @@ else
         if (int.TryParse(e.Value?.ToString(), out int selectedTypeId))
         {
             LeaveApplication.LeaveTypeId = selectedTypeId;
-            var balance = EmployeeLeaveBalances.FirstOrDefault(lb => lb.LeaveTypeId == selectedTypeId && lb.EmployeeID == LeaveApplication.EmployeeID);
+            var balance = EmployeeLeaveBalances.FirstOrDefault(lb => lb.LeaveTypeId == selectedTypeId 
+                && lb.EmployeeID == LeaveApplication.EmployeeID 
+                && lb.Year== DateTime.Now.Year);
             LeaveApplication.BalDaysBeforeLeaveApp = balance?.Balance ?? 0;
         }
     }
