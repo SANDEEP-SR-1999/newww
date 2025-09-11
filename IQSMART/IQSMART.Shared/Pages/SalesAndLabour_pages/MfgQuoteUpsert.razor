@@ -489,25 +489,29 @@ else
                                                             @subitem.RefEnqDate?.ToString("dd/MM/yyyy")
                                                         </td>
                                                         <td>
+
                                                             @if (subitem.IsEditable)
                                                             {
-                                                                ItemVM? selectedItem = new ItemVM 
-                                                                { 
-                                                                    ItemId = subitem.ItemId ?? 0, 
-                                                                    ItemCode = subitem.ItemCode, 
-                                                                    ItemName = subitem.ItemName 
+                                                                ItemVM? selectedItem = new ItemVM
+                                                                {
+                                                                    ItemId = subitem.ItemId ?? 0,
+                                                                    ItemCode = subitem.ItemCode,
+                                                                    ItemName = subitem.ItemName
                                                                 };
 
                                                                 <MudAutocomplete T="ItemVM"
-                                                                                 Value="@selectedItem"
-                                                                                 ValueChanged="@(item => OnItemChanged(subitem, item))"
-                                                                                 ToStringFunc="@(item => item?.ItemCode ?? string.Empty)"
-                                                                                 SearchFunc="@(SearchItems)"
-                                                                                 Dense="true"
-                                                                                 Variant="Variant.Outlined"
-                                                                                 Placeholder="Select Item Code"
-                                                                                 Title="Select Item Code"
-                                                                                 Class="w-100 autocomplete-sm" />
+                                                                                    Value="@selectedItem"
+                                                                                    ValueChanged="@(item => OnItemChanged(subitem, item))"
+                                                                                    ToStringFunc="@(item => item?.ItemCode ?? string.Empty)"
+                                                                                    SearchFunc="SearchItems"
+                                                                                    DebounceInterval="300"
+                                                                                    Dense="true"
+                                                                                    Variant="Variant.Outlined"
+                                                                                    Placeholder="Select Item Code"
+                                                                                    Title="Select Item Code"
+                                                                                    Class="w-100 autocomplete-sm"
+                                                                                    MaxItems="50" /> 
+
                                                                 <ValidationMessage For="@(() => subitem.ItemId)" />
                                                             }
                                                             else
@@ -1338,18 +1342,18 @@ else
     private async Task<IEnumerable<ItemVM>> SearchItems(string value, CancellationToken token)
     {
         if (string.IsNullOrWhiteSpace(value))
-        {
             return Enumerable.Empty<ItemVM>();
-        }
-        return await mfgQuotationService.SearchItemsAsync(value);
-    }
-    
 
-    private void OnItemChanged(MfgQuoteSubVM subitem, ItemVM? selectedItem)
+        var results = await _unitOfWork.ItemRepositories.SearchItemsAsync(value);
+
+        return results.Take(50);
+    }
+
+
+   private void OnItemChanged(MfgQuoteSubVM subitem, ItemVM? selectedItem)
     {
         if (selectedItem != null)
         {
-            // Update properties from the selected item
             subitem.ItemId = selectedItem.ItemId;
             subitem.ItemCode = selectedItem.ItemCode;
             subitem.ItemName = selectedItem.ItemName;
@@ -1361,12 +1365,16 @@ else
         {
             // Reset when deselected
             subitem.ItemId = null;
+            subitem.ItemCode = null;
+            subitem.ItemName = null;
+            subitem.HsnCode = null;
+            subitem.MeasureUnit = null;
             subitem.UnitPrice = 0;
         }
 
         _calculationService.UpdateTotalsAsync(MfgQuoteVM);
         StateHasChanged();
-    }
+}
 
     private async Task OnTaxRateChanged(ChangeEventArgs e, MfgQuoteSubVM subitem)
     {

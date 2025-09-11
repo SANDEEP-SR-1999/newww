@@ -14,13 +14,19 @@ namespace IQSMART.Shared.Repository.MasterRepository.ItemsRepository
         private readonly ApplicationDbContext _db;
         private readonly ILoggingService _loggingService;
         private readonly CurrentUserService _currentUserService;
+        private readonly TenantDbContextFactory _dbFactory;
 
-        public ItemRepository(ApplicationDbContext db, ILoggingService loggingService, CurrentUserService currentUserService)
-            : base(db, loggingService)
+        public ItemRepository(
+               ApplicationDbContext db,
+               ILoggingService loggingService,
+               CurrentUserService currentUserService,
+               TenantDbContextFactory dbFactory)
+       : base(db, loggingService)
         {
             _db = db;
             _loggingService = loggingService;
             _currentUserService = currentUserService;
+            _dbFactory = dbFactory;
         }
 
         public async Task<List<Item>> GetItemsByCategoryCodeAsync(int categoryCode)
@@ -128,28 +134,29 @@ namespace IQSMART.Shared.Repository.MasterRepository.ItemsRepository
                 return new Item();
             }
         }
-
-
-        public async Task<IEnumerable<ItemVM>> SearchItemsAsync(string searchText)
+        public async Task<List<ItemVM>> SearchItemsAsync(string keyword)
         {
-            return await _db.Item
-                .Where(i => i.ItemCode.Contains(searchText) || i.ItemName.Contains(searchText))
+            if (string.IsNullOrWhiteSpace(keyword))
+                return new List<ItemVM>();
+
+            keyword = keyword.Trim();
+
+            await using var db = _dbFactory.CreateDbContext();
+
+            return await db.Item
+                .AsNoTracking()
+                .Where(i => i.ItemCode.StartsWith(keyword) || i.ItemName.StartsWith(keyword))
+                .OrderBy(i => i.ItemName)
                 .Select(i => new ItemVM
                 {
                     ItemId = i.ItemId,
                     ItemCode = i.ItemCode,
-                    ItemName = i.ItemName,
-                    HsnCode = i.HSNCode,
-                    SacCode = i.SACCode,
-                    measureUnit = i.MeasureUnit,
-                    Rate = i.Rate,
-                    CGstRate = i.CGST,
-                    SGstRate = i.SGST,
-                    IGstRate = i.SGST
+                    ItemName = i.ItemName
                 })
-                .Take(50)
+                .Take(50)   // 🔑 never return more than 50
                 .ToListAsync();
         }
+
 
     }
 }

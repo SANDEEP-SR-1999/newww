@@ -46,6 +46,7 @@ namespace IQSMART.Shared.Repository
     public class UnitOfWork : IUnitOfWork
     {
         private readonly ApplicationDbContext _db;
+        private readonly TenantDbContextFactory _dbFactory;
 
         //Screen management
         public IScreenRepository Screens { get; private set; }
@@ -129,9 +130,11 @@ namespace IQSMART.Shared.Repository
         public IApprovalHistoryRepository ApprovalHistories { get; private set; }
 
 
-        public UnitOfWork(ApplicationDbContext db, IPasswordHasher<User> passwordHasher, ILoggingService loggingService, CurrentUserService currentUserService)
+        public UnitOfWork(ApplicationDbContext db, IPasswordHasher<User> passwordHasher, ILoggingService loggingService,
+                            CurrentUserService currentUserService, TenantDbContextFactory dbFactory)
         {
             _db = db;
+            _dbFactory = dbFactory;
             //Admins
             Users = new UserRepository(db, passwordHasher, loggingService, currentUserService);
             UserRights = new UserRightsRepository(db, loggingService);
@@ -150,7 +153,7 @@ namespace IQSMART.Shared.Repository
             Machines = new MachineRepository(db, loggingService, currentUserService);
             Groupings = new GroupingRepository(db, loggingService, currentUserService);
             GroupingSubs = new GroupingSubRepository(db, loggingService, currentUserService);
-            ItemRepositories = new ItemRepository(db, loggingService, currentUserService);
+            ItemRepositories = new ItemRepository(db, loggingService, currentUserService, dbFactory);
             HSNMasters = new HSNMasterRepository(db, loggingService);
             ItemProductAssigns = new ItemProductAssignRepository(db, loggingService, currentUserService);
             AssmblyDefs = new AssemblyRepository(db, loggingService, currentUserService);

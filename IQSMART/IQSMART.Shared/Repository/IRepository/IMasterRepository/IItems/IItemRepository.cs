@@ -8,6 +8,6 @@ namespace IQSMART.Shared.Repository.IRepository.IMasterRepository.IItemRepositor
         Task<List<Item>> GetItemsByCategoryCodeAsync(int categoryCode);
         Task<int> GetItemIdByCodeAsync(string itemCode);
         Task UpdateRateByItemIdAsync(int itemId, float rate);
-        Task<IEnumerable<ItemVM>> SearchItemsAsync(string searchText);
+        Task<List<ItemVM>> SearchItemsAsync(string keyword);
     }
 }
