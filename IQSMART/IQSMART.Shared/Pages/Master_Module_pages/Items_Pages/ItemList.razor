@@ -1,11 +1,16 @@
-﻿@page "/itemList"
+﻿@* // ItemList.razor *@
+@page "/itemList"
 
 @inherits BaseUserRightsComponent
+
+@inject ILoggingService LoggingService
+@inject CurrentUserService CurrentUserService
+@using IQSMART.Shared.Data.Master.General
+@using IQSMART.Shared.ViewModels
 @inject IUnitOfWork _unitOfWork
 @inject IJSRuntime _JS
 @inject IColumnPreferenceService PreferenceService
 @inject NavigationManager _navigation
-@inject ILoggingService loggingService
 
 <BsModal OnModalConfirmation="confirmDelete_Click"
          ButtonBootstrapStyle="btn-danger"
@@ -28,253 +33,291 @@ else
 {
     <div class="container-fluid px-2 px-md-5 mt-4">
         <div class="card shadow-sm border-1">
-            <!-- Card Header -->
-            <PageHeader TitleText="@itemTitle"
-                TitleIcon="@itemIcon"
+
+            <PageHeader
+                TitleText="Item List"
+                TitleIcon="bi bi-person-badge-fill"
                 Breadcrumbs="@itemBreadcrumbs" />
 
+            <div class="card-body p-4">
 
-            <div class="card-body">
                 <div class="row g-3 align-items-center mb-3">
-                    <div class="col-12 col-md-3" title="Select Columns to Display">
-                        <ColumnMenu Columns="Columns"
-                                    ScreenName="Items"
-                                    UserId="@UserName"
-                                    MaxVisible="8"
-                                    OnChanged="HandleColumnChange" />
+
+                    <div class="col-12 col-md-3">
+                        <ColumnMenu Columns="Columns" ScreenName="ItemList" UserId="@UserName" MaxVisible="8" OnChanged="HandleColumnChange" />
                     </div>
 
-                    <div class="col-12 col-md-3" title="Search by Item Code or Item Name">
+                    <div class="col-12 col-md-3">
                         <div class="input-group input-group-sm">
                             <span class="input-group-text bg-white border-end-0">
                                 <i class="bi bi-search text-muted"></i>
                             </span>
-                            <input type="text"
-                                    class="form-control border-start-0"
-                                    placeholder="Search by Item Code or Item Name..."
-                                    value="@itemNameFilter"
-                                    @oninput="OnSearchChanged"/>
+                            <InputText type="text"
+                                       class="form-control border-start-0"
+                                       placeholder="Search data here"
+                                       @bind-Value="searchText"
+                                       @oninput="e => searchText = e.Value?.ToString()" title="Filter data by Item, Specification, Drawing No, Barcode, QR Code, and Category Code." />
                         </div>
                     </div>
 
-                    <div class="col-6 col-md-2" title="Select Items Per Page">
-                        <select class="form-select form-select-sm shadow-sm" @onchange="OnPageSizeChanged">
+                    <div class="col-6 col-md-2">
+                        <select class="form-select form-select-sm shadow-sm"
+                                @onchange="OnPageSizeChanged"
+                                title="Select number of records per page">
                             <option value="10" selected>10 per page</option>
                             <option value="20">20 per page</option>
                             <option value="50">50 per page</option>
                         </select>
                     </div>
 
-                    <div class="col-6 col-md-2" title="Filter by Item Status">
+                    <div class="col-6 col-md-2">
                         <select class="form-select form-select-sm shadow-sm"
                                 value="@selectedStatus"
-                                @onchange="OnStatusChanged">
-                            <option value="All Items">All Items</option>
-                            <option value="Active Items">Active Items</option>
-                            <option value="Inactive Items">Inactive Items</option>
+                                @onchange="OnStatusChanged"
+                                title="Select item status">
+                            <option value="">All Items</option>
+                            <option value="Active">Active Items</option>
+                            <option value="Inactive">Inactive Items</option>
                         </select>
                     </div>
 
+
                     @if (CanCreate)
                     {
-                        <div class="col-12 col-md-2 ms-md-auto text-end" title="Add New Item">
-                            <a href="/item/create"
-                                class="btn btn-success btn-sm shadow-sm d-block d-md-inline-block w-100 w-md-auto"
-                                title="Add a new item">
-                                <i class="bi bi-plus-square me-1"></i> Add New Item
+                        <div class="col-12 col-md-2 ms-md-auto text-end">
+                            <a href="item/create"
+                               class="btn btn-success btn-sm shadow-sm d-block d-md-inline-block w-100 w-md-auto"
+                               title="Create New Item">
+                                <i class="bi-box-seam"></i> Add New Item
                             </a>
                         </div>
                     }
                 </div>
 
-
-                @if (Items.Any())
+                @if (filteredItems.Any())
                 {
                     <div class="table-responsive">
-                       <QuickGrid class="table table-striped table-bordered align-middle text-wrap"
-                                   Items="Items.OrderByDescending(i => i.ItemId).AsQueryable()"
-                                   Virtualize="true"
-                                   ItemKey="@(i => i.ItemId)"
-                                   Pagination="paginationState" >
+                       <QuickGrid Items="filteredItems.AsQueryable()"
+                                  Pagination="@pagination"
+                                  Class="quickgrid table table-bordered text-wrap">
 
-                        @if (Columns.Count(c => c.IsVisible) > 0)
-                        {
-                            foreach (var col in Columns.Where(c => c.IsVisible))
+                            @if (Columns.Count(c => c.IsVisible) >= 1)
                             {
-                                <div>
-                                    @switch (col.Field)
-                                    {
-                                        case "ItemId":
-                                            <PropertyColumn Title="Item Id" Property="@(c => c.ItemId)" Sortable="true" />
-                                            break;
-                                        case "ItemCode":
-                                            <PropertyColumn Title="Item Code" Property="@(c => c.ItemCode)" Sortable="true" />
-                                            break;
-                                        case "ItemName":
-                                            <PropertyColumn Title="Item Name" Property="@(c => c.ItemName)" Sortable="true" />
-                                            break;
-                                        case "Specification":
-                                            <PropertyColumn Title="Specification" Property="@(c => c.Specification)" Sortable="true" />
-                                            break;
-                                        case "BtOtorMfg":
-                                            <PropertyColumn Title="Item Type" Property="@(c => c.BtOtorMfgDisplay)" Sortable="true" />
-                                            break;
-                                        case "CategoryCode":
-                                            <PropertyColumn Title="Category" Property="@(c => c.Category.CategoryName)" Sortable="true" />
-                                            break;
-                                        case "MeasureUnit":
-                                            <PropertyColumn Title="Measure Unit" Property="@(c => c.MeasureUnit)" Sortable="true" />
-                                            break;
-                                        case "PurchaseUnit":
-                                            <PropertyColumn Title="Purchase Unit" Property="@(c => c.PurchaseUnit)" />
-                                            break;
-                                        case "Rate":
-                                            <PropertyColumn Title="Rate" Property="@(c => c.Rate)" />
-                                            break;
-                                        case "AltRate":
-                                            <PropertyColumn Title="Alt Rate" Property="@(c => c.AltRate)" />
-                                            break;
-                                        case "HSNCode":
-                                            <PropertyColumn Title="HSN Code" Property="@(c => c.HSNCode)" />
-                                            break;
-                                        case "SACCode":
-                                            <PropertyColumn Title="SAC Code" Property="@(c => c.SACCode)" />
-                                            break;
-                                        case "UnitConvert":
-                                            <PropertyColumn Title="Unit Convert" Property="@(c => c.UnitConvert)" />
-                                            break;
-                                        case "RackNo":
-                                            <PropertyColumn Title="Rack No" Property="@(c => c.RackNo)" />
-                                            break;
-                                        case "ROL":
-                                            <PropertyColumn Title="ROL" Property="@(c => c.ROL)" />
-                                            break;
-                                        case "MOL":
-                                            <PropertyColumn Title="MOL" Property="@(c => c.MOL)" />
-                                            break;
-                                        case "leadTime":
-                                            <PropertyColumn Title="Lead Time" Property="@(c => c.leadTime)" />
-                                            break;
-                                        case "PartWeight":
-                                            <PropertyColumn Title="Part Weight" Property="@(c => c.PartWeight)" />
-                                            break;
-                                        case "Shape":
-                                            <PropertyColumn Title="Shape" Property="@(c => c.Shape)" />
-                                            break;
-                                        case "Density":
-                                            <PropertyColumn Title="Density" Property="@(c => c.Density)" />
-                                            break;
-                                        case "Length":
-                                            <PropertyColumn Title="Length" Property="@(c => c.Length)" />
-                                            break;
-                                        case "Width":
-                                            <PropertyColumn Title="Width" Property="@(c => c.Width)" />
-                                            break;
-                                        case "Height":
-                                            <PropertyColumn Title="Height" Property="@(c => c.Height)" />
-                                            break;
-                                        case "Thickness":
-                                            <PropertyColumn Title="Thickness" Property="@(c => c.Thickness)" />
-                                            break;
-                                        case "Weight":
-                                            <PropertyColumn Title="Weight" Property="@(c => c.Weight)" />
-                                            break;
-                                        case "CGST":
-                                            <PropertyColumn Title="CGST" Property="@(c => c.CGST)" />
-                                            break;
-                                        case "SGST":
-                                            <PropertyColumn Title="SGST" Property="@(c => c.SGST)" />
-                                            break;
-                                        case "IGST":
-                                            <PropertyColumn Title="IGST" Property="@(c => c.IGST)" />
-                                            break;
+                                foreach (var col in Columns.Where(c => c.IsVisible))
+                                {
+                                    <div>
+                                        @switch (col.Field)
+                                        {
+                                            case "ItemId":
+                                                <PropertyColumn Title="Item ID" Property="@(c => c.ItemId)" Sortable="true" />
+                                                break;
+                                            case "ItemCode":
+                                                <PropertyColumn Title="Item Code" Property="@(c => c.ItemCode)" Sortable="true" />
+                                                break;
+                                            case "ItemName":
+                                                <PropertyColumn Title="Item Name" Property="@(c => c.ItemName)" Sortable="true" />
+                                                break;
+                                            case "Specification":
+                                                <PropertyColumn Title="Specification" Property="@(c => c.Specification)" Sortable="true" />
+                                                break;
+                                            case "DrawingNo":
+                                                <PropertyColumn Title="Drawing No" Property="@(c => c.DrawingNo)" Sortable="true" />
+                                                break;
+                                            case "Barcode":
+                                                <PropertyColumn Title="Barcode" Property="@(c => c.Barcode)" />
+                                                break;
+                                            case "QRCode":
+                                                <PropertyColumn Title="QR Code" Property="@(c => c.QRCode)" />
+                                                break;
+                                            case "ImagePath":
+                                                <PropertyColumn Title="Image Path" Property="@(c => c.ImagePath)" />
+                                                break;
+                                            case "BtOtorMfg":
+                                                <PropertyColumn Title="BtOtorMfg" Property="@(c => c.BtOtorMfg)" />
+                                                break;
+                                            case "Remarks":
+                                                <PropertyColumn Title="Remarks" Property="@(c => c.Remarks)" />
+                                                break;
+                                            case "CategoryCode":
+                                                <PropertyColumn Title="Category Code" Property="@(c => c.CategoryCode)" Sortable="true" />
+                                                break;
+                                            case "Hide":
+                                                <PropertyColumn Title="Hide" Property="@(c => c.Hide)" />
+                                                break;
+                                            case "MeasureUnit":
+                                                <PropertyColumn Title="Measure Unit" Property="@(c => c.MeasureUnit)" />
+                                                break;
+                                            case "PurchaseUnit":
+                                                <PropertyColumn Title="Purchase Unit" Property="@(c => c.PurchaseUnit)" />
+                                                break;
+                                            case "UnitConvert":
+                                                <PropertyColumn Title="Unit Convert" Property="@(c => c.UnitConvert)" />
+                                                break;
+                                            case "RackNo":
+                                                <PropertyColumn Title="Rack No" Property="@(c => c.RackNo)" />
+                                                break;
+                                            case "ROL":
+                                                <PropertyColumn Title="ROL" Property="@(c => c.ROL)" />
+                                                break;
+                                            case "MOL":
+                                                <PropertyColumn Title="MOL" Property="@(c => c.MOL)" />
+                                                break;
+                                            case "LeadTime":
+                                                <PropertyColumn Title="Lead Time" Property="@(c => c.leadTime)" />
+                                                break;
+                                            case "PartWeight":
+                                                <PropertyColumn Title="Part Weight" Property="@(c => c.PartWeight)" />
+                                                break;
+                                            case "BinLocation":
+                                                <PropertyColumn Title="Bin Location" Property="@(c => c.BinLocation)" />
+                                                break;
+                                            case "ConsiderAsRm":
+                                                <PropertyColumn Title="Consider As RM" Property="@(c => c.ConsiderAsRm)" />
+                                                break;
+                                            case "Make":
+                                                <PropertyColumn Title="Make" Property="@(c => c.Make)" />
+                                                break;
+                                            case "RmId":
+                                                <PropertyColumn Title="RM ID" Property="@(c => c.RmId)" />
+                                                break;
+                                            case "Shape":
+                                                <PropertyColumn Title="Shape" Property="@(c => c.Shape)" />
+                                                break;
+                                            case "Density":
+                                                <PropertyColumn Title="Density" Property="@(c => c.Density)" />
+                                                break;
+                                            case "Length":
+                                                <PropertyColumn Title="Length" Property="@(c => c.Length)" />
+                                                break;
+                                            case "Width":
+                                                <PropertyColumn Title="Width" Property="@(c => c.Width)" />
+                                                break;
+                                            case "Height":
+                                                <PropertyColumn Title="Height" Property="@(c => c.Height)" />
+                                                break;
+                                            case "Thickness":
+                                                <PropertyColumn Title="Thickness" Property="@(c => c.Thickness)" />
+                                                break;
+                                            case "WallThickness":
+                                                <PropertyColumn Title="Wall Thickness" Property="@(c => c.WallThickness)" />
+                                                break;
+                                            case "OuterDia":
+                                                <PropertyColumn Title="Outer Dia" Property="@(c => c.OuterDia)" />
+                                                break;
+                                            case "InnerDia":
+                                                <PropertyColumn Title="Inner Dia" Property="@(c => c.InnerDia)" />
+                                                break;
+                                            case "Weight":
+                                                <PropertyColumn Title="Weight" Property="@(c => c.Weight)" />
+                                                break;
+                                            case "Rate":
+                                                <PropertyColumn Title="Rate" Property="@(c => c.Rate)" />
+                                                break;
+                                            case "AltRate":
+                                                <PropertyColumn Title="Alt Rate" Property="@(c => c.AltRate)" />
+                                                break;
+                                            case "HSNCode":
+                                                <PropertyColumn Title="HSN Code" Property="@(c => c.HSNCode)" />
+                                                break;
+                                            case "SACCode":
+                                                <PropertyColumn Title="SAC Code" Property="@(c => c.SACCode)" />
+                                                break;
+                                            case "IsServcS":
+                                                <PropertyColumn Title="Is Service S" Property="@(c => c.IsServcS)" />
+                                                break;
+                                            case "IsServcL":
+                                                <PropertyColumn Title="Is Service L" Property="@(c => c.IsServcL)" />
+                                                break;
+                                            case "CGST":
+                                                <PropertyColumn Title="CGST" Property="@(c => c.CGST)" />
+                                                break;
+                                            case "SGST":
+                                                <PropertyColumn Title="SGST" Property="@(c => c.SGST)" />
+                                                break;
+                                            case "IGST":
+                                                <PropertyColumn Title="IGST" Property="@(c => c.IGST)" />
+                                                break;
+                                            case "Rev":
+                                                <PropertyColumn Title="Rev" Property="@(c => c.Rev)" />
+                                                break;
+                                            case "RevItemId":
+                                                <PropertyColumn Title="Rev Item ID" Property="@(c => c.RevItemId)" />
+                                                break;
+                                            case "CreatedDate":
+                                                <PropertyColumn Title="Created Date" Property="@(c => c.CreatedDate)" Format="dd/MM/yyyy" />
+                                                break;
+                                            case "ModifiedDate":
+                                                <PropertyColumn Title="Modified Date" Property="@(c => c.ModifiedDate)" Format="dd/MM/yyyy" />
+                                                break;
+                                            case "CreatedBy":
+                                                <PropertyColumn Title="Created By" Property="@(c => c.CreatedBy)" Sortable="true" />
+                                                break;
+                                            case "ModifiedBy":
+                                                <PropertyColumn Title="Modified By" Property="@(c => c.ModifiedBy)" Sortable="true" />
+                                                break;
+                                        }
+                                    </div>
+                                }
+                            }
+                            else
+                            {
+                                // Default columns if none visible
+                                <PropertyColumn Title="Item Code" Property="@(c => c.ItemCode)" Sortable="true" />
+                                <PropertyColumn Title="Item Name" Property="@(c => c.ItemName)" Sortable="true" />
+                                <PropertyColumn Title="Category Code" Property="@(c => c.CategoryCode)" Sortable="true" />
+                                <PropertyColumn Title="Specification" Property="@(c => c.Specification)" Sortable="true" />
+                            }
 
-                                        case "CreatedBy":
-                                            <PropertyColumn Title="Created By" Property="@(c => c.CreatedBy)" />
-                                            break;
-                                        case "CreatedDate":
-                                            <PropertyColumn Title="Created Date" Property="@(c => c.CreatedDate)" Format="dd/MM/yyyy" />
-                                            break;
-                                        case "ModifiedBy":
-                                            <PropertyColumn Title="Modified By" Property="@(c => c.ModifiedBy)" />
-                                            break;
-                                        case "ModifiedDate":
-                                            <PropertyColumn Title="Modified Date" Property="@(c => c.ModifiedDate)" Format="dd/MM/yyyy" />
-                                            break;
+
+                           <TemplateColumn Title="Actions" Context="c">
+                                <div class="d-flex gap-2">
+                                    @if (CanEdit)
+                                    {
+                                        <a href="@($"item/update/{c.ItemId}")"
+                                           class="btn btn-sm btn-outline-primary"
+                                           title="Edit Item">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </a>
+                                    }
+                                    @if (CanDelete)
+                                    {
+                                        <button class="btn btn-sm btn-outline-danger"
+                                                title="Delete Item"
+                                                @onclick="() => HandleDelete(c.ItemId)">
+                                            <i class="bi bi-trash3"></i>
+                                        </button>
                                     }
                                 </div>
-                            }
-                        }
-                        else
-                        {
-                            <PropertyColumn Title="Item Code" Property="@(c => c.ItemCode)" />
-                            <PropertyColumn Title="Item Name" Property="@(c => c.ItemName)" />
-                            <PropertyColumn Title="Item Type" Property="@(c => c.BtOtorMfgDisplay)" Sortable="true" />
-                            <PropertyColumn Title="Measure Unit" Property="@(c => c.MeasureUnit)" Sortable="true" />
-                            <PropertyColumn Title="Category" Property="@(c => c.Category.CategoryName)" />     
-                            <PropertyColumn Title="Rate" Property="@(c => c.Rate)" />
-                            <PropertyColumn Title="HSN Code" Property="@(c => c.HSNCode)" />
-                           <PropertyColumn Title="Created By" Property="@(c => c.CreatedBy)" />
-                        }
-
-                        <TemplateColumn Title="Actions" Context="c">
-                            <div class="d-flex gap-2">
-                                @if (CanEdit)
-                                {
-                                    <a href="@($"item/update/{c.ItemId}")" 
-                                       class="btn btn-sm btn-outline-primary" 
-                                       title="Edit Item">
-                                        <i class="bi bi-pencil-square"></i>
-                                    </a>
-                                }
-                                @if (CanDelete)
-                                {
-                                    <button class="btn btn-sm btn-outline-danger" 
-                                            @onclick="() => HandleDelete(c.ItemId)" 
-                                            title="Delete Item">
-                                        <i class="bi bi-trash3"></i>
-                                    </button>
-                                }
-                            </div>
-                        </TemplateColumn>
-
-                    </QuickGrid>
-
+                            </TemplateColumn>
+                        </QuickGrid>
                     </div>
 
-
                     <div class="card-footer bg-white border-0 mt-3">
-                        <Paginator State="paginationState" />
+                        <Paginator State="pagination" />
                     </div>
                 }
                 else
                 {
-                    <p class="text-center mt-4 text-muted">No Items available.</p>
+                    <p class="text-center">No Item available.</p>
                 }
             </div>
         </div>
     </div>
 }
 
-
 @code {
     // User Rights
     protected override string ScreenName => "Item";
 
     private bool isProcessing = true;
+    private bool preferencesLoaded = false;
+    private string? UserName;
     private int DeleteItemId = 0;
+    private string searchText = string.Empty;
     private IEnumerable<Item> Items = new List<Item>();
-    private string? itemNameFilter;
-    private PaginationState paginationState = new() { ItemsPerPage = 10 };
-    private string UserName = "";
-    private string statusFilter = "Active";
+    private PaginationState pagination = new() { ItemsPerPage = 10 };
 
-    private Timer? debounceTimer;
-
-    private string selectedStatus = "Active Items";
-
-
-    public List<GridColumn> Columns { get; set; }
+    private string selectedStatus = "";
 
     private List<PageHeader.BreadcrumbItem> itemBreadcrumbs = new()
     {
@@ -283,224 +326,264 @@ else
         new PageHeader.BreadcrumbItem { Text = "Item", IsLast = true }
     };
 
-    private string itemIcon = "bi bi-collection";
-    private string itemTitle = "Item's List";
+    private IEnumerable<Item> filteredItems => Items
+        .Where(c => string.IsNullOrWhiteSpace(selectedStatus) || (selectedStatus == "Active" && !c.Hide) || (selectedStatus == "Inactive" && c.Hide))
+        .Where(c => string.IsNullOrWhiteSpace(searchText) ||
+                    (c.ItemCode ?? "").Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
+                    (c.ItemName ?? "").Contains(searchText, StringComparison.OrdinalIgnoreCase))
+        .ToList();
 
+    public List<GridColumn> Columns { get; set; }
 
-
-    public void InitializeColumns(bool Hidden)
+    public async Task InitializeColumns(bool Hidden)
     {
-        Columns = new List<GridColumn>
+        try
         {
-            new() { Title = "Item Id", Field = "ItemId", IsVisible = false },
-            new() { Title = "Item Code", Field = "ItemCode", IsVisible = false },
-            new() { Title = "Item Name", Field = "ItemName", IsVisible = false },
-            new() { Title = "Specification", Field = "Specification", IsVisible = false },
-
-            new() { Title = "Item Type", Field = "BtOtorMfg", IsVisible = false },
-            new() { Title = "Category", Field = "CategoryCode", IsVisible = false },
-            new() { Title = "Measure Unit", Field = "MeasureUnit", IsVisible = false },
-            new() { Title = "Purchase Unit", Field = "PurchaseUnit", IsVisible = false },
-
-            new() { Title = "Rate", Field = "Rate", IsVisible = false },
-            new() { Title = "Alt Rate", Field = "AltRate", IsVisible = false },
-            new() { Title = "HSN Code", Field = "HSNCode", IsVisible = false },
-            new() { Title = "SAC Code", Field = "SACCode", IsVisible = false },
-
-            new() { Title = "Unit Convert", Field = "UnitConvert", IsVisible = false },
-            new() { Title = "Rack No", Field = "RackNo", IsVisible = false },
-            new() { Title = "ROL", Field = "ROL", IsVisible = false },
-            new() { Title = "MOL", Field = "MOL", IsVisible = false },
-            new() { Title = "Lead Time", Field = "leadTime", IsVisible = false },
-            new() { Title = "Part Weight", Field = "PartWeight", IsVisible = false },
-            new() { Title = "Shape", Field = "Shape", IsVisible = false },
-            new() { Title = "Density", Field = "Density", IsVisible = false },
-            new() { Title = "Length", Field = "Length", IsVisible = false },
-            new() { Title = "Width", Field = "Width", IsVisible = false },
-            new() { Title = "Height", Field = "Height", IsVisible = false },
-            new() { Title = "Thickness", Field = "Thickness", IsVisible = false },
-            new() { Title = "Weight", Field = "Weight", IsVisible = false },
-
-            new() { Title = "CGST", Field = "CGST", IsVisible = false },
-            new() { Title = "SGST", Field = "SGST", IsVisible = false },
-            new() { Title = "IGST", Field = "IGST", IsVisible = false },
-
-            new() { Title = "Active", Field="Hide", IsVisible =false },
-
-            new() { Title = "Created By", Field = "CreatedBy", IsVisible = false },
-            new() { Title = "Created Date", Field = "CreatedDate", IsVisible = false },
-            new() { Title = "Modified By", Field = "ModifiedBy", IsVisible = false },
-            new() { Title = "Modified Date", Field = "ModifiedDate", IsVisible = false },
-        };
-
-        if (!Hidden)
-        {
-            Columns.AddRange(new[]
+            Columns = new List<GridColumn>
             {
-                new GridColumn { Title = "Rate", Field = "Rate", IsVisible = false },
-                new GridColumn { Title = "Alt Rate", Field = "AltRate", IsVisible = false }
+                new() { Title = "Item ID", Field = "ItemId", IsVisible = true },
+                new() { Title = "Item Code", Field = "ItemCode", IsVisible = true },
+                new() { Title = "Item Name", Field = "ItemName", IsVisible = true },
+                new() { Title = "Specification", Field = "Specification", IsVisible = true },
+                new() { Title = "Drawing No", Field = "DrawingNo", IsVisible = true },
+                new() { Title = "Barcode", Field = "Barcode", IsVisible = false },
+                new() { Title = "QR Code", Field = "QRCode", IsVisible = false },
+                new() { Title = "Image Path", Field = "ImagePath", IsVisible = false },
+                new() { Title = "BtOtorMfg", Field = "BtOtorMfg", IsVisible = false },
+                new() { Title = "Remarks", Field = "Remarks", IsVisible = false },
+                new() { Title = "Category Code", Field = "CategoryCode", IsVisible = true },
+                new() { Title = "Hide", Field = "Hide", IsVisible = false },
+                new() { Title = "Measure Unit", Field = "MeasureUnit", IsVisible = false },
+                new() { Title = "Purchase Unit", Field = "PurchaseUnit", IsVisible = false },
+                new() { Title = "Unit Convert", Field = "UnitConvert", IsVisible = false },
+                new() { Title = "Rack No", Field = "RackNo", IsVisible = false },
+                new() { Title = "ROL", Field = "ROL", IsVisible = false },
+                new() { Title = "MOL", Field = "MOL", IsVisible = false },
+                new() { Title = "Lead Time", Field = "LeadTime", IsVisible = false },
+                new() { Title = "Part Weight", Field = "PartWeight", IsVisible = false },
+                new() { Title = "Bin Location", Field = "BinLocation", IsVisible = false },
+                new() { Title = "Consider As RM", Field = "ConsiderAsRm", IsVisible = false },
+                new() { Title = "Make", Field = "Make", IsVisible = false },
+                new() { Title = "RM ID", Field = "RmId", IsVisible = false },
+                new() { Title = "Shape", Field = "Shape", IsVisible = false },
+                new() { Title = "Density", Field = "Density", IsVisible = false },
+                new() { Title = "Length", Field = "Length", IsVisible = false },
+                new() { Title = "Width", Field = "Width", IsVisible = false },
+                new() { Title = "Height", Field = "Height", IsVisible = false },
+                new() { Title = "Thickness", Field = "Thickness", IsVisible = false },
+                new() { Title = "Wall Thickness", Field = "WallThickness", IsVisible = false },
+                new() { Title = "Outer Dia", Field = "OuterDia", IsVisible = false },
+                new() { Title = "Inner Dia", Field = "InnerDia", IsVisible = false },
+                new() { Title = "Weight", Field = "Weight", IsVisible = false },
+                new() { Title = "Rate", Field = "Rate", IsVisible = false },
+                new() { Title = "Alt Rate", Field = "AltRate", IsVisible = false },
+                new() { Title = "HSN Code", Field = "HSNCode", IsVisible = false },
+                new() { Title = "SAC Code", Field = "SACCode", IsVisible = false },
+                new() { Title = "Is Service S", Field = "IsServcS", IsVisible = false },
+                new() { Title = "Is Service L", Field = "IsServcL", IsVisible = false },
+                new() { Title = "CGST", Field = "CGST", IsVisible = false },
+                new() { Title = "SGST", Field = "SGST", IsVisible = false },
+                new() { Title = "IGST", Field = "IGST", IsVisible = false },
+                new() { Title = "Rev", Field = "Rev", IsVisible = false },
+                new() { Title = "Rev Item ID", Field = "RevItemId", IsVisible = false },
+                new() { Title = "Created Date", Field = "CreatedDate", IsVisible = false },
+                new() { Title = "Modified Date", Field = "ModifiedDate", IsVisible = false },
+                new() { Title = "Created By", Field = "CreatedBy", IsVisible = false },
+                new() { Title = "Modified By", Field = "ModifiedBy", IsVisible = false },
+            };
 
-            });
+            if (!Hidden)
+            {
+                // Add extra item-related columns here if needed
+                Columns.AddRange(new[]
+                {
+                    new GridColumn { Title = "Extra Column 1", Field = "Extra1", IsVisible = false },
+                    new GridColumn { Title = "Extra Column 2", Field = "Extra2", IsVisible = false },
+                });
+            }
         }
-
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the ItemList InitializeColumns() Method");
+        }
     }
+
 
     protected override async Task OnInitializedAsync()
     {
-        await LoadRightsAsync();
-
-        if (!CanView)
+        try
         {
-            _navigation.NavigateTo("/access-denied");
-            return;
-        }
+            await LoadRightsAsync();
 
-        UserName = await _userService.GetUsernameAsync();
-        //Grid columns Load
-        InitializeColumns(IsHidden);
-
-        await loadItems();
-        isProcessing = false;
-    }
-
-    private async Task loadItems()
-    {
-        var allItems = await _unitOfWork.ItemRepositories.GetAllAsync();
-
-        var saved = await PreferenceService.LoadPreferencesAsync("Items", UserName);
-        if (saved?.Any() == true)
-        {
-            foreach (var col in Columns)
+            if (!CanView)
             {
-                var match = saved.FirstOrDefault(s => s.Field == col.Field);
-                if (match != null)
-                    col.IsVisible = match.IsVisible;
+                _navigation.NavigateTo("/access-denied");
+                return;
             }
+
+            await InitializeColumns(IsHidden);
+
+            UserName = await CurrentUserService.GetUsernameAsync();
+            await loadAllItems();
+
+            var saved = await PreferenceService.LoadPreferencesAsync("ItemList", UserName);
+            if (saved?.Any() == true)
+            {
+                foreach (var col in Columns)
+                {
+                    var match = saved.FirstOrDefault(s => s.Field == col.Field);
+                    if (match != null)
+                        col.IsVisible = match.IsVisible;
+                }
+            }
+
+            isProcessing = false;
+            preferencesLoaded = true;
         }
-
-        IEnumerable<Item> filteredItems = allItems;
-
-        if (!string.IsNullOrWhiteSpace(itemNameFilter))
+        catch (Exception ex)
         {
-            string keyword = itemNameFilter.Trim().ToLower();
-            filteredItems = filteredItems.Where(i =>
-                (!string.IsNullOrEmpty(i.ItemCode) && i.ItemCode.ToLower().Contains(keyword)) ||
-                (!string.IsNullOrEmpty(i.ItemName) && i.ItemName.ToLower().Contains(keyword))
-            );
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the ItemList OnInitializedAsync() Method");
         }
-
-        if (selectedStatus == "Active Items")
-        {
-            filteredItems = filteredItems.Where(i => i.Hide == false); // Active = not hidden
-        }
-        else if (selectedStatus == "Inactive Items")
-        {
-            filteredItems = filteredItems.Where(i => i.Hide == true); // Inactive = hidden
-        }
-
-
-        Items = filteredItems;
-
-        await InvokeAsync(StateHasChanged);
     }
-
-    private async Task OnStatusChanged(ChangeEventArgs e)
-    {
-        selectedStatus = e.Value?.ToString() ?? "All Items";
-        await loadItems();
-    }
-
 
     private async Task HandleColumnChange(List<GridColumn> updated)
     {
-        Columns = updated;
-        await InvokeAsync(StateHasChanged);
-    }
-
-
-    private void OnSearchChanged(ChangeEventArgs e)
-    {
-        itemNameFilter = e.Value?.ToString();
-
-        debounceTimer?.Dispose();
-        debounceTimer = new Timer(async _ =>
+        try
         {
-            await InvokeAsync(async () =>
-            {
-                await loadItems();
-                StateHasChanged();
-            });
-        }, null, 300, Timeout.Infinite); // 300ms debounce
+            Columns = updated;
+            await InvokeAsync(StateHasChanged);
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the ItemList HandleColumnChange() Method");
+        }
     }
 
     private async Task OnPageSizeChanged(ChangeEventArgs e)
     {
-        if (e.Value is not null)
-        {
-            paginationState.ItemsPerPage = int.Parse((string)e.Value);
-            await loadItems();
-        }
-    }
-
-    private async Task HandleDelete(int ItemId)
-    {
-        // DeleteItemId = id;
-        // var category = await _unitOfWork.ItemRepositories.GetAsync(DeleteItemId);
-        // if (category == null)
-        // {
-        //     DeleteItemId = 0;
-        //     return;
-        // }
         try
         {
-             bool enq = await _unitOfWork.EnquirySalesSubs
-            .AnyAsync(cc => cc.ItemId == ItemId);
-
-            if (enq)
+            if (e.Value is not null)
             {
-                await _JS.ToastrWarning("Cannot delete. Item is referenced in Enquiry Sales.");
-                return;
+                pagination.ItemsPerPage = int.Parse(e.Value.ToString());
+                await InvokeAsync(StateHasChanged); // Re-render the grid
             }
-
-            DeleteItemId = ItemId;
-            await _JS.InvokeVoidAsync("ShowConfirmationModal");
         }
         catch (Exception ex)
         {
-            await loggingService.LogDeveloperError(ex, "An error occurred while handling the ItemList HandleDelete() Event");
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the ItemList OnPageSizeChanged() Event");
+        }
+    }
+
+    private async Task loadAllItems()
+    {
+        try
+        {
+            Items=await _unitOfWork.ItemRepositories.GetAllAsync();
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the ItemList loadAllItems() Method");
+        }
+    }
+
+    private async Task OnStatusChanged(ChangeEventArgs e)
+    {
+        try
+        {
+            selectedStatus = e.Value?.ToString() ?? "";
+            await InvokeAsync(StateHasChanged);
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the ItemList OnStatusChanged() Event");
+        }
+    }
+
+
+    private async Task HandleDelete(int id)
+    {
+        try
+        {
+            bool hasConsignees = await _unitOfWork.CustomerIndirects
+            .AnyAsync(cc => cc.CustId == id);
+
+            if (hasConsignees)
+            {
+                await _JS.ToastrWarning("Cannot delete. Item is referenced in Customer Consignee.");
+                return;
+            }
+
+            bool Cont = await _unitOfWork.ContactPersons
+            .AnyAsync(ci => ci.CustId == id);
+
+            if (Cont)
+            {
+                await _JS.ToastrWarning("Cannot delete. Item is referenced in Contact Person.");
+                return;
+            }
+
+
+            bool isUsed = await _unitOfWork.EnquirySaless
+                         .AnyAsync(e => e.CustId == id);
+            if (isUsed)
+            {
+                await _JS.ToastrWarning("Cannot delete. Item is referenced in Sales Enquiry.");
+                return;
+            }
+
+            DeleteItemId = id;
+            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+
+
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the ItemList OnStatusChanged() Event");
         }
 
-    
+
     }
 
     private async Task confirmDelete_Click(bool isConfirmed)
     {
-        await _JS.InvokeVoidAsync("HideConfirmationModal");
-
-        if (isConfirmed && DeleteItemId != 0)
+        try
         {
-            isProcessing = true;
+            await _JS.InvokeVoidAsync("HideConfirmationModal");
 
-            var deleted = await _unitOfWork.ItemRepositories.DeleteAsync(DeleteItemId);
-            if (deleted)
+            if (isConfirmed && DeleteItemId != 0)
             {
-                await _unitOfWork.SaveAsync();
-                await _JS.ToastrSuccess("Item deleted successfully.");
-            }
-            else
-            {
-                await _JS.ToastrError("Error encountered while deleting Item.");
-            }
+                isProcessing = true;
 
-            await loadItems();
-            isProcessing = false;
+                var itemToDelete = await _unitOfWork.ItemRepositories.GetAsync(DeleteItemId);
+                var deleted = await _unitOfWork.ItemRepositories.DeleteAsync(DeleteItemId);
+
+                if (deleted)
+                {
+                    await _unitOfWork.SaveAsync();
+                    await LoggingService.LogUserAction(
+                        UserName: await CurrentUserService.GetUsernameAsync(),
+                        Machine: CurrentUserService.MachineName,
+                        IP_Address: CurrentUserService.IpAddress,
+                        screen: "Item List",
+                        action: "Deleted Item",
+                        additionalInfo: $"Item: {itemToDelete?.ItemName ?? "Unknown"}"
+                    );
+                    await _JS.ToastrSuccess("Item deleted successfully.");
+                }
+                else
+                {
+                    await _JS.ToastrError("Error encountered while deleting Item.");
+                }
+
+                await loadAllItems();
+                isProcessing = false;
+            }
+            DeleteItemId = 0;
         }
-
-        DeleteItemId = 0;
-    }
-
-    public void Dispose()
-    {
-        debounceTimer?.Dispose();
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the ItemList confirmDelete_Click() Method");
+        }
     }
 }

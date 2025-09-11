@@ -70,16 +70,6 @@ namespace IQSMART.Shared.Repository.MasterRepository.ItemsRepository
                 .FirstOrDefaultAsync();
         }
 
-        public override async Task<IEnumerable<Item>> GetAllAsync(bool asNoTracking = false)
-        {
-            var query = _db.Item
-                .Include(i => i.Category)
-                .Include(i => i.RawMaterial)
-                .Include(i => i.UOM);
-
-            return asNoTracking ? await query.AsNoTracking().ToListAsync() : await query.ToListAsync();
-        }
-
         public override async Task<Item?> GetAsync(int id)
         {
             return await _db.Item
