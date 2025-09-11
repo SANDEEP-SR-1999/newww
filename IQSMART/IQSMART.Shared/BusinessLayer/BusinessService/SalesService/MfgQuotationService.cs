@@ -285,7 +285,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
             var result = await (from e in _unitOfWork.EnquirySaless.GetQueryable()
                                 join es in _unitOfWork.EnquirySalesSubs.GetQueryable()
                                 on e.EnquiryId equals es.EnquiryId
-                                where e.CustId == custId
+                                where e.CustId == custId && e.EnquiryTally == false
                                 select new
                                 {
                                     e.EnquiryNo,
@@ -293,7 +293,12 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                                     es.ItemId,
                                     es.Item.ItemCode,
                                     es.Item.ItemName,
-                                    es.Qty
+                                    es.UOM,
+                                    es.Qty,
+                                    es.BalQty,
+                                    es.Rate,
+                                    es.CostCenterId,
+                                    es.CostCenter.CostCenterName
                                 }).ToListAsync();
 
             // Convert to List<Dictionary<string, object>>
@@ -301,10 +306,14 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
             {
                 ["Selected"] = false,
                 ["EnquiryNo"] = r.EnquiryNo,
-                ["Date"] = r.EnquiryDate,
+                ["EnquiryDate"] = r.EnquiryDate,
                 ["ItemCode"] = r.ItemCode,
                 ["ItemName"] = r.ItemName,
-                ["Qty"] = r.Qty
+                ["UOM"] = r.UOM,
+                ["Qty"] = r.Qty,
+                ["BalQty"] = r.BalQty,
+                ["Rate"] = r.Rate,
+                ["CostCenterName"] = r.CostCenterName,
             }).ToList();
 
             return list;

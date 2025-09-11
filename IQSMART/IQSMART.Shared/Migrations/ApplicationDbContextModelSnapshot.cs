@@ -5170,6 +5170,12 @@ namespace IQSMART.Shared.Migrations
                     b.Property<string>("RFQ")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime?>("RefEnqDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("RefEnqNo")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Remarks")
                         .HasColumnType("nvarchar(max)");
 

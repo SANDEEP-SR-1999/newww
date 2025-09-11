@@ -21,6 +21,10 @@ namespace IQSMART.Shared.ViewModels.MfgAndlabourViewModel.QuotationVM
         [StringLength(50, ErrorMessage = "RFQ cannot exceed 50 characters.")]
         public string? RFQ { get; set; }
 
+        public string? RefEnqNo { get; set; }
+
+        public DateTime? RefEnqDate { get; set; }
+
         [Required(ErrorMessage = "Item-Code/PartName is Required")]
         public int? ItemId { get; set; }
 

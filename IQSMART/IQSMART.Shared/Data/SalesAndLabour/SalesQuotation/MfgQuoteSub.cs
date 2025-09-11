@@ -1,5 +1,6 @@
 ﻿using IQSMART.Shared.Data.Master.Accounts_Module;
 using IQSMART.Shared.Data.Master.Inventory;
+using IQSMART.Shared.Data.SalesAndLabour.SalesEnquiry;
 using IQSMART.Shared.Utility_Constants;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -23,6 +24,10 @@ namespace IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation
 
         public int SlNo { get; set; }
         public string? RFQ { get; set; }
+
+        public string? RefEnqNo { get; set; }
+
+        public DateTime? RefEnqDate { get; set; }
 
         [Required(ErrorMessage = "Please select ItemCode")]
         public int? ItemId { get; set; }
