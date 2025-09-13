@@ -20,7 +20,7 @@ namespace IQSMART.Shared.Data.SalesAndLabour.SalesEnquiry
         public string EnquiryNo { get; set; }
 
         [Required(ErrorMessage = "Enquiry Date. should not be empty.")]
-        public DateTime? EnquiryDate { get; set; }
+        public DateTime EnquiryDate { get; set; }= DateTime.Now;
 
         public DateTime EnquiryDateNow { get; set; } = DateTime.Now;
 
@@ -46,10 +46,10 @@ namespace IQSMART.Shared.Data.SalesAndLabour.SalesEnquiry
         [Precision(18, 4)]
         public decimal TotalValue { get; set; }
 
+        public bool EnquiryTally { get; set; } = false;
         public bool MfgORLab { get; set; } = true;
         public bool Cancel { get; set; }
         public DateTime? CancelDate { get; set; }
-        public bool EnquiryTally { get; set; }
         public string? CreatedBy { get; set; }
         public DateTime? CreatedDate { get; set; } = DateTime.Now;
         public string? ModifiedBy { get; set; }
@@ -59,7 +59,7 @@ namespace IQSMART.Shared.Data.SalesAndLabour.SalesEnquiry
         public string? POCContactNo { get; set; }
         public DateTime? ExpactedReplayDate { get; set; }
 
-        public ICollection<EnquirySalesSub> EnquirySalesSubs { get; set; }
+        public ICollection<EnquirySalesSub> EnquirySalesSub { get; set; }
         //public List<EnquirySalesSub> EnquirySalesSubs { get; set; } = new();
     }
 }

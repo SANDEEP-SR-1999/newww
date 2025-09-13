@@ -81,10 +81,10 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
         public async Task<decimal?> GetLatestCurrencyValueAsync(int currId)
             => await _commonService.GetLatestCurrencyValueAsync(currId);
 
-
         // 🔹 Contacts
         public async Task<List<ContactPerson>> GetContactPersonsAsync(int custId)
             => await _commonService.GetContactPersonsAsync(custId);
+
 
         // 🔹 Consignee addresses
         public async Task<List<CustomerIndirect>> GetConsigneeAddressesAsync(int custId)
@@ -118,8 +118,6 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
 
             return _mapper.Map<IEnumerable<MfgQuoteVM>>(entities);
         }
-
-
 
         public async Task<MfgQuote?> GetLastQuoteAsync(int custId)
         {
@@ -284,10 +282,11 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
         {
             var result = await (from e in _unitOfWork.EnquirySaless.GetQueryable()
                                 join es in _unitOfWork.EnquirySalesSubs.GetQueryable()
-                                on e.EnquiryId equals es.EnquiryId
+                                    on e.EnquiryId equals es.EnquiryId
                                 where e.CustId == custId && e.EnquiryTally == false
                                 select new
                                 {
+                                    es.EnquirySubId,
                                     e.EnquiryNo,
                                     e.EnquiryDate,
                                     es.ItemId,
@@ -297,29 +296,81 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                                     es.Qty,
                                     es.BalQty,
                                     es.Rate,
-                                    es.CostCenterId,
+                                    CostCenterId = es.CostCenterId == 0 ? (int?)null : es.CostCenterId,
                                     es.CostCenter.CostCenterName
                                 }).ToListAsync();
 
-            // Convert to List<Dictionary<string, object>>
             var list = result.Select(r => new Dictionary<string, object>
             {
                 ["Selected"] = false,
+                ["RefEnqSubId"] = r.EnquirySubId,
                 ["EnquiryNo"] = r.EnquiryNo,
                 ["EnquiryDate"] = r.EnquiryDate,
-                ["ItemCode"] = r.ItemCode,
-                ["ItemName"] = r.ItemName,
-                ["UOM"] = r.UOM,
+                ["ItemId"] = r.ItemId,
+                ["ItemCode"] = r.ItemCode ?? string.Empty,
+                ["ItemName"] = r.ItemName ?? string.Empty,
+                ["UOM"] = r.UOM ?? string.Empty,
                 ["Qty"] = r.Qty,
                 ["BalQty"] = r.BalQty,
                 ["Rate"] = r.Rate,
-                ["CostCenterName"] = r.CostCenterName,
+                ["CostCenterId"] = r.CostCenterId ?? (int?)null,  
+                ["CostCenterName"] = r.CostCenterName ?? string.Empty,
             }).ToList();
 
             return list;
         }
 
 
+
+        public async Task<Dictionary<int, decimal>> GetBulkLastUnitPricesAsync(List<int> itemIds, int custId)
+        {
+            var result = new Dictionary<int, decimal>();
+
+            foreach (var itemId in itemIds.Distinct())
+            {
+                decimal rate = 0;
+
+                // 1️⃣ First preference: Last rate for this customer
+                rate = await (from qs in _unitOfWork.MfgQuoteSubs.GetQueryable()
+                              join q in _unitOfWork.MfgQuotes.GetQueryable() on qs.QuoteId equals q.QuoteId
+                              where qs.ItemId == itemId && q.CustId == custId
+                              orderby q.QuoteId descending
+                              select qs.UnitPrice)
+                             .FirstOrDefaultAsync();
+
+                // 2️⃣ If 0, then last rate for item (any customer)
+                if (rate == 0)
+                {
+                    rate = await (from qs in _unitOfWork.MfgQuoteSubs.GetQueryable()
+                                  where qs.ItemId == itemId
+                                  orderby qs.QuoteSubId descending
+                                  select qs.UnitPrice)
+                                 .FirstOrDefaultAsync();
+                }
+
+                // 3️⃣ If still 0, then check ItemSub for this customer
+                if (rate == 0)
+                {
+                    rate = await (from isub in _unitOfWork.ItemSubs.GetQueryable()
+                                  where isub.ItemId == itemId && isub.CustomerId == custId
+                                  select isub.Rate)
+                                 .FirstOrDefaultAsync();
+                }
+
+                // 4️⃣ If still 0, fall back to Item master rate
+                if (rate == 0)
+                {
+                    rate = await (from i in _unitOfWork.ItemRepositories.GetQueryable()
+                                  where i.ItemId == itemId
+                                  select i.Rate)
+                                 .FirstOrDefaultAsync();
+                }
+
+                result[itemId] = rate;
+            }
+
+            return result;
+        }
 
     }
 }

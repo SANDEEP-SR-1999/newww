@@ -66,7 +66,7 @@ else
                     </div>
                     <div class="card-body small">
                         <p><strong>Enquiry No:</strong> @EnquirySales.Prefix @EnquirySales.EnquiryNo</p>
-                        <p><strong>Enquiry Date:</strong> @EnquirySales.EnquiryDate?.ToString("dd-MM-yyyy")</p>
+                        <p><strong>Enquiry Date:</strong> @EnquirySales.EnquiryDate.ToString("dd/MM/yyyy")</p>
                         <p><strong>POC Name:</strong> @EnquirySales.POCName</p>
                         <p><strong>POC Contact:</strong> @EnquirySales.POCContactNo</p>
                         <p><strong>Expected Reply:</strong> @EnquirySales.ExpactedReplayDate?.ToString("dd-MM-yyyy")</p>
@@ -178,7 +178,7 @@ else
                 var parts = existEnquirySales.EnquiryNo.Split('/');
                 EnquirySales.EnquiryNo = parts.Length >= 2 ? parts[0] : existEnquirySales.EnquiryNo;
 
-                enquirySubItems = existEnquirySales.EnquirySalesSubs
+                enquirySubItems = existEnquirySales.EnquirySalesSub
                     .Select((x, idx) =>
                     {
                         var foundItem = items.FirstOrDefault(i => i.ItemId == x.ItemId);
@@ -191,7 +191,7 @@ else
                             Hsn = foundItem?.HsnCode ?? string.Empty,
                             Uom = foundItem?.measureUnit ?? string.Empty,
                             Qty = x.Qty,
-                            BalQty = x.BalQty ?? x.Qty,
+                            BalQty = x.BalQty > 0 ? x.BalQty : x.Qty,
                             Price = x.Rate,
                             CostId = x.CostCenterId ?? 0,
                             Remarks = x.Remark,

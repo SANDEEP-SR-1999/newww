@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace IQSMART.Shared.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20250906123410_CreateEnquirySalesAndSubToDb")]
-    partial class CreateEnquirySalesAndSubToDb
+    [Migration("20250913104959_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -1096,6 +1096,17 @@ namespace IQSMART.Shared.Migrations
                             CanView = true,
                             IsHide = false,
                             ScreenCode = 39,
+                            UserId = 1
+                        },
+                        new
+                        {
+                            Id = 40,
+                            CanCreate = true,
+                            CanDelete = true,
+                            CanEdit = true,
+                            CanView = true,
+                            IsHide = false,
+                            ScreenCode = 40,
                             UserId = 1
                         });
                 });
@@ -4554,6 +4565,12 @@ namespace IQSMART.Shared.Migrations
                             Id = 39,
                             ScreenCode = 39,
                             ScreenName = "EnquirySales"
+                        },
+                        new
+                        {
+                            Id = 40,
+                            ScreenCode = 40,
+                            ScreenName = "Authorization"
                         });
                 });
 
@@ -4614,6 +4631,44 @@ namespace IQSMART.Shared.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("TermsAndConditions");
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.Planning.ApprovalHistory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ActionBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ActionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ApprovalType")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Level")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Reason")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("RecordId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActionDate");
+
+                    b.HasIndex("RecordId");
+
+                    b.ToTable("ApprovalHistory");
                 });
 
             modelBuilder.Entity("IQSMART.Shared.Data.SalesAndLabour.Leads.Leads", b =>
@@ -5116,6 +5171,12 @@ namespace IQSMART.Shared.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("RFQ")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("RefEnqDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("RefEnqNo")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Remarks")

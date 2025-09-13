@@ -40,7 +40,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                     .FindAsync(s => s.EnquiryId == enquiryId);
 
 
-                enquiry.EnquirySalesSubs = subItems.ToList();
+                enquiry.EnquirySalesSub = subItems.ToList();
 
                 return enquiry;
             }
@@ -88,7 +88,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                 await _unitOfWork.EnquirySaless.CreateAsync(enquiry);
                 await _unitOfWork.SaveAsync();
 
-                var costCenterIds = enquiry.EnquirySalesSubs
+                var costCenterIds = enquiry.EnquirySalesSub
                                    .Where(x => x.CostCenterId.HasValue)
                                    .Select(x => x.CostCenterId.Value)
                                    .Distinct()
@@ -128,7 +128,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                 }
                 await _unitOfWork.SaveAsync();
                 // 3. Insert new sub-items
-                foreach (var sub in enquiry.EnquirySalesSubs)
+                foreach (var sub in enquiry.EnquirySalesSub)
                 {
                     sub.EnquiryId = enquiry.EnquiryId; // make sure FK is set
                     await _unitOfWork.EnquirySalesSubs.CreateAsync(sub);
@@ -320,7 +320,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
 
                 if (enquiry != null)
                 {
-                    var exist = enquiry.EnquirySalesSubs
+                    var exist = enquiry.EnquirySalesSub
                         .Where(sub => sub.Qty != sub.BalQty)
                         .ToList();
 

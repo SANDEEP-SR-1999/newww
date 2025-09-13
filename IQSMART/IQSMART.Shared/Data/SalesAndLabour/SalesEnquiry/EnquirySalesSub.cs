@@ -40,9 +40,12 @@ namespace IQSMART.Shared.Data.SalesAndLabour.SalesEnquiry
 
 
         [Precision(18, 4)]
-        public decimal? BalQty { get; set; }
-        public decimal Rate { get; set; }
+        public decimal BalQty { get; set; }
         [Precision(18, 3)]
+        public decimal Rate { get; set; }
+
+
+
 
         [StringLength(250, ErrorMessage = "Remark should not exceed 250 characters.")]
         public string? Remark { get; set; }

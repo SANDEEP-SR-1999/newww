@@ -70,8 +70,6 @@ namespace IQSMART.Shared.ViewModels.MfgAndlabourViewModel.QuotationVM
 
         public bool IsCancel { get; set; } = false;
 
-        public string? RefEnqNo { get; set; }
-        public DateTime? RefEnqDate { get; set; }
 
         [StringLength(300, ErrorMessage = "Payment Terms cannot exceed 300 characters.")]
         public string? PayTerms { get; set; }

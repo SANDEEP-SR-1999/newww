@@ -322,7 +322,6 @@ else
                                             <button type="button" class="btn btn-sm btn-primary" @onclick="ShowEnquiryDetails">
                                                 Enquiry Details
                                             </button>
-                                            <ValidationMessage For="@(() => MfgQuoteVM.RefEnqNo)" />
                                         </div>
                                     </div>
 
@@ -1174,8 +1173,8 @@ else
     private bool IsEnquiryModalVisible = false;
     private List<Dictionary<string, object>>? EnquiryData;
 
-    private List<string> EnquiryColumns = new() { "Enquiry No", "Enquiry Date", "Item Code", "Item Name","UOM", "Qty","Bal Qty.","CostCenterName" };
-    private List<string> EnquiryFields = new() { "EnquiryNo", "EnquiryDate", "ItemCode", "ItemName","UOM", "Qty", "BalQty" ,"CostCenterName"};
+    private List<string> EnquiryColumns = new() { "Ref EnqSub Id","Enquiry No", "Enquiry Date","Item Id", "Item Code", "Item Name","UOM", "Qty","Bal Qty.","Cost Center Id","CostCenterName" };
+    private List<string> EnquiryFields = new() { "RefEnqSubId","EnquiryNo", "EnquiryDate","ItemId" ,"ItemCode", "ItemName","UOM", "Qty", "BalQty","CostCenterId" ,"CostCenterName"};
     private string suffix = "";
 
     private MfgQuoteSubVM? rowToDelete;
@@ -1845,28 +1844,75 @@ else
         }
     }
 
-   private void OnEnquirySelected(List<Dictionary<string, object>> selectedItems)
+    private async void OnEnquirySelected(List<Dictionary<string, object>> selectedItems)
     {
         if (MfgQuoteVM.MfgQuoteSubVM == null)
             MfgQuoteVM.MfgQuoteSubVM = new List<MfgQuoteSubVM>();
 
+        int custId = MfgQuoteVM.CustId;
+
+        // Collect selected ItemIds for bulk price fetch
+        var itemIds = selectedItems
+            .Where(i => i.ContainsKey("ItemId") && i["ItemId"] != null)
+            .Select(i => Convert.ToInt32(i["ItemId"]))
+            .ToList();
+
+        // Bulk fetch prices in one go
+        var priceDict = await mfgQuotationService.GetBulkLastUnitPricesAsync(itemIds, custId);
+
         foreach (var item in selectedItems)
         {
+            int itemId = item.ContainsKey("ItemId") && item["ItemId"] != null
+                ? Convert.ToInt32(item["ItemId"])
+                : 0;
+
+            int? RefEnqSubId = item.ContainsKey("RefEnqSubId") && item["RefEnqSubId"] != null
+                ? Convert.ToInt32(item["RefEnqSubId"])
+                : (int?)null;
+
+            // Prevent duplicate (same ItemId + same EnquirySubId)
+            bool exists = MfgQuoteVM.MfgQuoteSubVM.Any(x =>
+                x.ItemId == itemId &&
+                x.RefEnqSubId == RefEnqSubId);
+
+            if (exists)
+                continue;
+
             var subVm = new MfgQuoteSubVM
             {
-                //  = item.ContainsKey("EnquiryNo") ? item["EnquiryNo"]?.ToString() : "",
-                // Date = item.ContainsKey("Date") ? Convert.ToDateTime(item["Date"]) : DateTime.MinValue,
-                ItemId = item.ContainsKey("ItemId") ? Convert.ToInt32(item["ItemId"]) : 0,
+                RefEnqSubId = RefEnqSubId,
+                RefEnqNo = item.ContainsKey("EnquiryNo") ? item["EnquiryNo"]?.ToString() : "",
+                RefEnqDate = item.ContainsKey("Date") && item["Date"] != null
+                    ? Convert.ToDateTime(item["Date"])
+                    : DateTime.MinValue,
+                ItemId = itemId,
                 ItemCode = item.ContainsKey("ItemCode") ? item["ItemCode"]?.ToString() : "",
                 ItemName = item.ContainsKey("ItemName") ? item["ItemName"]?.ToString() : "",
-                Qty = item.ContainsKey("Qty") ? Convert.ToInt32(item["Qty"]) : 0
+                Qty = item.ContainsKey("Qty") && item["Qty"] != null
+                    ? Convert.ToInt32(item["Qty"])
+                    : 0,
+                UnitPrice = priceDict.TryGetValue(itemId, out var price) ? price : 0,
+                CostId = item.ContainsKey("CostCenterId") && item["CostCenterId"] != null
+                        ? (Convert.ToInt32(item["CostCenterId"]) == 0 ? (int?)null : Convert.ToInt32(item["CostCenterId"]))
+                        : (int?)null,
+                CostCenterName = item.ContainsKey("CostCenterName") ? item["CostCenterName"]?.ToString() : "",
+                IsEditable = true // ✅ set here
             };
 
             MfgQuoteVM.MfgQuoteSubVM.Add(subVm);
         }
 
+        // ✅ Update SlNo sequentially
+        int slNo = 1;
+        foreach (var row in MfgQuoteVM.MfgQuoteSubVM)
+        {
+            row.SlNo = slNo++;
+        }
+
         StateHasChanged();
     }
+
+
 
 
     private string ConvertNumberToWords(decimal amount)

@@ -63,8 +63,6 @@ namespace IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation
         public decimal TodayVal { get; set; }
         public bool IsCancel { get; set; } = false;
 
-        public string? RefEnqNo { get; set; }
-        public DateTime? RefEnqDate { get; set; }
         public string? PayTerms { get; set; }
         public string? DeliveryTems { get; set; }
 

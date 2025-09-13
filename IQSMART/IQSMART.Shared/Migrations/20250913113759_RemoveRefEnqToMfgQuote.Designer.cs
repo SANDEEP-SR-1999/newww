@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace IQSMART.Shared.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20250909093854_AddApprovalHistoryToDb1")]
-    partial class AddApprovalHistoryToDb1
+    [Migration("20250913113759_RemoveRefEnqToMfgQuote")]
+    partial class RemoveRefEnqToMfgQuote
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -5042,12 +5042,6 @@ namespace IQSMART.Shared.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime?>("RefEnqDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("RefEnqNo")
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<decimal>("SGstRate")
                         .HasPrecision(18, 3)
                         .HasColumnType("decimal(18,3)");
@@ -5173,6 +5167,15 @@ namespace IQSMART.Shared.Migrations
                     b.Property<string>("RFQ")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime?>("RefEnqDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("RefEnqNo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("RefEnqSubId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Remarks")
                         .HasColumnType("nvarchar(max)");
 
@@ -5190,6 +5193,8 @@ namespace IQSMART.Shared.Migrations
                     b.HasIndex("ItemId");
 
                     b.HasIndex("QuoteId");
+
+                    b.HasIndex("RefEnqSubId");
 
                     b.ToTable("MfgQuoteSub");
                 });
@@ -5789,7 +5794,14 @@ namespace IQSMART.Shared.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("IQSMART.Shared.Data.SalesAndLabour.SalesEnquiry.EnquirySalesSub", "EnquirySalesSub")
+                        .WithMany()
+                        .HasForeignKey("RefEnqSubId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("CostCenter");
+
+                    b.Navigation("EnquirySalesSub");
 
                     b.Navigation("Item");
 

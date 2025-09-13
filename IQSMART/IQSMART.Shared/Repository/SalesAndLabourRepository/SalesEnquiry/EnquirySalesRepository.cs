@@ -151,7 +151,7 @@ namespace IQSMART.Shared.Repository.SalesAndLabourRepository.SalesEnquiry
             {
                 var enquiries = await _db.EnquirySales
                                     .Include(e => e.Customer)
-                                    .Include(e => e.EnquirySalesSubs.Where(s => !s.Item.Hide)) // Item.Hide is a bool
+                                    .Include(e => e.EnquirySalesSub.Where(s => !s.Item.Hide)) // Item.Hide is a bool
                                         .ThenInclude(s => s.Item)
                                     .OrderByDescending(e => e.CreatedDate)
                                     .ToListAsync();

@@ -845,7 +845,7 @@ else
 
 
 
-                    EnquirySalesSubs = enquirySubItems
+                    EnquirySalesSub = enquirySubItems
                         .Select((x, index) => new EnquirySalesSub
                         {
                             ItemId = x.ItemId,
@@ -1064,9 +1064,9 @@ else
             {
                 var existEnquirySales = EnquirySales;
 
-                if (existEnquirySales?.EnquirySalesSubs != null)
+                if (existEnquirySales?.EnquirySalesSub != null)
                 {
-                    var mismatchItem = existEnquirySales.EnquirySalesSubs
+                    var mismatchItem = existEnquirySales.EnquirySalesSub
                         .FirstOrDefault(x => x.ItemId == sub.ItemId && x.Qty != x.BalQty);
                     if (mismatchItem != null)
                     {
@@ -1268,7 +1268,7 @@ else
                         EnquirySales.EnquiryNo = existEnquirySales.EnquiryNo;
 
 
-                    enquirySubItems = existEnquirySales.EnquirySalesSubs
+                    enquirySubItems = existEnquirySales.EnquirySalesSub
                         .Select((x, idx) =>
                         {
 
@@ -1283,7 +1283,7 @@ else
                                 Hsn = foundItem?.HsnCode ?? string.Empty,
                                 Uom = foundItem?.measureUnit ?? string.Empty,
                                 Qty = x.Qty,
-                                BalQty = x.BalQty ?? x.Qty,
+                                BalQty = x.BalQty,
                                 Price = x.Rate,
                                 CostId = x.CostCenterId ?? 0,
                                 Remarks = x.Remark,
@@ -1445,7 +1445,7 @@ else
                 if (EnquiryId > 0)
                 {
 
-                    var exist = EnquirySales.EnquirySalesSubs.FirstOrDefault(c => c.ItemId == enq.ItemId);
+                    var exist = EnquirySales.EnquirySalesSub.FirstOrDefault(c => c.ItemId == enq.ItemId);
                     var minQty = exist.Qty - exist.BalQty;
 
                     if (entered < minQty)
@@ -1466,7 +1466,7 @@ else
                     {
 
                         enq.Qty = entered;
-                        enq.BalQty = entered - (minQty ?? 0);
+                        enq.BalQty = entered - minQty;
                     }
 
                 }

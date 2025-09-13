@@ -4873,7 +4873,7 @@ namespace IQSMART.Shared.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("EnquirySubId"));
 
-                    b.Property<decimal?>("BalQty")
+                    b.Property<decimal>("BalQty")
                         .HasPrecision(18, 4)
                         .HasColumnType("decimal(18,4)");
 
@@ -4894,11 +4894,11 @@ namespace IQSMART.Shared.Migrations
                         .HasColumnType("decimal(18,3)");
 
                     b.Property<decimal>("Rate")
-                        .HasColumnType("decimal(18,2)");
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
 
                     b.Property<string>("Remark")
                         .HasMaxLength(250)
-                        .HasPrecision(18, 3)
                         .HasColumnType("nvarchar(250)");
 
                     b.Property<int>("SlNo")
@@ -5039,12 +5039,6 @@ namespace IQSMART.Shared.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime?>("RefEnqDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("RefEnqNo")
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<decimal>("SGstRate")
                         .HasPrecision(18, 3)
                         .HasColumnType("decimal(18,3)");
@@ -5176,6 +5170,9 @@ namespace IQSMART.Shared.Migrations
                     b.Property<string>("RefEnqNo")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("RefEnqSubId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Remarks")
                         .HasColumnType("nvarchar(max)");
 
@@ -5193,6 +5190,8 @@ namespace IQSMART.Shared.Migrations
                     b.HasIndex("ItemId");
 
                     b.HasIndex("QuoteId");
+
+                    b.HasIndex("RefEnqSubId");
 
                     b.ToTable("MfgQuoteSub");
                 });
@@ -5710,7 +5709,7 @@ namespace IQSMART.Shared.Migrations
             modelBuilder.Entity("IQSMART.Shared.Data.SalesAndLabour.SalesEnquiry.EnquirySalesSub", b =>
                 {
                     b.HasOne("IQSMART.Shared.Data.SalesAndLabour.SalesEnquiry.EnquirySales", "EnquirySales")
-                        .WithMany("EnquirySalesSubs")
+                        .WithMany("EnquirySalesSub")
                         .HasForeignKey("EnquiryId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -5792,7 +5791,14 @@ namespace IQSMART.Shared.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("IQSMART.Shared.Data.SalesAndLabour.SalesEnquiry.EnquirySalesSub", "EnquirySalesSub")
+                        .WithMany()
+                        .HasForeignKey("RefEnqSubId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("CostCenter");
+
+                    b.Navigation("EnquirySalesSub");
 
                     b.Navigation("Item");
 
@@ -5848,7 +5854,7 @@ namespace IQSMART.Shared.Migrations
 
             modelBuilder.Entity("IQSMART.Shared.Data.SalesAndLabour.SalesEnquiry.EnquirySales", b =>
                 {
-                    b.Navigation("EnquirySalesSubs");
+                    b.Navigation("EnquirySalesSub");
                 });
 
             modelBuilder.Entity("IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation.MfgQuote", b =>
