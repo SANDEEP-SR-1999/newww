@@ -25,7 +25,7 @@
                         <thead class="custom-blue">
                             <tr>
                                 <th class="text-center" style="width:50px;">Select</th>
-                                @foreach (var col in Columns)
+                                @foreach (var col in Columns.Where(c => HiddenColumns == null || !HiddenColumns.Contains(c)))
                                 {
                                     <th style="min-width:120px;">@col</th>
                                 }
@@ -40,7 +40,11 @@
                                         <td class="text-center">
                                             <input type="checkbox" @bind="row.Selected" />
                                         </td>
-                                        @foreach (var field in ColumnFields)
+                                        @foreach (var field in ColumnFields.Where(f =>
+                                        {
+                                            var index = ColumnFields.IndexOf(f);
+                                            return HiddenColumns == null || !HiddenColumns.Contains(Columns[index]);
+                                        }))
                                         {
                                             <td>@(row.Data.ContainsKey(field) ? row.Data[field] : "")</td>
                                         }
@@ -50,7 +54,8 @@
                             else
                             {
                                 <tr>
-                                    <td colspan="@((Columns?.Count ?? 0) + 1)" class="text-center text-muted">
+                                    <td colspan="@((Columns?.Count(c => HiddenColumns == null || !HiddenColumns.Contains(c)) + 1))"
+                                        class="text-center text-muted">
                                         No data found.
                                     </td>
                                 </tr>
@@ -78,9 +83,14 @@
 
     [Parameter] public List<string> Columns { get; set; } = new();
     [Parameter] public List<string> ColumnFields { get; set; } = new();
+    [Parameter] public List<string>? HiddenColumns { get; set; } 
+
     [Parameter] public List<Dictionary<string, object>>? Data { get; set; }
 
     [Parameter] public EventCallback<List<Dictionary<string, object>>> OnSelectedItems { get; set; }
+
+
+
 
     private List<DictionaryRow> WrappedData { get; set; } = new();
     private string SearchTerm { get; set; } = string.Empty;

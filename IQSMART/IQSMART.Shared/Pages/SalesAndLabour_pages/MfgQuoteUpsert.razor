@@ -25,11 +25,21 @@
 <DetailsModal Title="Enquiry Details"
               Columns="@EnquiryColumns"
               ColumnFields="@EnquiryFields"
+              HiddenColumns="@EnquiryHiddenColumns"
               Data="@EnquiryData"
               IsVisible="@IsEnquiryModalVisible"
               IsVisibleChanged="@((val) => IsEnquiryModalVisible = val)"
               OnSelectedItems="OnEnquirySelected">
 </DetailsModal>
+
+<style>
+    .freeze-last-col {
+  position: sticky;
+  right: 0;
+  background-color: #f8f9fa;
+  z-index: 10;
+}
+</style>
 
 
 @if (isProcessing)
@@ -418,45 +428,47 @@ else
                                 </div>
 
                                 <div class="card-body p-2">
-                                    <div class="table-responsive">
-                                        <table class="table table-bordered table-sm">
+                                    <div class="table-responsive" style="max-height: 400px; overflow-y: auto; overflow-x: auto;">
+                                        <table class="table table-bordered table-sm align-middle text-center mb-0" style="table-layout: fixed; min-width: 1700px;">
                                             <thead class="custom-blue">
                                                 <tr>
-                                                    <th style="width:60px;" class="text-center">Sl.No</th>
-                                                    <th style="width:80px;" class="text-center">Ref. No</th>
-                                                    <th style="width:80px;" class="text-center">Ref Enq No.</th>
-                                                    <th style="width:80px;" class="text-center">Ref Enq Date</th>
-                                                    <th style="width:300px;" class="text-start">Item Code</th>
-                                                    <th style="width:300px;" class="text-start">Item Name</th>
-                                                    <th style="width:100px;" class="text-start">HSN</th>
-                                                    <th style="width:100px;" class="text-start">UOM</th>
-                                                    <th style="width:100px;" class="text-end">Qty</th>
-                                                    <th style="width:120px;" class="text-end">Price</th>
-                                                    <th style="width:120px;" class="text-end">Gross Amount</th>
+                                                    <th style="width:60px;">Sl.No</th>
+                                                    <th style="width:90px;">Ref. No</th>
+                                                    <th style="width:200px;">Item Code</th>
+                                                    <th style="width:200px;">Item Name</th>
+                                                    <th style="width:80px;">HSN</th>
+                                                    <th style="width:80px;">UOM</th>
+                                                    <th style="width:120px;">Qty</th>
+                                                    <th style="width:120px;">Price</th>
+                                                    <th style="width:130px;">Gross Amount</th>
 
                                                     @if (SelectedToggle == "Percent")
                                                     {
-                                                        <th style="width:120px;" class="text-end">Disc %</th>
-                                                        <th style="width:120px;" class="text-end">Disc Amt</th>
+                                                        <th style="width:110px;">Disc %</th>
+                                                        <th style="width:110px;">Disc Amt</th>
                                                     }
                                                     else
                                                     {
-                                                        <th style="width:120px;" class="text-end">Disc Amt</th>
+                                                        <th style="width:110px;">Disc Amt</th>
                                                     }
 
                                                     @if (SelectedCustomer?.BusiType == "Local")
                                                     {
-                                                        <th style="width:120px;" class="text-end">CGST %</th>
-                                                        <th style="width:120px;" class="text-end">SGST %</th>
+                                                        <th style="width:110px;">CGST %</th>
+                                                        <th style="width:110px;">SGST %</th>
                                                     }
                                                     else
                                                     {
-                                                        <th style="width:120px;" class="text-end">IGST %</th>
+                                                        <th style="width:110px;">IGST %</th>
                                                     }
 
-                                                    <th style="width:120px;" class="text-end">Basic Amount</th>
-                                                    <th style="width:250px;" class="text-start">Remarks</th>
-                                                    <th style="width:100px;" class="text-center">Action</th>
+                                                    <th style="width:130px;">Basic Amount</th>
+                                                    <th style="width:200px;">Remarks</th>
+                                                    <th style="width:110px;">Ref Enq No.</th>
+                                                    <th style="width:110px;">Ref Enq Date</th>
+                                                    <th style="width:110px;">Cost-Center</th>
+
+                                                    <th style="width:90px;" class="freeze-last-col text-end">Action</th>
                                                 </tr>
 
                                             </thead>
@@ -473,7 +485,7 @@ else
                                                                        class="form-control form-control-sm"
                                                                        placeholder="RFQ"
                                                                        title="Enter RFQ"
-                                                                       @bind="subitem.UnitPrice" />
+                                                                       @bind="subitem.RFQ" />
                                                                 <ValidationMessage For="@(() => subitem.RFQ)" />
                                                             }
                                                             else
@@ -481,12 +493,7 @@ else
                                                                 @subitem.RFQ
                                                             }
                                                         </td>          
-                                                        <td>
-                                                            @subitem.RefEnqNo
-                                                        </td>            
-                                                        <td>
-                                                            @subitem.RefEnqDate?.ToString("dd/MM/yyyy")
-                                                        </td>
+                                                        
                                                         <td>
 
                                                             @if (subitem.IsEditable)
@@ -680,28 +687,39 @@ else
                                                                 @subitem.Remarks
                                                             }
                                                         </td>
+                                                        <td>
+                                                            @subitem.RefEnqNo
+                                                        </td>            
+                                                        <td>
+                                                            @subitem.RefEnqDate?.ToString("dd/MM/yyyy")
+                                                        </td>
+                                                        <td>
+                                                            @subitem.CostCenterName
+                                                        </td>
 
-                                                        <td class="text-center">
-                                                            @if (subitem.IsEditable)
-                                                            {
-                                                                <button type="button" class="btn btn-success btn-icon btn-sm" title="Save" @onclick="() => SaveRow(subitem)">
-                                                                    <i class="bi bi-check-lg"></i>
-                                                                </button>
-                                                                <button type="button" class="btn btn-secondary btn-icon btn-sm"
-                                                                        title="Cancel"
-                                                                        @onclick="() => CancelEdit(subitem, MfgQuoteVM)">
-                                                                    <i class="bi bi-x-lg"></i>
-                                                                </button>
-                                                            }
-                                                            else
-                                                            {
-                                                                <button type="button" class="btn btn-primary btn-icon btn-sm" title="Edit" @onclick="() => EditRow(subitem)">
-                                                                    <i class="bi bi-pencil"></i>
-                                                                </button>
-                                                                <button type="button" class="btn btn-danger btn-icon btn-sm" title="Delete" @onclick="() => RemoveRow(subitem)">
-                                                                    <i class="bi bi-trash"></i>
-                                                                </button>
-                                                            }
+                                                        <td class="freeze-last-col">
+                                                            <div class="text-end">
+                                                                @if (subitem.IsEditable)
+                                                                {
+                                                                    <button type="button" class="btn btn-success btn-icon btn-sm" title="Save" @onclick="() => SaveRow(subitem)">
+                                                                        <i class="bi bi-check-lg"></i>
+                                                                    </button>
+                                                                    <button type="button" class="btn btn-secondary btn-icon btn-sm"
+                                                                            title="Cancel"
+                                                                            @onclick="() => CancelEdit(subitem, MfgQuoteVM)">
+                                                                        <i class="bi bi-x-lg"></i>
+                                                                    </button>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <button type="button" class="btn btn-primary btn-icon btn-sm" title="Edit" @onclick="() => EditRow(subitem)">
+                                                                        <i class="bi bi-pencil"></i>
+                                                                    </button>
+                                                                    <button type="button" class="btn btn-danger btn-icon btn-sm" title="Delete" @onclick="() => RemoveRow(subitem)">
+                                                                        <i class="bi bi-trash"></i>
+                                                                    </button>
+                                                                }
+                                                            </div>
                                                         </td>
                                                     </tr>
                                                 }
@@ -711,12 +729,12 @@ else
                                             <!-- Totals -->
                                             @if (MfgQuoteVM.MfgQuoteSubVM != null && MfgQuoteVM.MfgQuoteSubVM.Any())
                                             {
-                                                <tfoot class="bg-light">
+                                                <tfoot class="table-warning text-white">
                                                     <tr>
-                                                        <td colspan="5" class="text-end fw-bold">Totals:</td>
+                                                        <td colspan="6" class="text-end">Totals:</td>
                                                         <td>@MfgQuoteVM.MfgQuoteSubVM.Sum(x => x.Qty)</td>
-                                                        <td>@MfgQuoteVM.MfgQuoteSubVM.Sum(x => x.UnitPrice)</td>
-                                                        <td>@MfgQuoteVM.MfgQuoteSubVM.Sum(x =>x.LineGross)</td>
+                                                        <td><span class="text-primary">Avg: </span>@MfgQuoteVM.MfgQuoteSubVM.Average(x => x.UnitPrice)</td>
+                                                        <td>@MfgQuoteVM.MfgQuoteSubVM.Sum(x => x.LineGross)</td>
                                                         @if (SelectedToggle == "Percent")
                                                         {
                                                             <td></td>
@@ -738,9 +756,10 @@ else
                                                         }
 
                                                         <td>@MfgQuoteVM.MfgQuoteSubVM.Sum(x => x.LineBasicAmount)</td>
-                                                        <td colspan="2"></td>
+                                                        <td colspan="5"></td>
                                                     </tr>
                                                 </tfoot>
+
                                             }
                                         </table>
                                     </div>
@@ -1175,6 +1194,14 @@ else
 
     private List<string> EnquiryColumns = new() { "Ref EnqSub Id","Enquiry No", "Enquiry Date","Item Id", "Item Code", "Item Name","UOM", "Qty","Bal Qty.","Cost Center Id","CostCenterName" };
     private List<string> EnquiryFields = new() { "RefEnqSubId","EnquiryNo", "EnquiryDate","ItemId" ,"ItemCode", "ItemName","UOM", "Qty", "BalQty","CostCenterId" ,"CostCenterName"};
+        // ✅ Add the columns you want hidden here
+    private List<string> EnquiryHiddenColumns = new() 
+    { 
+        "Ref EnqSub Id", 
+        "Item Id", 
+        "Cost Center Id" 
+    };
+    
     private string suffix = "";
 
     private MfgQuoteSubVM? rowToDelete;
@@ -1242,13 +1269,13 @@ else
             await InvokeAsync(StateHasChanged);
         }
     }
-    
+
     private Task<IEnumerable<CustomerVM>> SearchCustomers(string value, CancellationToken token)
     {
         // Call a service method that filters on the database
         return mfgQuotationService.SearchCustomersAsync(value);
     }
-    
+
     private async Task OnCustomerChanged(CustomerVM? customer)
     {
         try
@@ -1264,7 +1291,7 @@ else
             await ResetQuoteDefaults();
         }
     }
-    
+
     private async Task ApplyCustomerSelectionAsync(CustomerVM? customer)
     {
         SelectedCustomer = customer;
@@ -1297,10 +1324,10 @@ else
         }
         else
         {
-                MfgQuoteVM.ContactId = null;
-                MfgQuoteVM.ContactPerson = string.Empty;
+            MfgQuoteVM.ContactId = null;
+            MfgQuoteVM.ContactPerson = string.Empty;
         }
-        
+
         if (!customer.TaxValidate)
         {
             var lastQuote = await mfgQuotationService.GetLastQuoteAsync(customer.CustId);
@@ -1329,7 +1356,7 @@ else
         }
         else
         {
-             // Tax validation logic
+            // Tax validation logic
         }
 
         MfgQuoteVM.CurrId = (customer.CurrId.HasValue && customer.CurrId > 0) ? customer.CurrId.Value : 1;
@@ -1337,7 +1364,7 @@ else
         await _calculationService.UpdateTotalsAsync(MfgQuoteVM);
         StateHasChanged();
     }
-    
+
     private async Task<IEnumerable<ItemVM>> SearchItems(string value, CancellationToken token)
     {
         if (string.IsNullOrWhiteSpace(value))
@@ -1349,7 +1376,7 @@ else
     }
 
 
-   private void OnItemChanged(MfgQuoteSubVM subitem, ItemVM? selectedItem)
+    private void OnItemChanged(MfgQuoteSubVM subitem, ItemVM? selectedItem)
     {
         if (selectedItem != null)
         {
@@ -1373,7 +1400,7 @@ else
 
         _calculationService.UpdateTotalsAsync(MfgQuoteVM);
         StateHasChanged();
-}
+    }
 
     private async Task OnTaxRateChanged(ChangeEventArgs e, MfgQuoteSubVM subitem)
     {
@@ -1381,7 +1408,7 @@ else
         {
             subitem.LineCGSTRate = newRate;
             subitem.LineSGSTRate = newRate;
- 
+
             await _calculationService.UpdateTotalsAsync(MfgQuoteVM);
             StateHasChanged();
         }
@@ -1396,7 +1423,7 @@ else
 
         StateHasChanged();
     }
-    
+
     private void SetMfgOrLab(bool isMfg) => MfgQuoteVM.MfgOrLab = isMfg;
 
     private async Task OnShippingChange(ChangeEventArgs e)
@@ -1452,7 +1479,7 @@ else
         MfgQuoteVM.SGstRate = 0m;
         MfgQuoteVM.IGstRate = 0m;
     }
-    
+
     private async Task<bool> ValidateRowAsync(MfgQuoteSubVM row)
     {
         var errors = new List<string>();
@@ -1475,7 +1502,7 @@ else
 
         return true;
     }
-    
+
     private async Task<bool> ValidateLastRowAsync()
     {
         var lastRow = MfgQuoteVM.MfgQuoteSubVM.LastOrDefault();
@@ -1484,7 +1511,7 @@ else
         lastRow.IsEditable = false;
         return true;
     }
-    
+
     private async Task AddRow()
     {
         if (!await ValidateLastRowAsync()) return;
@@ -1687,7 +1714,7 @@ else
             MfgQuoteVM.TodayVal = latestRate ?? 0m;
         }
     }
-    
+
     private async Task UpsertQuote()
     {
         try
@@ -1765,7 +1792,7 @@ else
     }
 
 
-    
+
     private void OnLineDiscountPercentChanged(MfgQuoteSubVM subitem)
     {
         if (subitem.Qty > 0 && subitem.UnitPrice > 0)
@@ -1780,52 +1807,52 @@ else
         _calculationService.UpdateTotalsAsync(MfgQuoteVM);
         StateHasChanged();
     }
-    
+
     private void OnDiscountPercentChanged()
     {
         _calculationService.UpdateTotalsAsync(MfgQuoteVM);
         StateHasChanged();
     }
-    
+
     private void OnPandFPercentChanged()
     {
         _calculationService.UpdateTotalsAsync(MfgQuoteVM);
         StateHasChanged();
     }
-    
+
     private void OnInsurancePercentChanged()
     {
         _calculationService.UpdateTotalsAsync(MfgQuoteVM);
         StateHasChanged();
     }
-    
+
     private void OnTCSPercentChanged()
     {
         _calculationService.UpdateTotalsAsync(MfgQuoteVM);
         StateHasChanged();
     }
-    
+
     private void SetDiscountType(bool isAmount)
     {
         MfgQuoteVM.DiscAmtOrPer = isAmount;
         _calculationService.UpdateTotalsAsync(MfgQuoteVM);
         StateHasChanged();
     }
-    
+
     private void SetPAndFType(bool isRs)
     {
         MfgQuoteVM.PackingAmtOrPer = isRs;
         _calculationService.UpdateTotalsAsync(MfgQuoteVM);
         StateHasChanged();
     }
-    
+
     private void SetInsuranceType(bool isRs)
     {
         MfgQuoteVM.InsuranceAmtOrPer = isRs;
         _calculationService.UpdateTotalsAsync(MfgQuoteVM);
         StateHasChanged();
     }
-    
+
     private void SetTCSType(bool isRs)
     {
         MfgQuoteVM.TCSAmtorPer = isRs;
@@ -1835,7 +1862,7 @@ else
 
     private async Task ShowEnquiryDetails()
     {
-         if (MfgQuoteVM?.CustId != 0)
+        if (MfgQuoteVM?.CustId != 0)
         {
             isProcessing = true;
             EnquiryData = await mfgQuotationService.GetEnquiryDetailsByCustId(MfgQuoteVM.CustId);
@@ -1900,6 +1927,7 @@ else
             };
 
             MfgQuoteVM.MfgQuoteSubVM.Add(subVm);
+            await _calculationService.UpdateTotalsAsync(MfgQuoteVM);
         }
 
         // ✅ Update SlNo sequentially

@@ -5191,8 +5191,6 @@ namespace IQSMART.Shared.Migrations
 
                     b.HasIndex("QuoteId");
 
-                    b.HasIndex("RefEnqSubId");
-
                     b.ToTable("MfgQuoteSub");
                 });
 
@@ -5791,14 +5789,7 @@ namespace IQSMART.Shared.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("IQSMART.Shared.Data.SalesAndLabour.SalesEnquiry.EnquirySalesSub", "EnquirySalesSub")
-                        .WithMany()
-                        .HasForeignKey("RefEnqSubId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
                     b.Navigation("CostCenter");
-
-                    b.Navigation("EnquirySalesSub");
 
                     b.Navigation("Item");
 

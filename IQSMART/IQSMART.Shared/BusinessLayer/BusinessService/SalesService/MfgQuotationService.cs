@@ -146,24 +146,50 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
 
             try
             {
-                // Map VM to entity
                 var entity = _mapper.Map<MfgQuote>(quoteVM);
 
                 if (entity.QuoteId == 0)
                 {
+                    // Logic for a new quote
                     entity.CreatedBy = currentUser;
                     entity.CreatedDate = now;
 
                     await _unitOfWork.MfgQuotes.CreateAsync(entity);
+                    await _unitOfWork.SaveAsync();
+
+                    foreach (var subItem in entity.MfgQuoteSub)
+                    {
+                        subItem.QuoteId = entity.QuoteId;
+
+                        if (subItem.QuoteSubId == 0)
+                        {
+                            await _unitOfWork.MfgQuoteSubs.CreateAsync(subItem);
+                        }
+                        else
+                        {
+                            await _unitOfWork.MfgQuoteSubs.UpdateAsync(subItem);
+                        }
+
+
+                        // For new items, simply subtract the quantity
+                        if (subItem.RefEnqSubId > 0)
+                        {
+                            var enqSub = await _unitOfWork.EnquirySalesSubs.GetAsync(subItem.RefEnqSubId.Value);
+                            if (enqSub != null)
+                            {
+                                enqSub.BalQty -= subItem.Qty;
+                            }
+                        }
+                    }
                 }
                 else
                 {
+                    // Logic for an existing quote
                     entity.ModifiedBy = currentUser;
                     entity.ModifiedDate = now;
-
                     await _unitOfWork.MfgQuotes.UpdateAsync(entity);
 
-                    // 🔹 Handle deleted subitems
+                    // Handle deleted subitems and update BalQty
                     var existingSubItems = (await _unitOfWork.MfgQuoteSubs
                         .FindAsync(x => x.QuoteId == entity.QuoteId))
                         .ToList();
@@ -174,31 +200,67 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
 
                     if (subItemsToDelete.Any())
                     {
+                        foreach (var deletedItem in subItemsToDelete)
+                        {
+                            if (deletedItem.RefEnqSubId > 0)
+                            {
+                                var enqSub = await _unitOfWork.EnquirySalesSubs.GetAsync(deletedItem.RefEnqSubId.Value);
+                                if (enqSub != null)
+                                {
+                                    enqSub.BalQty += deletedItem.Qty; // Add the quantity back
+                                    await _unitOfWork.SaveAsync();
+                                }
+                            }
+                        }
                         await _unitOfWork.MfgQuoteSubs.DeleteRangeAsync(subItemsToDelete);
                     }
-                }
 
-                await _unitOfWork.SaveAsync();
-
-                // 🔹 Handle add/update subitems
-                foreach (var subItem in entity.MfgQuoteSub)
-                {
-                    subItem.QuoteId = entity.QuoteId;
-
-                    if (subItem.QuoteSubId == 0)
+                    // Handle add/update subitems
+                    foreach (var subItem in entity.MfgQuoteSub)
                     {
-                        await _unitOfWork.MfgQuoteSubs.CreateAsync(subItem);
-                    }
-                    else
-                    {
-                        await _unitOfWork.MfgQuoteSubs.UpdateAsync(subItem);
+                        subItem.QuoteId = entity.QuoteId;
+
+                        if (subItem.QuoteSubId == 0)
+                        {
+                            await _unitOfWork.MfgQuoteSubs.CreateAsync(subItem);
+
+                            // For new items, subtract the quantity
+                            if (subItem.RefEnqSubId > 0)
+                            {
+                                var enqSub = await _unitOfWork.EnquirySalesSubs.GetAsync(subItem.RefEnqSubId.Value);
+                                if (enqSub != null)
+                                {
+                                    enqSub.BalQty -= subItem.Qty;
+                                }
+                            }
+                        }
+                        else
+                        {
+                            var originalSubItem = existingSubItems.FirstOrDefault(x => x.QuoteSubId == subItem.QuoteSubId);
+                            if (originalSubItem != null)
+                            {
+                                if (subItem.RefEnqSubId > 0)
+                                {
+                                    var enqSub = await _unitOfWork.EnquirySalesSubs.GetAsync(subItem.RefEnqSubId.Value);
+                                    if (enqSub != null)
+                                    {
+                                        enqSub.BalQty += originalSubItem.Qty;
+                                        enqSub.BalQty -= subItem.Qty;
+
+                                        await _unitOfWork.EnquirySalesSubs.UpdateAsync(enqSub); // ensure tracked
+                                        await _unitOfWork.SaveAsync();
+                                    }
+                                }
+                            }
+                            await _unitOfWork.MfgQuoteSubs.UpdateAsync(subItem);
+
+                        }
                     }
                 }
 
                 await _unitOfWork.SaveAsync();
                 await transaction.CommitAsync();
 
-                // Reload with includes so we return fresh VM with Customer/Items etc.
                 var savedEntity = await _unitOfWork.MfgQuotes
                     .GetQueryable()
                     .Include(q => q.MfgQuoteSub).ThenInclude(s => s.Item)
@@ -283,7 +345,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
             var result = await (from e in _unitOfWork.EnquirySaless.GetQueryable()
                                 join es in _unitOfWork.EnquirySalesSubs.GetQueryable()
                                     on e.EnquiryId equals es.EnquiryId
-                                where e.CustId == custId && e.EnquiryTally == false
+                                where e.CustId == custId && e.EnquiryTally == false && e.Cancel == false && es.BalQty>0
                                 select new
                                 {
                                     es.EnquirySubId,

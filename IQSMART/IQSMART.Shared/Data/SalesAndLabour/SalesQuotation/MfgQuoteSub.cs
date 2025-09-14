@@ -24,12 +24,12 @@ namespace IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation
 
         public int SlNo { get; set; }
         public string? RFQ { get; set; }
-
         public int? RefEnqSubId { get; set; }
+
         [ForeignKey(nameof(RefEnqSubId))]
         public EnquirySalesSub? EnquirySalesSub { get; set; }
-        public string? RefEnqNo { get; set; }
 
+        public string? RefEnqNo { get; set; }
         public DateTime? RefEnqDate { get; set; }
 
         [Required(ErrorMessage = "Please select ItemCode")]

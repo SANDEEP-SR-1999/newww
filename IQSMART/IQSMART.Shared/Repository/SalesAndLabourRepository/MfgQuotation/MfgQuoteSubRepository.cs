@@ -62,8 +62,7 @@ namespace IQSMART.Shared.Repository.SalesAndLabourRepository.MfgQuotation
                 if (changes.Length == 0)
                     return tracked; // No changes detected
 
-                // Save to DB
-                await _db.SaveChangesAsync();
+                await _db.SaveChangesAsync(); // persist changes
 
                 // Log changes
                 await _loggingService.LogUserAction(

@@ -58,7 +58,8 @@ namespace IQSMART.Shared.Mappings
 
             CreateMap<MfgQuoteSubVM, MfgQuoteSub>()
                 .ForMember(dest => dest.Item, opt => opt.Ignore())
-                .ForMember(dest => dest.CostCenter, opt => opt.Ignore());
+                .ForMember(dest => dest.CostCenter, opt => opt.Ignore())
+                .ForMember(dest => dest.EnquirySalesSub, opt => opt.Ignore());
         }
     }
 
