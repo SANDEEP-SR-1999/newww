@@ -3,6 +3,10 @@
 
 @using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ISalesService
 @using IQSMART.Shared.Data.Master.MasterScreeenManagement_Module
+@using IQSMART.Shared.Pages.Master_Module_pages.Currency_Pages
+@using IQSMART.Shared.Pages.Master_Module_pages.Customer_Pages
+@using IQSMART.Shared.Pages.Master_Module_pages.Items_Pages
+@using IQSMART.Shared.Pages.Master_Module_pages.TermsAndConditions_Pages
 @using IQSMART.Shared.ViewModels.MfgAndlabourViewModel.QuotationVM
 @using MudBlazor
 
@@ -31,6 +35,24 @@
               IsVisibleChanged="@((val) => IsEnquiryModalVisible = val)"
               OnSelectedItems="OnEnquirySelected">
 </DetailsModal>
+
+
+<!-- Shared Modal -->
+<MasterModal IsVisible="isModalVisible" Title="@MasterModalTitle" MaxWidth="800px" OnClose="CloseModal">
+    @if (ActiveModal == "Customer")
+    {
+        <CustomerUpsert isCustModelVisible=true OnClose="CloseModal" />
+    }
+    else if (ActiveModal == "Item")
+    {
+        <ItemUpsert isModelVisible=true OnClose="CloseModal" />
+    }
+    else if(ActiveModal == "Terms")
+    {
+        <TermsUpsert isModelVisible=true OnClose="CloseModal" />
+    }
+
+</MasterModal>
 
 <style>
     .freeze-last-col {
@@ -117,7 +139,7 @@ else
                                 <!-- Header -->
                                 <div class="card-header d-flex justify-content-between align-items-center bg-primary-subtle text-dark">
                                     <span class="fw-bold fs-6">Customer Information</span>
-                                    <button class="btn btn-sm btn-success rounded-3">
+                                    <button type="button" class="btn btn-sm btn-success rounded-3" @onclick='() => OpenModal("Customer")'>
                                         <i class="bi bi-person-add me-1"></i> Add Customer
                                     </button>
                                 </div>
@@ -423,7 +445,7 @@ else
                                         </div>
 
                                         <!-- Create New Item Button -->
-                                        <button type="button" class="btn btn-sm btn-success rounded-3">
+                                        <button type="button" class="btn btn-sm btn-success rounded-3" @onclick='() => OpenModal("Item")'>
                                             <i class="bi bi-plus-circle me-1"></i> Create New Item
                                         </button>
                                     </div>
@@ -778,10 +800,11 @@ else
 
 
                               <!-- ===================Other Details Terms and Conditions ===================-->
-                        <div class="col-12 col-lg-6">
+                        <div class="col-12 col-lg-6 mb-3">
                             <div class="card shadow-sm rounded-4 border-0">
                                 <div class="card-body">
-                                    <div class="row gy-3">
+                                    <div class="row g-3">
+
                                         <!-- ================= Due Date ================= -->
                                         <div class="col-12 col-md-7">
                                             <label class="form-label fw-semibold text-dark">
@@ -798,7 +821,8 @@ else
                                                 <i class="bi bi-file-text me-1 text-primary"></i> Terms & Conditions
                                             </label>
                                             <select class="form-select form-select-sm rounded-3 shadow-sm"
-                                                    value="@MfgQuoteVM.TermsId" @onchange="OnTermsChanged">
+                                                    value="@MfgQuoteVM.TermsId"
+                                                    @onchange="OnTermsChanged">
                                                 <option value="">-- Select Terms --</option>
                                                 @if (TermsList != null && TermsList.Any())
                                                 {
@@ -809,6 +833,14 @@ else
                                                 }
                                             </select>
                                             <ValidationMessage For="@(() => MfgQuoteVM.TermsId)" />
+                                        </div>
+
+                                        <!-- ================= Create New Terms Button ================= -->
+                                        <div class="col-12 col-md-2 d-flex align-items-end">
+                                            <button type="button" class="btn btn-sm btn-success rounded-3 w-100" 
+                                                    @onclick='() => OpenModal("Terms")'>
+                                                <i class="bi bi-plus-circle me-1"></i> New Terms
+                                            </button>
                                         </div>
 
                                         <!-- ================= Selected Terms Display ================= -->
@@ -825,6 +857,7 @@ else
                                 </div>
                             </div>
                         </div>
+
 
                         <!-- =================== Tax Details Section =================== -->
                         <div class="col-12 col-lg-6">
@@ -968,7 +1001,7 @@ else
                                 <div class="row mb-2 gx-2">
                                     <label class="col-5 col-md-4 col-form-label text-dark"><small>Total Taxable</small></label>
                                     <div class="col-7 col-md-8">
-                                        <input class="form-control form-control-sm rounded-3 text-end"
+                                        <input class="form-control form-control-sm rounded-3 text-end bg-warning"
                                             value="@MfgQuoteVM.TotalTaxable.ToString("0.00")" readonly />
                                     </div>
                                 </div>
@@ -1102,7 +1135,7 @@ else
                                         <small>Grand Total</small>
                                     </label>
                                     <div class="col-7 col-md-8">
-                                        <input class="form-control form-control-sm rounded-3 fw-bold text-primary text-end"
+                                        <input class="form-control form-control-sm rounded-3 fw-bold text-primary text-end bg-warning"
                                                value="@MfgQuoteVM.GrandTotal.ToString("0.00")" readonly />
 
                                         @if (MfgQuoteVM.CurrId > 1)
@@ -1213,6 +1246,37 @@ else
         new() { Text = "Sales" },
         new() { Text = "Quotation-Outwards", IsLast = true }
     };
+
+
+    //Model Open
+    private bool isModalVisible = false;
+    private string ActiveModal = "";
+    private string MasterModalTitle = "";
+
+    private void OpenModal(string type)
+    {
+        ActiveModal = type;
+        MasterModalTitle = type switch
+        {
+            "Customer" => "Add New Customer",
+            "Item" => "Add New Item",
+            "Terms" => "Add New Terms and Conditions",
+            _ => "Modal"
+        };
+        isModalVisible = true;
+    }
+
+    private async Task CloseModal()
+    {
+        isModalVisible = false;
+        @if (ActiveModal == "Terms")
+        {
+            TermsList = await mfgQuotationService.GetTermsAsync();
+        }
+
+        ActiveModal = "";
+
+    }
 
     protected override async Task OnInitializedAsync()
     {

@@ -217,8 +217,6 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                             enquirySub.BalQty -= subVM.Qty.Value;
 
                             await _unitOfWork.EnquirySalesSubs.UpdateAsync(enquirySub);
-                            await _unitOfWork.SaveAsync();
-
                         }
                     }
 

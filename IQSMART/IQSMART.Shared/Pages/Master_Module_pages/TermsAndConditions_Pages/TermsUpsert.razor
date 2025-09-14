@@ -25,9 +25,13 @@ else
 {
     <div class="container-fluid px-2 px-md-5 mt-4">
         <div class="card shadow-sm border-1">
+
+            @if(!isModelVisible)
+            {
             <PageHeader TitleText="@(Terms.Id > 0 ? "Update Terms & Conditions" : "Create Terms & Conditions")"
                         TitleIcon="bi bi-journal-text"
                         Breadcrumbs="@termsBreadcrumbs" />
+            }
 
             <div class="card-body">
                 <EditForm Model="Terms" OnValidSubmit="SaveTerms">
@@ -69,11 +73,15 @@ else
                             </div>
                         }
 
-                        <div class="col-6 col-md-3 mt-3">
-                            <a href="/terms-and-conditions" class="btn btn-secondary w-100">
-                                <i class="bi bi-arrow-bar-left me-1"></i> Back To List
-                            </a>
-                        </div>
+                        @if (!isModelVisible)
+                        {
+                            <div class="col-6 col-md-3 mt-3">
+                                <a href="/terms-and-conditions" class="btn btn-secondary w-100">
+                                    <i class="bi bi-arrow-bar-left me-1"></i> Back To List
+                                </a>
+                            </div>
+                        }
+                       
                     </div>
 
                     @if (Terms.Id > 0)
@@ -95,6 +103,12 @@ else
     protected override string ScreenName => "TermsAndConditions";
 
     [Parameter] public int? Id { get; set; }
+
+    [Parameter]
+    public bool isModelVisible { get; set; } = false;
+
+    [Parameter]
+    public EventCallback OnClose { get; set; }
 
     private TermsAndConditions Terms { get; set; } = new();
     private bool isProcessing = true;
@@ -146,7 +160,16 @@ else
                 await termsService.UpdateAsync(Terms);
 
             await _JS.ToastrSuccess($"Terms & Conditions {(Terms.Id == 0 ? "created" : "updated")} successfully.");
-            _navigationManager.NavigateTo("/terms-and-conditions");
+
+            if (!isModelVisible)
+            {
+                _navigationManager.NavigateTo("/terms-and-conditions");
+            }
+            else
+            {
+                await OnClose.InvokeAsync();
+
+            }
         }
         catch (InvalidOperationException ex)
         {
