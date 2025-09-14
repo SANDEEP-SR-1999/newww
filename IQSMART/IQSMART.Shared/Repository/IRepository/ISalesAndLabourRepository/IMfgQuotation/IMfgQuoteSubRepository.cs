@@ -9,5 +9,6 @@ namespace IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.IMfgQu
 {
     public interface IMfgQuoteSubRepository: IRepository<MfgQuoteSub>
     {
+        Task<List<MfgQuoteSub>> GetMfgSubDataByQuoteId(int quoteId);
     }
 }

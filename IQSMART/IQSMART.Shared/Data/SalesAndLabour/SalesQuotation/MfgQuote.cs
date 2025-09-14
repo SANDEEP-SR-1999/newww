@@ -28,6 +28,9 @@ namespace IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation
         [Required(ErrorMessage = "Quotation Number is Required!..")]
         public string QuoteNo { get; set; }
 
+        [StringLength(10, ErrorMessage = "Suffix cannot exceed 10 characters")]
+        public string? Suffix { get; set; }
+
         [Required(ErrorMessage = "Quotation Date is Required!..")]
         public DateTime QuoteDate { get; set; } = DateTime.Now;
 
@@ -145,7 +148,8 @@ namespace IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation
         public string? ModifiedBy { get; set; }
         public DateTime? ModifiedDate { get; set; }
 
-        public List<MfgQuoteSub> MfgQuoteSub { get; set; } = new();
+        public virtual ICollection<MfgQuoteSub> MfgQuoteSub { get; set; } = new List<MfgQuoteSub>();
+
     }
 
 

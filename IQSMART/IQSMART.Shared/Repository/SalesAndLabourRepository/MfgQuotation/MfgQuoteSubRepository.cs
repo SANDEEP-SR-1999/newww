@@ -1,4 +1,5 @@
-﻿using IQSMART.Shared.Data;
+﻿using DocumentFormat.OpenXml.InkML;
+using IQSMART.Shared.Data;
 using IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation;
 using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.IMfgQuotation;
 using IQSMART.Shared.Services;
@@ -28,63 +29,12 @@ namespace IQSMART.Shared.Repository.SalesAndLabourRepository.MfgQuotation
         }
 
 
-        public override async Task<MfgQuoteSub> UpdateAsync(MfgQuoteSub obj)
+        public async Task<List<MfgQuoteSub>> GetMfgSubDataByQuoteId(int quoteId)
         {
-            try
-            {
-                var tracked = await _db.MfgQuoteSub
-                    .FirstOrDefaultAsync(c => c.QuoteSubId == obj.QuoteSubId);
-
-                if (tracked == null)
-                    return new MfgQuoteSub(); // Or throw exception if preferred
-
-                var entry = _db.Entry(tracked);
-                var originalValues = entry.OriginalValues
-                    .Properties
-                    .ToDictionary(p => p.Name, p => entry.OriginalValues[p]?.ToString() ?? "null");
-
-                // Apply new values
-                entry.CurrentValues.SetValues(obj);
-
-                var changes = new StringBuilder();
-                foreach (var prop in entry.Properties)
-                {
-                    if (prop.IsModified)
-                    {
-                        var oldVal = originalValues[prop.Metadata.Name];
-                        var newVal = prop.CurrentValue?.ToString() ?? "null";
-
-                        if (oldVal != newVal)
-                            changes.AppendLine($"{prop.Metadata.Name}: '{oldVal}' → '{newVal}'");
-                    }
-                }
-
-                if (changes.Length == 0)
-                    return tracked; // No changes detected
-
-                await _db.SaveChangesAsync(); // persist changes
-
-                // Log changes
-                await _loggingService.LogUserAction(
-                    UserName: await _currentUserService.GetUsernameAsync(),
-                    Machine: _currentUserService.MachineName,
-                    IP_Address: _currentUserService.IpAddress,
-                    screen: "Manufacturing QuoteSub Master",
-                    action: "Manufacturing QuoteSub data modified",
-                    additionalInfo: changes.ToString()
-                );
-
-                return tracked;
-            }
-            catch (Exception ex)
-            {
-                await _loggingService.LogDeveloperError(
-                    ex, $"Error in {nameof(UpdateAsync)} (Manufacturing Quote-Sub)"
-                );
-                return new MfgQuoteSub();
-            }
+            return await _db.MfgQuoteSub
+                .Where(s => s.QuoteId == quoteId)
+                .ToListAsync();
         }
-
     }
    
 }

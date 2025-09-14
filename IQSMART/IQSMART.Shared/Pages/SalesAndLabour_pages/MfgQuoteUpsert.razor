@@ -296,19 +296,21 @@ else
                                                        class="form-control form-control-sm rounded-start"
                                                        placeholder="Prefix"
                                                        maxlength="10"
-                                                       @bind="@MfgQuoteVM.Prefix"
-                                                       style="flex: 0 0 70px;" />
-                                                <input type="text"
+                                                       @bind="MfgQuoteVM.Prefix" />
+
+                                                <input type="number"
                                                        class="form-control form-control-sm"
                                                        placeholder="Quotation No."
-                                                       @bind="@MfgQuoteVM.QuoteNo"
-                                                       style="flex: 1 1 auto;" maxlength="30" />
+                                                       @bind="MfgQuoteVM.QuoteNo"
+                                                       readonly="@(MfgQuoteVM.QuoteNo != "1")" />
+
                                                 <span class="input-group-text rounded-end text-dark">
-                                                    <small>@suffix</small>
+                                                    <small>@MfgQuoteVM.Suffix</small>
                                                 </span>
                                             </div>
                                             <ValidationMessage For="@(() => MfgQuoteVM.Prefix)" />
                                             <ValidationMessage For="@(() => MfgQuoteVM.QuoteNo)" />
+                                            <ValidationMessage For="@(() => MfgQuoteVM.Suffix)" />
                                         </div>
                                     </div>
 
@@ -1253,10 +1255,13 @@ else
                 {
                     await ApplyCustomerSelectionAsync(customer);
                 }
+
+                MfgQuoteVM.Prefix = await mfgQuotationService.GetPrefixFromDb();
+                MfgQuoteVM.Suffix = FinancialYearHelper.GetFinancialYearSuffix(DateTime.Now);
+                MfgQuoteVM.QuoteNo = await mfgQuotationService.GetNextQuotationNumberAsync(MfgQuoteVM.Suffix);
             }
 
-            suffix = FinancialYearHelper.GetFinancialYearSuffix(DateTime.Now);
-
+            
         }
         catch (Exception ex)
         {
@@ -1639,15 +1644,18 @@ else
             {
                 await mfgQuotationService.DeleteAndResequenceAsync(rowToDelete, MfgQuoteVM);
 
+                // Reload from DB to stay in sync
                 MfgQuoteVM.MfgQuoteSubVM = await mfgQuotationService
                     .GetQuoteSubByQuoteIdAsync(MfgQuoteVM.QuoteId);
             }
             else
             {
+                // Not persisted → just remove from VM
                 MfgQuoteVM.MfgQuoteSubVM.Remove(rowToDelete);
 
                 if (!MfgQuoteVM.MfgQuoteSubVM.Any())
                 {
+                    // Ensure at least one editable row exists
                     MfgQuoteVM.MfgQuoteSubVM.Add(new MfgQuoteSubVM
                     {
                         QuoteId = MfgQuoteVM.QuoteId,
@@ -1657,18 +1665,20 @@ else
                 }
                 else
                 {
+                    // Resequence local rows
                     for (int i = 0; i < MfgQuoteVM.MfgQuoteSubVM.Count; i++)
                         MfgQuoteVM.MfgQuoteSubVM[i].SlNo = i + 1;
                 }
             }
 
+            // Recalculate totals
             await _calculationService.UpdateTotalsAsync(MfgQuoteVM);
 
             await _JS.ToastrSuccess($"{deletedItemCode} deleted successfully.");
         }
         catch (Exception ex)
         {
-            await LoggingService.LogDeveloperError(ex, "Error confirming BOM item deletion");
+            await LoggingService.LogDeveloperError(ex, "Error confirming quote item deletion");
             await _JS.ToastrError("An error occurred during deletion. Please try again.");
         }
         finally
@@ -1909,14 +1919,14 @@ else
             {
                 RefEnqSubId = RefEnqSubId,
                 RefEnqNo = item.ContainsKey("EnquiryNo") ? item["EnquiryNo"]?.ToString() : "",
-                RefEnqDate = item.ContainsKey("Date") && item["Date"] != null
-                    ? Convert.ToDateTime(item["Date"])
-                    : DateTime.MinValue,
+                RefEnqDate = item.ContainsKey("EnquiryDate") && item["EnquiryDate"] != null
+                    ? Convert.ToDateTime(item["EnquiryDate"])
+                    : null,
                 ItemId = itemId,
                 ItemCode = item.ContainsKey("ItemCode") ? item["ItemCode"]?.ToString() : "",
                 ItemName = item.ContainsKey("ItemName") ? item["ItemName"]?.ToString() : "",
-                Qty = item.ContainsKey("Qty") && item["Qty"] != null
-                    ? Convert.ToInt32(item["Qty"])
+                Qty = item.ContainsKey("BalQty") && item["BalQty"] != null
+                    ? Convert.ToInt32(item["BalQty"])
                     : 0,
                 UnitPrice = priceDict.TryGetValue(itemId, out var price) ? price : 0,
                 CostId = item.ContainsKey("CostCenterId") && item["CostCenterId"] != null

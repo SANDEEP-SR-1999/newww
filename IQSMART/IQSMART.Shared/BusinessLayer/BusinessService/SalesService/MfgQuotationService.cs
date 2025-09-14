@@ -143,124 +143,92 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
             var currentUser = await _currentUserService.GetUsernameAsync();
 
             using var transaction = await _unitOfWork.BeginTransactionAsync();
-
             try
             {
+                // Map VM to entity
                 var entity = _mapper.Map<MfgQuote>(quoteVM);
+                bool isNew = entity.QuoteId == 0;
 
-                if (entity.QuoteId == 0)
+                if (isNew)
                 {
-                    // Logic for a new quote
+                    // New Quote
                     entity.CreatedBy = currentUser;
                     entity.CreatedDate = now;
 
-                    await _unitOfWork.MfgQuotes.CreateAsync(entity);
-                    await _unitOfWork.SaveAsync();
-
-                    foreach (var subItem in entity.MfgQuoteSub)
+                    // Deduct BalQty for new subs
+                    foreach (var sub in entity.MfgQuoteSub)
                     {
-                        subItem.QuoteId = entity.QuoteId;
+                        if (!sub.RefEnqSubId.HasValue) continue;
 
-                        if (subItem.QuoteSubId == 0)
-                        {
-                            await _unitOfWork.MfgQuoteSubs.CreateAsync(subItem);
-                        }
-                        else
-                        {
-                            await _unitOfWork.MfgQuoteSubs.UpdateAsync(subItem);
-                        }
+                        var enquirySub = await _unitOfWork.EnquirySalesSubs.GetAsync(sub.RefEnqSubId.Value);
+                        if (enquirySub == null) continue;
 
+                        if (sub.Qty > enquirySub.BalQty)
+                            throw new InvalidOperationException("Quote Qty cannot be greater than BalQty.");
 
-                        // For new items, simply subtract the quantity
-                        if (subItem.RefEnqSubId > 0)
-                        {
-                            var enqSub = await _unitOfWork.EnquirySalesSubs.GetAsync(subItem.RefEnqSubId.Value);
-                            if (enqSub != null)
-                            {
-                                enqSub.BalQty -= subItem.Qty;
-                            }
-                        }
+                        enquirySub.BalQty -= sub.Qty;
+                        await _unitOfWork.EnquirySalesSubs.UpdateAsync(enquirySub);
                     }
+
+                    await _unitOfWork.MfgQuotes.CreateAsync(entity);
                 }
                 else
                 {
-                    // Logic for an existing quote
+                    // Existing Quote
                     entity.ModifiedBy = currentUser;
                     entity.ModifiedDate = now;
-                    await _unitOfWork.MfgQuotes.UpdateAsync(entity);
 
-                    // Handle deleted subitems and update BalQty
-                    var existingSubItems = (await _unitOfWork.MfgQuoteSubs
-                        .FindAsync(x => x.QuoteId == entity.QuoteId))
-                        .ToList();
-
-                    var subItemsToDelete = existingSubItems
-                        .Where(existing => !entity.MfgQuoteSub.Any(current => current.QuoteSubId == existing.QuoteSubId))
-                        .ToList();
-
-                    if (subItemsToDelete.Any())
+                    foreach (var subVM in quoteVM.MfgQuoteSubVM)
                     {
-                        foreach (var deletedItem in subItemsToDelete)
+                        if (subVM.QuoteSubId == 0)
                         {
-                            if (deletedItem.RefEnqSubId > 0)
-                            {
-                                var enqSub = await _unitOfWork.EnquirySalesSubs.GetAsync(deletedItem.RefEnqSubId.Value);
-                                if (enqSub != null)
-                                {
-                                    enqSub.BalQty += deletedItem.Qty; // Add the quantity back
-                                    await _unitOfWork.SaveAsync();
-                                }
-                            }
-                        }
-                        await _unitOfWork.MfgQuoteSubs.DeleteRangeAsync(subItemsToDelete);
-                    }
+                            // New sub-item
+                            if (!subVM.RefEnqSubId.HasValue) continue;
 
-                    // Handle add/update subitems
-                    foreach (var subItem in entity.MfgQuoteSub)
-                    {
-                        subItem.QuoteId = entity.QuoteId;
+                            var enquirySub = await _unitOfWork.EnquirySalesSubs.GetAsync(subVM.RefEnqSubId.Value);
+                            if (enquirySub == null) continue;
 
-                        if (subItem.QuoteSubId == 0)
-                        {
-                            await _unitOfWork.MfgQuoteSubs.CreateAsync(subItem);
+                            if (subVM.Qty > enquirySub.BalQty)
+                                throw new InvalidOperationException("Quote Qty cannot be greater than BalQty.");
 
-                            // For new items, subtract the quantity
-                            if (subItem.RefEnqSubId > 0)
-                            {
-                                var enqSub = await _unitOfWork.EnquirySalesSubs.GetAsync(subItem.RefEnqSubId.Value);
-                                if (enqSub != null)
-                                {
-                                    enqSub.BalQty -= subItem.Qty;
-                                }
-                            }
+                            enquirySub.BalQty -= subVM.Qty.Value;
+                            await _unitOfWork.EnquirySalesSubs.UpdateAsync(enquirySub);
+                            await _unitOfWork.SaveAsync();
+
                         }
                         else
                         {
-                            var originalSubItem = existingSubItems.FirstOrDefault(x => x.QuoteSubId == subItem.QuoteSubId);
-                            if (originalSubItem != null)
-                            {
-                                if (subItem.RefEnqSubId > 0)
-                                {
-                                    var enqSub = await _unitOfWork.EnquirySalesSubs.GetAsync(subItem.RefEnqSubId.Value);
-                                    if (enqSub != null)
-                                    {
-                                        enqSub.BalQty += originalSubItem.Qty;
-                                        enqSub.BalQty -= subItem.Qty;
+                            // Update existing sub-item
+                            var existingSub = await _unitOfWork.MfgQuoteSubs.GetAsync(subVM.QuoteSubId);
+                            if (existingSub == null) continue;
 
-                                        await _unitOfWork.EnquirySalesSubs.UpdateAsync(enqSub); // ensure tracked
-                                        await _unitOfWork.SaveAsync();
-                                    }
-                                }
-                            }
-                            await _unitOfWork.MfgQuoteSubs.UpdateAsync(subItem);
+                            if (!subVM.RefEnqSubId.HasValue) continue;
+
+                            var enquirySub = await _unitOfWork.EnquirySalesSubs.GetAsync(subVM.RefEnqSubId.Value);
+                            if (enquirySub == null) continue;
+
+                            // Rollback previous quantity
+                            enquirySub.BalQty += existingSub.Qty;
+
+                            if (subVM.Qty > enquirySub.BalQty)
+                                throw new InvalidOperationException("Quote Qty cannot be greater than BalQty.");
+
+                            // Deduct new quantity
+                            enquirySub.BalQty -= subVM.Qty.Value;
+
+                            await _unitOfWork.EnquirySalesSubs.UpdateAsync(enquirySub);
+                            await _unitOfWork.SaveAsync();
 
                         }
                     }
+
+                    await _unitOfWork.MfgQuotes.UpdateAsync(entity);
                 }
 
                 await _unitOfWork.SaveAsync();
                 await transaction.CommitAsync();
 
+                // Reload entity with navigation properties
                 var savedEntity = await _unitOfWork.MfgQuotes
                     .GetQueryable()
                     .Include(q => q.MfgQuoteSub).ThenInclude(s => s.Item)
@@ -278,17 +246,51 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
         }
 
 
+        private async Task AdjustEnqBalQtyAsync(MfgQuoteSub sub, bool subtract)
+        {
+            if (sub.RefEnqSubId <= 0) return;
+
+            var enqSub = await _unitOfWork.EnquirySalesSubs.GetAsync(sub.RefEnqSubId.Value);
+            if (enqSub == null) return;
+
+            if (subtract)
+            {
+                if (sub.Qty > enqSub.BalQty)
+                    throw new InvalidOperationException(
+                        $"Quote quantity {sub.Qty} cannot exceed available balance {enqSub.BalQty}.");
+
+                enqSub.BalQty -= sub.Qty;
+            }
+            else
+            {
+                enqSub.BalQty += sub.Qty;
+            }
+
+            await _unitOfWork.EnquirySalesSubs.UpdateAsync(enqSub);
+        }
+
+
         public async Task DeleteAndResequenceAsync(MfgQuoteSubVM subitem, MfgQuoteVM quote)
         {
             using var transaction = await _unitOfWork.BeginTransactionAsync();
 
             try
             {
-                if (subitem.QuoteSubId > 0)
+                if (subitem.QuoteSubId > 0) // persisted subitem
                 {
-                    await _unitOfWork.MfgQuoteSubs.DeleteAsync(subitem.QuoteSubId);
+                    var entity = await _unitOfWork.MfgQuoteSubs.GetAsync(subitem.QuoteSubId);
+                    if (entity == null)
+                        throw new InvalidOperationException("Sub item not found.");
+
+                    // Restore balance qty
+                    if (entity.RefEnqSubId > 0)
+                        await AdjustEnqBalQtyAsync(entity, subtract: false);
+
+                    // Delete from DB
+                    await _unitOfWork.MfgQuoteSubs.DeleteAsync(entity.QuoteSubId);
                     await _unitOfWork.SaveAsync();
 
+                    // Log action
                     await _logs.LogUserAction(
                         await _currentUserService.GetUsernameAsync(),
                         _currentUserService.MachineName,
@@ -300,10 +302,12 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                 }
                 else
                 {
+                    // Not yet persisted → just remove from VM
                     quote.MfgQuoteSubVM.Remove(subitem);
                     return;
                 }
 
+                // Resequence persisted subitems
                 var remaining = await _unitOfWork.MfgQuoteSubs
                     .GetQueryable()
                     .Where(x => x.QuoteId == quote.QuoteId)
@@ -317,7 +321,6 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                 }
 
                 await _unitOfWork.SaveAsync();
-
                 await transaction.CommitAsync();
             }
             catch
@@ -326,6 +329,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                 throw;
             }
         }
+
 
         public async Task<List<MfgQuoteSubVM>> GetQuoteSubByQuoteIdAsync(int quoteId)
         {
@@ -433,6 +437,50 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
 
             return result;
         }
+
+        public async Task<string> GetPrefixFromDb()
+        {
+            try
+            {
+                var prefix = await _unitOfWork.MfgQuotes.GetQueryable()
+                            .AsNoTracking()
+                            .OrderByDescending(q => q.QuoteId)
+                            .Select(q => q.Prefix)
+                            .FirstOrDefaultAsync();
+
+                return prefix ?? string.Empty;
+            }
+            catch (Exception ex)
+            {
+                await _logs.LogDeveloperError(ex, "Error in GetPrefixFromDb()");
+                return string.Empty;
+            }
+        }
+
+        public async Task<string> GetNextQuotationNumberAsync(string suffix)
+        {
+            try
+            {
+                var lastQuoteNoStr = await _unitOfWork.MfgQuotes.GetQueryable()
+                    .Where(q => q.Suffix == suffix)
+                    .OrderByDescending(q => q.QuoteId)
+                    .Select(q => q.QuoteNo)
+                    .FirstOrDefaultAsync();
+
+                if (int.TryParse(lastQuoteNoStr, out int lastQuoteNo))
+                {
+                    return (lastQuoteNo + 1).ToString();
+                }
+
+                return "1";
+            }
+            catch (Exception ex)
+            {
+                await _logs.LogDeveloperError(ex, "Error in GetNextQuotationNumberAsync()");
+                return "1"; 
+            }
+        }
+
 
     }
 }

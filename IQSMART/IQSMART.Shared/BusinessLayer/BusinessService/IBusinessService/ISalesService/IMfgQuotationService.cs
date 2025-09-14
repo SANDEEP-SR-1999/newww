@@ -43,5 +43,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ISalesSe
         Task<List<Dictionary<string, object>>> GetEnquiryDetailsByCustId(int custId);
 
         Task<Dictionary<int, decimal>> GetBulkLastUnitPricesAsync(List<int> itemIds, int custId);
+        Task<string> GetPrefixFromDb();
+        Task<string> GetNextQuotationNumberAsync(string suffix);
     }
 }

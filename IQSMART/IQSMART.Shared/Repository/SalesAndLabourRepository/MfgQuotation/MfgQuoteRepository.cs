@@ -30,17 +30,21 @@ namespace IQSMART.Shared.Repository.SalesAndLabourRepository.MfgQuotation
         {
             try
             {
-                var tracked = await _db.MfgQuote.FirstOrDefaultAsync(c => c.QuoteId == obj.QuoteId);
+                // Load parent with children
+                var tracked = await _db.MfgQuote
+                    .Include(q => q.MfgQuoteSub)
+                    .FirstOrDefaultAsync(c => c.QuoteId == obj.QuoteId);
+
                 if (tracked == null)
                     return new MfgQuote();
 
+                var changes = new StringBuilder();
+
+                // Track parent changes
                 var entry = _db.Entry(tracked);
                 var originalValues = entry.OriginalValues.Clone();
-
-                // Apply new values
                 entry.CurrentValues.SetValues(obj);
 
-                var changes = new StringBuilder();
                 foreach (var prop in entry.Properties)
                 {
                     if (prop.IsModified)
@@ -49,21 +53,50 @@ namespace IQSMART.Shared.Repository.SalesAndLabourRepository.MfgQuotation
                         var newVal = prop.CurrentValue?.ToString() ?? "null";
 
                         if (oldVal != newVal)
-                            changes.AppendLine($"{prop.Metadata.Name}: '{oldVal}' → '{newVal}'");
+                            changes.AppendLine($"Parent - {prop.Metadata.Name}: '{oldVal}' → '{newVal}'");
                     }
                 }
 
-                if (changes.Length == 0)
-                    return tracked; // No changes detected
+                // Track child changes
+                foreach (var sub in tracked.MfgQuoteSub)
+                {
+                    var subObj = obj.MfgQuoteSub.FirstOrDefault(x => x.QuoteSubId == sub.QuoteSubId);
+                    if (subObj != null)
+                    {
+                        var subEntry = _db.Entry(sub);
+                        var subOriginalValues = subEntry.OriginalValues.Clone();
+                        subEntry.CurrentValues.SetValues(subObj);
 
+                        foreach (var prop in subEntry.Properties)
+                        {
+                            if (prop.IsModified)
+                            {
+                                var oldVal = subOriginalValues[prop.Metadata.Name]?.ToString() ?? "null";
+                                var newVal = prop.CurrentValue?.ToString() ?? "null";
+
+                                if (oldVal != newVal)
+                                    changes.AppendLine($"Child {sub.QuoteSubId} - {prop.Metadata.Name}: '{oldVal}' → '{newVal}'");
+                            }
+                        }
+                    }
+                }
+
+                // If no changes, return
+                if (changes.Length == 0)
+                    return tracked;
+
+                // Log user action
                 await _loggingService.LogUserAction(
                     UserName: await _currentUserService.GetUsernameAsync(),
                     Machine: _currentUserService.MachineName,
                     IP_Address: _currentUserService.IpAddress,
                     screen: "Manufacturing Quote",
-                    action: "Manufacturing Quote  data modified",
+                    action: "Manufacturing Quote data modified",
                     additionalInfo: changes.ToString()
                 );
+
+                // Save changes
+                await _db.SaveChangesAsync();
 
                 return tracked;
             }
@@ -73,6 +106,7 @@ namespace IQSMART.Shared.Repository.SalesAndLabourRepository.MfgQuotation
                 return new MfgQuote();
             }
         }
+
 
         public async Task<IEnumerable<MfgQuote>> GetAllWithItemsAsync()
         {

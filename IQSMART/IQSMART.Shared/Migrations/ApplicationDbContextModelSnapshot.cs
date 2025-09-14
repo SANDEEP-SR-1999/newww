@@ -5046,6 +5046,10 @@ namespace IQSMART.Shared.Migrations
                     b.Property<int?>("ShipAddrsId")
                         .HasColumnType("int");
 
+                    b.Property<string>("Suffix")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
                     b.Property<decimal>("TCSAmount")
                         .HasPrecision(18, 4)
                         .HasColumnType("decimal(18,4)");
@@ -5190,6 +5194,8 @@ namespace IQSMART.Shared.Migrations
                     b.HasIndex("ItemId");
 
                     b.HasIndex("QuoteId");
+
+                    b.HasIndex("RefEnqSubId");
 
                     b.ToTable("MfgQuoteSub");
                 });
@@ -5789,7 +5795,14 @@ namespace IQSMART.Shared.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("IQSMART.Shared.Data.SalesAndLabour.SalesEnquiry.EnquirySalesSub", "EnquirySalesSub")
+                        .WithMany()
+                        .HasForeignKey("RefEnqSubId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("CostCenter");
+
+                    b.Navigation("EnquirySalesSub");
 
                     b.Navigation("Item");
 
