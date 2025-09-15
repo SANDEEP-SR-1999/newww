@@ -203,6 +203,9 @@ namespace IQSMART.Shared.Data.Master.Company_Module
 
         public bool IsActive { get; set; } = true;
 
+        public int DecimalPlaces { get; set; } = 2;
+
+
         [MaxLength(100, ErrorMessage = "CreatedBy cannot exceed 100 characters.")]
         public string? CreatedBy { get; set; }
 

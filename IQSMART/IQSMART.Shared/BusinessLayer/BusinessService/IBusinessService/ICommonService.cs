@@ -1,5 +1,6 @@
 ﻿using IQSMART.Shared.Data.Master.Accounts;
 using IQSMART.Shared.Data.Master.Admin_Module;
+using IQSMART.Shared.Data.Master.Company_Module;
 using IQSMART.Shared.Data.Master.General;
 using IQSMART.Shared.Data.Master.MasterScreeenManagement_Module;
 using IQSMART.Shared.ViewModels;
@@ -13,6 +14,8 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService
 {
     public interface ICommonService
     {
+
+        Task<int> GetDecimalPlacesAsync();
 
         //User Authority ByUserId
 

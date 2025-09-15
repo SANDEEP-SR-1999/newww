@@ -1301,6 +1301,9 @@ namespace IQSMART.Shared.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
 
+                    b.Property<int>("DecimalPlaces")
+                        .HasColumnType("int");
+
                     b.Property<DateTime?>("EOURegistrationDate")
                         .HasColumnType("datetime2");
 

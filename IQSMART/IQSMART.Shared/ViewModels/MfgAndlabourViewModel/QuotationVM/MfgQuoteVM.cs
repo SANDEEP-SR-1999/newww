@@ -166,6 +166,15 @@ namespace IQSMART.Shared.ViewModels.MfgAndlabourViewModel.QuotationVM
         public IEnumerable<ICalculationDocumentSubItem> CalculationDocumentSubItem => MfgQuoteSubVM;
         public bool HasItemWiseTax =>
             CalculationDocumentSubItem?.Any(i => i.LineCGSTRate > 0 || i.LineSGSTRate > 0 || i.LineIGSTRate > 0) == true;
+
+
+        public decimal TotalQty => MfgQuoteSubVM?.Sum(x => x.Qty) ?? 0;
+        public decimal AvgUnitPrice => (MfgQuoteSubVM?.Any() == true ? MfgQuoteSubVM.Average(x => x.UnitPrice) : 0) ?? 0;
+        public decimal TotalLineGross => MfgQuoteSubVM?.Sum(x => x.LineGross) ?? 0;
+        public decimal TotalLineDiscountAmount => MfgQuoteSubVM?.Sum(x => x.LineDiscountAmount) ?? 0;
+        public decimal TotalLineBasicAmount => MfgQuoteSubVM?.Sum(x => x.LineBasicAmount) ?? 0;
+
+
     }
 
 

@@ -1,6 +1,7 @@
 ﻿using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService;
 using IQSMART.Shared.Data.Master.Accounts;
 using IQSMART.Shared.Data.Master.Admin_Module;
+using IQSMART.Shared.Data.Master.Company_Module;
 using IQSMART.Shared.Data.Master.General;
 using IQSMART.Shared.Data.Master.MasterScreeenManagement_Module;
 using IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation;
@@ -22,11 +23,29 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
         private readonly CurrentUserService _userService;
         private readonly ILoggingService _loggingService;
 
+        private static int? _cachedDecimalPlaces;
+
+
         public CommonService(IUnitOfWork unitOfWork, CurrentUserService userService, ILoggingService loggingService)
         {
             _unitOfWork = unitOfWork;
             _userService = userService;
             _loggingService = loggingService;
+        }
+
+        public async Task<int> GetDecimalPlacesAsync()
+        {
+            if (_cachedDecimalPlaces.HasValue)
+                return _cachedDecimalPlaces.Value;
+
+            // Fetch from DB
+            var decimalPlaces = await _unitOfWork.Companies.GetQueryable()
+                .Select(c => c.DecimalPlaces)
+                .FirstOrDefaultAsync();
+
+            _cachedDecimalPlaces = decimalPlaces != 0 ? decimalPlaces : 2; // default 2
+
+            return _cachedDecimalPlaces.Value;
         }
 
         public async Task<UserAuthority?> GetUserAuthorityAsync(string userName)

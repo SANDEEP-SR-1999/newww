@@ -336,6 +336,15 @@ else
                                     </a>
                                 </li>
 
+                                <li class="nav-item">
+                                    <a class="nav-link @(activeTab == "others" ? "active text-white bg-primary fw-semibold" : "text-success bg-white") rounded px-3 py-2 me-2"
+                                       role="tab"
+                                       @onclick="@(() => SetTab("others"))"
+                                       style="transition: background 0.3s;">
+                                        <i class="bi bi-briefcase me-1"></i> Other Settings
+                                    </a>
+                                </li>
+
                             </ul>
                         </div>
 
@@ -723,7 +732,32 @@ else
                                 </div>
                             }
 
+                            @if (activeTab == "others")
+                            {
+                                <div class="card shadow-sm border-0">
+                                    <div class="card-header bg-dark text-white text-center py-3 fs-5 rounded-top">
+                                        <i class="bi bi-images me-2"></i> Common settings
+                                    </div>
 
+                                    <div class="card-body p-4">
+                                        <div class="row gy-5">
+
+                                            <!-- ================= Decimal Places ================= -->
+                                            <div class="col-12 col-md-4">
+                                                <div class="form-floating">
+                                                    <input type="number" class="form-control" id="decimalPlacesInput"
+                                                           @bind="Company.DecimalPlaces"
+                                                           min="0" max="4" step="1" />
+                                                    <label for="decimalPlacesInput">Decimal Places</label>
+                                                </div>
+                                                <small class="text-muted">Set how many digits to display for amounts (0-4)</small>
+                                            </div>
+
+                                           
+                                        </div>
+                                    </div>
+                                </div>
+                            }
 
 
                         </div>

@@ -145,7 +145,7 @@ namespace IQSMART.Shared.Repository.MasterRepository.ItemsRepository
 
             return await db.Item
                 .AsNoTracking()
-                .Where(i => i.ItemCode.StartsWith(keyword) || i.ItemName.StartsWith(keyword))
+                .Where(i => i.ItemCode.Contains(keyword) || i.ItemName.Contains(keyword))
                 .OrderBy(i => i.ItemName)
                 .Select(i => new ItemVM
                 {

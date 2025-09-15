@@ -517,11 +517,11 @@ else
                                                                 @subitem.RFQ
                                                             }
                                                         </td>          
-                                                        
-                                                        <td>
 
+                                                        <td>
                                                             @if (subitem.IsEditable)
                                                             {
+                                                                // Directly declare the variable without "@{ }"
                                                                 ItemVM? selectedItem = new ItemVM
                                                                 {
                                                                     ItemId = subitem.ItemId ?? 0,
@@ -531,7 +531,7 @@ else
 
                                                                 <MudAutocomplete T="ItemVM"
                                                                                     Value="@selectedItem"
-                                                                                    ValueChanged="@(item => OnItemChanged(subitem, item))"
+                                                                                    ValueChanged="@(async item => await OnItemChanged(subitem, item))"
                                                                                     ToStringFunc="@(item => item?.ItemCode ?? string.Empty)"
                                                                                     SearchFunc="SearchItems"
                                                                                     DebounceInterval="300"
@@ -540,7 +540,7 @@ else
                                                                                     Placeholder="Select Item Code"
                                                                                     Title="Select Item Code"
                                                                                     Class="w-100 autocomplete-sm"
-                                                                                    MaxItems="50" /> 
+                                                                                    MaxItems="50" />
 
                                                                 <ValidationMessage For="@(() => subitem.ItemId)" />
                                                             }
@@ -549,6 +549,8 @@ else
                                                                 @subitem.ItemCode
                                                             }
                                                         </td>
+
+                                                        
 
                                                         <td>@subitem.ItemName</td>
                                                         <td>@subitem.HsnCode</td>
@@ -568,7 +570,9 @@ else
                                                             }
                                                             else
                                                             {
-                                                                @subitem.Qty
+                                                                <NumericDisplay Value="subitem.Qty"
+                                                                                IsEditable="false"
+                                                                                CssClass="form-control-sm" />
                                                             }
                                                         </td>
 
@@ -586,7 +590,9 @@ else
                                                             }
                                                             else
                                                             {
-                                                                @subitem.UnitPrice
+                                                                <NumericDisplay Value="subitem.UnitPrice"
+                                                                                IsEditable="false"
+                                                                                CssClass="form-control-sm" />
                                                             }
                                                         </td>
 
@@ -608,7 +614,9 @@ else
                                                                 }
                                                                 else
                                                                 {
-                                                                    @subitem.LineDiscountPercent
+                                                                    <NumericDisplay Value="subitem.LineDiscountPercent"
+                                                                                IsEditable="false"
+                                                                                CssClass="form-control-sm" />
                                                                 }
                                                             </td>
                                                             <td>@subitem.LineDiscountAmount</td>
@@ -629,7 +637,9 @@ else
                                                                 }
                                                                 else
                                                                 {
-                                                                    @subitem.LineDiscountAmount
+                                                                    <NumericDisplay Value="subitem.LineDiscountAmount"
+                                                                                IsEditable="false"
+                                                                                CssClass="form-control-sm" />
                                                                 }
                                                             </td>
                                                         }
@@ -651,7 +661,9 @@ else
                                                                 }
                                                                 else
                                                                 {
-                                                                    @subitem.LineCGSTRate
+                                                                    <NumericDisplay Value="subitem.LineCGSTRate"
+                                                                                IsEditable="false"
+                                                                                CssClass="form-control-sm" />
                                                                 }
                                                             </td>
                                                             <td>
@@ -669,7 +681,9 @@ else
                                                                 }
                                                                 else
                                                                 {
-                                                                    @subitem.LineSGSTRate
+                                                                    <NumericDisplay Value="subitem.LineSGSTRate"
+                                                                                IsEditable="false"
+                                                                                CssClass="form-control-sm" />
                                                                 }
                                                             </td>
                                                         }
@@ -691,12 +705,19 @@ else
                                                                 }
                                                                 else
                                                                 {
-                                                                    @subitem.LineIGSTRate
+                                                                    <NumericDisplay Value="subitem.LineSGSTRate"
+                                                                                IsEditable="false"
+                                                                                CssClass="form-control-sm" />
+                                                                    
                                                                 }
                                                             </td>
                                                         }
 
-                                                        <td>@subitem.LineBasicAmount</td>
+                                                        <td>
+                                                            <NumericDisplay Value="subitem.LineBasicAmount"
+                                                                                IsEditable="false"
+                                                                                CssClass="form-control-sm" />
+                                                        </td>
 
                                                         <td>
                                                             @if (subitem.IsEditable)
@@ -717,6 +738,7 @@ else
                                                         <td>
                                                             @subitem.RefEnqDate?.ToString("dd/MM/yyyy")
                                                         </td>
+
                                                         <td>
                                                             @subitem.CostCenterName
                                                         </td>
@@ -756,17 +778,23 @@ else
                                                 <tfoot class="table-warning text-white">
                                                     <tr>
                                                         <td colspan="6" class="text-end">Totals:</td>
-                                                        <td>@MfgQuoteVM.MfgQuoteSubVM.Sum(x => x.Qty)</td>
-                                                        <td><span class="text-primary">Avg: </span>@MfgQuoteVM.MfgQuoteSubVM.Average(x => x.UnitPrice)</td>
-                                                        <td>@MfgQuoteVM.MfgQuoteSubVM.Sum(x => x.LineGross)</td>
+
+                                                        <td>@MfgQuoteVM.TotalQty</td>
+
+                                                        <td>
+                                                            <span class="text-primary">Avg: </span>@MfgQuoteVM.AvgUnitPrice
+                                                        </td>
+
+                                                        <td>@MfgQuoteVM.TotalLineGross</td>
+
                                                         @if (SelectedToggle == "Percent")
                                                         {
                                                             <td></td>
-                                                            <td>@MfgQuoteVM.MfgQuoteSubVM.Sum(x => x.LineDiscountAmount)</td>
+                                                            <td>@MfgQuoteVM.TotalLineDiscountAmount</td>
                                                         }
                                                         else
                                                         {
-                                                            <td>@MfgQuoteVM.MfgQuoteSubVM.Sum(x => x.LineDiscountAmount)</td>
+                                                            <td>@MfgQuoteVM.TotalLineDiscountAmount</td>
                                                         }
 
                                                         @if (SelectedCustomer?.BusiType == "Local")
@@ -779,13 +807,147 @@ else
                                                             <td></td>
                                                         }
 
-                                                        <td>@MfgQuoteVM.MfgQuoteSubVM.Sum(x => x.LineBasicAmount)</td>
+                                                        <td>@MfgQuoteVM.TotalLineBasicAmount</td>
+
+                                                        <td colspan="5"></td>
+                                                    </tr>
+                                                </tfoot>
+                                                
+                                            @* <tfoot class="table-warning text-white">
+                                                    <tr>
+                                                        <td colspan="6" class="text-end">Totals:</td>
+
+                                                        <td>
+                                                            <NumericDisplay Value="MfgQuoteVM.TotalQty"
+                                                                                IsEditable="false"
+                                                                                CssClass="form-control-sm" />
+                                                        </td>
+
+
+                                                        <td>
+                                                            <span class="text-primary">Avg: </span>
+                                                            <NumericDisplay Value="MfgQuoteVM.AvgUnitPrice"
+                                                                                IsEditable="false"
+                                                                                CssClass="form-control-sm" />
+
+                                                        </td>
+
+                                                        <td>
+                                                             <NumericDisplay Value="MfgQuoteVM.TotalLineGross"
+                                                                                IsEditable="false"
+                                                                                CssClass="form-control-sm" />
+                                                        </td>
+
+                                                        @if (SelectedToggle == "Percent")
+                                                        {
+                                                            <td></td>
+
+                                                            <td>
+                                                                <NumericDisplay Value="MfgQuoteVM.TotalLineDiscountAmount"
+                                                                                IsEditable="false"
+                                                                                CssClass="form-control-sm" />
+                                                            </td>
+                                                        }
+                                                        else
+                                                        {
+                                                            <td>
+                                                                <NumericDisplay Value="MfgQuoteVM.TotalLineDiscountAmount"
+                                                                                IsEditable="false"
+                                                                                CssClass="form-control-sm" />
+                                                            </td>
+                                                        }
+
+                                                        @if (SelectedCustomer?.BusiType == "Local")
+                                                        {
+                                                            <td></td>
+                                                            <td></td>
+                                                        }
+                                                        else
+                                                        {
+                                                            <td></td>
+                                                        }
+
+
+                                                        <td>
+                                                             <NumericDisplay Value="MfgQuoteVM.TotalLineBasicAmount"
+                                                                                IsEditable="false"
+                                                                                CssClass="form-control-sm" />
+                                                        </td>
+
+                                                        <td colspan="5"></td>
+                                                    </tr>
+                                                </tfoot> *@
+
+                                            }
+
+                                        </table>
+
+                                            @* @if (MfgQuoteVM.MfgQuoteSubVM != null && MfgQuoteVM.MfgQuoteSubVM.Any())
+                                            {
+                                                <tfoot class="table-warning text-white">
+                                                    <tr>
+                                                        <td colspan="6" class="text-end">Totals:</td>
+
+                                                        <td>
+                                                            <NumericDisplay Value="@MfgQuoteVM.MfgQuoteSubVM.Sum(x => x.Qty)"
+                                                                                IsEditable="false"
+                                                                                CssClass="form-control-sm" />
+                                                        </td>
+
+                                                        <td>
+                                                            <span 
+                                                                class="text-primary">Avg: 
+                                                            </span>
+                                                            <NumericDisplay Value="@MfgQuoteVM.MfgQuoteSubVM.Average(x => x.UnitPrice)"
+                                                                                IsEditable="false"
+                                                                                CssClass="form-control-sm" />
+                                                        </td>
+
+                                                        <td>
+                                                            <NumericDisplay Value="@MfgQuoteVM.MfgQuoteSubVM.Sum(x => x.LineGross)"
+                                                                                IsEditable="false"
+                                                                                CssClass="form-control-sm" />
+                                                        </td>
+                                                        @if (SelectedToggle == "Percent")
+                                                        {
+                                                            <td></td>
+                                                            <td>
+                                                                <NumericDisplay Value="@MfgQuoteVM.MfgQuoteSubVM.Sum(x => x.LineDiscountAmount)"
+                                                                                IsEditable="false"
+                                                                                CssClass="form-control-sm" />
+                                                            </td>
+                                                        }
+                                                        else
+                                                        {
+                                                            <td>
+                                                                <NumericDisplay Value="@MfgQuoteVM.MfgQuoteSubVM.Sum(x => x.LineDiscountAmount)"
+                                                                                IsEditable="false"
+                                                                                CssClass="form-control-sm" />
+                                                            </td>
+                                                        }
+
+                                                        @if (SelectedCustomer?.BusiType == "Local")
+                                                        {
+                                                            <td></td>
+                                                            <td></td>
+                                                        }
+                                                        else
+                                                        {
+                                                            <td></td>
+                                                        }
+
+                                                        <td>
+                                                            <NumericDisplay Value="@MfgQuoteVM.MfgQuoteSubVM.Sum(x => x.LineBasicAmount)"
+                                                                            IsEditable="false"
+                                                                            CssClass="form-control-sm" />
+                                                        </td>
+
                                                         <td colspan="5"></td>
                                                     </tr>
                                                 </tfoot>
 
                                             }
-                                        </table>
+                                        </table> *@
                                     </div>
 
                                     <div class="mt-2 text-start">
@@ -873,7 +1035,7 @@ else
                                         <small>Total Gross</small>
                                     </label>
                                     <div class="col-7 col-md-8">
-                                        <input id="TotalGross" class="form-control form-control-sm rounded-3 text-end"
+                                        <input id="TotalGross" class="form-control form-control-sm rounded-3 text-end bg-warning-subtle"
                                                type="number" @bind="MfgQuoteVM.TotalGrossAmount" readonly />
                                     </div>
                                 </div>
@@ -1001,7 +1163,7 @@ else
                                 <div class="row mb-2 gx-2">
                                     <label class="col-5 col-md-4 col-form-label text-dark"><small>Total Taxable</small></label>
                                     <div class="col-7 col-md-8">
-                                        <input class="form-control form-control-sm rounded-3 text-end bg-warning"
+                                        <input class="form-control form-control-sm rounded-3 text-end bg-warning-subtle"
                                             value="@MfgQuoteVM.TotalTaxable.ToString("0.00")" readonly />
                                     </div>
                                 </div>
@@ -1135,7 +1297,7 @@ else
                                         <small>Grand Total</small>
                                     </label>
                                     <div class="col-7 col-md-8">
-                                        <input class="form-control form-control-sm rounded-3 fw-bold text-primary text-end bg-warning"
+                                        <input class="form-control form-control-sm rounded-3 fw-bold text-primary text-end bg-warning-subtle"
                                                value="@MfgQuoteVM.GrandTotal.ToString("0.00")" readonly />
 
                                         @if (MfgQuoteVM.CurrId > 1)
@@ -1436,16 +1598,20 @@ else
 
     private async Task<IEnumerable<ItemVM>> SearchItems(string value, CancellationToken token)
     {
-        if (string.IsNullOrWhiteSpace(value))
+        // Only search if input has 3 or more characters
+        if (string.IsNullOrWhiteSpace(value) || value.Length < 3)
             return Enumerable.Empty<ItemVM>();
 
+        // Call repository (make sure your repository limits to 50 at DB level for performance)
         var results = await _unitOfWork.ItemRepositories.SearchItemsAsync(value);
 
+        // Take top 50 in case repository returns more
         return results.Take(50);
     }
 
 
-    private void OnItemChanged(MfgQuoteSubVM subitem, ItemVM? selectedItem)
+
+    private async Task OnItemChanged(MfgQuoteSubVM subitem, ItemVM? selectedItem)
     {
         if (selectedItem != null)
         {
@@ -1467,9 +1633,12 @@ else
             subitem.UnitPrice = 0;
         }
 
-        _calculationService.UpdateTotalsAsync(MfgQuoteVM);
+        // Recalculate totals (await if it's async)
+        await _calculationService.UpdateTotalsAsync(MfgQuoteVM);
+
         StateHasChanged();
     }
+
 
     private async Task OnTaxRateChanged(ChangeEventArgs e, MfgQuoteSubVM subitem)
     {

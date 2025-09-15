@@ -1,0 +1,37 @@
+﻿@if (IsEditable)
+{
+    <input type="number"
+           class="@CssClass"
+           @bind="Value"
+           @bind:event="oninput"
+           placeholder="@Placeholder"
+           step="@Step"
+           @bind:after="() => OnValueChanged.InvokeAsync()" />
+}
+else
+{
+    <span class="@CssClass">@FormattedValue</span>
+}
+
+@code {
+    [Parameter] public decimal? Value { get; set; }
+    [Parameter] public EventCallback<decimal?> ValueChanged { get; set; }
+    [Parameter] public bool IsEditable { get; set; } = false;
+    [Parameter] public string CssClass { get; set; } = "text-end d-inline-block";
+    [Parameter] public string Placeholder { get; set; } = "";
+    [Parameter] public EventCallback OnValueChanged { get; set; }
+
+    [Inject] private ICommonService _commonService { get; set; } = default!;
+
+    private int DecimalPlaces = 2;
+    private string Step => "0." + new string('0', DecimalPlaces);
+
+    private string FormattedValue => Value.HasValue
+        ? Value.Value.ToString("0." + new string('0', DecimalPlaces))
+        : "-";
+
+    protected override async Task OnInitializedAsync()
+    {
+        DecimalPlaces = await _commonService.GetDecimalPlacesAsync();
+    }
+}
