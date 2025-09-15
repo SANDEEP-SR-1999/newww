@@ -85,7 +85,7 @@ builder.Services.AddScoped<ITenantProvider, TenantProvider>();
 builder.Services.AddScoped<TenantDbContextFactory>();
 builder.Services.AddScoped<ExcelExportService>();
 
-/builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
+builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
 
 // Tenant-aware ApplicationDbContext
 builder.Services.AddScoped<ApplicationDbContext>(sp =>
