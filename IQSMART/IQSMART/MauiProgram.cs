@@ -24,18 +24,37 @@ using IQSMART.Shared.Repository.IRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccounts;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccountsRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAdminRepository;
+using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAdmins;
+using IQSMART.Shared.Repository.IRepository.IMasterRepository.ICompany;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IGeneralRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IGenerals;
+using IQSMART.Shared.Repository.IRepository.IMasterRepository.IHumanResource_Master;
+using IQSMART.Shared.Repository.IRepository.IMasterRepository.IHumanResourceMaster;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItemRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItems;
+using IQSMART.Shared.Repository.IRepository.IMasterRepository.IMasterSettings;
+using IQSMART.Shared.Repository.IRepository.IMasterRepository.ITermsAndConditions;
+using IQSMART.Shared.Repository.IRepository.IPlanningRepository;
+using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.IMfgLeads;
+using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.IMfgQuotation;
+using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.ISalesEnquiry;
 using IQSMART.Shared.Repository.IRepository.IUtilitiesRepository;
 using IQSMART.Shared.Repository.MasterRepository.Accounts;
 using IQSMART.Shared.Repository.MasterRepository.AdminRepository;
+using IQSMART.Shared.Repository.MasterRepository.Admins;
+using IQSMART.Shared.Repository.MasterRepository.Company;
 using IQSMART.Shared.Repository.MasterRepository.ExpenseRepository;
 using IQSMART.Shared.Repository.MasterRepository.GeneralRepository;
 using IQSMART.Shared.Repository.MasterRepository.Generals;
+using IQSMART.Shared.Repository.MasterRepository.HumanResourceMaster;
 using IQSMART.Shared.Repository.MasterRepository.Items;
 using IQSMART.Shared.Repository.MasterRepository.ItemsRepository;
+using IQSMART.Shared.Repository.MasterRepository.MasterSettings;
+using IQSMART.Shared.Repository.MasterRepository.TermsAndCondition;
+using IQSMART.Shared.Repository.PlanningRepository;
+using IQSMART.Shared.Repository.SalesAndLabourRepository.MfgLeads;
+using IQSMART.Shared.Repository.SalesAndLabourRepository.MfgQuotation;
+using IQSMART.Shared.Repository.SalesAndLabourRepository.SalesEnquiry;
 using IQSMART.Shared.Repository.UtilitiesRepository;
 using IQSMART.Shared.Services;
 using IQSMART.Shared.Services.MultiCompanyService;
@@ -47,108 +66,177 @@ using MudBlazor.Services;
 
 namespace IQSMART
 {
-    public static class MauiProgram
+    using Microsoft.EntityFrameworkCore;
+
+    namespace YourNamespace
     {
-        public static MauiApp CreateMauiApp()
+        public static class MauiProgram
         {
-            var builder = MauiApp.CreateBuilder();
-            builder
-                .UseMauiApp<App>()
-                .ConfigureFonts(fonts =>
+            public static MauiApp CreateMauiApp()
+            {
+                var builder = MauiApp.CreateBuilder();
+
+                builder
+                    .UseMauiApp<App>()
+                    .ConfigureFonts(fonts =>
+                    {
+                        fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
+                    });
+
+                // =========================
+                // Dependency Registrations
+                // =========================
+
+                // Tenant-aware context factory
+                builder.Services.AddScoped<ITenantProvider, TenantProvider>();
+                builder.Services.AddScoped<TenantDbContextFactory>();
+                builder.Services.AddScoped<ExcelExportService>();
+
+                // Tenant-aware ApplicationDbContext (created via factory)
+                builder.Services.AddScoped<ApplicationDbContext>(sp =>
                 {
-                    fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
+                    var factory = sp.GetRequiredService<TenantDbContextFactory>();
+                    return factory.CreateDbContext();
                 });
 
-            // Register EF Core DbContext with SQL Server connection
-            builder.Services.AddScoped<ITenantProvider, TenantProvider>();
-            builder.Services.AddScoped<TenantDbContextFactory>();
-            builder.Services.AddScoped<ExcelExportService>();
+                // Master Database (Cloud or Local)
+                // Uncomment the one you want
+                // builder.Services.AddDbContext<MasterDbContext>(options =>
+                //     options.UseSqlServer("Server=154.61.76.112,1533;Database=IQSmartDb_Master;User Id=bspl;Password=U^b1p7j61;TrustServerCertificate=True;MultipleActiveResultSets=true;"));
 
-            builder.Services.AddScoped<ApplicationDbContext>(sp =>
-            {
-                var factory = sp.GetRequiredService<TenantDbContextFactory>();
-                return factory.CreateDbContext();
-            });
+                builder.Services.AddDbContext<MasterDbContext>(options =>
+                    options.UseSqlServer("Server=DESKTOP-47PUCC7;Database=IQSmartDb_Master;User Id=sa;Password=aDMIN@123;TrustServerCertificate=True;MultipleActiveResultSets=true;"));
 
-            //for Master Database in Cloud
-            //builder.Services.AddDbContext<MasterDbContext>(options =>
-            //    options.UseSqlServer("Server=154.61.76.112,1533;Database=IQSmartDb_Master;User Id=bspl;Password=U^b1p7j61;TrustServerCertificate=True;MultipleActiveResultSets=true;"));
-            builder.Services.AddDbContext<MasterDbContext>(options =>
-                options.UseSqlServer("Server=DESKTOP-47PUCC7;Database=IQSmartDb_Master;User Id=sa;Password=aDMIN@123;TrustServerCertificate=True;MultipleActiveResultSets=true;"));
+                // Core Libraries
+                builder.Services.AddMudServices();
+                builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
 
-
-            // Add device-specific services used by the IQSMART.Shared project
-            builder.Services.AddMudServices();
-            builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
-
-            // Registering HttpClient with a custom timeout
-            builder.Services.AddScoped<HttpClient>(sp =>
-            {
-                return new HttpClient
+                // HttpClient with timeout
+                builder.Services.AddScoped<HttpClient>(_ => new HttpClient
                 {
                     Timeout = TimeSpan.FromSeconds(30)
-                };
-            });
+                });
 
-            builder.Services.AddAuthorizationCore();
-            builder.Services.AddScoped<AuthenticationStateProvider, CustomAuthStateProvider>();
-            builder.Services.AddScoped<CurrentUserService>();
-            builder.Services.AddScoped<IColumnPreferenceService, ColumnPreferenceService>();
-            builder.Services.AddScoped<ILoggingService, FileLoggingService>();
-            builder.Services.AddScoped<ICorrespondanceRepository, CorrespondanceRepository>();
-            builder.Services.AddScoped<IFileUploadService, MauiFileUploadService>();
-            builder.Services.AddSingleton<IFileOpener, DesktopFileOpener>();
+                builder.Services.AddAuthorizationCore();
+                builder.Services.AddScoped<AuthenticationStateProvider, CustomAuthStateProvider>();
+                builder.Services.AddScoped<CurrentUserService>();
+                builder.Services.AddScoped<IColumnPreferenceService, ColumnPreferenceService>();
+                builder.Services.AddScoped<ILoggingService, FileLoggingService>();
+                builder.Services.AddScoped<ICorrespondanceRepository, CorrespondanceRepository>();
+                builder.Services.AddScoped<IFileUploadService, MauiFileUploadService>();
+                builder.Services.AddSingleton<IFileOpener, DesktopFileOpener>();
 
-            builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
-            builder.Services.AddScoped<IUserRepository, UserRepository>();
-            builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
-            builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
-            builder.Services.AddScoped<ICurrencyRepository, CurrencyRepository>();
-            builder.Services.AddScoped<IUOMRepository, UOMRepository>();
-            builder.Services.AddScoped<IStateRepository, StateRepository>();
-            builder.Services.AddScoped<IUserRightsRepository, UserRightsRepository>();
-            builder.Services.AddScoped<IStoreRepository, StoreRepository>();
-            builder.Services.AddScoped<IRawMaterialRepository, RawMaterialRepository>();
-            builder.Services.AddScoped<IFactorRepository, FactorRepository>();
-            builder.Services.AddScoped<IProcessRepository, ProcessRepository>();
-            builder.Services.AddScoped<IMachineRepository, MachineRepository>();
-            builder.Services.AddScoped<IGroupingRepository, GroupingRepository>();
-            builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
-            builder.Services.AddScoped<ICustomerIndirectRepository, CustomerIndirectRepository>();
-            builder.Services.AddScoped<IContactPersonRepository, ContactPersonRepository>();
+                // Repository & UnitOfWork
+                builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
+                builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
-            builder.Services.AddScoped<IAssemblyRepository, AssemblyRepository>();
-            builder.Services.AddScoped<IItemRepository, ItemRepository>();
+                // =========================
+                // Repositories
+                // =========================
 
-            builder.Services.AddScoped<IVendorRepository, VendorRepository>();
-            builder.Services.AddScoped<IVendorContactRepository, VendorContactRepository>();
-            builder.Services.AddScoped<IVendorInDirectRepository, VendorInDirectRepository>();
-            builder.Services.AddScoped<ICurrencyTodayRepository, CurrencyTodayRepository>();
+                // Screen & User
+                builder.Services.AddScoped<IScreenRepository, ScreenRepository>();
+                builder.Services.AddScoped<IScreenManagementRepository, ScreenManagementRepository>();
+                builder.Services.AddScoped<IUserRepository, UserRepository>();
+                builder.Services.AddScoped<IUserRightsRepository, UserRightsRepository>();
+                builder.Services.AddScoped<IUserAuthorityRepository, UserAuthorityRepository>();
 
-            //Services for Master Data
-            builder.Services.AddScoped<ICommonService, CommonService>();
-            builder.Services.AddScoped<ICalculationService, CalculationService>();
+                // Master Data
+                builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
+                builder.Services.AddScoped<IUOMRepository, UOMRepository>();
+                builder.Services.AddScoped<IStoreRepository, StoreRepository>();
+                builder.Services.AddScoped<IRawMaterialRepository, RawMaterialRepository>();
+                builder.Services.AddScoped<IFactorRepository, FactorRepository>();
+                builder.Services.AddScoped<IProcessRepository, ProcessRepository>();
+                builder.Services.AddScoped<IMachineRepository, MachineRepository>();
+                builder.Services.AddScoped<IGroupingRepository, GroupingRepository>();
+                builder.Services.AddScoped<IGroupingSubRepository, GroupingSubRepository>();
+                builder.Services.AddScoped<IItemRepository, ItemRepository>();
+                builder.Services.AddScoped<IHSNMasterRepository, HSNMasterRepository>();
+                builder.Services.AddScoped<IItemProductAssignRepository, ItemProductAssignRepository>();
+                builder.Services.AddScoped<IAssemblyRepository, AssemblyRepository>();
+                builder.Services.AddScoped<ICompMasterRepository, CompMasterRepository>();
+                builder.Services.AddScoped<IItemSubRepository, ItemSubRepository>();
+                builder.Services.AddScoped<IProcessFlowChartRepository, ProcessFlowChartRepository>();
+                builder.Services.AddScoped<IStateRepository, StateRepository>();
 
-            builder.Services.AddScoped<ILeaveApplicationService, LeaveApplicationService>();
-            builder.Services.AddScoped<ICategoryService, CategoryService>();
-            builder.Services.AddScoped<IBankService, BankService>();
-            builder.Services.AddScoped<ICompanyService, CompanyService>();
-            builder.Services.AddScoped<ITermsAndConditionsService, TermsAndConditionsService>();
+                // Customer & Vendor
+                builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
+                builder.Services.AddScoped<ICustomerIndirectRepository, CustomerIndirectRepository>();
+                builder.Services.AddScoped<IContactPersonRepository, ContactPersonRepository>();
+                builder.Services.AddScoped<IVendorRepository, VendorRepository>();
+                builder.Services.AddScoped<IVendorContactRepository, VendorContactRepository>();
+                builder.Services.AddScoped<IVendorInDirectRepository, VendorInDirectRepository>();
 
-            builder.Services.AddScoped<ILeadService, LeadService>();
-            builder.Services.AddScoped<IEnquirySalesService, EnquirySalesService>();
-            builder.Services.AddScoped<IMfgQuotationService, MfgQuotationService>();
+                // Finance
+                builder.Services.AddScoped<IExpenseRepository, ExpenseRepository>();
+                builder.Services.AddScoped<IIncomeRepository, IncomeRepository>();
+                builder.Services.AddScoped<ICurrencyRepository, CurrencyRepository>();
+                builder.Services.AddScoped<ICurrencyTodayRepository, CurrencyTodayRepository>();
+                builder.Services.AddScoped<IBanksRepository, BanksRepository>();
+                builder.Services.AddScoped<ICostCenterRepository, CostCenterRepository>();
 
-            builder.Services.AddScoped<IApprovalService, ApprovalService>();
+                // HR
+                builder.Services.AddScoped<IStaffRepository, StaffRepository>();
+                builder.Services.AddScoped<IStaffFamilyDetailRepository, StaffFamilyDetailRepository>();
+                builder.Services.AddScoped<IStaffEducationRepository, StaffEducationRepository>();
+                builder.Services.AddScoped<IStaffEmergencyRepository, StaffEmergencyRepository>();
+                builder.Services.AddScoped<ILeaveTypeRepository, LeaveTypeRepository>();
+                builder.Services.AddScoped<IEmployeeLeaveBalanceRepository, EmployeeLeaveBalanceRepository>();
+                builder.Services.AddScoped<ILeaveApplicationRepository, LeaveApplicationRepository>();
+                builder.Services.AddScoped<IDailyLeaveRecordRepository, DailyLeaveRecordRepository>();
+                builder.Services.AddScoped<IShiftAllocationRepository, ShiftAllocationRepository>();
+                builder.Services.AddScoped<IHolidayListRepository, HolidayListRepository>();
 
-            builder.Services.AddMauiBlazorWebView();
+                // Company
+                builder.Services.AddScoped<ICompanyRepository, CompanyRepository>();
+                builder.Services.AddScoped<IProjectTypeMasterRepository, ProjectTypeMasterRepository>();
+
+                // Sales & Lead
+                builder.Services.AddScoped<ILeadsRepository, LeadsRepository>();
+                builder.Services.AddScoped<IEnquirySalesRepository, EnquirySalesRepository>();
+                builder.Services.AddScoped<IEnquirySalesSubRepository, EnquirySalesSubRepository>();
+                builder.Services.AddScoped<IMfgQuoteRepository, MfgQuoteRepository>();
+                builder.Services.AddScoped<IMfgQuoteSubRepository, MfgQuoteSubRepository>();
+
+                // Approval
+                builder.Services.AddScoped<IApprovalHistoryRepository, ApprovalHistoryRepository>();
+
+                // Terms & Correspondence
+                builder.Services.AddScoped<ITermsAndConditionsRepository, TermsAndConditionsRepository>();
+                builder.Services.AddScoped<ICorrespondanceRepository, CorrespondanceRepository>();
+
+                // =========================
+                // Services
+                // =========================
+
+                builder.Services.AddScoped<ICommonService, CommonService>();
+                builder.Services.AddScoped<ICalculationService, CalculationService>();
+                builder.Services.AddScoped<ILeaveApplicationService, LeaveApplicationService>();
+                builder.Services.AddScoped<ICategoryService, CategoryService>();
+                builder.Services.AddScoped<IBankService, BankService>();
+                builder.Services.AddScoped<ICompanyService, CompanyService>();
+                builder.Services.AddScoped<ITermsAndConditionsService, TermsAndConditionsService>();
+                builder.Services.AddScoped<ILeadService, LeadService>();
+                builder.Services.AddScoped<IEnquirySalesService, EnquirySalesService>();
+                builder.Services.AddScoped<IMfgQuotationService, MfgQuotationService>();
+                builder.Services.AddScoped<IApprovalService, ApprovalService>();
+
+                // =========================
+                // Blazor / UI
+                // =========================
+
+                builder.Services.AddMauiBlazorWebView();
 
 #if DEBUG
-            builder.Services.AddBlazorWebViewDeveloperTools();
-            builder.Logging.AddDebug();
+                builder.Services.AddBlazorWebViewDeveloperTools();
+                builder.Logging.AddDebug();
 #endif
 
-            return builder.Build();
+                return builder.Build();
+            }
         }
     }
+
+
 }
