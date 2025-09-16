@@ -1,4 +1,5 @@
-﻿@if (IsEditable)
+﻿<!-- NumericInput.razor -->
+@if (IsEditable)
 {
     <input type="number"
            class="@CssClass"
@@ -6,7 +7,8 @@
            @bind:event="oninput"
            placeholder="@Placeholder"
            step="@Step"
-           @bind:after="() => OnValueChanged.InvokeAsync()" />
+           @bind:after="() => OnValueChanged.InvokeAsync()"
+           readonly="@IsReadable" />
 }
 else
 {
@@ -17,21 +19,15 @@ else
     [Parameter] public decimal? Value { get; set; }
     [Parameter] public EventCallback<decimal?> ValueChanged { get; set; }
     [Parameter] public bool IsEditable { get; set; } = false;
+    [Parameter] public bool IsReadable { get; set; } = false;
     [Parameter] public string CssClass { get; set; } = "text-end d-inline-block";
     [Parameter] public string Placeholder { get; set; } = "";
     [Parameter] public EventCallback OnValueChanged { get; set; }
+    [Parameter] public int DecimalPlaces { get; set; } = 2;
 
-    [Inject] private ICommonService _commonService { get; set; } = default!;
-
-    private int DecimalPlaces = 2;
     private string Step => "0." + new string('0', DecimalPlaces);
 
     private string FormattedValue => Value.HasValue
         ? Value.Value.ToString("0." + new string('0', DecimalPlaces))
         : "-";
-
-    protected override async Task OnInitializedAsync()
-    {
-        DecimalPlaces = await _commonService.GetDecimalPlacesAsync();
-    }
 }

@@ -2,7 +2,7 @@
 using IQSMART.Shared.Services.MultiCompanyService;
 using Microsoft.EntityFrameworkCore;
 
-public class TenantDbContextFactory
+public class TenantDbContextFactory : ITenantDbContextFactory
 {
     private readonly ITenantProvider _tenantProvider;
 

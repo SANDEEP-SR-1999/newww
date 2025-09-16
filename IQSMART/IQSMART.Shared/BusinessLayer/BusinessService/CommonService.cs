@@ -23,10 +23,13 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
         private readonly CurrentUserService _userService;
         private readonly ILoggingService _loggingService;
 
+        // cache values if safe
         private static int? _cachedDecimalPlaces;
 
-
-        public CommonService(IUnitOfWork unitOfWork, CurrentUserService userService, ILoggingService loggingService)
+        public CommonService(
+            IUnitOfWork unitOfWork,
+            CurrentUserService userService,
+            ILoggingService loggingService)
         {
             _unitOfWork = unitOfWork;
             _userService = userService;
@@ -38,14 +41,21 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
             if (_cachedDecimalPlaces.HasValue)
                 return _cachedDecimalPlaces.Value;
 
-            // Fetch from DB
-            var decimalPlaces = await _unitOfWork.Companies.GetQueryable()
-                .Select(c => c.DecimalPlaces)
-                .FirstOrDefaultAsync();
+            try
+            {
+                var decimalPlaces = await _unitOfWork.Companies
+                    .GetQueryable()
+                    .Select(c => c.DecimalPlaces)
+                    .FirstOrDefaultAsync();
 
-            _cachedDecimalPlaces = decimalPlaces != 0 ? decimalPlaces : 2; // default 2
-
-            return _cachedDecimalPlaces.Value;
+                _cachedDecimalPlaces = decimalPlaces != 0 ? decimalPlaces : 2;
+                return _cachedDecimalPlaces.Value;
+            }
+            catch (Exception ex)
+            {
+                await _loggingService.LogDeveloperError(ex, "Error fetching decimal places");
+                return 2; // fallback default
+            }
         }
 
         public async Task<UserAuthority?> GetUserAuthorityAsync(string userName)
@@ -59,10 +69,9 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
             catch (Exception ex)
             {
                 await _loggingService.LogDeveloperError(ex, "Error fetching user authority");
-                return null; // Return null if not found or error
+                return null;
             }
         }
-
 
         public async Task<IEnumerable<State>> GetStatesAsync()
         {
@@ -98,26 +107,31 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
             }
             catch (Exception ex)
             {
-                await _loggingService.LogDeveloperError(ex, "Error fetching currency");
+                await _loggingService.LogDeveloperError(ex, $"Error fetching currency {currId}");
                 return null;
             }
         }
 
         public async Task<decimal?> GetLatestCurrencyValueAsync(int currId)
         {
-            var latestCurrency = await _unitOfWork.CurrencyTodays
-                .GetLatestAsync(c => c.CurrId == currId, c => c.Id);
+            try
+            {
+                var latestCurrency = await _unitOfWork.CurrencyTodays
+                    .GetLatestAsync(c => c.CurrId == currId, c => c.Id);
 
-            return latestCurrency?.CurrValueInRs;
+                return latestCurrency?.CurrValueInRs;
+            }
+            catch (Exception ex)
+            {
+                await _loggingService.LogDeveloperError(ex, "Error fetching latest currency value");
+                return null;
+            }
         }
 
-
-        public async Task<CustomerVM> GetCustomerByIdAsync(int custId)
+        public async Task<CustomerVM?> GetCustomerByIdAsync(int custId)
         {
             try
             {
-                if (custId <= 0) return null;
-
                 var cust = await _unitOfWork.Customers.GetAsync(custId);
                 if (cust == null) return null;
 
@@ -135,7 +149,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
             }
             catch (Exception ex)
             {
-                await _loggingService.LogDeveloperError(ex, $"Error fetching customer with ID: {custId}");
+                await _loggingService.LogDeveloperError(ex, $"Error fetching customer {custId}");
                 return null;
             }
         }
@@ -144,7 +158,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
         {
             try
             {
-                var customers = (await _unitOfWork.Customers.FindAllProjectedAsync(
+                var customers = await _unitOfWork.Customers.FindAllProjectedAsync(
                     c => !c.Inactive,
                     c => new CustomerVM
                     {
@@ -156,9 +170,9 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
                         BusiType = c.BusiType,
                         TaxValidate = c.TaxValidate,
                         CurrId = c.CurrId
-                    })).ToList();
+                    });
 
-                return customers;
+                return customers.ToList();
             }
             catch (Exception ex)
             {
@@ -171,7 +185,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
         {
             try
             {
-                var items = (await _unitOfWork.ItemRepositories.FindAllProjectedAsync(
+                var items = await _unitOfWork.ItemRepositories.FindAllProjectedAsync(
                     c => !c.Hide,
                     c => new ItemVM
                     {
@@ -185,10 +199,9 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
                         CGstRate = c.CGST,
                         SGstRate = c.SGST,
                         IGstRate = c.IGST
-                    }))
-                    .ToList();
+                    });
 
-                return items;
+                return items.ToList();
             }
             catch (Exception ex)
             {
@@ -206,7 +219,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
             }
             catch (Exception ex)
             {
-                await _loggingService.LogDeveloperError(ex, "Error fetching active terms and conditions");
+                await _loggingService.LogDeveloperError(ex, "Error fetching active terms");
                 return new List<TermsAndConditions>();
             }
         }
@@ -225,7 +238,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
             }
             catch (Exception ex)
             {
-                await _loggingService.LogDeveloperError(ex, $"Error fetching contact persons for customer ID: {custId}");
+                await _loggingService.LogDeveloperError(ex, $"Error fetching contact persons for customer {custId}");
                 return new List<ContactPerson>();
             }
         }
@@ -238,7 +251,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
             }
             catch (Exception ex)
             {
-                await _loggingService.LogDeveloperError(ex, $"Error fetching consignee by AltCustId: {altCustId}");
+                await _loggingService.LogDeveloperError(ex, $"Error fetching consignee for AltCustId {altCustId}");
                 return null;
             }
         }
@@ -247,16 +260,15 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
         {
             try
             {
-                return (await _unitOfWork.CustomerIndirects
-                        .GetAllAsync(c => c.CustId == custId))
-                        .DistinctBy(c => c.AltCustId) // avoid duplicates
-                        .ToList();
+                var consignees = await _unitOfWork.CustomerIndirects.GetAllAsync(c => c.CustId == custId);
+                return consignees.DistinctBy(c => c.AltCustId).ToList();
             }
             catch (Exception ex)
             {
-                await _loggingService.LogDeveloperError(ex, $"Error fetching consignee addresses for customer ID: {custId}");
+                await _loggingService.LogDeveloperError(ex, $"Error fetching consignee addresses for customer {custId}");
                 return new List<CustomerIndirect>();
             }
         }
     }
+
 }

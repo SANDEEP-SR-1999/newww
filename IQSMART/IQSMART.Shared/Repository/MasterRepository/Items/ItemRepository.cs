@@ -14,19 +14,19 @@ namespace IQSMART.Shared.Repository.MasterRepository.ItemsRepository
         private readonly ApplicationDbContext _db;
         private readonly ILoggingService _loggingService;
         private readonly CurrentUserService _currentUserService;
-        private readonly TenantDbContextFactory _dbFactory;
+        //private readonly TenantDbContextFactory _dbFactory;
 
         public ItemRepository(
                ApplicationDbContext db,
                ILoggingService loggingService,
-               CurrentUserService currentUserService,
-               TenantDbContextFactory dbFactory)
+               CurrentUserService currentUserService)
+               //TenantDbContextFactory dbFactory)
        : base(db, loggingService)
         {
             _db = db;
             _loggingService = loggingService;
             _currentUserService = currentUserService;
-            _dbFactory = dbFactory;
+            //_dbFactory = dbFactory;
         }
 
         public async Task<List<Item>> GetItemsByCategoryCodeAsync(int categoryCode)
@@ -141,9 +141,9 @@ namespace IQSMART.Shared.Repository.MasterRepository.ItemsRepository
 
             keyword = keyword.Trim();
 
-            await using var db = _dbFactory.CreateDbContext();
+            //await using var db = _dbFactory.CreateDbContext();
 
-            return await db.Item
+            return await _db.Item
                 .AsNoTracking()
                 .Where(i => i.ItemCode.Contains(keyword) || i.ItemName.Contains(keyword))
                 .OrderBy(i => i.ItemName)

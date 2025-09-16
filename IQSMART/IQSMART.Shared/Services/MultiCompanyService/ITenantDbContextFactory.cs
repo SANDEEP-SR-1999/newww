@@ -4,6 +4,6 @@ namespace IQSMART.Shared.Services.MultiCompanyService
 {
     public interface ITenantDbContextFactory
     {
-        ApplicationDbContext CreateDbContext(string connectionString);
+        ApplicationDbContext CreateDbContext();
     }
 }

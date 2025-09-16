@@ -18,6 +18,7 @@ using IQSMART.Shared.BusinessLayer.BusinessService.PlanningService;
 using IQSMART.Shared.BusinessLayer.BusinessService.SalesService;
 using IQSMART.Shared.Data;
 using IQSMART.Shared.Data.Master.Admin;
+using IQSMART.Shared.Mappings;
 using IQSMART.Shared.Repository;
 using IQSMART.Shared.Repository.IRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccounts;
@@ -57,6 +58,7 @@ using IQSMART.Shared.Repository.SalesAndLabourRepository.SalesEnquiry;
 using IQSMART.Shared.Repository.UtilitiesRepository;
 using IQSMART.Shared.Services;
 using IQSMART.Shared.Services.MultiCompanyService;
+using IQSMART.Shared.Utility_Constants;
 using IQSMART.Web.Components;
 using IQSMART.Web.Services;
 using Microsoft.AspNetCore.Components.Authorization;
@@ -82,7 +84,7 @@ builder.Services.AddServerSideBlazor(options =>
 // Core Tenant + Context
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ITenantProvider, TenantProvider>();
-builder.Services.AddScoped<TenantDbContextFactory>();
+builder.Services.AddScoped<ITenantDbContextFactory,TenantDbContextFactory>();
 builder.Services.AddScoped<ExcelExportService>();
 
 builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
@@ -90,13 +92,16 @@ builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
 // Tenant-aware ApplicationDbContext
 builder.Services.AddScoped<ApplicationDbContext>(sp =>
 {
-    var factory = sp.GetRequiredService<TenantDbContextFactory>();
+    var factory = sp.GetRequiredService<ITenantDbContextFactory>();
     return factory.CreateDbContext();
 });
 
 // Master Database (Cloud / Local)
 builder.Services.AddDbContext<MasterDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("MasterDb")));
+
+// Register AutoMapper: scan the assembly that contains MappingProfileMarker
+builder.Services.AddAutoMapper(typeof(MappingProfileMarker).Assembly);
 
 // Shared Services
 builder.Services.AddMudServices();

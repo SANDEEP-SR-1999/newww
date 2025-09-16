@@ -7,11 +7,11 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace IQSMART.Shared.Mappings
+namespace IQSMART.Shared.Mappings.MfgQuotation
 {
-    public class MappingProfile : Profile
+    public class MfgQuoteProfile : Profile
     {
-        public MappingProfile()
+        public MfgQuoteProfile()
         {
             // ===================== Entity -> VM =====================
             CreateMap<MfgQuote, MfgQuoteVM>()
@@ -40,12 +40,15 @@ namespace IQSMART.Shared.Mappings
                 // Child Collection
                 .ForMember(dest => dest.MfgQuoteSubVM, opt => opt.MapFrom(src => src.MfgQuoteSub));
 
-            CreateMap<MfgQuoteSub, MfgQuoteSubVM>()
-                .ForMember(dest => dest.ItemCode, opt => opt.MapFrom(src => src.Item != null ? src.Item.ItemCode : string.Empty))
-                .ForMember(dest => dest.ItemName, opt => opt.MapFrom(src => src.Item != null ? src.Item.ItemName : string.Empty))
-                .ForMember(dest => dest.HsnCode, opt => opt.MapFrom(src => src.Item != null ? src.Item.HSNCode : string.Empty))
-                .ForMember(dest => dest.MeasureUnit, opt => opt.MapFrom(src => src.Item != null ? src.Item.MeasureUnit : string.Empty))
-                .ForMember(dest => dest.CostCenterName, opt => opt.MapFrom(src => src.CostCenter != null ? src.CostCenter.CostCenterName : string.Empty));
+            CreateMap<MfgQuoteVM, MfgQuote>()
+                .ForMember(dest => dest.Customer, opt => opt.Ignore())
+                .ForMember(dest => dest.Currency, opt => opt.Ignore())
+                .ForMember(dest => dest.Consinee, opt => opt.Ignore())
+                .ForMember(dest => dest.ContactPerson, opt => opt.Ignore())
+                .ForMember(dest => dest.TermsAndConditions, opt => opt.Ignore())
+                .ForMember(dest => dest.MfgQuoteSub, opt => opt.MapFrom(src => src.MfgQuoteSubVM));
+
+
 
             // ===================== VM -> Entity =====================
             CreateMap<MfgQuoteVM, MfgQuote>()
@@ -55,12 +58,6 @@ namespace IQSMART.Shared.Mappings
                 .ForMember(dest => dest.ContactPerson, opt => opt.Ignore())
                 .ForMember(dest => dest.TermsAndConditions, opt => opt.Ignore())
                 .ForMember(dest => dest.MfgQuoteSub, opt => opt.MapFrom(src => src.MfgQuoteSubVM));
-
-            CreateMap<MfgQuoteSubVM, MfgQuoteSub>()
-                .ForMember(dest => dest.Item, opt => opt.Ignore())
-                .ForMember(dest => dest.CostCenter, opt => opt.Ignore())
-                .ForMember(dest => dest.EnquirySalesSub, opt => opt.Ignore());
         }
     }
-
 }

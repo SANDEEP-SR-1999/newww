@@ -38,15 +38,15 @@ using IQSMART.Shared.Repository.SalesAndLabourRepository.MfgQuotation;
 using IQSMART.Shared.Repository.SalesAndLabourRepository.SalesEnquiry;
 using IQSMART.Shared.Repository.UtilitiesRepository;
 using IQSMART.Shared.Services;
+using IQSMART.Shared.Services.MultiCompanyService;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore.Storage;
 
 namespace IQSMART.Shared.Repository
 {
-    public class UnitOfWork : IUnitOfWork
+    public class UnitOfWork : IUnitOfWork, IDisposable
     {
         private readonly ApplicationDbContext _db;
-        private readonly TenantDbContextFactory _dbFactory;
 
         //Screen management
         public IScreenRepository Screens { get; private set; }
@@ -130,85 +130,85 @@ namespace IQSMART.Shared.Repository
         public IApprovalHistoryRepository ApprovalHistories { get; private set; }
 
 
-        public UnitOfWork(ApplicationDbContext db, IPasswordHasher<User> passwordHasher, ILoggingService loggingService,
-                            CurrentUserService currentUserService, TenantDbContextFactory dbFactory)
+        public UnitOfWork(ITenantDbContextFactory dbFactory, IPasswordHasher<User> passwordHasher, ILoggingService loggingService,
+                            CurrentUserService currentUserService)
         {
-            _db = db;
-            _dbFactory = dbFactory;
+            _db = dbFactory.CreateDbContext();
+
             //Admins
-            Users = new UserRepository(db, passwordHasher, loggingService, currentUserService);
-            UserRights = new UserRightsRepository(db, loggingService);
-            UserAuthorities = new UserAuthorityRepository(db, loggingService, currentUserService);
+            Users = new UserRepository(_db, passwordHasher, loggingService, currentUserService);
+            UserRights = new UserRightsRepository(_db, loggingService);
+            UserAuthorities = new UserAuthorityRepository(_db, loggingService, currentUserService);
 
             //Inventory
-            Categories = new CategoryRepository(db, loggingService, currentUserService);
-            UOMs = new UOMRepository(db, loggingService);
-            States = new StateRepository(db, loggingService);
-            Currencyis = new CurrencyRepository(db, loggingService, currentUserService);
-            Screens = new ScreenRepository(db, loggingService);
-            Stores = new StoreRepository(db, loggingService, currentUserService);
-            RawMaterial = new RawMaterialRepository(db, loggingService, currentUserService);
-            Factors = new FactorRepository(db, loggingService, currentUserService);
-            Processes = new ProcessRepository(db, loggingService, currentUserService);
-            Machines = new MachineRepository(db, loggingService, currentUserService);
-            Groupings = new GroupingRepository(db, loggingService, currentUserService);
-            GroupingSubs = new GroupingSubRepository(db, loggingService, currentUserService);
-            ItemRepositories = new ItemRepository(db, loggingService, currentUserService, dbFactory);
-            HSNMasters = new HSNMasterRepository(db, loggingService);
-            ItemProductAssigns = new ItemProductAssignRepository(db, loggingService, currentUserService);
-            AssmblyDefs = new AssemblyRepository(db, loggingService, currentUserService);
-            CompMasters = new CompMasterRepository(db, loggingService, currentUserService);
-            ItemSubs = new ItemSubRepository(db, loggingService, currentUserService);
-            ProcessFlowCharts = new ProcessFlowChartRepository(db, loggingService, currentUserService);
+            Categories = new CategoryRepository(_db, loggingService, currentUserService);
+            UOMs = new UOMRepository(_db, loggingService);
+            States = new StateRepository(_db, loggingService);
+            Currencyis = new CurrencyRepository(_db, loggingService, currentUserService);
+            Screens = new ScreenRepository(_db, loggingService);
+            Stores = new StoreRepository(_db, loggingService, currentUserService);
+            RawMaterial = new RawMaterialRepository(_db, loggingService, currentUserService);
+            Factors = new FactorRepository(_db, loggingService, currentUserService);
+            Processes = new ProcessRepository(_db, loggingService, currentUserService);
+            Machines = new MachineRepository(_db, loggingService, currentUserService);
+            Groupings = new GroupingRepository(_db, loggingService, currentUserService);
+            GroupingSubs = new GroupingSubRepository(_db, loggingService, currentUserService);
+            ItemRepositories = new ItemRepository(_db, loggingService, currentUserService);
+            HSNMasters = new HSNMasterRepository(_db, loggingService);
+            ItemProductAssigns = new ItemProductAssignRepository(_db, loggingService, currentUserService);
+            AssmblyDefs = new AssemblyRepository(_db, loggingService, currentUserService);
+            CompMasters = new CompMasterRepository(_db, loggingService, currentUserService);
+            ItemSubs = new ItemSubRepository(_db, loggingService, currentUserService);
+            ProcessFlowCharts = new ProcessFlowChartRepository(_db, loggingService, currentUserService);
 
             //General
-            Customers = new CustomerRepository(db, currentUserService, loggingService);
-            CustomerIndirects = new CustomerIndirectRepository(db, loggingService, currentUserService);
-            ContactPersons = new ContactPersonRepository(db, loggingService, currentUserService);
-            Vendors = new VendorRepository(db, loggingService, currentUserService);
-            VendorContacts = new VendorContactRepository(db, loggingService, currentUserService);
-            VendorInDirects = new VendorInDirectRepository(db, loggingService, currentUserService);
+            Customers = new CustomerRepository(_db, currentUserService, loggingService);
+            CustomerIndirects = new CustomerIndirectRepository(_db, loggingService, currentUserService);
+            ContactPersons = new ContactPersonRepository(_db, loggingService, currentUserService);
+            Vendors = new VendorRepository(_db, loggingService, currentUserService);
+            VendorContacts = new VendorContactRepository(_db, loggingService, currentUserService);
+            VendorInDirects = new VendorInDirectRepository(_db, loggingService, currentUserService);
 
             //Accounts
-            Expenses = new ExpenseRepository(db, loggingService, currentUserService);
-            Incomes = new IncomeRepository(db, loggingService, currentUserService);
-            CurrencyTodays = new CurrencyTodayRepository(db, loggingService, currentUserService);
-            Banks = new BanksRepository(db, loggingService, currentUserService);
-            Companies = new CompanyRepository(db, loggingService, currentUserService);
-            ProjectTypeMasters = new ProjectTypeMasterRepository(db, loggingService, currentUserService);
-            CostCenters = new CostCenterRepository(db, loggingService, currentUserService);
+            Expenses = new ExpenseRepository(_db, loggingService, currentUserService);
+            Incomes = new IncomeRepository(_db, loggingService, currentUserService);
+            CurrencyTodays = new CurrencyTodayRepository(_db, loggingService, currentUserService);
+            Banks = new BanksRepository(_db, loggingService, currentUserService);
+            Companies = new CompanyRepository(_db, loggingService, currentUserService);
+            ProjectTypeMasters = new ProjectTypeMasterRepository(_db, loggingService, currentUserService);
+            CostCenters = new CostCenterRepository(_db, loggingService, currentUserService);
 
             //Human Resource
-            HolidayLists = new HolidayListRepository(db, loggingService, currentUserService);
-            Staffs = new StaffRepository(db, loggingService, currentUserService);
-            StaffEmergencys = new StaffEmergencyRepository(db, loggingService, currentUserService);
-            StaffFamilyDetails = new StaffFamilyDetailRepository(db, loggingService, currentUserService);
-            StaffEducations = new StaffEducationRepository(db, loggingService, currentUserService);
-            LeaveTypes = new LeaveTypeRepository(db, loggingService, currentUserService);
-            EmployeeLeaveBalances = new EmployeeLeaveBalanceRepository(db, loggingService, currentUserService);
-            LeaveApplications = new LeaveApplicationRepository(db, loggingService, currentUserService);
-            DailyLeaveRecords = new DailyLeaveRecordRepository(db, loggingService, currentUserService);
-            ShiftAllocations = new ShiftAllocationRepository(db, loggingService, currentUserService);
+            HolidayLists = new HolidayListRepository(_db, loggingService, currentUserService);
+            Staffs = new StaffRepository(_db, loggingService, currentUserService);
+            StaffEmergencys = new StaffEmergencyRepository(_db, loggingService, currentUserService);
+            StaffFamilyDetails = new StaffFamilyDetailRepository(_db, loggingService, currentUserService);
+            StaffEducations = new StaffEducationRepository(_db, loggingService, currentUserService);
+            LeaveTypes = new LeaveTypeRepository(_db, loggingService, currentUserService);
+            EmployeeLeaveBalances = new EmployeeLeaveBalanceRepository(_db, loggingService, currentUserService);
+            LeaveApplications = new LeaveApplicationRepository(_db, loggingService, currentUserService);
+            DailyLeaveRecords = new DailyLeaveRecordRepository(_db, loggingService, currentUserService);
+            ShiftAllocations = new ShiftAllocationRepository(_db, loggingService, currentUserService);
 
             //Settings 
-            ScreenManagements = new ScreenManagementRepository(db, loggingService);
-            TermsAndConditions = new TermsAndConditionsRepository(db, loggingService, currentUserService);
+            ScreenManagements = new ScreenManagementRepository(_db, loggingService);
+            TermsAndConditions = new TermsAndConditionsRepository(_db, loggingService, currentUserService);
 
             //Manufacturing
-            Leads = new LeadsRepository(db, loggingService, currentUserService);
+            Leads = new LeadsRepository(_db, loggingService, currentUserService);
 
-            EnquirySaless = new EnquirySalesRepository(db, loggingService, currentUserService);
-            EnquirySalesSubs = new EnquirySalesSubRepository(db, loggingService, currentUserService);
+            EnquirySaless = new EnquirySalesRepository(_db, loggingService, currentUserService);
+            EnquirySalesSubs = new EnquirySalesSubRepository(_db, loggingService, currentUserService);
 
-            MfgQuotes = new MfgQuoteRepository(db, loggingService, currentUserService);
-            MfgQuoteSubs = new MfgQuoteSubRepository(db, loggingService, currentUserService);
+            MfgQuotes = new MfgQuoteRepository(_db, loggingService, currentUserService);
+            MfgQuoteSubs = new MfgQuoteSubRepository(_db, loggingService, currentUserService);
 
             //Planning
-            ApprovalHistories = new ApprovalHistoryRepository(db, loggingService, currentUserService);
+            ApprovalHistories = new ApprovalHistoryRepository(_db, loggingService, currentUserService);
 
 
             //Correspondence
-            Correspondances = new CorrespondanceRepository(db, loggingService, currentUserService);
+            Correspondances = new CorrespondanceRepository(_db, loggingService, currentUserService);
 
         }
 

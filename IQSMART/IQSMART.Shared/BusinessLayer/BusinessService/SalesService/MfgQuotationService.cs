@@ -81,6 +81,10 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
         public async Task<decimal?> GetLatestCurrencyValueAsync(int currId)
             => await _commonService.GetLatestCurrencyValueAsync(currId);
 
+        // 🔹 Decimal places
+        public async Task<int> GetDecimalPlacesAsync()
+            => await _commonService.GetDecimalPlacesAsync();
+
         // 🔹 Contacts
         public async Task<List<ContactPerson>> GetContactPersonsAsync(int custId)
             => await _commonService.GetContactPersonsAsync(custId);
@@ -155,6 +159,8 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                     entity.CreatedBy = currentUser;
                     entity.CreatedDate = now;
 
+                    await _unitOfWork.MfgQuotes.CreateAsync(entity);
+
                     // Deduct BalQty for new subs
                     foreach (var sub in entity.MfgQuoteSub)
                     {
@@ -168,9 +174,11 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
 
                         enquirySub.BalQty -= sub.Qty;
                         await _unitOfWork.EnquirySalesSubs.UpdateAsync(enquirySub);
+                        await _unitOfWork.SaveAsync();
+
                     }
 
-                    await _unitOfWork.MfgQuotes.CreateAsync(entity);
+
                 }
                 else
                 {
@@ -209,6 +217,8 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
 
                             // Rollback previous quantity
                             enquirySub.BalQty += existingSub.Qty;
+                            await _unitOfWork.EnquirySalesSubs.UpdateAsync(enquirySub);
+                            await _unitOfWork.SaveAsync();
 
                             if (subVM.Qty > enquirySub.BalQty)
                                 throw new InvalidOperationException("Quote Qty cannot be greater than BalQty.");
@@ -217,6 +227,8 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                             enquirySub.BalQty -= subVM.Qty.Value;
 
                             await _unitOfWork.EnquirySalesSubs.UpdateAsync(enquirySub);
+                            await _unitOfWork.SaveAsync();
+
                         }
                     }
 
