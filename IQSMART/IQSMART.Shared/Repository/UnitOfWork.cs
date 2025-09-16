@@ -1,6 +1,7 @@
 ﻿using IQSMART.Shared.Data;
 using IQSMART.Shared.Data.Master.Admin;
 using IQSMART.Shared.Data.Planning;
+using IQSMART.Shared.Data.Utilities;
 using IQSMART.Shared.Repository.IRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccounts;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccountsRepository;
@@ -48,7 +49,11 @@ namespace IQSMART.Shared.Repository
     {
         private readonly ApplicationDbContext _db;
 
+        public IAutoIncrementRepository AutoIncrements { get; private set; }
+
+
         //Screen management
+
         public IScreenRepository Screens { get; private set; }
         public IScreenManagementRepository ScreenManagements { get; private set; }
 
@@ -134,6 +139,8 @@ namespace IQSMART.Shared.Repository
                             CurrentUserService currentUserService)
         {
             _db = dbFactory.CreateDbContext();
+
+            AutoIncrements= new AutoIncrementRepository(_db, loggingService, currentUserService);
 
             //Admins
             Users = new UserRepository(_db, passwordHasher, loggingService, currentUserService);

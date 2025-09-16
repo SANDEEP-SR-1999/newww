@@ -31,7 +31,8 @@ namespace IQSMART.Shared.Repository.IRepository
         IScreenRepository Screens { get; }
         ITermsAndConditionsRepository TermsAndConditions { get; }
 
-        //Correspondance
+        //Utilities
+        IAutoIncrementRepository AutoIncrements { get; }
         ICorrespondanceRepository Correspondances { get; }
 
         //Admin

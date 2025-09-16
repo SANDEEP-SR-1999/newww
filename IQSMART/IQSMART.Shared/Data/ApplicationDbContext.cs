@@ -16,6 +16,7 @@ using IQSMART.Shared.Data.Planning;
 using IQSMART.Shared.Data.SalesAndLabour.Leads;
 using IQSMART.Shared.Data.SalesAndLabour.SalesEnquiry;
 using IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation;
+using IQSMART.Shared.Data.Utilities;
 using IQSMART.Shared.Data.Utilities.Correspondence;
 using Microsoft.EntityFrameworkCore;
 using System.Reflection.Emit;
@@ -32,6 +33,7 @@ namespace IQSMART.Shared.Data
         public DbSet<ScreenManagement> ScreenManagements { get; set; }
         public DbSet<Screens> Screens { get; set; }
         public DbSet<TermsAndConditions> TermsAndConditions { get; set; }
+        public DbSet<AutoIncrement> AutoIncrement { get; set; }
 
         //Correspondence
         public DbSet<Correspondence> Correspondences { get; set; }

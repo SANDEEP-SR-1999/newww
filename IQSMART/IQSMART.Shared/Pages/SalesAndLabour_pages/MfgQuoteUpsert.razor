@@ -320,19 +320,14 @@ else
                                                        maxlength="10"
                                                        @bind="MfgQuoteVM.Prefix" />
 
-                                                <input type="number"
+                                                <input type="text"
                                                        class="form-control form-control-sm"
                                                        placeholder="Quotation No."
                                                        @bind="MfgQuoteVM.QuoteNo"
-                                                       readonly="@(MfgQuoteVM.QuoteNo != "1")" />
-
-                                                <span class="input-group-text rounded-end text-dark">
-                                                    <small>@MfgQuoteVM.Suffix</small>
-                                                </span>
+                                                       readonly />
                                             </div>
                                             <ValidationMessage For="@(() => MfgQuoteVM.Prefix)" />
                                             <ValidationMessage For="@(() => MfgQuoteVM.QuoteNo)" />
-                                            <ValidationMessage For="@(() => MfgQuoteVM.Suffix)" />
                                         </div>
                                     </div>
 
@@ -1383,8 +1378,10 @@ else
                 }
 
                 MfgQuoteVM.Prefix = await mfgQuotationService.GetPrefixFromDb();
-                MfgQuoteVM.Suffix = FinancialYearHelper.GetFinancialYearSuffix(DateTime.Now);
-                MfgQuoteVM.QuoteNo = await mfgQuotationService.GetNextQuotationNumberAsync(MfgQuoteVM.Suffix);
+                string Suffix = FinancialYearHelper.GetFinancialYearSuffix(DateTime.Now);
+                MfgQuoteVM.QuoteNo = await mfgQuotationService.GetPreviewQuotationNumberAsync(
+                                    "MfgQuote",Suffix );
+
             }
 
             
@@ -1864,8 +1861,6 @@ else
         {
             isProcessing = true;
 
-            MfgQuoteVM.QuoteNo = await mfgQuotationService.GetNextQuotationNumberAsync(MfgQuoteVM.Suffix);
-
             MfgQuoteVM.MfgQuoteSubVM.RemoveAll(x =>
                 !x.ItemId.HasValue &&
                 (!x.Qty.HasValue || x.Qty == 0) &&
@@ -1905,10 +1900,6 @@ else
                 }
             }
 
-            if (await mfgQuotationService.IsDuplicateQuoteAsync(MfgQuoteVM.QuoteNo, MfgQuoteVM.QuoteId))
-            {
-                MfgQuoteVM.QuoteNo = await mfgQuotationService.GetNextQuotationNumberAsync(MfgQuoteVM.Suffix);
-            }
 
             // 🔹 7. Insert or Update quotation
             var isNewQuote = MfgQuoteVM.QuoteId == 0;

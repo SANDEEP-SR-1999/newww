@@ -325,27 +325,67 @@ else
     {
         await _JS.InvokeVoidAsync("HideConfirmationModal");
 
-        if (isConfirmed && DeleteQuoteId != 0)
-        {
-            isProcessing = true;
+        if (!isConfirmed || DeleteQuoteId == 0) return;
 
-            var deleted = await _unitOfWork.MfgQuotes.DeleteAsync(DeleteQuoteId);
-            if (deleted)
+        isProcessing = true;
+
+        using var transaction = await _unitOfWork.BeginTransactionAsync();
+        try
+        {
+            // 1️⃣ Get the quotation to delete
+            var quote = await _unitOfWork.MfgQuotes.GetAsync(DeleteQuoteId);
+            if (quote == null)
             {
-                await _unitOfWork.SaveAsync();
-                await _JS.ToastrSuccess("Quotation deleted successfully.");
+                await _JS.ToastrError("Quotation not found.");
+                isProcessing = false;
+                return;
             }
-            else
+
+            // 2️⃣ Get corresponding AutoIncrement record
+            var suffix = FinancialYearHelper.GetFinancialYearSuffix(DateTime.Now);
+            var counter = await _unitOfWork.AutoIncrements.GetQueryable()
+                .Where(c => c.ScreenName == "MfgQuote" && c.Suffix == suffix)
+                .FirstOrDefaultAsync();
+
+            // 3️⃣ Delete the quotation
+            var deleted = await _unitOfWork.MfgQuotes.DeleteAsync(DeleteQuoteId);
+            if (!deleted)
             {
                 await _JS.ToastrError("Error while deleting quotation.");
+                isProcessing = false;
+                return;
             }
 
-            await loadQuotes();
-            isProcessing = false;
-        }
+            // 4️⃣ Decrement LastNumber if this was the latest
+            if (counter != null)
+            {
+                var lastNumberFromQuote = int.Parse(quote.QuoteNo.Split('/')[0]);
+                if (lastNumberFromQuote == counter.LastNumber)
+                {
+                    counter.LastNumber--;
+                    await _unitOfWork.AutoIncrements.UpdateAsync(counter);
+                }
+            }
 
-        DeleteQuoteId = 0;
+            // 5️⃣ Commit all changes
+            await _unitOfWork.SaveAsync();
+            await transaction.CommitAsync();
+
+            await _JS.ToastrSuccess("Quotation deleted successfully.");
+            await loadQuotes();
+        }
+        catch (Exception ex)
+        {
+            await transaction.RollbackAsync();
+            await _JS.ToastrError("Error deleting quotation.");
+        }
+        finally
+        {
+            isProcessing = false;
+            DeleteQuoteId = 0;
+        }
     }
+
 
     private void ToggleDetails(int quoteId)
     {

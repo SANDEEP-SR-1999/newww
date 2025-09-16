@@ -6,6 +6,7 @@ using IQSMART.Shared.Data.Master.Accounts;
 using IQSMART.Shared.Data.Master.General;
 using IQSMART.Shared.Data.Master.MasterScreeenManagement_Module;
 using IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation;
+using IQSMART.Shared.Data.Utilities;
 using IQSMART.Shared.Repository.IRepository;
 using IQSMART.Shared.Services;
 using IQSMART.Shared.ViewModels;
@@ -155,11 +156,41 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
 
                 if (isNew)
                 {
-                    // New Quote
+                    // Generate number safely inside same transaction
+                    var suffix = FinancialYearHelper.GetFinancialYearSuffix(DateTime.Now);
+
+                    // Step 2: Use it in LINQ
+                    var counter = await _unitOfWork.AutoIncrements.GetQueryable()
+                        .Where(a => a.ScreenName == "MfgQuote" && a.Suffix == suffix)
+                        .FirstOrDefaultAsync();
+
+                    if (counter == null)
+                    {
+                        counter = new AutoIncrement
+                        {
+                            ScreenName = "MfgQuote",
+                            Suffix = FinancialYearHelper.GetFinancialYearSuffix(DateTime.Now),
+                            LastNumber = 1
+                        };
+                        await _unitOfWork.AutoIncrements.CreateAsync(counter);
+                        await _unitOfWork.SaveAsync();
+
+                    }
+                    else
+                    {
+                        counter.LastNumber++;
+                        await _unitOfWork.AutoIncrements.UpdateAsync(counter);
+                        await _unitOfWork.SaveAsync();
+                    }
+
+
+                    // Assign number
+                    entity.QuoteNo = $"{counter.LastNumber}{counter.Suffix}";
                     entity.CreatedBy = currentUser;
                     entity.CreatedDate = now;
 
                     await _unitOfWork.MfgQuotes.CreateAsync(entity);
+
 
                     // Deduct BalQty for new subs
                     foreach (var sub in entity.MfgQuoteSub)
@@ -466,29 +497,9 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                 return string.Empty;
             }
         }
-
-        public async Task<string> GetNextQuotationNumberAsync(string suffix)
+        public async Task<string> GetPreviewQuotationNumberAsync(string screenName, string suffix)
         {
-            try
-            {
-                var lastQuoteNoStr = await _unitOfWork.MfgQuotes.GetQueryable()
-                    .Where(q => q.Suffix == suffix)
-                    .OrderByDescending(q => q.QuoteId)
-                    .Select(q => q.QuoteNo)
-                    .FirstOrDefaultAsync();
-
-                if (int.TryParse(lastQuoteNoStr, out int lastQuoteNo))
-                {
-                    return (lastQuoteNo + 1).ToString();
-                }
-
-                return "1";
-            }
-            catch (Exception ex)
-            {
-                await _logs.LogDeveloperError(ex, "Error in GetNextQuotationNumberAsync()");
-                return "1"; 
-            }
+            return await _commonService.GetPreviewNumberAsync(screenName, suffix);
         }
 
 

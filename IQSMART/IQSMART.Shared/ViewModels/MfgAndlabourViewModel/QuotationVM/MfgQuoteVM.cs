@@ -23,9 +23,6 @@ namespace IQSMART.Shared.ViewModels.MfgAndlabourViewModel.QuotationVM
         [Required(ErrorMessage = "Quote number is required.")]
         public string QuoteNo { get; set; }
 
-        [MaxLength(10,ErrorMessage ="Prefix Cannot be Exceed 10 Characters")]
-        public string? Suffix { get; set; }
-
         [Required(ErrorMessage = "Quote date is required.")]
         public DateTime QuoteDate { get; set; } = DateTime.Now;
         public DateTime QuoteDateNow { get; set; } = DateTime.Now;
