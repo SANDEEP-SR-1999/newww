@@ -28,6 +28,9 @@ namespace IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation
         [Required(ErrorMessage = "Quotation Number is Required!..")]
         public string QuoteNo { get; set; }
 
+        [Required]
+        public string Suffix { get; set; }
+
         [Required(ErrorMessage = "Quotation Date is Required!..")]
         public DateTime QuoteDate { get; set; } = DateTime.Now;
 

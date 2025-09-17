@@ -5040,7 +5040,7 @@ namespace IQSMART.Shared.Migrations
 
                     b.Property<string>("QuoteNo")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<decimal>("SGstRate")
                         .HasPrecision(18, 3)
@@ -5048,6 +5048,10 @@ namespace IQSMART.Shared.Migrations
 
                     b.Property<int?>("ShipAddrsId")
                         .HasColumnType("int");
+
+                    b.Property<string>("Suffix")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<decimal>("TCSAmount")
                         .HasPrecision(18, 4)
@@ -5101,6 +5105,9 @@ namespace IQSMART.Shared.Migrations
                     b.HasIndex("ShipAddrsId");
 
                     b.HasIndex("TermsId");
+
+                    b.HasIndex("QuoteNo", "Suffix")
+                        .IsUnique();
 
                     b.ToTable("MfgQuote");
                 });
@@ -5197,30 +5204,6 @@ namespace IQSMART.Shared.Migrations
                     b.HasIndex("RefEnqSubId");
 
                     b.ToTable("MfgQuoteSub");
-                });
-
-            modelBuilder.Entity("IQSMART.Shared.Data.Utilities.AutoIncrement", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("LastNumber")
-                        .HasColumnType("int");
-
-                    b.Property<string>("ScreenName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Suffix")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("AutoIncrement");
                 });
 
             modelBuilder.Entity("IQSMART.Shared.Data.Utilities.Correspondence.Correspondence", b =>

@@ -325,9 +325,13 @@ else
                                                        placeholder="Quotation No."
                                                        @bind="MfgQuoteVM.QuoteNo"
                                                        readonly />
+                                                <span class="input-group-text rounded-end">@MfgQuoteVM.Suffix</span>
+
+
                                             </div>
                                             <ValidationMessage For="@(() => MfgQuoteVM.Prefix)" />
                                             <ValidationMessage For="@(() => MfgQuoteVM.QuoteNo)" />
+                                            <ValidationMessage For="@(() => MfgQuoteVM.Suffix)" />
                                         </div>
                                     </div>
 
@@ -1378,9 +1382,11 @@ else
                 }
 
                 MfgQuoteVM.Prefix = await mfgQuotationService.GetPrefixFromDb();
-                string Suffix = FinancialYearHelper.GetFinancialYearSuffix(DateTime.Now);
-                MfgQuoteVM.QuoteNo = await mfgQuotationService.GetPreviewQuotationNumberAsync(
-                                    "MfgQuote",Suffix );
+                MfgQuoteVM.Suffix = FinancialYearHelper.GetFinancialYearSuffix(DateTime.Now);
+
+
+                MfgQuoteVM.QuoteNo = await mfgQuotationService.GetQuotationNumberAsync(MfgQuoteVM.Suffix);
+
 
             }
 

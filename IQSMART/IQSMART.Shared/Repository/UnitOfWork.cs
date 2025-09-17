@@ -49,7 +49,6 @@ namespace IQSMART.Shared.Repository
     {
         private readonly ApplicationDbContext _db;
 
-        public IAutoIncrementRepository AutoIncrements { get; private set; }
 
 
         //Screen management
@@ -140,7 +139,6 @@ namespace IQSMART.Shared.Repository
         {
             _db = dbFactory.CreateDbContext();
 
-            AutoIncrements= new AutoIncrementRepository(_db, loggingService, currentUserService);
 
             //Admins
             Users = new UserRepository(_db, passwordHasher, loggingService, currentUserService);

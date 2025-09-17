@@ -154,46 +154,26 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                 var entity = _mapper.Map<MfgQuote>(quoteVM);
                 bool isNew = entity.QuoteId == 0;
 
-                if (isNew)
-                {
-                    // Generate number safely inside same transaction
-                    var suffix = FinancialYearHelper.GetFinancialYearSuffix(DateTime.Now);
-
-                    // Step 2: Use it in LINQ
-                    var counter = await _unitOfWork.AutoIncrements.GetQueryable()
-                        .Where(a => a.ScreenName == "MfgQuote" && a.Suffix == suffix)
-                        .FirstOrDefaultAsync();
-
-                    if (counter == null)
+                    if (isNew)
                     {
-                        counter = new AutoIncrement
+                        // 🔹 Get last number with locking from repository
+                        var lastNumberStr = await _unitOfWork.MfgQuotes.GetLastQuoteNoAsync(entity.Suffix);
+
+                        int nextNumber = 1;
+                        if (int.TryParse(lastNumberStr, out int lastNumber))
                         {
-                            ScreenName = "MfgQuote",
-                            Suffix = FinancialYearHelper.GetFinancialYearSuffix(DateTime.Now),
-                            LastNumber = 1
-                        };
-                        await _unitOfWork.AutoIncrements.CreateAsync(counter);
-                        await _unitOfWork.SaveAsync();
+                            nextNumber = lastNumber + 1;
+                        }
 
-                    }
-                    else
-                    {
-                        counter.LastNumber++;
-                        await _unitOfWork.AutoIncrements.UpdateAsync(counter);
-                        await _unitOfWork.SaveAsync();
-                    }
+                        // 🔹 Assign QuoteNo
+                        entity.QuoteNo = nextNumber.ToString();
+                        entity.CreatedBy = currentUser;
+                        entity.CreatedDate = now;
 
+                        // 🔹 Insert
+                        await _unitOfWork.MfgQuotes.CreateAsync(entity);
 
-                    // Assign number
-                    entity.QuoteNo = $"{counter.LastNumber}{counter.Suffix}";
-                    entity.CreatedBy = currentUser;
-                    entity.CreatedDate = now;
-
-                    await _unitOfWork.MfgQuotes.CreateAsync(entity);
-
-
-                    // Deduct BalQty for new subs
-                    foreach (var sub in entity.MfgQuoteSub)
+                        foreach (var sub in entity.MfgQuoteSub)
                     {
                         if (!sub.RefEnqSubId.HasValue) continue;
 
@@ -206,14 +186,12 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                         enquirySub.BalQty -= sub.Qty;
                         await _unitOfWork.EnquirySalesSubs.UpdateAsync(enquirySub);
                         await _unitOfWork.SaveAsync();
-
                     }
-
 
                 }
                 else
                 {
-                    // Existing Quote
+                    // 🔹 Update existing Quote
                     entity.ModifiedBy = currentUser;
                     entity.ModifiedDate = now;
 
@@ -221,7 +199,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                     {
                         if (subVM.QuoteSubId == 0)
                         {
-                            // New sub-item
+                            // New sub
                             if (!subVM.RefEnqSubId.HasValue) continue;
 
                             var enquirySub = await _unitOfWork.EnquirySalesSubs.GetAsync(subVM.RefEnqSubId.Value);
@@ -233,11 +211,10 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                             enquirySub.BalQty -= subVM.Qty.Value;
                             await _unitOfWork.EnquirySalesSubs.UpdateAsync(enquirySub);
                             await _unitOfWork.SaveAsync();
-
                         }
                         else
                         {
-                            // Update existing sub-item
+                            // Update existing sub
                             var existingSub = await _unitOfWork.MfgQuoteSubs.GetAsync(subVM.QuoteSubId);
                             if (existingSub == null) continue;
 
@@ -246,7 +223,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                             var enquirySub = await _unitOfWork.EnquirySalesSubs.GetAsync(subVM.RefEnqSubId.Value);
                             if (enquirySub == null) continue;
 
-                            // Rollback previous quantity
+                            // Rollback old qty
                             enquirySub.BalQty += existingSub.Qty;
                             await _unitOfWork.EnquirySalesSubs.UpdateAsync(enquirySub);
                             await _unitOfWork.SaveAsync();
@@ -254,12 +231,10 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                             if (subVM.Qty > enquirySub.BalQty)
                                 throw new InvalidOperationException("Quote Qty cannot be greater than BalQty.");
 
-                            // Deduct new quantity
+                            // Deduct new qty
                             enquirySub.BalQty -= subVM.Qty.Value;
-
                             await _unitOfWork.EnquirySalesSubs.UpdateAsync(enquirySub);
                             await _unitOfWork.SaveAsync();
-
                         }
                     }
 
@@ -269,7 +244,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                 await _unitOfWork.SaveAsync();
                 await transaction.CommitAsync();
 
-                // Reload entity with navigation properties
+                // Reload with navigation properties
                 var savedEntity = await _unitOfWork.MfgQuotes
                     .GetQueryable()
                     .Include(q => q.MfgQuoteSub).ThenInclude(s => s.Item)
@@ -497,10 +472,32 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                 return string.Empty;
             }
         }
-        public async Task<string> GetPreviewQuotationNumberAsync(string screenName, string suffix)
+
+
+        public async Task<string> GetQuotationNumberAsync(string suffix)
         {
-            return await _commonService.GetPreviewNumberAsync(screenName, suffix);
+            // Get the max number for the given suffix
+            var lastQuote = await _unitOfWork.MfgQuotes
+                .GetQueryable()
+                .Where(q => q.Suffix == suffix)
+                .OrderByDescending(q => q.QuoteNo)
+                .FirstOrDefaultAsync();
+
+            int nextNumber = 1;
+            if (lastQuote != null)
+            {
+                // Extract numeric part safely (assuming QuoteNo format = Number/Suffix)
+                var parts = lastQuote.QuoteNo.Split('/');
+                if (int.TryParse(parts[0], out int lastNumber))
+                {
+                    nextNumber = lastNumber + 1;
+                }
+            }
+
+            // Format your QuoteNo
+            return $"{nextNumber}";
         }
+
 
 
     }

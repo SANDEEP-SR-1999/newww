@@ -33,7 +33,6 @@ namespace IQSMART.Shared.Data
         public DbSet<ScreenManagement> ScreenManagements { get; set; }
         public DbSet<Screens> Screens { get; set; }
         public DbSet<TermsAndConditions> TermsAndConditions { get; set; }
-        public DbSet<AutoIncrement> AutoIncrement { get; set; }
 
         //Correspondence
         public DbSet<Correspondence> Correspondences { get; set; }
@@ -110,8 +109,14 @@ namespace IQSMART.Shared.Data
         {
             base.OnModelCreating(builder);
 
+            //Unique MfgQuoteNo
+            builder.Entity<MfgQuote>()
+                .HasIndex(q => new { q.QuoteNo, q.Suffix })
+                .IsUnique();
+
+
             builder.Entity<ApprovalHistory>()
-           .HasIndex(h => h.RecordId);
+               .HasIndex(h => h.RecordId);
 
             builder.Entity<ApprovalHistory>()
                 .HasIndex(h => h.ActionDate);

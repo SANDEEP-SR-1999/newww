@@ -272,26 +272,6 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
         }
 
 
-        // Get Preview Number (does NOT increment, safe for display)
-        public async Task<string> GetPreviewNumberAsync(string screenName, string suffix)
-        {
-            try
-            {
-                var counter = await _unitOfWork.AutoIncrements.GetQueryable()
-                    .AsNoTracking()
-                    .FirstOrDefaultAsync(c => c.ScreenName == screenName && c.Suffix == suffix);
-
-                int next = counter == null ? 1 : counter.LastNumber + 1;
-
-                return $"{next}{suffix}";
-            }
-            catch (Exception ex)
-            {
-                return $"001{suffix}";
-            }
-        }
-
-
     }
 
 }

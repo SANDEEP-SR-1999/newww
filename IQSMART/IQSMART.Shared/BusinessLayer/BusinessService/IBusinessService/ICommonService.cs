@@ -54,7 +54,6 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService
         Task<List<CustomerIndirect>> GetConsigneeAddressesAsync(int custId);
 
 
-        Task<string> GetPreviewNumberAsync(string suffix, string screenName);
 
     }
 }

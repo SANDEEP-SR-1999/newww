@@ -107,6 +107,20 @@ namespace IQSMART.Shared.Repository.SalesAndLabourRepository.MfgQuotation
             }
         }
 
+        public async Task<string> GetLastQuoteNoAsync(string suffix)
+        {
+            var lastNumberStr = await _db.MfgQuote
+                .FromSqlRaw(@"
+                SELECT TOP 1 * 
+                FROM MfgQuote WITH (UPDLOCK, ROWLOCK) 
+                WHERE Suffix = {0} 
+                ORDER BY TRY_CAST(QuoteNo AS INT) DESC", suffix)
+                .Select(q => q.QuoteNo)
+                .FirstOrDefaultAsync();
+
+            return lastNumberStr ?? "0";
+        }
+
 
         public async Task<IEnumerable<MfgQuote>> GetAllWithItemsAsync()
         {

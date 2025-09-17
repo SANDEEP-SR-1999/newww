@@ -342,10 +342,11 @@ else
             }
 
             // 2️⃣ Get corresponding AutoIncrement record
-            var suffix = FinancialYearHelper.GetFinancialYearSuffix(DateTime.Now);
-            var counter = await _unitOfWork.AutoIncrements.GetQueryable()
-                .Where(c => c.ScreenName == "MfgQuote" && c.Suffix == suffix)
-                .FirstOrDefaultAsync();
+
+            // var suffix = FinancialYearHelper.GetFinancialYearSuffix(DateTime.Now);
+            // var counter = await _unitOfWork.AutoIncrements.GetQueryable()
+            //     .Where(c => c.ScreenName == "MfgQuote" && c.Suffix == suffix)
+            //     .FirstOrDefaultAsync();
 
             // 3️⃣ Delete the quotation
             var deleted = await _unitOfWork.MfgQuotes.DeleteAsync(DeleteQuoteId);
@@ -357,15 +358,16 @@ else
             }
 
             // 4️⃣ Decrement LastNumber if this was the latest
-            if (counter != null)
-            {
-                var lastNumberFromQuote = int.Parse(quote.QuoteNo.Split('/')[0]);
-                if (lastNumberFromQuote == counter.LastNumber)
-                {
-                    counter.LastNumber--;
-                    await _unitOfWork.AutoIncrements.UpdateAsync(counter);
-                }
-            }
+
+            // if (counter != null)
+            // {
+            //     var lastNumberFromQuote = int.Parse(quote.QuoteNo.Split('/')[0]);
+            //     if (lastNumberFromQuote == counter.LastNumber)
+            //     {
+            //         counter.LastNumber--;
+            //         await _unitOfWork.AutoIncrements.UpdateAsync(counter);
+            //     }
+            // }
 
             // 5️⃣ Commit all changes
             await _unitOfWork.SaveAsync();

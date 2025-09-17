@@ -11,5 +11,6 @@ namespace IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.IMfgQu
     public interface IMfgQuoteRepository: IRepository<MfgQuote>
     {
         Task<IEnumerable<MfgQuote>> GetAllWithItemsAsync();
+        Task<string> GetLastQuoteNoAsync(string suffix);
     }
 }
