@@ -3,8 +3,9 @@
 @using IQSMART.Shared.Data.SalesAndLabour.SalesEnquiry
 @using IQSMART.Shared.ViewModels.MfgAndlabourViewModel.SalesEnquiryVM
 @inject IEnquirySalesService enquiryService
+@inject IJSRuntime _js
 
-@if (EnquirySales == null)
+@if (IsLoading)
 {
     <div class="text-center my-5">
         <div class="spinner-border text-primary" role="status"></div>
@@ -25,10 +26,10 @@ else
                 }
             </div>
 
-            <!-- Company Info & Title -->
+            <!-- Company Info -->
             <div class="col-12 col-lg-9 text-start">
-                <h2 class="text-primary fw-bold mb-1">@company.CompanyName</h2>
-                <p class="text-muted mb-1">@company.RegisteredAddress</p>
+                <h2 class="text-primary fw-bold mb-1">@company?.CompanyName ?? "N/A"</h2>
+                <p class="text-muted mb-1">@company?.RegisteredAddress ?? "N/A"</p>
             </div>
         </div>
 
@@ -49,11 +50,11 @@ else
                         Customer Details
                     </div>
                     <div class="card-body small">
-                        <p><strong>Name:</strong> @EnquirySales.CustomerName</p>
-                        <p><strong>Address:</strong> @address</p>
-                        <p><strong>GST No.:</strong> @gst</p>
-                        <p><strong>Contact No.:</strong> @contactno</p>
-                        <p><strong>Contact Person:</strong> @EnquirySales.KindOfAttention</p>
+                        <p><strong>Name:</strong> @(!string.IsNullOrEmpty(EnquirySalesVM?.CustomerName) ? EnquirySalesVM.CustomerName : "N/A")</p>
+                        <p><strong>Address:</strong> @(!string.IsNullOrEmpty(EnquirySalesVM?.CustomerAddress) ? EnquirySalesVM.CustomerAddress : "N/A")</p>
+                        <p><strong>GST No.:</strong> @(!string.IsNullOrEmpty(EnquirySalesVM?.CustomerGSTNO) ? EnquirySalesVM.CustomerGSTNO : "N/A")</p>
+                        <p><strong>Contact No.:</strong> @(!string.IsNullOrEmpty(EnquirySalesVM?.CustomerPhoneNo) ? EnquirySalesVM.CustomerPhoneNo : "N/A")</p>
+                        <p><strong>Contact Person:</strong> @(!string.IsNullOrEmpty(EnquirySalesVM?.KindOfAttention) ? EnquirySalesVM.KindOfAttention : "N/A")</p>
                     </div>
                 </div>
             </div>
@@ -65,11 +66,11 @@ else
                         Document Details
                     </div>
                     <div class="card-body small">
-                        <p><strong>Enquiry No:</strong> @EnquirySales.Prefix @EnquirySales.EnquiryNo</p>
-                        <p><strong>Enquiry Date:</strong> @EnquirySales.EnquiryDate.ToString("dd/MM/yyyy")</p>
-                        <p><strong>POC Name:</strong> @EnquirySales.POCName</p>
-                        <p><strong>POC Contact:</strong> @EnquirySales.POCContactNo</p>
-                        <p><strong>Expected Reply:</strong> @EnquirySales.ExpactedReplayDate?.ToString("dd-MM-yyyy")</p>
+                        <p><strong>Enquiry No:</strong> @(EnquirySalesVM != null ? $"{EnquirySalesVM.Prefix} {EnquirySalesVM.EnquiryNo} {EnquirySalesVM.Suffix}" : "N/A")</p>
+                        <p><strong>Enquiry Date:</strong> @(EnquirySalesVM?.EnquiryDate != null ? EnquirySalesVM.EnquiryDate.ToString("dd/MM/yyyy") : "N/A")</p>
+                        <p><strong>POC Name:</strong> @(!string.IsNullOrEmpty(EnquirySalesVM?.POCName) ? EnquirySalesVM.POCName : "N/A")</p>
+                        <p><strong>POC Contact:</strong> @(!string.IsNullOrEmpty(EnquirySalesVM?.POCContactNo) ? EnquirySalesVM.POCContactNo : "N/A")</p>
+                        <p><strong>Expected Reply:</strong> @(EnquirySalesVM?.ExpectedReplyDate.HasValue == true ? EnquirySalesVM.ExpectedReplyDate.Value.ToString("dd/MM/yyyy") : "N/A")</p>
                     </div>
                 </div>
             </div>
@@ -95,19 +96,19 @@ else
                         </tr>
                     </thead>
                     <tbody>
-                        @if (enquirySubItems.Any())
+                        @if (EnquirySalesVM?.EnquirySalesSubVM != null && EnquirySalesVM.EnquirySalesSubVM.Any())
                         {
-                            @foreach (var item in enquirySubItems)
+                            @foreach (var item in EnquirySalesVM.EnquirySalesSubVM)
                             {
                                 <tr>
-                                    <td class="text-center">@item.Slno</td>
-                                    <td>@item.ItemCode</td>
-                                    <td>@item.ItemName</td>
-                                    <td class="text-center">@item.Uom</td>
-                                    <td class="text-center">@item.Hsn</td>
+                                    <td class="text-center">@item.SlNo</td>
+                                    <td>@(item.ItemCode ?? "—")</td>
+                                    <td>@(item.ItemName ?? "—")</td>
+                                    <td class="text-center">@(!string.IsNullOrEmpty(item.UOM) ? item.UOM : "—")</td>
+                                    <td class="text-center">@(!string.IsNullOrEmpty(item.HsnCode) ? item.HsnCode : "—")</td>
                                     <td class="text-end">@item.Qty</td>
                                     <td class="text-end">@item.BalQty</td>
-                                    <td>@item.Remarks</td>
+                                    <td>@(item.Remark ?? "—")</td>
                                 </tr>
                             }
                         }
@@ -128,7 +129,7 @@ else
                 Notes / Remarks
             </div>
             <div class="card-body small">
-                <p class="mb-0">@(string.IsNullOrEmpty(EnquirySales.MainRemarks) ? "No remarks provided." : EnquirySales.MainRemarks)</p>
+                <p class="mb-0">@(string.IsNullOrWhiteSpace(EnquirySalesVM?.MainRemarks) ? "No remarks provided." : EnquirySalesVM.MainRemarks)</p>
             </div>
         </div>
 
@@ -145,68 +146,32 @@ else
             </button>
         </div>
     </div>
-
 }
 
 @code {
     [Parameter]
     public int EnquiryId { get; set; }
 
-    private EnquirySales EnquirySales { get; set; } = new EnquirySales();
-    private List<EnquirySubItemVM> enquirySubItems { get; set; } = new();
-    private List<ItemVM> items = new List<ItemVM>();
-    private Companydetails company { get; set; } = new Companydetails();
+    public bool IsLoading { get; set; } = true;
 
-    private string address = "", gst = "", contactno = "";
+    private EnquirySalesVM EnquirySalesVM { get; set; } = new EnquirySalesVM();
+    private Companydetails company { get; set; } = new Companydetails();
 
     protected override async Task OnInitializedAsync()
     {
-        items = await enquiryService.ToGetItemDetails();
         company = await enquiryService.get_Companydetails();
         await GetDetails();
+        IsLoading = false;
     }
 
     public async Task GetDetails()
     {
         if (EnquiryId > 0)
         {
-            var existEnquirySales = await enquiryService.GetEnquiryAsync(EnquiryId);
+            var existEnquirySales = await enquiryService.GetEnquiryDetailsByEnqId(EnquiryId);
             if (existEnquirySales != null)
             {
-                EnquirySales = existEnquirySales;
-
-                var parts = existEnquirySales.EnquiryNo.Split('/');
-                EnquirySales.EnquiryNo = parts.Length >= 2 ? parts[0] : existEnquirySales.EnquiryNo;
-
-                enquirySubItems = existEnquirySales.EnquirySalesSub
-                    .Select((x, idx) =>
-                    {
-                        var foundItem = items.FirstOrDefault(i => i.ItemId == x.ItemId);
-                        return new EnquirySubItemVM
-                        {
-                            Slno = idx + 1,
-                            ItemId = (int)x.ItemId,
-                            ItemCode = foundItem?.ItemCode ?? string.Empty,
-                            ItemName = foundItem?.ItemName ?? string.Empty,
-                            Hsn = foundItem?.HsnCode ?? string.Empty,
-                            Uom = foundItem?.measureUnit ?? string.Empty,
-                            Qty = x.Qty,
-                            BalQty = x.BalQty > 0 ? x.BalQty : x.Qty,
-                            Price = x.Rate,
-                            CostId = x.CostCenterId ?? 0,
-                            Remarks = x.Remark,
-                            SelectedItem = foundItem
-                        };
-                    })
-                    .ToList();
-
-                if (existEnquirySales.Customer != null)
-                {
-                    EnquirySales.CustomerName = existEnquirySales.Customer.CustName;
-                    address = existEnquirySales.Customer.CustAddr;
-                    gst = existEnquirySales.Customer.GSTNo;
-                    contactno = existEnquirySales.Customer.ContactNo;
-                }
+                EnquirySalesVM = existEnquirySales;
             }
         }
     }

@@ -272,6 +272,71 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
         }
 
 
+        public async Task<Companydetails> get_Companydetails()
+        {
+            try
+            {
+                var details = await _unitOfWork.Companies.GetAllAsync();
+                var company = details.FirstOrDefault();
+
+                if (company == null)
+                    return null;
+
+
+                var companyDetails = new Companydetails
+                {
+                    CompanyId = company.CompanyId,
+                    CompanyName = company.CompanyName,
+                    RegisteredAddress = company.RegisteredAddress,
+                    GSTIN = company.GSTIN,
+                    LogoUrl = company.LogoUrl
+
+                };
+
+                return companyDetails;
+            }
+            catch (Exception ex)
+            {
+                await _loggingService.LogDeveloperError(
+                    ex,
+                    $"Failed to retrieve enquirySales in to_Get_Customer_EnquiryList method."
+                );
+
+                return null;
+            }
+        }
+
+
+        public async Task<List<CostCenterVM>> GetCostCenterDetailsByCustId(int custId)
+        {
+            try
+            {
+                return await _unitOfWork.CostCenters.GetQueryable()
+                    .Where(x => x.CustId == custId &&
+                                ( x.AssToEnq == false) &&
+                                ( x.AssToQuote == false) &&
+                                ( x.AssToMfgPO == false) && ( x.IsClosed == false) && (x.IsDispatch == false))
+                    .Select(x => new CostCenterVM
+                    {
+                        CostCentreId = x.Id,
+                        CostCetreNo = x.ProjectNo
+                    })
+                    .ToListAsync();
+            }
+            catch (Exception ex)
+            {
+                await _loggingService.LogDeveloperError(
+                    ex,
+                    $"Failed to retrieve CostCenters in GetCostCenterDetailsByCustId (CustId={custId})."
+                );
+
+                return new List<CostCenterVM>();
+            }
+        }
+
+
+
+
     }
 
 }

@@ -1,0 +1,81 @@
+﻿using IQSMART.Shared.Data.SalesAndLabour.SalesEnquiry;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace IQSMART.Shared.ViewModels.MfgAndlabourViewModel.SalesEnquiryVM
+{
+    public class EnquirySalesVM
+    {
+        public int EnquiryId { get; set; }
+
+        [StringLength(10, ErrorMessage = "Prefix cannot exceed 10 characters.")]
+        public string? Prefix { get; set; }
+
+        [Required(ErrorMessage = "Enquiry No. is required.")]
+        [StringLength(30, ErrorMessage = "Enquiry No. cannot exceed 30 characters.")]
+        public string EnquiryNo { get; set; }
+
+        [Required(ErrorMessage = "Suffix is required.")]
+        public string Suffix { get; set; }
+
+        [Required(ErrorMessage = "Enquiry Date is required.")]
+        public DateTime EnquiryDate { get; set; } = DateTime.Now;
+        
+        public DateTime EnquiryDateNow { get; set; } = DateTime.Now;
+
+        [Required(ErrorMessage = "Customer is required.")]
+        public int CustId { get; set; }
+
+        public string CustomerName { get; set; }
+
+        public string CustomerAddress { get; set; }
+
+        public string CustomerPhoneNo { get; set; }
+        public string CustomerGSTNO { get; set; }
+
+
+        [Range(0, int.MaxValue, ErrorMessage = "No of items must be a valid number.")]
+        public int NoOfItems { get; set; }
+
+        [StringLength(250, ErrorMessage = "Remarks cannot exceed 250 characters.")]
+        public string? MainRemarks { get; set; }
+
+        [StringLength(80, ErrorMessage = "Kind Of Attention cannot exceed 80 characters.")]
+        public string? KindOfAttention { get; set; }
+
+        [Range(0, double.MaxValue, ErrorMessage = "Total value must be a positive number.")]
+        public decimal TotalValue { get; set; }
+
+        public bool EnquiryTally { get; set; }
+
+        [Required(ErrorMessage = "please select either Manufacturing or Labour")]
+        public bool MfgORLab { get; set; }
+
+        public bool Cancel { get; set; }
+        public DateTime? CancelDate { get; set; }
+
+        public string? POCName { get; set; }
+
+        [Phone(ErrorMessage = "Invalid contact number.")]
+        public string? POCContactNo { get; set; }
+
+        public DateTime? ExpectedReplyDate { get; set; }
+
+        public string CreatedBy { get; set; }
+        public DateTime CreatedDate { get; set; } = DateTime.Now;
+
+        public string? ModifiedBy { get; set; }
+        public DateTime? ModifiedDate { get; set; }
+
+
+
+
+
+        public List<EnquirySalesSubVM> EnquirySalesSubVM { get; set; } = new();
+    }
+
+}

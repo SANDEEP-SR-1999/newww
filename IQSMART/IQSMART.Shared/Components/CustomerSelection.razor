@@ -1,13 +1,15 @@
 ﻿@page "/Customer/Select"
-@page "/Customer/Select/{ReturnUrl}"
 
 @using IQSMART.Shared.Pages.Master_Module_pages.Customer_Pages
 @using MudBlazor
+
 
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager Navigation
 @inject ISnackbar Snackbar
 @inject ICommonService _commonService
+@inject IJSRuntime _js
+
 
 <PageTitle>Select Customer</PageTitle>
 
@@ -80,7 +82,9 @@
 
 @code {
     [Parameter]
+    [SupplyParameterFromQuery]
     public string? ReturnUrl { get; set; }
+
 
     private CustomerVM? SelectedCustomer { get; set; }
     private List<CustomerVM> Customers = new();
@@ -138,17 +142,28 @@
         Navigation.NavigateTo("/Customer/Create");
     }
 
-    private void Proceed()
+    private async Task Proceed()
     {
-        if (SelectedCustomer != null)
-        {
-            var targetUrl = string.IsNullOrEmpty(ReturnUrl) ?
-                            $"/MfgQuote/create/{SelectedCustomer.CustId}" :
-                            ReturnUrl.Replace("{id}", SelectedCustomer.CustId.ToString());
+        if (SelectedCustomer == null)
+            return;
 
+        if (string.IsNullOrEmpty(ReturnUrl))
+        {
+            await _js.ToastrError("ReturnUrl is not specified.");
+            return;
+        }
+
+        try
+        {
+            var targetUrl = ReturnUrl.Replace("{id}", SelectedCustomer.CustId.ToString());
             Navigation.NavigateTo(targetUrl);
         }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error while navigating: {ex.Message}", Severity.Error);
+        }
     }
+
 
     private void Cancel()
     {

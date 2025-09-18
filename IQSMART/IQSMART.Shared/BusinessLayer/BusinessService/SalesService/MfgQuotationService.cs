@@ -103,6 +103,8 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                 .GetQueryable()
                 .Include(q => q.MfgQuoteSub)
                     .ThenInclude(s => s.Item)
+                .Include(q => q.MfgQuoteSub)
+                    .ThenInclude(s => s.CostCenter)
                 .Include(q => q.Customer)
                     .ThenInclude(c => c.CustomerIndirects)       // if Customer has collection of Consinees
                 .Include(q => q.Customer)
@@ -377,7 +379,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                                     es.UOM,
                                     es.Qty,
                                     es.BalQty,
-                                    es.Rate,
+                                    es.UnitPrice,
                                     CostCenterId = es.CostCenterId == 0 ? (int?)null : es.CostCenterId,
                                     es.CostCenter.CostCenterName
                                 }).ToListAsync();
@@ -394,7 +396,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                 ["UOM"] = r.UOM ?? string.Empty,
                 ["Qty"] = r.Qty,
                 ["BalQty"] = r.BalQty,
-                ["Rate"] = r.Rate,
+                ["Rate"] = r.UnitPrice,
                 ["CostCenterId"] = r.CostCenterId ?? (int?)null,  
                 ["CostCenterName"] = r.CostCenterName ?? string.Empty,
             }).ToList();
@@ -412,7 +414,6 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
             {
                 decimal rate = 0;
 
-                // 1️⃣ First preference: Last rate for this customer
                 rate = await (from qs in _unitOfWork.MfgQuoteSubs.GetQueryable()
                               join q in _unitOfWork.MfgQuotes.GetQueryable() on qs.QuoteId equals q.QuoteId
                               where qs.ItemId == itemId && q.CustId == custId
@@ -420,7 +421,6 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                               select qs.UnitPrice)
                              .FirstOrDefaultAsync();
 
-                // 2️⃣ If 0, then last rate for item (any customer)
                 if (rate == 0)
                 {
                     rate = await (from qs in _unitOfWork.MfgQuoteSubs.GetQueryable()
@@ -430,7 +430,6 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                                  .FirstOrDefaultAsync();
                 }
 
-                // 3️⃣ If still 0, then check ItemSub for this customer
                 if (rate == 0)
                 {
                     rate = await (from isub in _unitOfWork.ItemSubs.GetQueryable()
@@ -439,7 +438,6 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                                  .FirstOrDefaultAsync();
                 }
 
-                // 4️⃣ If still 0, fall back to Item master rate
                 if (rate == 0)
                 {
                     rate = await (from i in _unitOfWork.ItemRepositories.GetQueryable()

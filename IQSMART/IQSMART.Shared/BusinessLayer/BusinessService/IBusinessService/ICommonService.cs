@@ -54,6 +54,10 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService
         Task<List<CustomerIndirect>> GetConsigneeAddressesAsync(int custId);
 
 
+        //company details
+        Task<Companydetails> get_Companydetails();
 
+        //Cost Center related methods
+        Task<List<CostCenterVM>> GetCostCenterDetailsByCustId(int custId);
     }
 }

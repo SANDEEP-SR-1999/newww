@@ -1,5 +1,5 @@
-﻿@page "/enquirysales/create"
-@page "/enquirysales/update/{EnquiryId:int}"
+﻿@page "/enquirySales/create/{CustId:int}"
+@page "/enquirySales/update/{EnquiryId:int}"
 @using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ISalesService
 
 @using IQSMART.Shared.Data.SalesAndLabour.SalesEnquiry
@@ -14,15 +14,82 @@
 @inject ILoggingService LoggingService
 @inject NavigationManager _navigationManager
 @inject IJSRuntime _JS
-@inject IUnitOfWork _unitOfWork
 @inject CurrentUserService CurrentUserService
 
+<style>
+    .freeze-last-col {
+  position: sticky;
+  right: 0;
+  background-color: #f8f9fa;
+  z-index: 10;
+}
+</style>
 
 <BsModal OnModalConfirmation="@HandleModalConfirmation"
          ButtonBootstrapStyle="@btnColour"
          ButtonText="@buttontext"
          Title=@ModalTitle>
 </BsModal>
+
+
+
+@if (isCustomerMasterVisible)
+{
+    <div class="modal fade show d-block mt-5 ms-5" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+        <div class="modal-dialog modal-dialog-centered" style="max-width: 1200px;">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h6 class="modal-title">Add New Customer</h6>
+
+                    <!-- Proper Bootstrap close button on right -->
+                    <button type="button" class="btn-close btn-close-white btn-outline-danger"
+                            aria-label="Close" @onclick="closeCust"></button>
+                </div>
+                <div class="modal-body">
+                    <CustomerUpsert isCustModelVisible="true" onclose="closeCust" />
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
+@if (isItemMasterVisible)
+{
+    <div class="modal fade show d-block mt-5 ms-5" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+        <div class="modal-dialog modal-dialog-centered" style="max-width: 1200px;">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h6 class="modal-title">Add New Item</h6>
+                    <button type="button" class="btn-close" @onclick="CloseModal"></button>
+                </div>
+                <div class="modal-body">
+                    <ItemUpsert isModelVisible=true OnClose="CloseModal" />
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
+@if (isCorresMasterVisible)
+{
+    <div class="modal fade show d-block mt-5 ms-5" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+        <div class="modal-dialog modal-dialog-centered" style="max-width: 1200px;">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h6 class="modal-title">List of Attachments</h6>
+                    <button type="button" class="btn-close" @onclick="CloseCorrespond"></button>
+                </div>
+                <div class="modal-body">
+                    <CorrespondenceListByReference refType="Item" refId="@itemid" refName="@Description" docType="Drawing" isModelVisible="true" />
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
 
 @if (isProcessing)
 {
@@ -45,338 +112,239 @@ else
                             Breadcrumbs="@EnquirySalesBreadcrumbs" />
 
                 <div class="card-body">
-                    <EditForm Model="EnquirySales" OnValidSubmit="UpsertEnquirySales">
+                    <EditForm Model="EnquirySalesVM" OnValidSubmit="UpsertEnquirySales">
                         <DataAnnotationsValidator />
                         <ValidationSummary />
 
-                        <div class="row g-3 mb-3  me-2">
-                            <div class="col-sm-9 col-12 text-end">
+                        <div class="row g-3 mb-2">
+                            <!-- Manufacturing / Labour Switch -->
+                            <div class="col-12 col-lg-6">
+                                <div class="card shadow-sm border-0 h-100">
+                                    <div class="card-body d-flex justify-content-around align-items-center">
+
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="ManufacturingSwitch"
+                                                   checked="@EnquirySalesVM.MfgORLab"
+                                                   @onchange="() => SetMfgOrLab(true)" />
+                                            <label class="form-check-label fw-semibold @(EnquirySalesVM.MfgORLab ? "text-success" : "")"
+                                                   for="ManufacturingSwitch">
+                                                <i class="bi bi-gear-fill me-1"></i> Manufacturing
+                                            </label>
+                                        </div>
+
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="LabourSwitch"
+                                                   checked="@(!EnquirySalesVM.MfgORLab)"
+                                                   @onchange="() => SetMfgOrLab(false)" />
+                                            <label class="form-check-label fw-semibold @(!EnquirySalesVM.MfgORLab ? "text-danger" : "")"
+                                                   for="LabourSwitch">
+                                                <i class="bi bi-people-fill me-1"></i> Labour
+                                            </label>
+                                        </div>
+
+                                    </div>
+                                    <ValidationMessage For="@(() => EnquirySalesVM.MfgORLab)" />
+                                </div>
+                            </div>
+
+                            <!-- Cancelled Icon -->
+                            <div class="col-12 col-lg-3 text-center">
                                 @if (ShowCancelIcon)
                                 {
-                                    <div class="d-inline-block bg-danger text-white fw-bold fs-6 rounded px-3 py-2 ms-3" style="font-family: Georgia;">
+                                    <div class="d-inline-block bg-danger text-white fw-bold fs-6 rounded px-3 py-2 ms-0 ms-md-3" style="font-family: Georgia;">
                                         <i class="bi bi-x-circle-fill me-1"></i>
                                         Enquiry Cancelled
                                     </div>
                                 }
                             </div>
 
-                            <div class="col-xxl-3 col-12 text-start">
-                                @if (EnquirySales is not null
-                                                        && EnquirySales.EnquiryId > 0
-                                                        && !string.IsNullOrWhiteSpace(EnquirySales.EnquiryNo))
+                            <!-- Correspondence Status -->
+                            <div class="col-12 col-lg-3 text-end">
+                                @if (EnquirySalesVM is not null
+                                                        && EnquirySalesVM.EnquiryId > 0
+                                                        && !string.IsNullOrWhiteSpace(EnquirySalesVM.EnquiryNo))
                                 {
                                     <CorrespondenceStatus ReferenceType="EnquirySales"
-                                                          ReferenceId="@EnquirySales.EnquiryId"
-                                                          ReferenceTypeName="@EnquirySales.EnquiryNo" />
+                                                          ReferenceId="@EnquirySalesVM.EnquiryId"
+                                                          ReferenceTypeName="@EnquirySalesVM.EnquiryNo" />
                                 }
                             </div>
-
                         </div>
 
-
-
-                        <div class="row g-3">
+                        <div class="row g-3 mb-2">
 
                             <!-- Customer Details -->
-                            <div class="col-xxl-5 col-12">
-
+                            <div class="col-12 col-lg-6 mb-2">
                                 <div class="card h-100 shadow-sm">
 
+                                    <!-- Header -->
                                     <div class="card-header d-flex justify-content-between align-items-center bg-primary-subtle text-dark">
-                                        <span class="bi bi-person-lines-fill fw-bold fs-6">Customer Details</span>
+                                        <span class="fw-bold fs-6">Customer Information</span>
+                                        <button type="button" class="btn btn-sm btn-success rounded-3" @onclick='() => OpenModal("Customer")'>
+                                            <i class="bi bi-person-add me-1"></i> Add Customer
+                                        </button>
                                     </div>
 
-                                    @if (isCustomerMasterVisible)
-                                    {
-                                        <div class="modal fade show d-block mt-5 ms-5" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
-                                            <div class="modal-dialog modal-dialog-centered" style="max-width: 1200px;">
-                                                <div class="modal-content">
-                                                    <div class="modal-header bg-primary text-white">
-                                                        <h6 class="modal-title">Add New Customer</h6>
+                                    <div class="card-body p-3">
 
-                                                        <!-- Proper Bootstrap close button on right -->
-                                                        <button type="button" class="btn-close btn-close-white btn-outline-danger"
-                                                                aria-label="Close" @onclick="closeCust"></button>
-                                                    </div>
-                                                    <div class="modal-body">
-                                                        <CustomerUpsert isCustModelVisible="true" onclose="closeCust" />
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    }
-
-                                    @if (isItemMasterVisible)
-                                    {
-                                        <div class="modal fade show d-block mt-5 ms-5" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
-                                            <div class="modal-dialog modal-dialog-centered" style="max-width: 1200px;">
-                                                <div class="modal-content">
-                                                    <div class="modal-header bg-primary text-white">
-                                                        <h6 class="modal-title">Add New Item</h6>
-                                                        <button type="button" class="btn-close" @onclick="CloseModal"></button>
-                                                    </div>
-                                                    <div class="modal-body">
-                                                        <ItemUpsert isModelVisible=true OnClose="CloseModal" />
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    }
-                                    @if (isCorresMasterVisible)
-                                    {
-                                        <div class="modal fade show d-block mt-5 ms-5" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
-                                            <div class="modal-dialog modal-dialog-centered" style="max-width: 1200px;">
-                                                <div class="modal-content">
-                                                    <div class="modal-header bg-primary text-white">
-                                                        <h6 class="modal-title">List of Attachments</h6>
-                                                        <button type="button" class="btn-close" @onclick="CloseCorrespond"></button>
-                                                    </div>
-                                                    <div class="modal-body">
-                                                        <CorrespondenceListByReference refType="Item" refId="@itemid" refName="@Description" docType="Drawing" isModelVisible="true" />
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    }
-
-
-                                    @*  <div class="card-body"> *@
-                                    <div class="row g-2 ">
-
-                                        <!-- Manufacturing / Labour Switch -->
-                                        <div class="row align-items-center mb-3 mt-3 gx-3 gy-3">
-                                            <!-- Manufacturing Radio -->
-                                            <div class="col-12 col-md-6">
-                                                <div class="form-check form-switch d-flex justify-content-center">
-                                                    <div class="d-flex align-items-center">
-                                                        <input type="radio"
-                                                               class="form-check-input me-2"
-                                                               id="MfgSwitch"
-                                                               name="MfgOrLab"
-                                                               checked="@EnquirySales.MfgORLab"
-                                                               @onchange="() => SetMfgOrLab(true)" />
-                                                        <label for="MfgSwitch" class="form-check-label fw-semibold d-flex align-items-center @(EnquirySales.MfgORLab ? "text-success" : "")">
-                                                            <i class="bi bi-gear me-1"></i> Manufacturing
-                                                        </label>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            <!-- Labour Radio -->
-                                            <div class="col-12 col-md-6">
-                                                <div class="form-check form-switch d-flex justify-content-center">
-                                                    <div class="d-flex align-items-center">
-                                                        <input type="radio"
-                                                               class="form-check-input me-2"
-                                                               id="LabSwitch"
-                                                               name="MfgOrLab"
-                                                               checked="@(!EnquirySales.MfgORLab)"
-                                                               @onchange="() => SetMfgOrLab(false)" />
-                                                        <label for="LabSwitch" class="form-check-label fw-semibold d-flex align-items-center @(!EnquirySales.MfgORLab ? "text-danger" : "")">
-                                                            <i class="bi bi-people-fill me-1"></i> Labour
-                                                        </label>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <!-- Select Customer -->
-                                        <div class="row align-items-center mb-3 mt-3">
-                                            <label class="col-xxl-4 col-12 col-form-label text-dark pt-1">
-                                                <small>Select Customer</small>
+                                        <!-- Customer -->
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-12 col-md-3 col-form-label text-dark">
+                                                <small>M/S.*</small>
                                             </label>
-                                            <div class="col-xxl-8 col-12">
-
-                                                <MudAutocomplete T="CustomerVM"
-                                                                 Label="Select Customer"
-                                                                 ToStringFunc="@(c => c?.CustName ?? string.Empty)"
-                                                                 Value="SelectedCustomer"
-                                                                 ValueChanged="OnCustomerChanged"
-                                                                 SearchFunc="@( (text, token) =>SearchCustomers(text, token,SelectedCustomer))"
-                                                                 Clearable="true"
-                                                                 Dense="true"
-                                                                 Variant="Variant.Outlined"
-                                                                 Class="w-100" />
-                                                <ValidationMessage For="@(() => EnquirySales.CustId)" />
+                                            <div class="col-12 col-md-9 mb-2">
+                                                <MudAutocomplete
+                                                    T="CustomerVM"
+                                                    Value="SelectedCustomer"
+                                                    ValueChanged="OnCustomerChanged"
+                                                    SearchFunc="@( (text, token) => SearchCustomers(text, token, SelectedCustomer))"
+                                                    ToStringFunc="@(c => c?.CustName ?? string.Empty)"
+                                                    Clearable="true"
+                                                    ResetValueOnEmptyText="true"
+                                                    Label="Customer"
+                                                    Dense="true"
+                                                    Variant="Variant.Outlined"
+                                                    Class="w-100 rounded-3"
+                                                    Required="true"
+                                                    RequiredError="Customer is required"
+                                                    AvoidSubmit="true"
+                                                    @onkeydown:preventDefault="true" />
+                                                <ValidationMessage For="@(() => EnquirySalesVM.CustId)" />
                                             </div>
                                         </div>
-
 
                                         <!-- Address -->
-                                        <div class="row align-items-center mb-3">
-                                            <label for="Address" class="col-sm-4 col-form-label text-dark pt-1">
+                                        <div class="row mb-2">
+                                            <label class="col-12 col-md-3 col-form-label text-dark">
                                                 <small>Address</small>
                                             </label>
-                                            <div class="col-xxl-8 col-12">
-                                                <textarea class="form-control form-control-sm" id="Address" readonly>@address</textarea>
+                                            <div class="col-12 col-md-9 mb-2">
+                                                <textarea class="form-control form-control-sm rounded-3 w-100" rows="1" readonly>@EnquirySalesVM.CustomerAddress</textarea>
                                             </div>
                                         </div>
 
-                                        <!-- Contact No -->
-                                        <div class="row align-items-center mb-3">
-                                            <label for="ContactNo" class="col-xxl-4 col-12 col-form-label text-dark pt-1">
-                                                <small>Contact No.</small>
+                                        <!-- Phone No -->
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-12 col-md-3 col-form-label text-dark">
+                                                <small>Phone No</small>
                                             </label>
-                                            <div class="col-xxl-8 col-12">
-                                                <input class="form-control form-control-sm" id="ContactNo" value="@contactNo" readonly />
+                                            <div class="col-12 col-md-9 mb-2">
+                                                <input type="text" class="form-control form-control-sm rounded-3 w-100" value="@EnquirySalesVM.CustomerPhoneNo" readonly />
                                             </div>
                                         </div>
 
-                                        <!-- GST No -->
-                                        <div class="row align-items-center mb-3">
-                                            <label for="GstNo" class="col-xxl-4 col-12 col-form-label text-dark pt-1">
-                                                <small>GST No.</small>
+                                        <!-- GSTIN -->
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-12 col-md-3 col-form-label text-dark">
+                                                <small>GSTIN</small>
                                             </label>
-                                            <div class="col-xxl-8 col-12">
-                                                <input class="form-control form-control-sm" id="GstNo" value="@gstno" readonly />
+                                            <div class="col-12 col-md-9 mb-2">
+                                                <input type="text" class="form-control form-control-sm rounded-3 w-100" value="@EnquirySalesVM.CustomerGSTNO" readonly />
                                             </div>
                                         </div>
 
                                         <!-- Contact Person -->
-                                        <div class="row align-items-center mb-3">
-                                            <label for="KindOfAttention" class="col-xxl-4 col-12 col-form-label ttext-dark pt-1">
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-12 col-md-3 col-form-label text-dark">
                                                 <small>Contact Person</small>
                                             </label>
-                                            <div class="col-xxl-8 col-12">
-                                                <select class="form-select form-control-sm" id="KindOfAttention"
-                                                        @bind="@EnquirySales.KindOfAttention">
+                                            <div class="col-12 col-md-9 mb-2">
+                                                <select class="form-select form-select-sm rounded-3 w-100" @bind="@EnquirySalesVM.KindOfAttention">
                                                     <option disabled value="">Select a Contact Person</option>
                                                     @foreach (var cp in ContactPersons)
                                                     {
                                                         <option value="@cp.ContactPersonName">@cp.ContactPersonName</option>
                                                     }
                                                 </select>
-                                                <ValidationMessage For="@(() => EnquirySales.KindOfAttention)" />
+                                                <ValidationMessage For="@(() => EnquirySalesVM.KindOfAttention)" />
                                             </div>
                                         </div>
 
                                     </div>
-                                    @*  </div> *@
-
                                 </div>
                             </div>
 
                             <!-- Document Details -->
-                            <div class="col-xxl-7 col-12">
+                            <div class="col-12 col-lg-6 mb-2">
                                 <div class="card h-100 shadow-sm">
 
+                                    <!-- Header -->
                                     <div class="card-header d-flex justify-content-between align-items-center bg-dark-subtle text-dark">
                                         <span class="bi bi-file-earmark-text fw-bold fs-6">Document Details</span>
-
-                                        <div @onkeydown="HandleKeyDown" tabindex="0">
-                                            @if (EnquiryId > 0)
-                                            {
-                                                <button type="button"
-                                                        class="btn @(EnquirySales?.Cancel == true ? "btn-success" : "btn-danger")"
-                                                        style="padding: 2px 6px; font-size: 12px; line-height: 1.5;"
-                                                        @onclick="Cancel">
-                                                    @setButton
-                                                </button>
-                                            }
-                                        </div>
-
-
                                     </div>
 
-                                    <div class="card-body">
+                                    <div class="card-body p-3">
 
-                                        <div class="row g-2">
-                                            <!-- Row 1: Enquiry No + Enquiry Date -->
-                                            <label class="col-xxl-2 col-12 col-form-label text-dark pt-1">
+                                        <!-- Enquiry No -->
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-12 col-md-3 col-form-label text-dark">
                                                 <small>Enquiry No.</small>
                                             </label>
-
-                                            <div class="col-lg-5 col-12">
-                                                <div class="input-group input-group-sm flex-wrap w-100">
-                                                    <input type="text"
-                                                           class="form-control form-control-sm rounded-start"
-                                                           placeholder="Prefix"
-                                                           maxlength="10"
-                                                           @bind="@EnquirySales.Prefix"
-                                                           style="flex: 0 0 70px;" />
-
-                                                    <input type="text"
-                                                           class="form-control form-control-sm"
-                                                           placeholder="Enquiry No."
-                                                           @bind="@EnquirySales.EnquiryNo"
-                                                           style="flex: 1 1 auto;" maxlength="30" />
-
-                                                    <span class="input-group-text rounded-end text-dark">
-                                                        <small>@suffix</small>
-                                                    </span>
+                                            <div class="col-12 col-md-9 mb-2">
+                                                <div class="input-group input-group-sm w-100 rounded-3">
+                                                    <input type="text" class="form-control form-control-sm rounded-3" placeholder="Prefix" maxlength="10" @bind="@EnquirySalesVM.Prefix" style="flex:0 0 70px;" />
+                                                    <input type="text" class="form-control form-control-sm rounded-3" placeholder="Enquiry No." maxlength="30" @bind="@EnquirySalesVM.EnquiryNo" />
+                                                    <span class="input-group-text rounded-3">@EnquirySalesVM.Suffix</span>
                                                 </div>
-
-                                                <ValidationMessage For="@(() => EnquirySales.Prefix)" />
-                                                <ValidationMessage For="@(() => EnquirySales.EnquiryNo)" />
-                                            </div>
-
-                                            <label class="col-lg-2 col-12 col-form-label text-dark pt-1">
-                                                <small>Enquiry Date</small>
-                                            </label>
-
-                                            <div class="col-lg-3 col-12">
-                                                <InputDate class="form-control form-control-sm rounded-2"
-                                                           @bind-Value="@EnquirySales.EnquiryDate" />
-                                                <ValidationMessage For="@(() => EnquirySales.EnquiryDate)" />
                                             </div>
                                         </div>
 
-                                        <div class="row g-2 mt-3">
-                                            <label class="col-xxl-2 col-12 col-form-label text-dark pt-1">
+                                        <!-- Date -->
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-12 col-md-3 col-form-label text-dark">
+                                                <small>Date</small>
+                                            </label>
+                                            <div class="col-12 col-md-9 mb-2">
+                                                <InputDate class="form-control form-control-sm rounded-3" @bind-Value="@EnquirySalesVM.EnquiryDate" />
+                                            </div>
+                                        </div>
+
+                                        <!-- POC Name -->
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-12 col-md-3 col-form-label text-dark">
                                                 <small>POC Name</small>
                                             </label>
-                                            <div class="col-xxl-5 col-12">
-                                                <input type="text" class="form-control form-control-sm"
-                                                       placeholder="POC Name"
-                                                       @bind="@EnquirySales.POCName" />
-                                                <ValidationMessage For="@(() => EnquirySales.POCName)" />
-                                            </div>
-
-                                            <label class="col-xxl-2 col-12 col-form-label text-dark pt-1">
-                                                <small>POC Contact No.</small>
-                                            </label>
-
-                                            <div class="col-xxl-3 col-12">
-                                                <input type="text" class="form-control form-control-sm"
-                                                       placeholder="POC Contact No."
-                                                       @bind="@EnquirySales.POCContactNo"
-                                                       maxlength="10"
-                                                       onkeypress="return event.charCode >= 48 && event.charCode <= 57" />
-                                                <ValidationMessage For="@(() => EnquirySales.POCContactNo)" />
+                                            <div class="col-12 col-md-9 mb-2">
+                                                <input type="text" class="form-control form-control-sm rounded-3 w-100" @bind="@EnquirySalesVM.POCName" />
                                             </div>
                                         </div>
 
-                                        <div class="row g-2  mt-3">
-                                            <label class="col-xxl-2 col-12 col-form-label text-dark pt-1">
-                                                <small>Expacted Date</small>
+                                        <!-- POC Contact -->
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-12 col-md-3 col-form-label text-dark">
+                                                <small>POC Contact</small>
                                             </label>
-                                            <div class="col-xxl-5 col-12">
-                                                <InputDate class="form-control form-control-sm rounded-2"
-                                                           @bind-Value="@EnquirySales.ExpactedReplayDate" />
-                                                <ValidationMessage For="@(() => EnquirySales.ExpactedReplayDate)" />
+                                            <div class="col-12 col-md-9 mb-2">
+                                                <input type="text" class="form-control form-control-sm rounded-3 w-100" @bind="@EnquirySalesVM.POCContactNo" maxlength="10" onkeypress="return event.charCode >= 48 && event.charCode <= 57" />
                                             </div>
                                         </div>
 
-                                        <div class="row g-2  mt-3">
-                                            <label class="col-xxl-2 col-12 col-form-label text-dark pt-1">
+                                        <!-- Expected Date -->
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-12 col-md-3 col-form-label text-dark">
+                                                <small>Expected Date</small>
+                                            </label>
+                                            <div class="col-12 col-md-9 mb-2">
+                                                <InputDate class="form-control form-control-sm rounded-3 w-100" @bind-Value="@EnquirySalesVM.ExpectedReplyDate" />
+                                            </div>
+                                        </div>
+
+                                        <!-- Remarks -->
+                                        <div class="row mb-2">
+                                            <label class="col-12 col-md-3 col-form-label text-dark">
                                                 <small>Remarks</small>
                                             </label>
-
-                                            <div class="col-xxl-10 col-12">
-                                                <InputTextArea class="form-control form-control-sm rounded-2 w-100"
-                                                               @bind-Value="@EnquirySales.MainRemarks"
-                                                               maxlength="250"
-                                                               rows="1" />
-                                                <ValidationMessage For="@(() => EnquirySales.MainRemarks)" />
+                                            <div class="col-12 col-md-9 mb-2">
+                                                <InputTextArea class="form-control form-control-sm rounded-3 w-100" @bind-Value="@EnquirySalesVM.MainRemarks" maxlength="250" rows="1" />
                                             </div>
                                         </div>
 
                                     </div>
-
                                 </div>
-
                             </div>
+
                         </div>
+
 
 
                         <!-- Item Details Table -->
@@ -404,65 +372,64 @@ else
                                                     <th style="width:6%; font-size:12px; ">Action</th>
                                                 </tr>
                                             </thead>
-                                            <tbody>
-                                                @if (enquirySubItems != null && enquirySubItems.Any())
+                                            <tbody class="custom-size">
+                                                @if (EnquirySalesVM.EnquirySalesSubVM != null && EnquirySalesVM.EnquirySalesSubVM.Any())
                                                 {
-                                                    @for (var idx = 0; idx < enquirySubItems.Count; idx++)
+                                                    @foreach (var enq in EnquirySalesVM.EnquirySalesSubVM)
                                                     {
-                                                        var enq = enquirySubItems[idx];
-                                                        <tr style="height:10px;">
-                                                            <td>@(idx + 1)</td>
+                                                        <tr @key="enq">
+                                                            <td>@enq.SlNo</td>
 
                                                             <!-- Item Selector -->
                                                             <td>
                                                                 <div class="d-flex align-items-center gap-2">
-                                                                    <MudAutocomplete T="ItemVM"
-                                                                                     Value="enq.SelectedItem"
-                                                                                     ValueChanged="@(item => OnItemChanged(enq, item))"
-                                                                                     SearchFunc="@( (text, token) => SearchItems(text, token, enq.SelectedItem) )"
-                                                                                     ToStringFunc="@(c => c == null ? string.Empty : $"{c.ItemCode}")"
-                                                                                     Clearable="true"
-                                                                                     ResetValueOnEmptyText="true"
-                                                                                     Label="Select Item"
-                                                                                     Dense="true"
-                                                                                     Variant="Variant.Outlined"
-                                                                                     Class="flex-grow-1 rounded-3"
-                                                                                     Disabled="@(!enq.IsEditing)"
-                                                                                     AvoidSubmit="true"
-                                                                                     @onkeydown="HandleKeyDown" />
-                                                                    <ValidationMessage For="@(() => enq.ItemId)" />
+                                                                    @if (enq.IsEditable)
+                                                                    {
 
-                                                                    @if (enquiryService.Check_Attachment_Item(enq.ItemId) > 0)
+                                                                        <MudAutocomplete T="ItemVM"
+                                                                                            Value="@enq.SelectedItem"
+                                                                                            ValueChanged="@(async item => await OnItemChanged(enq, item))"
+                                                                                            ToStringFunc="@(item => item?.ItemCode ?? string.Empty)"
+                                                                                            SearchFunc="SearchItems"
+                                                                                            DebounceInterval="300"
+                                                                                            Dense="true"
+                                                                                            Variant="Variant.Outlined"
+                                                                                            Placeholder="Select Item Code"
+                                                                                            Title="Select Item Code"
+                                                                                            Class="w-100 autocomplete-sm"
+                                                                                            MaxItems="50" />
+
+                                                                        <ValidationMessage For="@(() => enq.ItemId)" />
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        @enq.ItemCode
+                                                                    }
+
+                                                                    @if (enq.ItemId.HasValue && enquiryService.Check_Attachment_Item(enq.ItemId.Value) > 0)
                                                                     {
                                                                         <MudIconButton Icon="@Icons.Material.Filled.AttachFile"
                                                                                        Size="Size.Small"
                                                                                        Color="Color.Primary"
-                                                                                       Disabled="@(enq.SelectedItem == null)"
-                                                                                       OnClick="@(async () => await OpenAttachmentButton(enq.SelectedItem))"
+                                                                                       Disabled="@(enq.ItemId == null || enq.ItemId == 0)"
+                                                                                       OnClick="@(async () => await OpenAttachmentButton(enq.ItemId.Value))"
                                                                                        Edge="Edge.End"
-                                                                                       title="This Item has attachments. Click to view." />
+                                                                                       Title="This Item has attachments. Click to view." />
                                                                     }
-
                                                                 </div>
                                                             </td>
 
                                                             <td>
-                                                                @if (enq.IsEditing)
-                                                                {
-                                                                    @enq.ItemName
-                                                                }
-                                                                else
-                                                                {
-                                                                    @enq.ItemName
-                                                                }
+                                                                @enq.ItemName
                                                             </td>
 
-                                                            <td>@enq.Uom</td>
-                                                            <td>@enq.Hsn</td>
+                                                            <td>@enq.UOM</td>
+
+                                                            <td>@enq.HsnCode</td>
 
                                                             <!-- Quantity -->
                                                             <td>
-                                                                @if (enq.IsEditing)
+                                                                @if (enq.IsEditable)
                                                                 {
                                                                     <input type="number" value="@enq.Qty" @oninput="e => OnQtyInputChange(e, enq)"
                                                                            class="form-control form-control-sm"
@@ -474,22 +441,21 @@ else
                                                                 else
                                                                 {
                                                                     @enq.Qty
-                                                                    <ValidationMessage For="@(() => enq.Qty)" />
                                                                 }
                                                             </td>
 
                                                             <!-- Balance Qty -->
                                                             <td>
-                                                                <input type="number" class="form-control form-control-sm" @bind="enq.BalQty" readonly placeholder="Bal.Qty" />
+                                                                @enq.BalQty
                                                             </td>
 
                                                             <!-- Cost Centre Dropdown -->
                                                             <td>
-                                                                @if (enq.IsEditing)
+                                                                @if (enq.IsEditable)
                                                                 {
-                                                                    <select class="form-select form-select-sm rounded-3" @bind="enq.CostId">
+                                                                    <select class="form-select form-select-sm rounded-3" @bind="enq.CostCenterId">
                                                                         <option value="0" disabled>Select CostCentre No.</option>
-                                                                        @foreach (var cost in costCentre)
+                                                                        @foreach (var cost in CostCenterVM)
                                                                         {
                                                                             <option value="@cost.CostCentreId">@cost.CostCetreNo</option>
                                                                         }
@@ -498,48 +464,50 @@ else
                                                                 else
                                                                 {
 
-                                                                    @costCentre.FirstOrDefault(c => c.CostCentreId == enq.CostId)?.CostCetreNo
+                                                                    @enq.CostCenterName
                                                                 }
                                                             </td>
                                                             <!-- Remarks -->
                                                             <td>
-                                                                @if (enq.IsEditing)
+                                                                @if (enq.IsEditable)
                                                                 {
                                                                     <InputTextArea class="form-control form-control-sm"
-                                                                                   @bind-Value="enq.Remarks"
+                                                                                   @bind-Value="enq.Remark"
                                                                                    rows="1"
                                                                                    maxlength="250"
                                                                                    placeholder="Remarks" />
-                                                                    <ValidationMessage For="@(() => enq.Remarks)" />
+                                                                    <ValidationMessage For="@(() => enq.Remark)" />
                                                                 }
                                                                 else
                                                                 {
-                                                                    @enq.Remarks
-                                                                    <ValidationMessage For="@(() => enq.Remarks)" />
+                                                                    @enq.Remark
                                                                 }
                                                             </td>
 
                                                             <!-- Action Buttons -->
-                                                            <td class="text-center">
-                                                                @if (enq.IsEditing)
-                                                                {
-                                                                    <button type="button" class="btn btn-success btn-icon btn-sm" @onclick="@(() => SaveRow(enq))" title="Save">
-                                                                        <i class="bi bi-check-lg"></i>
-                                                                    </button>
-                                                                    <button type="button" class="btn btn-secondary btn-icon btn-sm" @onclick="@(() => CancelEdit(enq))" title="Cancel">
-                                                                        <i class="bi bi-x-lg"></i>
-                                                                    </button>
-                                                                }
-                                                                else
-                                                                {
-                                                                    <button type="button" class="btn btn-primary btn-icon btn-sm" @onclick="@(() => EditRow(enq))" title="Edit">
-                                                                        <i class="bi bi-pencil"></i>
-                                                                    </button>
-                                                                }
-
-                                                                <button type="button" class="btn btn-sm btn-danger" @onclick="() => RemoveRow(enq)" title="Delete row">
-                                                                    <i class="bi bi-trash"></i>
-                                                                </button>
+                                                            <td class="freeze-last-col">
+                                                                <div class="text-end">
+                                                                    @if (enq.IsEditable)
+                                                                    {
+                                                                        <button type="button" class="btn btn-success btn-icon btn-sm" title="Save" @onclick="() => SaveRow(enq)">
+                                                                            <i class="bi bi-check-lg"></i>
+                                                                        </button>
+                                                                        <button type="button" class="btn btn-secondary btn-icon btn-sm"
+                                                                                title="Cancel"
+                                                                                @onclick="() => CancelEdit(enq, EnquirySalesVM)">
+                                                                            <i class="bi bi-x-lg"></i>
+                                                                        </button>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <button type="button" class="btn btn-primary btn-icon btn-sm" title="Edit" @onclick="() => EditRow(enq)">
+                                                                            <i class="bi bi-pencil"></i>
+                                                                        </button>
+                                                                        <button type="button" class="btn btn-danger btn-icon btn-sm" title="Delete" @onclick="() => RemoveRow(enq)">
+                                                                            <i class="bi bi-trash"></i>
+                                                                        </button>
+                                                                    }
+                                                                </div>
                                                             </td>
                                                         </tr>
                                                     }
@@ -561,13 +529,13 @@ else
 
 
                         <hr style="border: 0; height: 1px; background-color: #007bff; margin: 10px 0;" />
-                        @if (EnquirySales.EnquiryId > 0)
+                        @if (EnquirySalesVM.EnquiryId > 0)
                         {
                             <div class="row g-3">
                                 <!-- Created By -->
                                 <div class="col-12 col-lg-3">
                                     <div class="form-floating">
-                                        <InputText @bind-Value="EnquirySales.CreatedBy"
+                                        <InputText @bind-Value="EnquirySalesVM.CreatedBy"
                                                    id="CreatedBy"
                                                    class="form-control"
                                                    placeholder="Created By"
@@ -582,7 +550,7 @@ else
                                         <input class="form-control"
                                                id="CreatedDate"
                                                placeholder="Created Date"
-                                               value="@EnquirySales.CreatedDate?.ToString("dd/MM/yyyy hh:mm:ss")"
+                                               value="@EnquirySalesVM.CreatedDate.ToString("dd/MM/yyyy hh:mm:ss")"
                                                disabled />
                                         <label for="CreatedDate">Created Date</label>
                                     </div>
@@ -591,7 +559,7 @@ else
                                 <!-- Modified By -->
                                 <div class="col-12 col-lg-3">
                                     <div class="form-floating">
-                                        <InputText @bind-Value="EnquirySales.ModifiedBy"
+                                        <InputText @bind-Value="EnquirySalesVM.ModifiedBy"
                                                    id="ModifiedBy"
                                                    class="form-control"
                                                    placeholder="Modified By"
@@ -606,7 +574,7 @@ else
                                         <input class="form-control"
                                                id="ModifiedDate"
                                                placeholder="Modified Date"
-                                               value="@EnquirySales.ModifiedDate?.ToString("dd/MM/yyyy hh:mm:ss")"
+                                               value="@EnquirySalesVM.ModifiedDate?.ToString("dd/MM/yyyy hh:mm:ss")"
                                                disabled />
                                         <label for="ModifiedDate">Modified Date</label>
                                     </div>
@@ -645,45 +613,46 @@ else
     }
 }
 
+
+
 @code {
-    protected override string ScreenName => "Customer";
+    protected override string ScreenName => "EnquirySales";
 
     [Parameter]
     public int? EnquiryId { get; set; }
+    [Parameter]
+    public int? CustId { get; set; }
 
     private bool isProcessing = true;
     private List<CustomerVM> Customers = new();
     private List<ContactPerson> ContactPersons { get; set; } = new List<ContactPerson>();
     private CustomerVM? SelectedCustomer;
     private string setButton = "";
-    private EnquirySales EnquirySales { get; set; } = new EnquirySales();
-    private EnquirySalesSub EnquirySalesSub { get; set; } = new EnquirySalesSub();
 
-    private string gstno = "", contactNo = "", address = "", suffix = "";
+    private EnquirySalesVM EnquirySalesVM { get; set; } = new EnquirySalesVM();
 
     private bool isItemMasterVisible = false;
     private bool isCustomerMasterVisible = false;
 
     private bool isCorresMasterVisible = false;
 
+    private int DecimalPlaces = 2;
 
-    private List<ItemVM> items = new List<ItemVM>();
-
-    private ItemVM? SelectedItem { get; set; } = new();
-    private ItemVM? tmpSelected { get; set; } = new();
-
-    private List<CostCenterVM> costCentre = new List<CostCenterVM>();
-
-    private List<EnquirySubItemVM> enquirySubItems { get; set; } = new();
-    private EnquirySubItemVM itemPendingDelete;
-
+    private ItemVM? tmpSelected = null;
+    private List<CostCenterVM> CostCenterVM = new List<CostCenterVM>();
 
     private bool ShowCancelIcon = false;
+    private EnquirySalesSubVM? rowToDelete;
 
     private string ModalTitle = string.Empty;
     private string buttontext = string.Empty;
     private string confirmation = string.Empty;
     private string btnColour = string.Empty;
+
+        //Model Open
+    private bool isModalVisible = false;
+    private string ActiveModal = "";
+    private string MasterModalTitle = "";
 
     private string Description = string.Empty;
     private int itemid = 0;
@@ -695,6 +664,333 @@ else
         new PageHeader.BreadcrumbItem { Text = "Sales" },
         new PageHeader.BreadcrumbItem { Text = "Enquiry Sales", IsLast = true }
     };
+
+    private void OpenModal(string type)
+    {
+        ActiveModal = type;
+        MasterModalTitle = type switch
+        {
+            "Customer" => "Add New Customer",
+            "Item" => "Add New Item",
+            "Terms" => "Add New Terms and Conditions",
+            _ => "Modal"
+        };
+        isModalVisible = true;
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            isProcessing = true;
+            await LoadRightsAsync();
+            if (!CanView)
+            {
+                _navigationManager.NavigateTo("/access-denied");
+                return;
+            }
+
+            // Load small, static datasets once
+            DecimalPlaces = await enquiryService.GetDecimalPlacesAsync();
+
+
+            if (EnquiryId.HasValue)
+            {
+                EnquirySalesVM = await enquiryService.GetEnquiryDetailsByEnqId(EnquiryId.Value);
+
+                if (EnquirySalesVM != null)
+                {
+                    SelectedCustomer = await enquiryService.GetCustomerByIdAsync(EnquirySalesVM.CustId);
+                    if (SelectedCustomer != null)
+                    {
+                        await ApplyCustomerSelectionAsync(SelectedCustomer);
+                    }
+                }
+            }
+            else if (CustId > 0)
+            {
+                var customer = await enquiryService.GetCustomerByIdAsync(CustId.Value);
+                if (customer != null)
+                {
+                    await ApplyCustomerSelectionAsync(customer);
+                }
+
+                EnquirySalesVM.Prefix = await enquiryService.GetPrefixFromDb();
+                EnquirySalesVM.Suffix = FinancialYearHelper.GetFinancialYearSuffix(DateTime.Now);
+            }
+
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "An error occurred in OnInitializedAsync()");
+        }
+        finally
+        {
+            isProcessing = false;
+        }
+    }
+
+    private async Task ApplyCustomerSelectionAsync(CustomerVM? customer)
+    {
+        SelectedCustomer = customer;
+        EnquirySalesVM.CustId = customer?.CustId ?? 0;
+        EnquirySalesVM.CustomerName = customer?.CustName;
+        EnquirySalesVM.CustomerAddress = customer?.CustAddress;
+        EnquirySalesVM.CustomerGSTNO = customer?.GSTNo;
+        EnquirySalesVM.CustomerPhoneNo = customer?.ContactNo;
+
+        if (customer == null)
+        {
+            ContactPersons.Clear();
+            CostCenterVM.Clear();
+            return;
+        }
+
+        // Only load related data on demand
+        ContactPersons = await enquiryService.GetContactPersonsAsync(customer.CustId);
+        CostCenterVM = await enquiryService.GetCostCenterDetailsByCustId(customer.CustId);
+
+        if (ContactPersons.Count == 1)
+        {
+            var singleContact = ContactPersons.FirstOrDefault();
+            if (singleContact != null)
+            {
+                EnquirySalesVM.KindOfAttention = singleContact.ContactPersonName;
+            }
+        }
+        else
+        {
+            EnquirySalesVM.KindOfAttention = string.Empty;
+        }
+
+        StateHasChanged();
+    }
+
+
+
+    private async Task OnCustomerChanged(CustomerVM? customer)
+    {
+        try
+        {
+            await ApplyCustomerSelectionAsync(customer);
+        }
+        catch (Exception ex)
+        {
+            await _JS.ToastrError("An error occurred while   EnquirySales.OnCustomerChanged event");
+            await LoggingService.LogDeveloperError(ex, "An error occurred in EnquirySales OnCustomerChanged() event");
+        }
+    }
+
+    private async Task AddRow()
+    {
+        if (!await ValidateLastRowAsync()) return;
+
+        EnquirySalesVM.EnquirySalesSubVM.Add(new EnquirySalesSubVM
+        {
+            EnquiryId = EnquirySalesVM.EnquiryId,
+            IsEditable = true
+        });
+
+        await ResetSlno();
+        StateHasChanged();
+    }
+
+    private async Task<bool> ValidateRowAsync(EnquirySalesSubVM row)
+    {
+        var errors = new List<string>();
+
+        if (row.ItemId == null || row.ItemId == 0)
+            errors.Add($"Please select an Item.");
+
+        if (row.Qty <= 0 || row.Qty == null)
+            errors.Add($"Quantity must be greater than 0.");
+
+
+        if (errors.Any())
+        {
+            var message = string.Join("<br>", errors);
+            await _JS.ToastrInfo(message);
+            return false;
+        }
+
+        return true;
+    }
+
+    private async Task<bool> ValidateLastRowAsync()
+    {
+        var lastRow = EnquirySalesVM.EnquirySalesSubVM.LastOrDefault();
+        if (lastRow == null) return true;
+        if (!await ValidateRowAsync(lastRow)) return false;
+        lastRow.IsEditable = false;
+        return true;
+    }
+
+    private void EditRow(EnquirySalesSubVM item) => item.IsEditable = true;
+
+    private async Task CancelEdit(EnquirySalesSubVM? item, EnquirySalesVM? parentEnquiry)
+    {
+        if (item == null || parentEnquiry == null)
+            return;
+
+        bool isEmptyOrInvalid =
+            (item.ItemId <= 0) ||
+            (item.Qty <= 0);
+
+        if (isEmptyOrInvalid)
+        {
+            parentEnquiry.EnquirySalesSubVM.Remove(item);
+            await ResetSlno();
+        }
+        else
+        {
+            item.IsEditable = false;
+        }
+    }
+
+    private async Task SaveRow(EnquirySalesSubVM item)
+    {
+        if (!await ValidateRowAsync(item))
+        {
+            item.IsEditable = true;
+            return;
+        }
+
+        item.IsEditable = false;
+
+        if (!EnquirySalesVM.EnquirySalesSubVM.Any(x => x.IsEditable))
+        {
+            EnquirySalesVM.EnquirySalesSubVM.Add(new EnquirySalesSubVM
+            {
+                EnquiryId = EnquirySalesVM.EnquiryId,
+                IsEditable = true
+            });
+        }
+
+        await ResetSlno();
+        StateHasChanged();
+    }
+
+    private async Task RemoveRow(EnquirySalesSubVM item)
+    {
+        try
+        {
+            // ✅ Condition 1: At least one row must remain
+            if (EnquirySalesVM.EnquirySalesSubVM.Count == 1)
+            {
+                await _JS.ToastrWarning("At least 1 row item is required. Cannot delete the last row.");
+                return;
+            }
+
+            // ✅ Condition 2: Qty must equal BalQty
+            if (item.Qty != item.BalQty)
+            {
+                await _JS.ToastrWarning("This row cannot be deleted because Some transactions Has Done!..");
+                return;
+            }
+
+            if (item.ItemId == 0)
+            {
+                // Just remove if it's a new unsaved row
+                EnquirySalesVM.EnquirySalesSubVM.Remove(item);
+                await _JS.ToastrSuccess("New item row removed successfully.");
+
+                if (!EnquirySalesVM.EnquirySalesSubVM.Any())
+                    EnquirySalesVM.EnquirySalesSubVM = new List<EnquirySalesSubVM>();
+
+                await ResetSlno();
+                StateHasChanged();
+                return;
+            }
+            else
+            {
+                // For saved row → show confirmation modal
+                rowToDelete = item;
+                ModalTitle = "Are you sure you want to delete this row?";
+                btnColour = "btn-danger";
+                buttontext = "Yes! Delete";
+                confirmation = "Remove";
+                await _JS.InvokeVoidAsync("ShowConfirmationModal");
+            }
+        }
+        catch (Exception ex)
+        {
+            await _JS.ToastrError("An error occurred while removing the row.");
+            await LoggingService.LogDeveloperError(ex, "An error occurred in EnquirySales RemoveRow() Method");
+        }
+        finally
+        {
+            isProcessing = false;
+        }
+    }
+
+    private async Task ResetSlno()
+    {
+        int counter = 1;
+        foreach (var sub in EnquirySalesVM.EnquirySalesSubVM)
+        {
+            sub.SlNo = counter++;
+        }
+    }
+
+    private async Task confirmDeleteRow_Click(bool isConfirmed)
+    {
+        try
+        {
+            await _JS.InvokeVoidAsync("HideConfirmationModal");
+
+            if (!isConfirmed || rowToDelete == null)
+            {
+                await _JS.ToastrInfo("Action was not confirmed.");
+                return;
+            }
+
+            var deletedItemCode = rowToDelete.ItemCode;
+
+            if (rowToDelete.EnquirySubId > 0)
+            {
+                await enquiryService.DeleteAndResequenceAsync(rowToDelete, EnquirySalesVM);
+
+                // Reload from DB to stay in sync
+                EnquirySalesVM.EnquirySalesSubVM = await enquiryService
+                    .GetEnqSubByEnquiryIdAsync(EnquirySalesVM.EnquiryId);
+            }
+            else
+            {
+                // Not persisted → just remove from VM
+                EnquirySalesVM.EnquirySalesSubVM.Remove(rowToDelete);
+
+                if (!EnquirySalesVM.EnquirySalesSubVM.Any())
+                {
+                    // Ensure at least one editable row exists
+                    EnquirySalesVM.EnquirySalesSubVM.Add(new EnquirySalesSubVM
+                    {
+                        EnquiryId = EnquirySalesVM.EnquiryId,
+                        IsEditable = true,
+                        SlNo = 1
+                    });
+                }
+                else
+                {
+                    // Resequence local rows
+                    for (int i = 0; i < EnquirySalesVM.EnquirySalesSubVM.Count; i++)
+                        EnquirySalesVM.EnquirySalesSubVM[i].SlNo = i + 1;
+                }
+            }
+
+            await _JS.ToastrSuccess($"{deletedItemCode} deleted successfully.");
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "Error confirming quote item deletion");
+            await _JS.ToastrError("An error occurred during deletion. Please try again.");
+        }
+        finally
+        {
+            rowToDelete = null;
+            StateHasChanged();
+        }
+    }
+
     private async Task HandleModalConfirmation(bool isConfirmed)
     {
         await _JS.InvokeVoidAsync("HideConfirmationModal");
@@ -704,11 +1000,9 @@ else
             {
                 if (tmpSelected != null)
                 {
-
                     isCorresMasterVisible = true;
                     itemid = tmpSelected.ItemId;
                     Description = tmpSelected.ItemName;
-
                 }
             }
             else if (confirmation == "Cancel")
@@ -717,13 +1011,12 @@ else
             }
             else if (confirmation == "Remove")
             {
-                await enquiryService.RemoveEnquirySubItemAsync(itemPendingDelete.ItemId, EnquiryId.Value, itemPendingDelete.EnquirySubId);
-                enquirySubItems.Remove(itemPendingDelete);
-                itemPendingDelete = null;
+                await confirmDeleteRow_Click(isConfirmed);
             }
         }
 
     }
+
     private async Task Confirm()
     {
         ModalTitle = "Are you sure you want to Open this Attachments";
@@ -733,18 +1026,19 @@ else
 
         await _JS.InvokeVoidAsync("ShowConfirmationModal");
     }
+
     private async Task Cancel()
     {
         try
         {
             if (!ShowCancelIcon)
             {
-                bool exist = await enquiryService.Check_exist(EnquiryId.Value);
-                if (exist)
-                {
-                    await _JS.ToastrWarning("Sorry, you can't cancel this enquiry because a quotation has already been created for it.");
-                    return;
-                }
+                //bool exist = await enquiryService.Check_exist(EnquiryId.Value);
+                // if (exist)
+                // {
+                //     await _JS.ToastrWarning("Sorry, you can't cancel this enquiry because a quotation has already been created for it.");
+                //     return;
+                // }
 
                 ModalTitle = "Are you sure you want to Cancel this Enquiry";
                 btnColour = "btn-danger";
@@ -771,198 +1065,13 @@ else
             isProcessing = false;
         }
     }
-    private void SetMfgOrLab(bool isMfg) => EnquirySales.MfgORLab = isMfg;
 
-
-    protected override async Task OnInitializedAsync()
-    {
-        try
-        {
-
-            await LoadRightsAsync();
-            if (!CanView)
-            {
-                _navigationManager.NavigateTo("/access-denied");
-                return;
-            }
-
-            Customers = (await _unitOfWork.Customers.FindAllProjectedAsync(
-            c => !c.Inactive,
-            c => new CustomerVM
-            {
-                CustId = c.CustId,
-                CustName = c.CustName,
-                CustAddress = c.CustAddr,
-                ContactNo = c.ContactNo,
-                GSTNo = c.GSTNo,
-
-            }))
-            .ToList();
-
-            items = await enquiryService.ToGetItemDetails();
-            isProcessing = false;
-            suffix = FinancialYearHelper.GetFinancialYearSuffix(DateTime.Now);
-            await toLoadEnquirySales();
-
-        }
-        catch (Exception ex)
-        {
-
-            await LoggingService.LogDeveloperError(ex, "An error occurred in OnInitializedAsync()");
-        }
-        finally
-        {
-            isProcessing = false;
-        }
-    }
-
-    private async Task UpsertEnquirySales()
-    {
-        isProcessing = true;
-        using var transaction = await _unitOfWork.BeginTransactionAsync();
-        try
-        {
-            var lab = EnquirySales.MfgORLab ? "Manufacturing" : "Labour";
-
-            if (await toValidateEnuiry())
-            {
-                var enquiry = new EnquirySales
-                {
-                    EnquiryNo = (!EnquiryId.HasValue || EnquiryId.Value == 0) ? $"{EnquirySales.EnquiryNo.Trim()}{suffix}" : EnquirySales.EnquiryNo.Trim(),
-
-
-                    EnquiryDate = EnquirySales.EnquiryDate,
-                    Prefix = EnquirySales.Prefix,
-                    POCName = EnquirySales.POCName,
-                    POCContactNo = EnquirySales.POCContactNo,
-                    ExpactedReplayDate = EnquirySales.ExpactedReplayDate,
-                    MainRemarks = EnquirySales.MainRemarks,
-                    CustId = EnquirySales.CustId,
-                    KindOfAttention = EnquirySales.KindOfAttention,
-                    MfgORLab = EnquirySales.MfgORLab,
-                    CreatedBy = EnquiryId > 0 ? EnquirySales.CreatedBy : "",
-                    CreatedDate = EnquiryId > 0 ? EnquirySales.CreatedDate : null,
+    private void SetMfgOrLab(bool isMfg) => EnquirySalesVM.MfgORLab = isMfg;
 
 
 
-                    EnquirySalesSub = enquirySubItems
-                        .Select((x, index) => new EnquirySalesSub
-                        {
-                            ItemId = x.ItemId,
-                            SlNo = index + 1,
-                            Qty = x.Qty,
-                            BalQty = x.Qty,
-                            Rate = x.Price,
-                            UOM = x.Uom,
-                            Remark = x.Remarks,
-                            CostCenterId = x.CostId
-                        })
-                        .ToList(),
-                    NoOfItems = enquirySubItems.Count,
-                };
-                if (!EnquiryId.HasValue || EnquiryId.Value == 0)
-                {
-
-                    await enquiryService.CreateEnquiryAsync(enquiry);
-                    await transaction.CommitAsync();
-                    await _JS.ToastrSuccess($"EnquirySales {(EnquiryId == 0 ? "created" : "updated")} successfully.");
-                    _navigationManager.NavigateTo("/enquirysales");
-                }
-                else
-                {
-                    enquiry.EnquiryId = EnquiryId.Value;
-                    await enquiryService.UpdateEnquiryAsync(enquiry);
-                    await transaction.CommitAsync();
-                    await _JS.ToastrSuccess($"EnquirySales {(EnquiryId == 0 ? "created" : "updated")} successfully.");
-                    _navigationManager.NavigateTo("/enquirysales");
-                }
-            }
 
 
-        }
-        catch (Exception ex)
-        {
-            await transaction.RollbackAsync();
-            await _JS.ToastrError("An error occurred while saving the EnquirySales.UpsertEnquirySales method");
-            await LoggingService.LogDeveloperError(ex, "An error occurred in EnquirySales UpsertEnquirySales()");
-        }
-        finally
-        {
-            isProcessing = false;
-        }
-    }
-
-    private async Task OnCustomerChanged(CustomerVM? customer)
-    {
-        try
-        {
-            await ApplyCustomerSelectionAsync(customer);
-        }
-        catch (Exception ex)
-        {
-            await _JS.ToastrError("An error occurred while   EnquirySales.OnCustomerChanged event");
-            await LoggingService.LogDeveloperError(ex, "An error occurred in EnquirySales OnCustomerChanged() event");
-        }
-    }
-    private async Task ApplyCustomerSelectionAsync(CustomerVM? customer)
-    {
-
-        SelectedCustomer = customer;
-        EnquirySales.CustId = customer?.CustId ?? 0;
-
-        if (customer == null)
-        {
-            address = "";
-            contactNo = "";
-            gstno = "";
-            ContactPersons.Clear();
-            isProcessing = false;
-            return;
-
-        }
-        if (customer.CustId == -1)
-        {
-            isCustomerMasterVisible = true;
-        }
-        else
-        {
-            var cust = (await _unitOfWork.Customers.FindAsync(cp => cp.CustId == EnquirySales.CustId)).FirstOrDefault();
-            if (cust != null)
-            {
-                address = cust.CustAddr;
-                contactNo = cust.ContactNo;
-                gstno = cust.GSTNo;
-            }
-            await toLoadContactPersons(customer.CustId);
-            costCentre = await enquiryService.ToCostCentreDetails(customer.CustId);
-        }
-
-    }
-    private async Task toLoadContactPersons(int custId)
-    {
-        try
-        {
-            var persons = await _unitOfWork.ContactPersons.FindAsync(cp => cp.CustId == custId);
-
-            ContactPersons = persons
-                .GroupBy(cp => cp.Id)
-                .Select(g => g.First())
-                .OrderBy(cp => cp.ContactPersonName)
-                .ToList();
-
-
-        }
-        catch (Exception ex)
-        {
-
-            await _JS.ToastrError("An error occurred while  the EnquirySales.toLoadContactPersons Method");
-            await LoggingService.LogDeveloperError(ex, "An error occurred in EnquirySales toLoadContactPersons() Method");
-        }
-        finally
-        {
-            isProcessing = false;
-        }
-    }
     private async Task addNewItem()
     {
         try
@@ -976,12 +1085,14 @@ else
             throw;
         }
     }
+
     public async Task CloseCorrespond()
     {
         isCorresMasterVisible = false;
         StateHasChanged();
 
     }
+
     public async Task closeCust()
     {
         isCustomerMasterVisible = false;
@@ -1004,49 +1115,9 @@ else
     private async Task CloseModal()
     {
         isItemMasterVisible = false;
-        items = await enquiryService.ToGetItemDetails();
         StateHasChanged();
-
-
     }
-    private async Task AddRow()
-    {
-        try
-        {
-            if (enquirySubItems.Any())
-            {
-                var lastContact = enquirySubItems.Last();
 
-                if (lastContact.ItemId == 0)
-                {
-                    await _JS.ToastrWarning("Please select Itemcode/Part No. first!..");
-                    return;
-                }
-                else if (string.IsNullOrWhiteSpace(lastContact.Qty.ToString()) || lastContact.Qty == 0)
-                {
-                    await _JS.ToastrWarning("Please enter valid qty.Qty should not be zero");
-                    return;
-                }
-            }
-            var newItem = new EnquirySubItemVM
-            {
-                IsEditing = true
-            };
-
-            enquirySubItems.Add(newItem);
-            //enquirySubItems.Add(new EnquirySubItemVM());
-        }
-        catch (Exception ex)
-        {
-
-            await _JS.ToastrError("An error occurred while  the EnquirySales.AddRow Method");
-            await LoggingService.LogDeveloperError(ex, "An error occurred in EnquirySales AddRow() Method");
-        }
-        finally
-        {
-            isProcessing = false;
-        }
-    }
     public async Task confirm_Delete()
     {
         ModalTitle = "Are you sure you want to delete this row?";
@@ -1056,95 +1127,29 @@ else
         to_Remove = false;
         await _JS.InvokeVoidAsync("ShowConfirmationModal");
     }
-    private async Task RemoveRow(EnquirySubItemVM sub)
+
+    private async Task OnItemChanged(EnquirySalesSubVM enq, ItemVM? item)
     {
-        try
+        if (item != null)
         {
-            if (EnquiryId > 0)
-            {
-                var existEnquirySales = EnquirySales;
-
-                if (existEnquirySales?.EnquirySalesSub != null)
-                {
-                    var mismatchItem = existEnquirySales.EnquirySalesSub
-                        .FirstOrDefault(x => x.ItemId == sub.ItemId && x.Qty != x.BalQty);
-                    if (mismatchItem != null)
-                    {
-                        await _JS.ToastrWarning($"Sorry! You cannot delete this item because a quotation is already done.? So we can't remove");
-                        return;
-                    }
-                    else
-                    {
-                        itemPendingDelete = sub;
-                        ModalTitle = "Are you sure you want to delete this row?";
-                        btnColour = "btn-danger";
-                        buttontext = "Yes! Delete";
-                        confirmation = "Remove";
-                        await _JS.InvokeVoidAsync("ShowConfirmationModal");
-                    }
-                }
-
-            }
-            else
-            {
-                enquirySubItems.Remove(sub);
-            }
-
+            enq.SelectedItem = item; // Save selected ItemVM
+            enq.ItemId = item.ItemId;
+            enq.ItemCode = item.ItemCode;
+            enq.ItemName = item.ItemName;
+            enq.UOM = string.IsNullOrWhiteSpace(item.measureUnit) ? "NOS" : item.measureUnit;
+            enq.HsnCode = item.HsnCode ?? string.Empty;
         }
-        catch (Exception ex)
+        else
         {
-
-            await _JS.ToastrError("An error occurred while  the EnquirySales.RemoveRow Method");
-            await LoggingService.LogDeveloperError(ex, "An error occurred in EnquirySales RemoveRow() Method");
-        }
-        finally
-        {
-            isProcessing = false;
+            enq.SelectedItem = null;
+            enq.ItemId = null;
+            enq.ItemCode = string.Empty;
+            enq.ItemName = string.Empty;
+            enq.UOM = string.Empty;
+            enq.HsnCode = string.Empty;
         }
 
-
-    }
-    private async Task OnItemChanged(EnquirySubItemVM enq, ItemVM? selectedValue)
-    {
-        try
-        {
-            enq.SelectedItem = selectedValue;
-
-            if (selectedValue == null)
-            {
-                enq.ItemId = 0;
-                enq.ItemCode = string.Empty;
-                enq.ItemName = string.Empty;
-                enq.Hsn = string.Empty;
-                enq.Uom = string.Empty;
-                enq.Price = 0;
-                return;
-            }
-            if (selectedValue.ItemId == -1)
-            {
-
-                isItemMasterVisible = true;
-            }
-            else
-            {
-                enq.ItemId = selectedValue.ItemId;
-                enq.ItemCode = selectedValue.ItemCode;
-                enq.ItemName = selectedValue.ItemName;
-                enq.Hsn = selectedValue.HsnCode;
-                enq.Uom = selectedValue.measureUnit;
-                enq.Price = selectedValue.Rate;
-
-                if (enq.BalQty <= 0)
-                    enq.BalQty = enq.Qty;
-
-            }
-
-        }
-        catch (Exception ex)
-        {
-            await _JS.ToastrError("An error occurred in EnquirySales OnItemChanged() event");
-            await LoggingService.LogDeveloperError(ex, "Error in OnItemChanged() event");
-        }
+        await Task.CompletedTask;
     }
 
 
@@ -1172,166 +1177,19 @@ else
         return Task.FromResult(result.DistinctBy(i => i.CustId));
     }
 
-    private Task<IEnumerable<ItemVM>> SearchItems(string value, CancellationToken token, ItemVM? rowSelectedItem)
+    private async Task<IEnumerable<ItemVM>> SearchItems(string value, CancellationToken token)
     {
-        IEnumerable<ItemVM> result;
+        // Only search if input has 3 or more characters
+        if (string.IsNullOrWhiteSpace(value) || value.Length < 3)
+            return Enumerable.Empty<ItemVM>();
 
-        if (string.IsNullOrWhiteSpace(value))
-            result = items;
-        else
-            result = items.Where(i => i.ItemCode.Contains(value, StringComparison.OrdinalIgnoreCase));
+        // Call repository (make sure your repository limits to 50 at DB level for performance)
+        var results = await _unitOfWork.ItemRepositories.SearchItemsAsync(value);
 
-        if (rowSelectedItem != null && !result.Any(i => i.ItemId == rowSelectedItem.ItemId))
-            result = result.Append(rowSelectedItem);
-
-        var addNewOption = new ItemVM
-        {
-            ItemId = -1,
-            ItemCode = "+ Add New Item",
-
-        };
-        result = new[] { addNewOption }.Concat(result);
-
-        return Task.FromResult(result.DistinctBy(i => i.ItemId));
+        // Take top 50 in case repository returns more
+        return results.Take(50);
     }
 
-    private async Task<bool> toValidateEnuiry()
-    {
-        bool valid = true;
-
-        if (string.IsNullOrEmpty(EnquirySales.EnquiryNo))
-        {
-            await _JS.ToastrWarning($"Please eneter enquiry No. first?");
-            valid = false;
-        }
-        else if (string.IsNullOrEmpty(EnquirySales.CustId.ToString()) || EnquirySales.CustId == 0)
-        {
-            await _JS.ToastrWarning($"Please select Customer.");
-            valid = false;
-        }
-        else if (string.IsNullOrEmpty(EnquirySales.EnquiryDate.ToString()))
-        {
-            await _JS.ToastrWarning($"Please select EnquiryDate.");
-            valid = false;
-        }
-
-        else if (enquirySubItems.Any())
-        {
-            var lastContact = enquirySubItems.Last();
-
-            if (lastContact.ItemId == 0)
-            {
-                await _JS.ToastrWarning("Please select valid item code/part no.");
-                valid = false;
-            }
-            else if (string.IsNullOrWhiteSpace(lastContact.Qty.ToString()) || lastContact.Qty == 0)
-            {
-                await _JS.ToastrWarning("Please enter valid qty.Qty should not be zero");
-                valid = false;
-            }
-        }
-        else
-        {
-            await _JS.ToastrWarning("Please enter enquiry Item details first.");
-            valid = false;
-        }
-        return valid;
-    }
-    private async Task toLoadEnquirySales()
-    {
-        try
-        {
-            isProcessing = true;
-
-            if (EnquiryId.HasValue && EnquiryId.Value > 0)
-            {
-
-                var existEnquirySales = await enquiryService.GetEnquiryAsync(EnquiryId.Value);
-                if (existEnquirySales != null)
-                {
-                    EnquirySales = existEnquirySales;
-                    if (EnquirySales.Cancel == true)
-                    {
-                        ShowCancelIcon = true;
-                        setButton = "Revert Enquiry";
-                    }
-                    else
-                    {
-                        ShowCancelIcon = false;
-                        setButton = "Cancel Enquiry";
-                    }
-
-                    var parts = existEnquirySales.EnquiryNo.Split('/');
-                    if (parts.Length >= 2)
-                        EnquirySales.EnquiryNo = $"{parts[0]}";
-                    else
-                        EnquirySales.EnquiryNo = existEnquirySales.EnquiryNo;
-
-
-                    enquirySubItems = existEnquirySales.EnquirySalesSub
-                        .Select((x, idx) =>
-                        {
-
-                            var foundItem = items.FirstOrDefault(i => i.ItemId == x.ItemId);
-
-                            return new EnquirySubItemVM
-                            {
-                                Slno = idx + 1,
-                                ItemId = (int)x.ItemId,
-                                ItemCode = foundItem?.ItemCode ?? string.Empty,
-                                ItemName = foundItem?.ItemName ?? string.Empty,
-                                Hsn = foundItem?.HsnCode ?? string.Empty,
-                                Uom = foundItem?.measureUnit ?? string.Empty,
-                                Qty = x.Qty,
-                                BalQty = x.BalQty,
-                                Price = x.Rate,
-                                CostId = x.CostCenterId ?? 0,
-                                Remarks = x.Remark,
-                                SelectedItem = foundItem
-                            };
-                        })
-                        .ToList();
-
-                    // Load customer details
-                    var customer = Customers.FirstOrDefault(c => c.CustId == EnquirySales.CustId);
-                    if (customer != null)
-                    {
-                        await ApplyCustomerSelectionAsync(customer);
-                    }
-                }
-                else
-                {
-                    EnquirySales = new EnquirySales();
-                    enquirySubItems.Clear();
-                }
-            }
-            else
-            {
-
-                EnquirySales = new EnquirySales();
-                enquirySubItems.Clear();
-
-                var topenq = await enquiryService.GetAllEnquiryAsync();
-                var topPrefix = topenq
-                            .OrderByDescending(e => e.CreatedDate)
-                            .Select(e => e.Prefix)
-                            .FirstOrDefault();
-                EnquirySales.Prefix = topPrefix;
-                EnquirySales.EnquiryDate = DateTime.Now;
-                EnquirySales.ExpactedReplayDate = DateTime.Now.AddDays(7);
-            }
-        }
-        catch (Exception ex)
-        {
-            await _JS.ToastrError("An error occurred while loading EnquirySales.toLoadEnquirySales");
-            await LoggingService.LogDeveloperError(ex, "Error in EnquirySales toLoadEnquirySales()");
-        }
-        finally
-        {
-            isProcessing = false;
-            StateHasChanged();
-        }
-    }
     private async Task CancelEnquiry()
     {
         try
@@ -1347,8 +1205,8 @@ else
                       Machine: CurrentUserService.MachineName,
                       IP_Address: CurrentUserService.IpAddress,
                       screen: "EnquirySales List",
-                      action: $"Cancelled EnquirySales: {EnquirySales.EnquiryNo}",
-                      additionalInfo: $"Enquiry Id: {EnquirySales.EnquiryId}"
+                      action: $"Cancelled EnquirySales: {EnquirySalesVM.EnquiryNo}",
+                      additionalInfo: $"Enquiry Id: {EnquirySalesVM.EnquiryId}"
                     );
 
                 await _JS.ToastrSuccess("Enquiry Sales cancelled successfully.");
@@ -1364,8 +1222,8 @@ else
                       Machine: CurrentUserService.MachineName,
                       IP_Address: CurrentUserService.IpAddress,
                       screen: "EnquirySales Upsert",
-                      action: $"Revert EnquirySales: {EnquirySales.EnquiryNo}",
-                      additionalInfo: $"Enquiry Id: {EnquirySales.EnquiryId}"
+                      action: $"Cancelled EnquirySales: {EnquirySalesVM.EnquiryNo}",
+                      additionalInfo: $"Enquiry Id: {EnquirySalesVM.EnquiryId}"
                     );
 
                 await _JS.ToastrSuccess("Cancelled enquiry has been reverted successfully");
@@ -1384,6 +1242,7 @@ else
 
         }
     }
+
     private async Task HandleKeyDown(KeyboardEventArgs e)
     {
         try
@@ -1406,22 +1265,21 @@ else
         }
     }
 
-    private async Task OpenAttachmentButton(ItemVM selectedItem)
+    private async Task OpenAttachmentButton(int itemId)
     {
         try
         {
-            if (selectedItem.ItemId == 0)
+            if (itemId == 0)
             {
                 await _JS.ToastrWarning("Sorry, please select ItemCode/Part No.!");
                 return;
             }
-            int count = enquiryService.Check_Attachment_Item(selectedItem.ItemId);
+            int count = enquiryService.Check_Attachment_Item(itemId);
             if (count == 0)
             {
                 await _JS.ToastrWarning("There are no attachments for this ItemCode/Part No.!");
                 return;
             }
-            tmpSelected = selectedItem;
 
             await Confirm();
         }
@@ -1436,7 +1294,8 @@ else
 
         }
     }
-    private async Task OnQtyInputChange(ChangeEventArgs e, EnquirySubItemVM enq)
+
+    private async Task OnQtyInputChange(ChangeEventArgs e, EnquirySalesSubVM enq)
     {
         try
         {
@@ -1445,30 +1304,36 @@ else
                 if (EnquiryId > 0)
                 {
 
-                    var exist = EnquirySales.EnquirySalesSub.FirstOrDefault(c => c.ItemId == enq.ItemId);
-                    var minQty = exist.Qty - exist.BalQty;
-
-                    if (entered < minQty)
+                    var exist = EnquirySalesVM.EnquirySalesSubVM.FirstOrDefault(c => c.ItemId == enq.ItemId);
+                    if (exist != null)
                     {
-                        enq.Qty = (decimal)minQty;
-                        enq.BalQty = 0;
-                        await Task.Delay(50);
+                        var minQty = exist.Qty - exist.BalQty;
 
-                        await _JS.ToastrWarning($"Sorry! You cannot decrease quantity because a quotation is already done. Minimum allowed quantity is {minQty}.");
-                        return;
-                    }
-                    else if (entered == minQty)
-                    {
-                        enq.BalQty = 0;
-                        enq.Qty = entered;
+                        if (entered < minQty)
+                        {
+                            enq.Qty = (decimal)minQty;
+                            enq.BalQty = 0;
+
+                            await _JS.ToastrWarning($"Sorry! You cannot decrease quantity because a quotation is already done. Minimum allowed quantity is {minQty}.");
+                            return;
+                        }
+                        else if (entered == minQty)
+                        {
+                            enq.BalQty = 0;
+                            enq.Qty = entered;
+                        }
+                        else
+                        {
+
+                            enq.Qty = entered;
+                            enq.BalQty = entered - minQty ;
+                        }
                     }
                     else
                     {
-
                         enq.Qty = entered;
-                        enq.BalQty = entered - minQty;
+                        enq.BalQty = enq.Qty;
                     }
-
                 }
                 else
                 {
@@ -1493,23 +1358,99 @@ else
 
         }
     }
-    private void EditRow(EnquirySubItemVM row)
+
+    private async Task UpsertEnquirySales()
     {
-        foreach (var item in enquirySubItems)
-            item.IsEditing = false;
+        isProcessing = true;
+        try
+        {
+            EnquirySalesVM.EnquirySalesSubVM.RemoveAll(x =>
+               x.ItemId ==0 &&
+               (x.Qty <= 0));
 
-        row.IsEditing = true;
+            if (EnquirySalesVM.EnquirySalesSubVM.Any(x => x.IsEditable))
+            {
+                foreach (var line in EnquirySalesVM.EnquirySalesSubVM.Where(x => x.IsEditable))
+                {
+                    line.IsEditable = true;
+                }
+            }
 
+            if (await toValidateEnuiry())
+            {
+                var isNewEnquiry = EnquirySalesVM.EnquiryId == 0;
+
+                await enquiryService.UpsertEnquirySales(EnquirySalesVM);
+
+                if (isNewEnquiry)
+                    await _JS.ToastrSuccess("Enquiry saved successfully.");
+                else
+                    await _JS.ToastrSuccess("Enquiry updated successfully.");
+
+                _navigationManager.NavigateTo("/enquirySales");
+            }
+
+
+        }
+        catch (Exception ex)
+        {
+            await _JS.ToastrError("An error occurred while saving the EnquirySales.UpsertEnquirySales method");
+            await LoggingService.LogDeveloperError(ex, "An error occurred in EnquirySales UpsertEnquirySales()");
+        }
+        finally
+        {
+            isProcessing = false;
+        }
     }
 
-    private void SaveRow(EnquirySubItemVM row)
+    private async Task<bool> toValidateEnuiry()
     {
-        row.IsEditing = false;
-    }
+        bool valid = true;
 
-    private void CancelEdit(EnquirySubItemVM row)
-    {
-        row.IsEditing = false;
+        if (EnquirySalesVM.MfgORLab == null)
+        {
+            await _JS.ToastrWarning($"Please select Manufacturing Or labour");
+            valid = false;
+        }
+        else if (string.IsNullOrEmpty(EnquirySalesVM.EnquiryNo))
+        {
+            await _JS.ToastrWarning($"Please enter enquiry No. first?");
+            valid = false;
+        }
+        else if (string.IsNullOrEmpty(EnquirySalesVM.CustId.ToString()) || EnquirySalesVM.CustId == 0)
+        {
+            await _JS.ToastrWarning($"Please select Customer.");
+            valid = false;
+        }
+        else if (string.IsNullOrEmpty(EnquirySalesVM.EnquiryDate.ToString()))
+        {
+            await _JS.ToastrWarning($"Please select EnquiryDate.");
+            valid = false;
+        }
+
+        else if (EnquirySalesVM.EnquirySalesSubVM.Any())
+        {
+            foreach (var line in EnquirySalesVM.EnquirySalesSubVM)
+            {
+                if (line.ItemId == 0)
+                {
+                    await _JS.ToastrError($"One or more items are missing Item selection. @line No. {line.SlNo}");
+                    valid = false;
+                }
+                if (line.Qty <= 0)
+                {
+                    await _JS.ToastrError($"Item {line.ItemCode}: Quantity is required and must be greater than 0.");
+                    valid = false;
+                }
+            }
+        }
+        else
+        {
+            await _JS.ToastrWarning("Atlease one Row Items required To Save the Enquiry.");
+            valid = false;
+        }
+
+        return valid;
     }
 
 }

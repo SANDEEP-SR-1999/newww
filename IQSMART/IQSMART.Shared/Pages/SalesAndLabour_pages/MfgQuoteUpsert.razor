@@ -51,7 +51,6 @@
     {
         <TermsUpsert isModelVisible=true OnClose="CloseModal" />
     }
-
 </MasterModal>
 
 <style>
@@ -1404,6 +1403,7 @@ else
         }
     }
 
+
     private Task<IEnumerable<CustomerVM>> SearchCustomers(string value, CancellationToken token)
     {
         // Call a service method that filters on the database
@@ -1694,7 +1694,7 @@ else
 
     private void EditRow(MfgQuoteSubVM item) => item.IsEditable = true;
 
-    private void CancelEdit(MfgQuoteSubVM? item, MfgQuoteVM? parentQuote)
+    private async Task CancelEdit(MfgQuoteSubVM? item, MfgQuoteVM? parentQuote)
     {
         if (item == null || parentQuote == null)
             return;
@@ -1707,12 +1707,7 @@ else
         if (isEmptyOrInvalid)
         {
             parentQuote.MfgQuoteSubVM.Remove(item);
-
-            int slno = 1;
-            foreach (var sub in parentQuote.MfgQuoteSubVM)
-            {
-                sub.SlNo = slno++;
-            }
+            await ResetSlno();
         }
         else
         {

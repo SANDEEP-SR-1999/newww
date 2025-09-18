@@ -1,24 +1,26 @@
-﻿@page "/enquirysales"
+﻿@page "/enquirySales"
 
 @inherits BaseUserRightsComponent
 
 @inject ILoggingService LoggingService
 @inject CurrentUserService CurrentUserService
+@inject IJSRuntime _JS
+@inject IColumnPreferenceService PreferenceService
+@inject NavigationManager _navigation
+@inject IEnquirySalesService enquiryService
+
 @using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ISalesService
 @using IQSMART.Shared.Data.Master.General
 @using IQSMART.Shared.Data.SalesAndLabour.SalesEnquiry
 @using IQSMART.Shared.ViewModels
-@inject IJSRuntime _JS
-@inject IColumnPreferenceService PreferenceService
-@inject NavigationManager _navigation
-
-@inject IEnquirySalesService enquiryService
+@using IQSMART.Shared.ViewModels.MfgAndlabourViewModel.SalesEnquiryVM
 
 <BsModal OnModalConfirmation="confirmDelete_Click"
          ButtonBootstrapStyle="btn-danger"
          ButtonText="Delete"
          Title="Are you sure you want to delete this Enquiry?">
 </BsModal>
+
 @if (isProcessing)
 {
     <div class="position-absolute w-75 h-75 d-flex flex-column align-items-center bg-white justify-content-center">
@@ -42,7 +44,11 @@ else
                 <div class="row g-3 align-items-center mb-3">
 
                     <div class="col-12 col-lg-3">
-                        <ColumnMenu Columns="Columns" ScreenName="EnquirySalesList" UserId="@UserName" MaxVisible="8" OnChanged="HandleColumnChange" />
+                        <ColumnMenu Columns="Columns"
+                                    ScreenName="EnquirySalesList"
+                                    UserId="@UserName"
+                                    MaxVisible="int.MaxValue"
+                                    OnChanged="HandleColumnChange" />
                     </div>
 
                     <div class="col-12 col-lg-3">
@@ -50,14 +56,13 @@ else
                             <span class="input-group-text bg-white border-end-0">
                                 <i class="bi bi-search text-muted"></i>
                             </span>
-                            <InputText type="text"
+                            <InputText @bind-Value="searchText"
+                                       @bind-Value:event="oninput"
                                        class="form-control border-start-0"
                                        placeholder="Search data here"
-                                       @bind-Value="searchText"
-                                       @oninput="e => searchText = e.Value?.ToString()" title="Filter data by Customer, EnquiryNo............." />
+                                       title="Filter data by Customer, EnquiryNo, Date, CreatedBy, etc." />
                         </div>
                     </div>
-
 
                     <div class="col-12 col-lg-2">
                         <select class="form-select form-select-sm shadow-sm"
@@ -72,7 +77,7 @@ else
                     <div class="col-12 col-lg-2">
                         <select class="form-select form-select-sm shadow-sm"
                                 @bind="selectedStatus"
-                                title="Select status of records per page">
+                                title="Select status of records">
                             <option value="">-- Select Status --</option>
                             <option value="Completed">Enquiry Completed</option>
                             <option value="Pending">Pending</option>
@@ -83,16 +88,14 @@ else
                     @if (CanCreate)
                     {
                         <div class="col-12 col-lg-2 ms-md-auto text-end">
-                            <a href="enquirysales/create"
-                               class="btn btn-success btn-sm shadow-sm d-block d-md-inline-block w-100 w-md-auto"
-                               title="Create New Enquiry Sales">
-                                <i class="bi bi-question-circle me-1"></i> Add New EnquirySales
-                            </a>
+                            <button class="btn btn-success btn-sm shadow-sm d-block d-md-inline-block w-100 w-md-auto"
+                                    @onclick="AddNewQuote">
+                                <i class="bi bi-plus-square me-1"></i> Add New Quotation
+                            </button>
                         </div>
                     }
 
                 </div>
-
 
                 @if (filteredEnquiry.Any())
                 {
@@ -123,7 +126,7 @@ else
                                             case "CustId":
                                                 <PropertyColumn Title="Customer ID" Property="@(c => c.CustId)" Sortable="true" />
                                                 break;
-                                                 case "CustomerName":
+                                            case "CustomerName":
                                                 <PropertyColumn Title="Customer" Property="@(c => c.CustomerName)" Sortable="true" />
                                                 break;
                                             case "NoOfItems":
@@ -139,16 +142,34 @@ else
                                                 <PropertyColumn Title="Total Value" Property="@(c => c.TotalValue)" Format="N2" />
                                                 break;
                                             case "MfgORLab":
-                                                <PropertyColumn Title="Mfg / Lab" Property="@(c => c.MfgORLab)" />
+                                                <PropertyColumn Title="Mfg / Lab" Property="@(c => c.MfgORLab ? "Manufacturing" : "Labour")" />
                                                 break;
                                             case "Cancel":
-                                                <PropertyColumn Title="Cancelled" Property="@(c => c.Cancel)" />
+                                                <TemplateColumn Title="Cancelled" Context="c">
+                                                    @if (c.Cancel)
+                                                    {
+                                                        <span class="badge bg-danger">Cancelled</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span>-</span>
+                                                    }
+                                                </TemplateColumn>
                                                 break;
                                             case "CancelDate":
                                                 <PropertyColumn Title="Cancel Date" Property="@(c => c.CancelDate)" Format="dd/MM/yyyy" />
                                                 break;
                                             case "EnquiryTally":
-                                                <PropertyColumn Title="Enquiry Tally" Property="@(c => c.EnquiryTally)" />
+                                                <TemplateColumn Title="Enquiry Status" Context="c">
+                                                    @if (c.EnquiryTally)
+                                                    {
+                                                        <span class="badge bg-success">Completed</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-warning">Pending</span>
+                                                    }
+                                                </TemplateColumn>
                                                 break;
                                             case "CreatedBy":
                                                 <PropertyColumn Title="Created By" Property="@(c => c.CreatedBy)" Sortable="true" />
@@ -165,91 +186,72 @@ else
                                         }
                                     </div>
                                 }
-
                             }
                             else
                             {
                                 <PropertyColumn Title="Enquiry No" Property="@(c => c.EnquiryNo)" Sortable="true" />
                                 <PropertyColumn Title="Enquiry Date" Property="@(c => c.EnquiryDate)" Sortable="true" />
-                                <PropertyColumn Title="Customer Name" Property="@(c => c.Customer.CustName)" Sortable="true" />
-                                <PropertyColumn Title="Customer GST No." Property="@(c => c.Customer.GSTNo)" Sortable="true" />
+                                <PropertyColumn Title="Customer Name" Property="@(c => c.CustomerName)" Sortable="true" />
+                                <PropertyColumn Title="Customer GST No." Property="@(c => c.CustomerGSTNO)" Sortable="true" />
                                 <PropertyColumn Title="Kind of Attention" Property="@(c => c.KindOfAttention)" Sortable="true" />
                                 <PropertyColumn Title="Remarks" Property="@(c => c.MainRemarks)" Sortable="true" />
                                 <PropertyColumn Title="Created By" Property="@(c => c.CreatedBy)" Sortable="true" />
                             }
+
                             <TemplateColumn Title="Actions" Context="c">
                                 <div class="d-flex gap-2">
                                     @if (CanEdit)
                                     {
-                                        <a href="@($"enquirysales/update/{c.EnquiryId}")"
+                                        <a href="@($"enquirySales/update/{c.EnquiryId}")"
                                            class="btn btn-sm btn-outline-primary"
                                            title="Edit Enquiry">
                                             <i class="bi bi-pencil-square"></i>
                                         </a>
                                     }
-                                    @if(CanView)
+                                    @if (CanView)
                                     {
                                         <a href="@($"enquiryDetails/{c.EnquiryId}")"
-                                           class="btn btn-sm btn-outline-primary"
-                                           title="View Enquiry"
-                                           data-bs-toggle="tooltip"
-                                           data-bs-placement="top">
+                                           class="btn btn-sm btn-outline-info"
+                                           title="View Enquiry">
                                             <i class="bi bi-eye"></i>
                                         </a>
                                     }
-                                    
-
                                     @if (CanDelete)
                                     {
-                                        
                                         <button class="btn btn-sm btn-outline-danger"
                                                 title="Delete Enquiry"
-                                                @onclick="() => HandleDelete(c.EnquiryId)" >
+                                                @onclick="() => HandleDelete(c.EnquiryId)">
                                             <i class="bi bi-trash3"></i>
                                         </button>
                                     }
                                 </div>
                             </TemplateColumn>
-
                         </QuickGrid>
                     </div>
                     <div class="col-12 card-footer bg-white border-0 mt-3">
                         <Paginator State="pagination" />
                     </div>
-                    <style>
-                        .paginator {
-                            display: flex;
-                            justify-content: center;
-                            align-items: center;
-                            padding: 0.5rem;
-                            gap: 1rem;
-                        }
-                    </style>
-                    
                 }
                 else
                 {
-                    <p class="text-center">No Customer available.</p>
+                    <p class="text-center">No Enquiries found.</p>
                 }
             </div>
         </div>
     </div>
 }
-@code
-{
+
+@code {
     protected override string ScreenName => "EnquirySales";
+
     private bool isProcessing = true;
-    private string SearchText { get; set; } = "Pending";
-    private string _searchText = string.Empty;
+    private string? searchText { get; set; } = string.Empty;
     private string? UserName;
     private int DeleteEnqID = 0;
     private PaginationState pagination = new() { ItemsPerPage = 10 };
-    public List<GridColumn> Columns { get; set; }
-    private IEnumerable<EnquirySales> EnquirySales = new List<EnquirySales>();
-
-    private string selectedStatus;
-
-    private List<CustomerVM> Customers = new();
+    public List<GridColumn> Columns { get; set; } = new();
+    private IEnumerable<EnquirySalesVM> EnquirySalesVMs = new List<EnquirySalesVM>();
+    private string selectedStatus = string.Empty;
 
     private List<PageHeader.BreadcrumbItem> EnquirySalesBreadcrumbs = new()
     {
@@ -257,23 +259,23 @@ else
         new PageHeader.BreadcrumbItem { Text = "Enquiry Sales", IsLast = true }
     };
 
-    private IEnumerable<EnquirySales> filteredEnquiry =>
-    EnquirySales
-    .Where(c =>
-        (string.IsNullOrWhiteSpace(searchText) ||
-         (!string.IsNullOrWhiteSpace(c.EnquiryNo) && c.EnquiryNo.Contains(searchText, StringComparison.OrdinalIgnoreCase)) ||
-         (!string.IsNullOrWhiteSpace(c.EnquiryDate.ToString()) && c.EnquiryDate.ToString().Contains(searchText, StringComparison.OrdinalIgnoreCase)) ||
-         (!string.IsNullOrWhiteSpace(c.CustomerName) && c.CustomerName.Contains(searchText, StringComparison.OrdinalIgnoreCase))||
-         (!string.IsNullOrWhiteSpace(c.CreatedBy) && c.CreatedBy.Contains(searchText, StringComparison.OrdinalIgnoreCase))||
-         (!string.IsNullOrWhiteSpace(c.ModifiedBy) && c.ModifiedBy.Contains(searchText, StringComparison.OrdinalIgnoreCase))
-        )
-        &&
-        (string.IsNullOrWhiteSpace(selectedStatus) ||
-            (selectedStatus == "Cancelled" && c.Cancel == true) ||
-            (selectedStatus == "Completed" && c.EnquiryTally == true) ||
-            (selectedStatus == "Pending" && (c.Cancel != true && c.EnquiryTally != true))
-        )
-    );
+    private IEnumerable<EnquirySalesVM> filteredEnquiry =>
+        EnquirySalesVMs
+            .Where(c =>
+                (string.IsNullOrWhiteSpace(searchText) ||
+                 (!string.IsNullOrWhiteSpace(c.EnquiryNo) && c.EnquiryNo.Contains(searchText, StringComparison.OrdinalIgnoreCase)) ||
+                 (!string.IsNullOrWhiteSpace(c.EnquiryDate.ToString()) && c.EnquiryDate.ToString().Contains(searchText, StringComparison.OrdinalIgnoreCase)) ||
+                 (!string.IsNullOrWhiteSpace(c.CustomerName) && c.CustomerName.Contains(searchText, StringComparison.OrdinalIgnoreCase)) ||
+                 (!string.IsNullOrWhiteSpace(c.CreatedBy) && c.CreatedBy.Contains(searchText, StringComparison.OrdinalIgnoreCase)) ||
+                 (!string.IsNullOrWhiteSpace(c.ModifiedBy) && c.ModifiedBy.Contains(searchText, StringComparison.OrdinalIgnoreCase))
+                )
+                &&
+                (string.IsNullOrWhiteSpace(selectedStatus) ||
+                    (selectedStatus == "Cancelled" && c.Cancel == true) ||
+                    (selectedStatus == "Completed" && c.EnquiryTally == true) ||
+                    (selectedStatus == "Pending" && (c.Cancel != true && c.EnquiryTally != true))
+                )
+            );
 
 
     protected override async Task OnInitializedAsync()
@@ -287,9 +289,9 @@ else
                 _navigation.NavigateTo("/access-denied");
                 return;
             }
-            await  InitializeColumns(IsHidden);
-            UserName = await CurrentUserService.GetUsernameAsync();
 
+            await InitializeColumns(IsHidden);
+            UserName = await CurrentUserService.GetUsernameAsync();
             await loadAllEnquirySales();
 
             var saved = await PreferenceService.LoadPreferencesAsync("EnquirySalesList", UserName);
@@ -307,10 +309,24 @@ else
         }
         catch (Exception ex)
         {
-            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the EnquirySalesList OnInitializedAsync() method");
-
+            await LoggingService.LogDeveloperError(ex, "Error in OnInitializedAsync()");
+            await _JS.ToastrError("Failed to load Enquiry Sales.");
         }
     }
+
+    private async Task loadAllEnquirySales()
+    {
+        try
+        {
+            EnquirySalesVMs = await enquiryService.GetAllEnquirySalesAsync();
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "Error in loadAllEnquirySales()");
+            await _JS.ToastrError("Failed to load Enquiry Sales.");
+        }
+    }
+
     public async Task InitializeColumns(bool Hidden)
     {
         try
@@ -335,7 +351,6 @@ else
                 new() { Title = "Created Date", Field = "CreatedDate", IsVisible = false },
                 new() { Title = "Modified By", Field = "ModifiedBy", IsVisible = false },
                 new() { Title = "Modified Date", Field = "ModifiedDate", IsVisible = false },
-
             };
 
             if (!Hidden)
@@ -349,61 +364,14 @@ else
                     new GridColumn { Title = "Grand Total", Field = "GrandTotal", IsVisible = false },
                 });
             }
-
-
         }
         catch (Exception ex)
         {
-
-            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the EnquirySalesList InitializeColumns() method");
-            await _JS.ToastrError("An error occurred while handling the EnquirySalesList InitializeColumns() method");
+            await LoggingService.LogDeveloperError(ex, "Error in InitializeColumns()");
+            await _JS.ToastrError("Failed to initialize columns.");
         }
     }
-    private async Task confirmDelete_Click(bool isConfirmed)
-    {
-        try
-        {
-            await _JS.InvokeVoidAsync("HideConfirmationModal");
-            if (isConfirmed)
-            {
-                var rec = EnquirySales.FirstOrDefault(e => e.EnquiryId ==DeleteEnqID);
 
-                await enquiryService.DeleteEnquiryAsync(DeleteEnqID);
-                
-                await LoggingService.LogUserAction(
-                      UserName: await CurrentUserService.GetUsernameAsync(),
-                      Machine: CurrentUserService.MachineName,
-                      IP_Address: CurrentUserService.IpAddress,
-                      screen: "EnquirySales List",
-                      action: $"Deleted EnquirySales: {rec.EnquiryNo}",
-                      additionalInfo: $"Enquiry Id: {rec.EnquiryId}"
-                    );
-
-            }
-
-        }
-        catch (Exception ex)
-        {
-
-            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the EnquirySalesList confirmDelete_Click() method");
-            await _JS.ToastrError("An error occurred while handling the EnquirySalesList confirmDelete_Click() method");
-        }
-    }
-    private async Task HandleDelete(int id)
-    {
-        bool exist = await enquiryService.Check_exist(id);
-        if (exist)
-        {
-            await _JS.ToastrWarning("Sorry, you can't delete this enquiry because a quotation has already been created for it.");
-            return;
-        }
-        else
-        {
-            DeleteEnqID = id;
-            await _JS.InvokeVoidAsync("ShowConfirmationModal");
-        }
-        
-    }
     private async Task HandleColumnChange(List<GridColumn> updated)
     {
         try
@@ -413,26 +381,11 @@ else
         }
         catch (Exception ex)
         {
-            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the EnquirySalesList HandleColumnChange() Method");
-            await _JS.ToastrError("An error occurred while handling the EnquirySalesList HandleColumnChange() event");
+            await LoggingService.LogDeveloperError(ex, "Error in HandleColumnChange()");
+            await _JS.ToastrError("Failed to update column preferences.");
         }
     }
-    private async Task loadAllEnquirySales()
-    {
-        try
-        {
-            // EnquirySales = (await enquiryService.GetAllEnquiryAsync())
-            //     .OrderByDescending(c => c.CreatedDate)
-            //     .ToList();
 
-            EnquirySales = await enquiryService.to_Get_Customer_EnquiryList();
-        }
-        catch (Exception ex)
-        {
-            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the EnquirySalesList loadAllCustomers() Method");
-            await _JS.ToastrError("An error occurred while handling the EnquirySalesList loadAllCustomers() method");
-        }
-    }
     private async Task OnPageSizeChanged(ChangeEventArgs e)
     {
         try
@@ -440,26 +393,60 @@ else
             if (e.Value is not null)
             {
                 pagination.ItemsPerPage = int.Parse(e.Value.ToString());
-                await InvokeAsync(StateHasChanged); 
+                await InvokeAsync(StateHasChanged);
             }
         }
         catch (Exception ex)
         {
-            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CustomerList OnPageSizeChanged() Event");
-            await _JS.ToastrError("An error occurred while handling the EnquirySalesList OnPageSizeChanged() event");
-        }
-    }
-    private string searchText
-    {
-        get => _searchText;
-        set
-        {
-            if (_searchText != value)
-            {
-                _searchText = value;
-                StateHasChanged(); // Optional: re-render
-            }
+            await LoggingService.LogDeveloperError(ex, "Error in OnPageSizeChanged()");
+            await _JS.ToastrError("Failed to update page size.");
         }
     }
 
+    private void AddNewQuote()
+    {
+        _navigation.NavigateTo("/Customer/Select?ReturnUrl=enquirySales/create/{id}");
+    }
+
+    private async Task HandleDelete(int id)
+    {
+        try
+        {
+            bool hasQuotation = await enquiryService.HasAnyQuotationTransactionMadeAsync(id);
+            if (hasQuotation)
+            {
+                await _JS.ToastrWarning("You cannot delete this enquiry because a quotation exists.");
+                return;
+            }
+
+            DeleteEnqID = id;
+            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "Error in HandleDelete()");
+            await _JS.ToastrError("Failed to initiate delete.");
+        }
+    }
+
+    private async Task confirmDelete_Click(bool isConfirmed)
+    {
+        try
+        {
+            await _JS.InvokeVoidAsync("HideConfirmationModal");
+            if (isConfirmed)
+            {
+                await enquiryService.DeleteEnquiryAsync(DeleteEnqID);
+                await _JS.ToastrSuccess("Enquiry deleted successfully.");
+
+                await loadAllEnquirySales(); // 🔑 Refresh list
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "Error in confirmDelete_Click()");
+            await _JS.ToastrError("Failed to delete enquiry.");
+        }
+    }
 }

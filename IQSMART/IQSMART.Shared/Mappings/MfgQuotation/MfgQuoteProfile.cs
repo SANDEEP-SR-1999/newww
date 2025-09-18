@@ -40,16 +40,6 @@ namespace IQSMART.Shared.Mappings.MfgQuotation
                 // Child Collection
                 .ForMember(dest => dest.MfgQuoteSubVM, opt => opt.MapFrom(src => src.MfgQuoteSub));
 
-            CreateMap<MfgQuoteVM, MfgQuote>()
-                .ForMember(dest => dest.Customer, opt => opt.Ignore())
-                .ForMember(dest => dest.Currency, opt => opt.Ignore())
-                .ForMember(dest => dest.Consinee, opt => opt.Ignore())
-                .ForMember(dest => dest.ContactPerson, opt => opt.Ignore())
-                .ForMember(dest => dest.TermsAndConditions, opt => opt.Ignore())
-                .ForMember(dest => dest.MfgQuoteSub, opt => opt.MapFrom(src => src.MfgQuoteSubVM));
-
-
-
             // ===================== VM -> Entity =====================
             CreateMap<MfgQuoteVM, MfgQuote>()
                 .ForMember(dest => dest.Customer, opt => opt.Ignore()) // handled separately

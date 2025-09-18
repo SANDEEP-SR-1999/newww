@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace IQSMART.Shared.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20250914133704_AdDecimalPlacesToCompany")]
-    partial class AdDecimalPlacesToCompany
+    [Migration("20250918054916_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -4805,7 +4805,8 @@ namespace IQSMART.Shared.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<DateTime?>("CreatedDate")
                         .HasColumnType("datetime2");
@@ -4827,7 +4828,7 @@ namespace IQSMART.Shared.Migrations
                     b.Property<bool>("EnquiryTally")
                         .HasColumnType("bit");
 
-                    b.Property<DateTime?>("ExpactedReplayDate")
+                    b.Property<DateTime?>("ExpectedReplyDate")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("KindOfAttention")
@@ -4842,7 +4843,8 @@ namespace IQSMART.Shared.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("datetime2");
@@ -4854,11 +4856,16 @@ namespace IQSMART.Shared.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("POCName")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
 
                     b.Property<string>("Prefix")
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("Suffix")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal>("TotalValue")
                         .HasPrecision(18, 4)
@@ -4880,8 +4887,8 @@ namespace IQSMART.Shared.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("EnquirySubId"));
 
                     b.Property<decimal>("BalQty")
-                        .HasPrecision(18, 4)
-                        .HasColumnType("decimal(18,4)");
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
 
                     b.Property<int?>("CostCenterId")
                         .HasColumnType("int");
@@ -4889,17 +4896,10 @@ namespace IQSMART.Shared.Migrations
                     b.Property<int>("EnquiryId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("Id")
-                        .HasColumnType("int");
-
                     b.Property<int>("ItemId")
                         .HasColumnType("int");
 
                     b.Property<decimal>("Qty")
-                        .HasPrecision(18, 3)
-                        .HasColumnType("decimal(18,3)");
-
-                    b.Property<decimal>("Rate")
                         .HasPrecision(18, 3)
                         .HasColumnType("decimal(18,3)");
 
@@ -4912,13 +4912,18 @@ namespace IQSMART.Shared.Migrations
 
                     b.Property<string>("UOM")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
 
                     b.HasKey("EnquirySubId");
 
-                    b.HasIndex("EnquiryId");
+                    b.HasIndex("CostCenterId");
 
-                    b.HasIndex("Id");
+                    b.HasIndex("EnquiryId");
 
                     b.HasIndex("ItemId");
 
@@ -5043,7 +5048,7 @@ namespace IQSMART.Shared.Migrations
 
                     b.Property<string>("QuoteNo")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<decimal>("SGstRate")
                         .HasPrecision(18, 3)
@@ -5053,8 +5058,8 @@ namespace IQSMART.Shared.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Suffix")
-                        .HasMaxLength(10)
-                        .HasColumnType("nvarchar(10)");
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<decimal>("TCSAmount")
                         .HasPrecision(18, 4)
@@ -5108,6 +5113,9 @@ namespace IQSMART.Shared.Migrations
                     b.HasIndex("ShipAddrsId");
 
                     b.HasIndex("TermsId");
+
+                    b.HasIndex("QuoteNo", "Suffix")
+                        .IsUnique();
 
                     b.ToTable("MfgQuote");
                 });
@@ -5718,16 +5726,16 @@ namespace IQSMART.Shared.Migrations
 
             modelBuilder.Entity("IQSMART.Shared.Data.SalesAndLabour.SalesEnquiry.EnquirySalesSub", b =>
                 {
+                    b.HasOne("IQSMART.Shared.Data.Master.Accounts_Module.CostCenter", "CostCenter")
+                        .WithMany()
+                        .HasForeignKey("CostCenterId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("IQSMART.Shared.Data.SalesAndLabour.SalesEnquiry.EnquirySales", "EnquirySales")
                         .WithMany("EnquirySalesSub")
                         .HasForeignKey("EnquiryId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.HasOne("IQSMART.Shared.Data.Master.Accounts_Module.CostCenter", "CostCenter")
-                        .WithMany()
-                        .HasForeignKey("Id")
-                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("IQSMART.Shared.Data.Master.Inventory.Item", "Item")
                         .WithMany()

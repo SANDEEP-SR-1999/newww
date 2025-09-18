@@ -1,0 +1,36 @@
+﻿using AutoMapper;
+using IQSMART.Shared.Data.SalesAndLabour.SalesEnquiry;
+using IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation;
+using IQSMART.Shared.ViewModels.MfgAndlabourViewModel.QuotationVM;
+using IQSMART.Shared.ViewModels.MfgAndlabourViewModel.SalesEnquiryVM;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace IQSMART.Shared.Mappings.EnQuirySales
+{
+    public class EnquirySalesProfile : Profile
+    {
+        public EnquirySalesProfile()
+        {
+            // ===================== Entity -> VM =====================
+
+            CreateMap<EnquirySales, EnquirySalesVM>()
+                .ForMember(dest => dest.CustomerName, opt => opt.MapFrom(src => src.Customer != null ? src.Customer.CustName : string.Empty))
+                .ForMember(dest => dest.CustomerAddress, opt => opt.MapFrom(src => src.Customer != null ? src.Customer.CustAddr : string.Empty))
+                .ForMember(dest => dest.CustomerPhoneNo, opt => opt.MapFrom(src => src.Customer != null ? src.Customer.ContactNo : string.Empty))
+                .ForMember(dest => dest.CustomerGSTNO, opt => opt.MapFrom(src => src.Customer != null ? src.Customer.GSTNo : string.Empty))
+
+                // Child Collection
+                .ForMember(dest => dest.EnquirySalesSubVM, opt => opt.MapFrom(src => src.EnquirySalesSub));
+
+
+            // ===================== VM -> Entity =====================
+            CreateMap<EnquirySalesVM, EnquirySales>()
+                .ForMember(dest => dest.Customer, opt => opt.Ignore()) // handled separately
+                .ForMember(dest => dest.EnquirySalesSub, opt => opt.MapFrom(src => src.EnquirySalesSubVM));
+        }
+    }
+}

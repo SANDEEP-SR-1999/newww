@@ -309,9 +309,8 @@ else
         }
     }
 
-     private void AddNewQuote()
+    private void AddNewQuote()
     {
-        // Note: ReturnUrl is passed as a query string here
         _navigation.NavigateTo("/Customer/Select?ReturnUrl=MfgQuote/create/{id}");
     }
 

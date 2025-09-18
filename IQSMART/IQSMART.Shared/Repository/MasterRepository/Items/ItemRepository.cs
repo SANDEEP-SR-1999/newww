@@ -141,8 +141,6 @@ namespace IQSMART.Shared.Repository.MasterRepository.ItemsRepository
 
             keyword = keyword.Trim();
 
-            //await using var db = _dbFactory.CreateDbContext();
-
             return await _db.Item
                 .AsNoTracking()
                 .Where(i => i.ItemCode.Contains(keyword) || i.ItemName.Contains(keyword))
@@ -151,11 +149,16 @@ namespace IQSMART.Shared.Repository.MasterRepository.ItemsRepository
                 {
                     ItemId = i.ItemId,
                     ItemCode = i.ItemCode,
-                    ItemName = i.ItemName
+                    ItemName = i.ItemName,
+                    measureUnit = i.MeasureUnit,
+                    HsnCode = i.HSNCode,
+                    Rate = i.Rate,
+                    SacCode = i.SACCode,
                 })
-                .Take(50)   // 🔑 never return more than 50
+                .Take(50)   // ✅ Limit for performance
                 .ToListAsync();
         }
+
 
 
     }

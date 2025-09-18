@@ -47,4 +47,5 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ISalesSe
         Task<string> GetPrefixFromDb();
         Task<string> GetQuotationNumberAsync(string suffix);
     }
+
 }

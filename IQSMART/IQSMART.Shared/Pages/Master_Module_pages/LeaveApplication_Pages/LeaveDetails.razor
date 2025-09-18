@@ -2,7 +2,7 @@
 @using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IMasterServices.IHRMasterservice
 @using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ISalesService
 @inject ILeaveApplicationService leaveAppService
-@inject IEnquirySalesService enquiryService
+@inject ICommonService commonService
 
 @if (LeaveApplication == null)
 {
@@ -145,7 +145,7 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        company = await enquiryService.get_Companydetails();
+        company = await commonService.get_Companydetails();
         await GetDetails();
     }
 

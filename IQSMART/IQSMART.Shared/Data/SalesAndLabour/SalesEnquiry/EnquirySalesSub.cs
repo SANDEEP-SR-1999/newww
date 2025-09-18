@@ -22,41 +22,38 @@ namespace IQSMART.Shared.Data.SalesAndLabour.SalesEnquiry
         [ForeignKey(nameof(EnquiryId))]
         public EnquirySales EnquirySales { get; set; }
 
+        [Range(1, int.MaxValue, ErrorMessage = "Serial number must be greater than zero.")]
         public int SlNo { get; set; }
 
-        [Required(ErrorMessage = "Please select Item,Item code should not be empty.")]
+        [Required(ErrorMessage = "Please select an Item. Item code should not be empty.")]
         public int ItemId { get; set; }
-        [ForeignKey("ItemId")]
-        public Item? Item { get; set; }
 
-        [Required(ErrorMessage = "Please select Unit of Measurement")]
+        [ForeignKey(nameof(ItemId))]
+        public Item Item { get; set; }
+
+        [Required(ErrorMessage = "Unit of Measurement is Required")]
+        [StringLength(20, ErrorMessage = "UOM cannot exceed 20 characters.")]
         public string UOM { get; set; }
 
-        [Required(ErrorMessage = "Please enter a valid quantity. Quantity should not be empty.")]
+        [Required(ErrorMessage = "Quantity is required.")]
         [Range(0.001, double.MaxValue, ErrorMessage = "Quantity must be greater than zero.")]
         [Precision(18, 3)]
         public decimal Qty { get; set; }
 
-
-
-        [Precision(18, 4)]
-        public decimal BalQty { get; set; }
         [Precision(18, 3)]
-        public decimal Rate { get; set; }
+        [Range(0, double.MaxValue, ErrorMessage = "Balance quantity cannot be negative.")]
+        public decimal BalQty { get; set; }
 
-
-
+        public decimal UnitPrice { get; set; }
 
         [StringLength(250, ErrorMessage = "Remark should not exceed 250 characters.")]
         public string? Remark { get; set; }
 
         public int? CostCenterId { get; set; }
 
-        [ForeignKey("Id")]
-        public CostCenter? CostCenter { get; set; }  // ← Make nullable
-
-
-
-
+        [ForeignKey(nameof(CostCenterId))]
+        public CostCenter? CostCenter { get; set; }
     }
+
+
 }

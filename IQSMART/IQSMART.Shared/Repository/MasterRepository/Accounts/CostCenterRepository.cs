@@ -1,5 +1,6 @@
 ﻿using IQSMART.Shared.Data;
 using IQSMART.Shared.Data.Master.Accounts_Module;
+using IQSMART.Shared.Repository.IRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccounts;
 using IQSMART.Shared.Services;
 using Microsoft.EntityFrameworkCore;
@@ -43,29 +44,6 @@ namespace IQSMART.Shared.Repository.MasterRepository.Accounts
             var query = _db.CostCenter
                 .Include(i => i.Customer);
             return asNoTracking ? await query.AsNoTracking().ToListAsync() : await query.ToListAsync();
-        }
-
-        public async Task update_CostCenter_Details(int costId)
-        {
-            try
-            {
-                if (costId > 0)
-                {
-                    var exist = await _db.CostCenter.FindAsync(costId);
-                    if (exist != null)
-                    {
-                        exist.AssToEnq = true;
-                        await _db.SaveChangesAsync();
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                await _loggingService.LogDeveloperError(
-                    ex,
-                    "Failed to update CostCenter in update_CostCenter_Details"
-                );
-            }
         }
 
         public override async Task<CostCenter> UpdateAsync(CostCenter obj)
