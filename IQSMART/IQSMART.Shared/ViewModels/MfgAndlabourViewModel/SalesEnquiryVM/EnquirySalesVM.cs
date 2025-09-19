@@ -1,4 +1,5 @@
 ﻿using IQSMART.Shared.Data.SalesAndLabour.SalesEnquiry;
+using IQSMART.Shared.ViewModels.MfgAndlabourViewModel.QuotationVM;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -10,6 +11,7 @@ namespace IQSMART.Shared.ViewModels.MfgAndlabourViewModel.SalesEnquiryVM
 {
     public class EnquirySalesVM
     {
+
         public int EnquiryId { get; set; }
 
         [StringLength(10, ErrorMessage = "Prefix cannot exceed 10 characters.")]
@@ -53,7 +55,7 @@ namespace IQSMART.Shared.ViewModels.MfgAndlabourViewModel.SalesEnquiryVM
         public bool EnquiryTally { get; set; }
 
         [Required(ErrorMessage = "please select either Manufacturing or Labour")]
-        public bool MfgORLab { get; set; }
+        public bool MfgORLab { get; set; } = true;
 
         public bool Cancel { get; set; }
         public DateTime? CancelDate { get; set; }
@@ -73,9 +75,10 @@ namespace IQSMART.Shared.ViewModels.MfgAndlabourViewModel.SalesEnquiryVM
 
 
 
-
-
+        [MinLength(1, ErrorMessage = "At least one Enquiry item is required.")]
+        [ValidateComplexType]
         public List<EnquirySalesSubVM> EnquirySalesSubVM { get; set; } = new();
+
     }
 
 }

@@ -9,13 +9,6 @@ namespace IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.ISales
 {
     public interface IEnquirySalesRepository : IRepository<EnquirySales>
     {
-        Task<bool> CancelEnquirySalesAsync(int EnquiryId);
-
-        Task<bool> RevertEnquirySalesAsync(int EnquiryId);
-
-        Task<List<EnquirySales>> to_Get_Customer_EnquiryList();
-
-        public int Check_Attachment_Item(int itemId);
 
     }
 }

@@ -43,6 +43,38 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
             _mapper = mapper;
         }
 
+
+        public async Task<ItemVM?> GetItemByItemIdAsync(int? itemId)
+          => await _commonService.GetItemByItemIdAsync(itemId);
+
+        public async Task<Companydetails> get_Companydetails()
+            =>  await _commonService.get_Companydetails();
+
+        // 🔹 Decimal places
+        public async Task<int> GetDecimalPlacesAsync()
+            => await _commonService.GetDecimalPlacesAsync();
+        public async Task<CustomerVM?> GetCustomerByIdAsync(int custId)
+            => await _commonService.GetCustomerByIdAsync(custId);
+
+        // 🔹 Contacts
+        public async Task<List<ContactPerson>> GetContactPersonsAsync(int custId)
+            => await _commonService.GetContactPersonsAsync(custId);
+
+        // 🔹 Cost Center
+        public async Task<List<CostCenterVM>> GetCostCenterDetailsByCustId(int CustId, HashSet<int> usedCostCenterIds)
+             => await _commonService.GetCostCenterDetailsByCustId(CustId, usedCostCenterIds);
+
+        // 🔹 Correspondenece Attachments 
+        public Task<int> GetCorrespondenceAttachmentsCountAsync(int refId, string refType)
+            => _commonService.GetCorrespondenceAttachmentsCountAsync(refId, refType);
+
+
+
+
+
+
+        //Enquiry Related
+
         public async Task<EnquirySalesVM?> GetEnquiryDetailsByEnqId(int EnquiryId)
         {
             var entity = await _unitOfWork.EnquirySaless
@@ -58,32 +90,13 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
             return _mapper.Map<EnquirySalesVM?>(entity);
         }
 
-        public async Task<Companydetails> get_Companydetails()
-            =>  await _commonService.get_Companydetails();
-                
-
-        // 🔹 Decimal places
-        public async Task<int> GetDecimalPlacesAsync()
-            => await _commonService.GetDecimalPlacesAsync();
-
-        public async Task<CustomerVM?> GetCustomerByIdAsync(int custId)
-            => await _commonService.GetCustomerByIdAsync(custId);
-
-        // 🔹 Contacts
-        public async Task<List<ContactPerson>> GetContactPersonsAsync(int custId)
-            => await _commonService.GetContactPersonsAsync(custId);
-
-        //Cost Center
-        public async Task<List<CostCenterVM>> GetCostCenterDetailsByCustId(int CustId)
-             => await _commonService.GetCostCenterDetailsByCustId(CustId);
-
         public async Task<string> GetPrefixFromDb()
         {
             try
             {
-                var prefix = await _unitOfWork.MfgQuotes.GetQueryable()
+                var prefix = await _unitOfWork.EnquirySaless.GetQueryable()
                             .AsNoTracking()
-                            .OrderByDescending(q => q.QuoteId)
+                            .OrderByDescending(q => q.EnquiryId)
                             .Select(q => q.Prefix)
                             .FirstOrDefaultAsync();
 
@@ -95,101 +108,178 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                 return string.Empty;
             }
         }
-        public async Task<EnquirySalesVM> UpsertEnquirySales(EnquirySalesVM enquirySalesVM)
+
+        public async Task<EnquirySalesVM> UpsertEnquirySales(EnquirySalesVM vm)
         {
             var now = DateTime.Now;
             var currentUser = await _currentUserService.GetUsernameAsync();
+            var changes = new StringBuilder();
 
             using var transaction = await _unitOfWork.BeginTransactionAsync();
             try
             {
-                // Map VM to entity
-                var entity = _mapper.Map<EnquirySales>(enquirySalesVM);
-                bool isNew = entity.EnquiryId == 0;
+                EnquirySales entity;
 
-                if (isNew)
+                if (vm.EnquiryId == 0)
                 {
+                    // ================== INSERT ==================
+                    entity = _mapper.Map<EnquirySales>(vm);
+
                     if (await IsDuplicateEnquiryNoAsync(entity.EnquiryNo, entity.EnquiryId, entity.CustId))
-                    {
-                        throw new InvalidOperationException("Enquiry No is already exists.");
-                    }
+                        throw new InvalidOperationException("Enquiry No already exists.");
+
                     entity.CreatedBy = currentUser;
                     entity.CreatedDate = now;
 
-                    // 🔹 Insert
+                    entity.EnquirySalesSub = vm.EnquirySalesSubVM
+                        .Select(s => _mapper.Map<EnquirySalesSub>(s))
+                        .ToList();
+
                     await _unitOfWork.EnquirySaless.CreateAsync(entity);
+                    await _unitOfWork.SaveAsync();
 
-                    foreach (var sub in entity.EnquirySalesSub)
+                    changes.AppendLine($"Enquiry Created by {currentUser}. Enquiry Number: {entity.EnquiryNo}");
+
+                    foreach (var subvm in vm.EnquirySalesSubVM)
                     {
-                        var costCenterIds = entity.EnquirySalesSub
-                                            .Where(sub => sub.CostCenterId.HasValue)
-                                            .Select(sub => sub.CostCenterId.Value)
-                                            .Distinct()
-                                            .ToList();
-
-                        if (costCenterIds.Any())
-                        {
-                            // ✅ Get all CostCenters that match those IDs
-                            var costCenters = await _unitOfWork.CostCenters.GetQueryable()
-                                .Where(c => costCenterIds.Contains(c.Id))
-                                .ToListAsync();
-
-                            // ✅ Update them in memory
-                            foreach (var costCenter in costCenters)
-                            {
-                                costCenter.AssToEnq = true;
-                                await _unitOfWork.CostCenters.UpdateAsync(costCenter);
-                            }
-                            await _unitOfWork.SaveAsync();
-                        }
+                        changes.AppendLine($"Child Added - ItemCode: {subvm.ItemCode}, Qty: {subvm.Qty}");
+                        await UpdateCostCenterAssignmentAsync(subvm.CostCenterId, true, changes);
                     }
-
                 }
                 else
                 {
-                    // 🔹 Update existing Quote
-                    entity.ModifiedBy = currentUser;
-                    entity.ModifiedDate = now;
+                    // ================== UPDATE ==================
+                    var existingEnquiry = await _unitOfWork.EnquirySaless
+                        .GetQueryable()
+                        .Include(e => e.EnquirySalesSub)
+                        .FirstOrDefaultAsync(e => e.EnquiryId == vm.EnquiryId)
+                        ?? throw new InvalidOperationException("Enquiry not found.");
 
-                    foreach (var subVM in enquirySalesVM.EnquirySalesSubVM)
+                    // --- Parent Changes ---
+                    var parentChanges = GetPropertyChanges(existingEnquiry, vm);
+                    if (!string.IsNullOrEmpty(parentChanges))
+                        changes.AppendLine("Parent Changes:\n" + parentChanges);
+
+                    _mapper.Map(vm, existingEnquiry);
+                    existingEnquiry.ModifiedBy = currentUser;
+                    existingEnquiry.ModifiedDate = now;
+
+                    var existingSubIds = existingEnquiry.EnquirySalesSub.Select(s => s.EnquirySubId).ToHashSet();
+                    var incomingSubIds = vm.EnquirySalesSubVM.Select(s => s.EnquirySubId).ToHashSet();
+
+                    // --- Delete removed children ---
+                    foreach (var sub in existingEnquiry.EnquirySalesSub.Where(s => !incomingSubIds.Contains(s.EnquirySubId)).ToList())
                     {
-                        if (subVM.EnquiryId == 0)
-                        {
-                            // New sub
-                            if (!subVM.CostCenterId.HasValue) continue;
+                        changes.AppendLine($"Child Deleted - EnquirySubId: {sub.EnquirySubId}, Item: {sub.Item?.ItemCode}");
+                        await _unitOfWork.EnquirySalesSubs.DeleteAsync(sub.EnquirySubId);
 
-                            var costCenter = await _unitOfWork.CostCenters.GetAsync(subVM.CostCenterId.Value);
-                            if (costCenter == null) continue;
-
-                            costCenter.AssToEnq = true;
-                            await _unitOfWork.CostCenters.UpdateAsync(costCenter);
-                            await _unitOfWork.SaveAsync();
-                        }
-
+                        await UpdateCostCenterAssignmentAsync(sub.CostCenterId, false, changes);
                     }
 
-                    await _unitOfWork.EnquirySaless.UpdateAsync(entity);
+                    // --- Add or Update children ---
+                    foreach (var subVM in vm.EnquirySalesSubVM)
+                    {
+                        if (subVM.EnquirySubId == 0)
+                        {
+                            var newSub = _mapper.Map<EnquirySalesSub>(subVM);
+                            newSub.EnquiryId = existingEnquiry.EnquiryId;
+                            await _unitOfWork.EnquirySalesSubs.CreateAsync(newSub);
+
+                            changes.AppendLine($"Child Added - ItemCode: {subVM.ItemCode}, Qty: {subVM.Qty}");
+                            await UpdateCostCenterAssignmentAsync(subVM.CostCenterId, true, changes);
+                        }
+                        else
+                        {
+                            var existingSub = existingEnquiry.EnquirySalesSub.FirstOrDefault(s => s.EnquirySubId == subVM.EnquirySubId);
+                            if (existingSub != null)
+                            {
+                                var subChanges = GetPropertyChanges(existingSub, subVM);
+                                if (!string.IsNullOrEmpty(subChanges))
+                                    changes.AppendLine($"Child Updated - ItemCode {subVM.ItemCode}:\n{subChanges}");
+
+                                _mapper.Map(subVM, existingSub);
+
+                                await UpdateCostCenterAssignmentAsync(subVM.CostCenterId, true, changes);
+                            }
+                        }
+                    }
+
+                    entity = existingEnquiry;
+                    await _unitOfWork.SaveAsync();
                 }
 
-                await _unitOfWork.SaveAsync();
                 await transaction.CommitAsync();
 
-               // Reload with navigation properties
+                // --- Logging all changes ---
+                await LogChangesAsync(changes, vm.EnquiryId == 0 ? "Enquiry Sales Created" : "Enquiry Sales Updated");
+
+                // --- Return saved entity with navigation properties ---
                 var savedEntity = await _unitOfWork.EnquirySaless
                     .GetQueryable()
-                    .Include(q => q.EnquirySalesSub).ThenInclude(s => s.Item)
-                    .Include(q => q.EnquirySalesSub).ThenInclude(s => s.CostCenter)
-                    .Include(q => q.Customer)
-                    .FirstOrDefaultAsync(q => q.EnquiryId == entity.EnquiryId);
+                    .Include(e => e.EnquirySalesSub).ThenInclude(s => s.Item)
+                    .Include(e => e.EnquirySalesSub).ThenInclude(s => s.CostCenter)
+                    .Include(e => e.Customer)
+                    .FirstOrDefaultAsync(e => e.EnquiryId == entity.EnquiryId);
 
                 return _mapper.Map<EnquirySalesVM>(savedEntity!);
             }
-            catch
+            catch (Exception ex)
             {
                 await transaction.RollbackAsync();
+                await _loggingService.LogDeveloperError(ex, $"Error in {nameof(UpsertEnquirySales)}");
                 throw;
             }
         }
+
+        private async Task UpdateCostCenterAssignmentAsync(int? costCenterId, bool assign, StringBuilder changes)
+        {
+            if (!costCenterId.HasValue) return;
+
+            var cost = await _unitOfWork.CostCenters.GetAsync(costCenterId.Value);
+            if (cost != null && cost.AssToEnq != assign)
+            {
+                cost.AssToEnq = assign;
+                await _unitOfWork.CostCenters.UpdateAsync(cost);
+                await _unitOfWork.SaveAsync();
+                changes.AppendLine($"CostCenter Updated - ProjectNo {cost.ProjectNo}: AssToEnq set to '{assign}'");
+            }
+        }
+
+
+        // Helper: safely get property changes between Entity and VM
+        private string GetPropertyChanges<TSource, TTarget>(TSource entity, TTarget vm)
+        {
+            var sb = new StringBuilder();
+            foreach (var prop in typeof(TSource).GetProperties())
+            {
+                var vmProp = typeof(TTarget).GetProperty(prop.Name);
+                if (vmProp == null) continue;
+
+                var oldVal = prop.GetValue(entity)?.ToString() ?? "null";
+                var newVal = vmProp.GetValue(vm)?.ToString() ?? "null";
+
+                if (oldVal != newVal)
+                    sb.AppendLine($"{prop.Name}: '{oldVal}' → '{newVal}'");
+            }
+            return sb.ToString();
+        }
+
+        // Logging method
+        private async Task LogChangesAsync(StringBuilder changes, string action)
+        {
+            if (changes.Length > 0)
+            {
+                await _loggingService.LogUserAction(
+                    UserName: await _currentUserService.GetUsernameAsync(),
+                    Machine: _currentUserService.MachineName,
+                    IP_Address: _currentUserService.IpAddress,
+                    screen: "Enquiry Sales",
+                    action: action,
+                    additionalInfo: changes.ToString()
+                );
+            }
+        }
+
 
         public async Task<bool> IsDuplicateEnquiryNoAsync(string enquiryNo, int? enquiryId = null, int? custId = null)
         {
@@ -214,8 +304,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
             }
         }
 
-
-        public async Task DeleteAndResequenceAsync(EnquirySalesSubVM subitem, EnquirySalesVM enquiry)
+        public async Task DeleteEnqSubItemAndResequenceAsync(EnquirySalesSubVM subitem, EnquirySalesVM enquiry)
         {
             using var transaction = await _unitOfWork.BeginTransactionAsync();
 
@@ -325,6 +414,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
 
         public async Task<bool> DeleteEnquiryAsync(int enquiryId)
         {
+            using var transaction = await _unitOfWork.BeginTransactionAsync();
             try
             {
                 var enquiry = await _unitOfWork.EnquirySaless
@@ -333,26 +423,35 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                 if (enquiry == null)
                     return false;
 
-                var deleted = await _unitOfWork.EnquirySaless.DeleteAsync(enquiryId);
-                if (deleted)
-                {
-                    await _unitOfWork.SaveAsync();
-                    await _loggingService.LogUserAction(
-                      UserName: await _currentUserService.GetUsernameAsync(),
-                      Machine: _currentUserService.MachineName,
-                      IP_Address: _currentUserService.IpAddress,
-                      screen: "EnquirySales List",
-                      action: $"Deleted EnquirySales: {enquiry.EnquiryNo}",
-                      additionalInfo: $"Enquiry Id: {enquiry.EnquiryId}"
-                    );
+                var changes = new StringBuilder();
 
-                    return true;
+                foreach (var sub in enquiry.EnquirySalesSub)
+                {
+                    await UpdateCostCenterAssignmentAsync(sub.CostCenterId, false, changes);
                 }
 
-                return false;
+                var deleted = await _unitOfWork.EnquirySaless.DeleteAsync(enquiryId);
+                if (!deleted)
+                    return false;
+
+                await _unitOfWork.SaveAsync();
+                await transaction.CommitAsync();
+
+                await _loggingService.LogUserAction(
+                    UserName: await _currentUserService.GetUsernameAsync(),
+                    Machine: _currentUserService.MachineName,
+                    IP_Address: _currentUserService.IpAddress,
+                    screen: "EnquirySales List",
+                    action: $"Deleted EnquirySales: {enquiry.EnquiryNo}",
+                    additionalInfo: $"Enquiry Id: {enquiry.EnquiryId}{Environment.NewLine}{changes}"
+                );
+
+                return true;
             }
             catch (Exception ex)
             {
+                await transaction.RollbackAsync();
+
                 await _loggingService.LogDeveloperError(
                     ex,
                     $"Failed to delete EnquirySales in DeleteEnquiryAsync for EnquiryId: {enquiryId}"
@@ -362,210 +461,12 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
         }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        public async Task<EnquirySales> CreateEnquiryAsync(EnquirySales enquiry)
+        public async Task<EnquirySalesSub> GetEnqSubItemDetailByEnqSubIdAsync(int subEnqId)
         {
-            try
-            {
-                if (await IsDuplicateEnquiryNoAsync(enquiry.EnquiryNo, enquiry.EnquiryId, enquiry.CustId))
-                {
-                    await _loggingService.LogUserAction(await _currentUserService.GetUsernameAsync(), _currentUserService.MachineName, _currentUserService.IpAddress, "Enquiry", $"Failed to create duplicate Enquiry Sales: {enquiry.EnquiryNo}", "");
-                    throw new InvalidOperationException("Enquiry No is already exists.");
-                }
-
-                enquiry.CreatedBy = await _currentUserService.GetUsernameAsync();
-                enquiry.CreatedDate = DateTime.Now;
-
-                await _unitOfWork.EnquirySaless.CreateAsync(enquiry);
-                await _unitOfWork.SaveAsync();
-
-                var costCenterIds = enquiry.EnquirySalesSub
-                                   .Where(x => x.CostCenterId.HasValue)
-                                   .Select(x => x.CostCenterId.Value)
-                                   .Distinct()
-                                   .ToList();
-
-                //foreach (var costId in costCenterIds)
-                //{
-                //    await _unitOfWork.CostCenters.update_CostCenter_Details(costId);
-                //}
-
-                await _loggingService.LogUserAction(await _currentUserService.GetUsernameAsync(), Environment.MachineName, _currentUserService.IpAddress, "EnquirySales", $"Created EnquirySales: {enquiry.EnquiryNo}", "");
-                return enquiry;
-            }
-            catch (Exception ex)
-            {
-                await _loggingService.LogDeveloperError(
-                    ex,
-                    $"Failed to create EnquirySales in CreateEnquiryAsync for EnquiryNo: {enquiry.EnquiryNo}"
-                );
+            if (subEnqId <= 0)
                 return null;
-            }
-        }
-
-        public async Task<EnquirySales> UpdateEnquiryAsync(EnquirySales enquiry)
-        {
-            try
-            {
-
-                enquiry.ModifiedBy = await _currentUserService.GetUsernameAsync();
-                enquiry.ModifiedDate = DateTime.Now;
-
-                await _unitOfWork.EnquirySaless.UpdateAsync(enquiry);
-                var existingSubs = await _unitOfWork.EnquirySalesSubs.FindAsync(s => s.EnquiryId == enquiry.EnquiryId);
-                foreach (var sub in existingSubs)
-                {
-                    await _unitOfWork.EnquirySalesSubs.DeleteAsync(sub.EnquirySubId);
-                }
-                await _unitOfWork.SaveAsync();
-                // 3. Insert new sub-items
-                foreach (var sub in enquiry.EnquirySalesSub)
-                {
-                    sub.EnquiryId = enquiry.EnquiryId; // make sure FK is set
-                    await _unitOfWork.EnquirySalesSubs.CreateAsync(sub);
-                  //  await _unitOfWork.CostCenters.update_CostCenter_Details((int)sub.CostCenterId);
-                }
-
-;
-                await _unitOfWork.SaveAsync();
-                await _loggingService.LogUserAction(await _currentUserService.GetUsernameAsync(), Environment.MachineName, _currentUserService.IpAddress, "EnquirySales", $"Updated EnquirySales: {enquiry.EnquiryNo}", "");
-                return enquiry;
-            }
-            catch (Exception ex)
-            {
-                await _loggingService.LogDeveloperError(
-                    ex,
-                    $"Failed to update EnquirySales in UpdateEnquiryAsync for EnquiryId: {enquiry.EnquiryId}"
-                );
-                throw;
-            }
-        }
-
-       
-
-
-
-
-        public async Task<List<ItemVM>> ToGetItemDetails()
-        {
-            try
-            {
-                var items = await _unitOfWork.ItemRepositories.GetAllAsync();
-                var activeItems = items
-                    .Where(x => x.Hide == false)
-                    .Select(x => new ItemVM
-                    {
-                        ItemId = x.ItemId,
-                        ItemCode = x.ItemCode,
-                        ItemName = x.ItemName,
-                        Rate = x.Rate,
-                        measureUnit = x.MeasureUnit,
-                        HsnCode = x.HSNCode,
-                        SacCode = x.SACCode
-                    }).OrderByDescending(x => x.ItemId)
-                    .ToList();
-
-                return activeItems;
-
-            }
-            catch (Exception ex)
-            {
-                await _loggingService.LogDeveloperError(
-                    ex,
-                    $"Failed to retrieve all items in GetItemDetails method."
-                );
-                return null;
-            }
-        }
-        public async Task<bool> upDateEnquirSalesCancel(int EnquiryId)
-        {
-            try
-            {
-                var cancel = await _unitOfWork.EnquirySaless.CancelEnquirySalesAsync(EnquiryId);
-                return true;
-            }
-            catch (Exception ex)
-            {
-                await _loggingService.LogDeveloperError(
-                    ex,
-                    $"Failed to Update enquirySales Cancel in upDateEnquirSalesCancel method."
-                );
-                return false;
-            }
-        }
-        public async Task<bool> revertEnquirySales(int EnquiryId)
-        {
-            try
-            {
-                await _unitOfWork.EnquirySaless.RevertEnquirySalesAsync(EnquiryId);
-                return true;
-            }
-            catch (Exception ex)
-            {
-                await _loggingService.LogDeveloperError(
-                    ex,
-                    $"Failed to Update enquirySales Cancel in revertEnquirySales method."
-                );
-                return false;
-            }
-        }
-
-
-
-
-        public int Check_Attachment_Item(int itemId)
-        {
-            try
-            {
-                int count = _unitOfWork.EnquirySaless.Check_Attachment_Item(itemId);
-                return count;
-            }
-            catch (Exception ex)
-            {
-                _loggingService.LogDeveloperError(
-                    ex,
-                    $"Failed to retrieve enquirySales in Check_Attachment_Item method."
-                );
-
-                return 0;
-            }
-        }
-        
-
-
-
-
-
-        public async Task RemoveEnquirySubItemAsync(int ItemId, int EnquiryId, int EnquirySubId)
-        {
-            try
-            {
-                await _unitOfWork.EnquirySalesSubs.RemoveEnquirySubItemAsync(ItemId, EnquiryId, EnquirySubId);
-
-            }
-            catch (Exception ex)
-            {
-                await _loggingService.LogDeveloperError(
-                    ex,
-                    $"Failed to delete enquirySalesSub in RemoveEnquirySubItemAsync method."
-                );
-
-            }
+            var entity = await _unitOfWork.EnquirySalesSubs.GetAsync(subEnqId);
+            return entity;
         }
 
     }

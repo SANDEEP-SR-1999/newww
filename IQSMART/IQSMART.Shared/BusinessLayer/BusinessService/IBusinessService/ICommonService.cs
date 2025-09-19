@@ -40,6 +40,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService
 
         //Item related methods
         Task<List<ItemVM>> GetAllActiveItemsAsync();
+        Task<ItemVM?> GetItemByItemIdAsync(int? itemId);
 
         //Terms related methods
         Task<List<TermsAndConditions>> GetAllActiveTermsAsync();
@@ -58,6 +59,11 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService
         Task<Companydetails> get_Companydetails();
 
         //Cost Center related methods
-        Task<List<CostCenterVM>> GetCostCenterDetailsByCustId(int custId);
+        Task<List<CostCenterVM>> GetCostCenterDetailsByCustId(int custId, HashSet<int> usedCostCenterIds);
+
+
+        //Correspondance And Attachmenet related methods
+
+        Task<int> GetCorrespondenceAttachmentsCountAsync(int refId, string refType);
     }
 }

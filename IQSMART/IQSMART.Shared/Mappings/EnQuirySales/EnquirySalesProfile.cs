@@ -15,22 +15,18 @@ namespace IQSMART.Shared.Mappings.EnQuirySales
     {
         public EnquirySalesProfile()
         {
-            // ===================== Entity -> VM =====================
-
+            // Entity -> VM
             CreateMap<EnquirySales, EnquirySalesVM>()
                 .ForMember(dest => dest.CustomerName, opt => opt.MapFrom(src => src.Customer != null ? src.Customer.CustName : string.Empty))
                 .ForMember(dest => dest.CustomerAddress, opt => opt.MapFrom(src => src.Customer != null ? src.Customer.CustAddr : string.Empty))
                 .ForMember(dest => dest.CustomerPhoneNo, opt => opt.MapFrom(src => src.Customer != null ? src.Customer.ContactNo : string.Empty))
                 .ForMember(dest => dest.CustomerGSTNO, opt => opt.MapFrom(src => src.Customer != null ? src.Customer.GSTNo : string.Empty))
-
-                // Child Collection
                 .ForMember(dest => dest.EnquirySalesSubVM, opt => opt.MapFrom(src => src.EnquirySalesSub));
 
-
-            // ===================== VM -> Entity =====================
+            // VM -> Entity
             CreateMap<EnquirySalesVM, EnquirySales>()
-                .ForMember(dest => dest.Customer, opt => opt.Ignore()) // handled separately
-                .ForMember(dest => dest.EnquirySalesSub, opt => opt.MapFrom(src => src.EnquirySalesSubVM));
+                .ForMember(dest => dest.Customer, opt => opt.Ignore())
+                .ForMember(dest => dest.EnquirySalesSub, opt => opt.Ignore()); // handled manually
         }
     }
 }

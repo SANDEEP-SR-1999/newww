@@ -319,6 +319,15 @@ else
     {
         try
         {
+            bool exists = await _unitOfWork.CostCenters
+               .AnyAsync(c => c.ProjectTypeId == row.Id);
+
+            if (exists)
+            {
+                await _JS.ToastrWarning("You cannot Modify this Record because Serie's Number Already used!...");
+                return;
+            }
+
             row.IsEditable = true;
         }
         catch (Exception ex)

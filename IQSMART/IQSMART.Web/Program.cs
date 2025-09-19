@@ -5,6 +5,7 @@ using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService;
 using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ILeadservice;
 using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IMasterServices;
 using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IMasterServices.IAccountsService;
+using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IMasterServices.IGeneralService;
 using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IMasterServices.IHRMasterservice;
 using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IMasterServices.IInventoryService;
 using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IPlanningService;
@@ -12,6 +13,7 @@ using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ISalesServic
 using IQSMART.Shared.BusinessLayer.BusinessService.LeadService;
 using IQSMART.Shared.BusinessLayer.BusinessService.MasterService;
 using IQSMART.Shared.BusinessLayer.BusinessService.MasterService.AccountsService;
+using IQSMART.Shared.BusinessLayer.BusinessService.MasterService.GeneralService;
 using IQSMART.Shared.BusinessLayer.BusinessService.MasterService.HRMasterService;
 using IQSMART.Shared.BusinessLayer.BusinessService.MasterService.InventoryService;
 using IQSMART.Shared.BusinessLayer.BusinessService.PlanningService;
@@ -207,9 +209,16 @@ builder.Services.AddScoped<IBankService, BankService>();
 builder.Services.AddScoped<ICompanyService, CompanyService>();
 builder.Services.AddScoped<ITermsAndConditionsService, TermsAndConditionsService>();
 
+builder.Services.AddScoped<ICustomerService, CustomerService>();
+
+builder.Services.AddScoped<IItemService, ItemService>();
+builder.Services.AddScoped<ICostCenterService, CostCenterService>();
+
+
 // Common services for Master Data
 builder.Services.AddScoped<ICommonService, CommonService>();
 builder.Services.AddScoped<ICalculationService, CalculationService>();
+
 
 builder.Services.AddScoped<IMfgQuotationService, MfgQuotationService>();
 builder.Services.AddScoped<ILeadService, LeadService>();

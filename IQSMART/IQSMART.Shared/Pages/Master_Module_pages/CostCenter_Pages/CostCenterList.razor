@@ -13,6 +13,8 @@
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject IColumnPreferenceService PreferenceService
 @inject NavigationManager _navigation
+@inject ICostCenterService _costCenterService
+
 
 <BsModal OnModalConfirmation="confirmDelete_Click"
          ButtonBootstrapStyle="btn-danger"
@@ -378,11 +380,29 @@ else
 
         }
     }
-    private void HandleDelete(int id)
+
+    private async Task HandleDelete(int id)
     {
-        ID = id;
-        _JS.InvokeVoidAsync("ShowConfirmationModal");
+        try
+        {
+            var (canDelete, message) = await _costCenterService.CanDeleteCostCenterAsync(id);
+
+            if (!canDelete)
+            {
+                await _JS.ToastrWarning(message);
+                return;
+            }
+
+            ID = id;
+            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CostCenter List OnStatusChanged() Event");
+        }
     }
+
+
     private async Task confirmDelete_Click(bool isConfirmed)
     {
 
@@ -495,6 +515,7 @@ else
             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CostCenterList InitializeColumns() Method");
         }
     }
+
     private async Task HandleColumnChange(List<GridColumn> updated)
     {
         try
@@ -508,6 +529,7 @@ else
             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CostCenterList HandleColumnChange() Method");
         }
     }
+
     private async Task OnPageSizeChanged(ChangeEventArgs e)
     {
         try
@@ -524,6 +546,7 @@ else
             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CostCenterList OnPageSizeChanged() Event");
         }
     }
+
     private async Task loadCostcenters()
     {
 
@@ -539,6 +562,7 @@ else
         }
 
     }
+
     private async Task<string> getCustName(int CustId)
     {
         try

@@ -6,6 +6,7 @@ using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService;
 using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ILeadservice;
 using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IMasterServices;
 using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IMasterServices.IAccountsService;
+using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IMasterServices.IGeneralService;
 using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IMasterServices.IHRMasterservice;
 using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IMasterServices.IInventoryService;
 using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IPlanningService;
@@ -13,6 +14,7 @@ using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ISalesServic
 using IQSMART.Shared.BusinessLayer.BusinessService.LeadService;
 using IQSMART.Shared.BusinessLayer.BusinessService.MasterService;
 using IQSMART.Shared.BusinessLayer.BusinessService.MasterService.AccountsService;
+using IQSMART.Shared.BusinessLayer.BusinessService.MasterService.GeneralService;
 using IQSMART.Shared.BusinessLayer.BusinessService.MasterService.HRMasterService;
 using IQSMART.Shared.BusinessLayer.BusinessService.MasterService.InventoryService;
 using IQSMART.Shared.BusinessLayer.BusinessService.PlanningService;
@@ -59,7 +61,6 @@ using IQSMART.Shared.Repository.SalesAndLabourRepository.SalesEnquiry;
 using IQSMART.Shared.Repository.UtilitiesRepository;
 using IQSMART.Shared.Services;
 using IQSMART.Shared.Services.MultiCompanyService;
-using IQSMART.Shared.Utility_Constants;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -99,11 +100,11 @@ namespace IQSMART
 
             // Master Database (Cloud or Local)
             // Uncomment the one you want
-            builder.Services.AddDbContext<MasterDbContext>(options =>
-                options.UseSqlServer("Server=154.61.76.112,1533;Database=IQSmartDb_Master;User Id=bspl;Password=U^b1p7j61;TrustServerCertificate=True;MultipleActiveResultSets=true;"));
-
             //builder.Services.AddDbContext<MasterDbContext>(options =>
-            //    options.UseSqlServer("Server=DESKTOP-47PUCC7;Database=IQSmartDb_Master;User Id=sa;Password=aDMIN@123;TrustServerCertificate=True;MultipleActiveResultSets=true;"));
+            //    options.UseSqlServer("Server=154.61.76.112,1533;Database=IQSmartDb_Master;User Id=bspl;Password=U^b1p7j61;TrustServerCertificate=True;MultipleActiveResultSets=true;"));
+
+            builder.Services.AddDbContext<MasterDbContext>(options =>
+                options.UseSqlServer("Server=DESKTOP-47PUCC7;Database=IQSmartDb_Master;User Id=sa;Password=aDMIN@123;TrustServerCertificate=True;MultipleActiveResultSets=true;"));
 
             // Core Libraries
             builder.Services.AddMudServices();
@@ -215,6 +216,7 @@ namespace IQSMART
             // Services
             // =========================
 
+
             builder.Services.AddScoped<ICommonService, CommonService>();
             builder.Services.AddScoped<ICalculationService, CalculationService>();
             builder.Services.AddScoped<ILeaveApplicationService, LeaveApplicationService>();
@@ -226,6 +228,10 @@ namespace IQSMART
             builder.Services.AddScoped<IEnquirySalesService, EnquirySalesService>();
             builder.Services.AddScoped<IMfgQuotationService, MfgQuotationService>();
             builder.Services.AddScoped<IApprovalService, ApprovalService>();
+            builder.Services.AddScoped<ICustomerService, CustomerService>();
+            builder.Services.AddScoped<IItemService, ItemService>();
+            builder.Services.AddScoped<ICostCenterService, CostCenterService>();
+
 
             // =========================
             // Blazor / UI

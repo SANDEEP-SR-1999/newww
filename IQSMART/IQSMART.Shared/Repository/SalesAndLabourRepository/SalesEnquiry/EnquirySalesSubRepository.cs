@@ -24,63 +24,6 @@ namespace IQSMART.Shared.Repository.SalesAndLabourRepository.SalesEnquiry
             _currentUserService = currentUserService;
         }
 
-        public override async Task<EnquirySalesSub> UpdateAsync(EnquirySalesSub obj)
-        {
-            try
-            {
-                var tracked = await _db.EnquirySalesSub
-                    .FirstOrDefaultAsync(c => c.EnquirySubId == obj.EnquirySubId);
-
-                if (tracked == null)
-                    return new EnquirySalesSub(); // Or throw exception if preferred
-
-                var entry = _db.Entry(tracked);
-                var originalValues = entry.OriginalValues
-                    .Properties
-                    .ToDictionary(p => p.Name, p => entry.OriginalValues[p]?.ToString() ?? "null");
-
-                // Apply new values
-                entry.CurrentValues.SetValues(obj);
-
-                var changes = new StringBuilder();
-                foreach (var prop in entry.Properties)
-                {
-                    if (prop.IsModified)
-                    {
-                        var oldVal = originalValues[prop.Metadata.Name];
-                        var newVal = prop.CurrentValue?.ToString() ?? "null";
-
-                        if (oldVal != newVal)
-                            changes.AppendLine($"{prop.Metadata.Name}: '{oldVal}' → '{newVal}'");
-                    }
-                }
-
-                if (changes.Length > 0)
-                {
-                    // Log changes
-                    await _loggingService.LogUserAction(
-                        UserName: await _currentUserService.GetUsernameAsync(),
-                        Machine: _currentUserService.MachineName,
-                        IP_Address: _currentUserService.IpAddress,
-                        screen: "Enquiry SalesSub Master",
-                        action: "Enquiry SalesSub data modified",
-                        additionalInfo: changes.ToString()
-                    );
-
-                    await _db.SaveChangesAsync(); // persist changes
-                }
-
-                return tracked;
-            }
-            catch (Exception ex)
-            {
-                await _loggingService.LogDeveloperError(
-                    ex, $"Error in {nameof(UpdateAsync)} (EnquirySalesSub)"
-                );
-                return new EnquirySalesSub();
-            }
-        }
-
         public async Task RemoveEnquirySubItemAsync(int itemId, int enquiryId, int enquirySubId, CancellationToken cancellationToken = default)
         {
             try

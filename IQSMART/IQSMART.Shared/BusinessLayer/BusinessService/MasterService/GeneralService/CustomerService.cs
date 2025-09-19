@@ -1,0 +1,48 @@
+﻿using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IMasterServices.IGeneralService;
+using IQSMART.Shared.Repository.IRepository;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using static MudBlazor.Icons;
+
+namespace IQSMART.Shared.BusinessLayer.BusinessService.MasterService.GeneralService
+{
+    public class CustomerService : ICustomerService
+    {
+        private readonly IUnitOfWork _unitOfWork;
+
+        public CustomerService(IUnitOfWork unitOfWork)
+        {
+            _unitOfWork = unitOfWork;
+        }
+
+        public async Task<(bool CanDelete, string Message)> CanDeleteCustomerAsync(int custId)
+        {
+            try
+            {
+                // Enquiry
+                bool hasEnquiry = await _unitOfWork.EnquirySaless
+                    .AnyAsync(e => e.CustId == custId);
+
+                if (hasEnquiry)
+                    return (false, "Cannot delete. Customer is referenced in Enquiry.");
+
+                // Quotation
+                bool hasQuote = await _unitOfWork.MfgQuotes
+                    .AnyAsync(q => q.CustId == custId);
+
+                if (hasQuote)
+                    return (false, "Cannot delete. Customer is referenced in Quotation.");
+
+                return (true, "Customer can be safely deleted.");
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Error checking customer delete eligibility", ex);
+            }
+        }
+    }
+
+}

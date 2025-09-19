@@ -8,7 +8,8 @@ namespace IQSMART.Shared.ViewModels
 {
     public class CostCenterVM
     {
-        public int CostCentreId { get; set; }
-        public string CostCetreNo { get; set; }
+        public int? CostCentreId { get; set; }
+        public string? ProjectNo { get; set; }
+        public string? CostcenterName { get; set; }
     }
 }

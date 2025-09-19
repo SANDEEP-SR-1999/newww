@@ -74,7 +74,7 @@ namespace IQSMART.Shared.Data.SalesAndLabour.SalesEnquiry
 
         public DateTime? ExpectedReplyDate { get; set; }
 
-        public ICollection<EnquirySalesSub> EnquirySalesSub { get; set; } = new List<EnquirySalesSub>();
+        public virtual ICollection<EnquirySalesSub> EnquirySalesSub { get; set; } = new List<EnquirySalesSub>();
     }
 
 

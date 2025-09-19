@@ -11,6 +11,8 @@
 @inject IJSRuntime _JS
 @inject IColumnPreferenceService PreferenceService
 @inject NavigationManager _navigation
+@inject ICustomerService _customerService
+
 
 <BsModal OnModalConfirmation="confirmDelete_Click"
          ButtonBootstrapStyle="btn-danger"
@@ -472,52 +474,28 @@ else
         }
     }
 
+    private async Task HandleDelete(int id)
+    {
+        try
+        {
+            var (canDelete, message) = await _customerService.CanDeleteCustomerAsync(id);
 
-     private async Task HandleDelete(int id)
-  {
-      try
-      {
-          bool hasConsignees = await _unitOfWork.CustomerIndirects
-          .AnyAsync(cc => cc.CustId == id);
+            if (!canDelete)
+            {
+                await _JS.ToastrWarning(message);
+                return;
+            }
 
-          if (hasConsignees)
-          {
-              await _JS.ToastrWarning("Cannot delete. Customer is referenced in Customer Consignee.");
-              return;
-          }
-
-          bool Cont = await _unitOfWork.ContactPersons
-          .AnyAsync(ci => ci.CustId == id);
-
-          if (Cont)
-          {
-              await _JS.ToastrWarning("Cannot delete. Customer is referenced in Contact Person.");
-              return;
-          }
-
-
-          bool isUsed = await _unitOfWork.EnquirySaless
-                    .AnyAsync(e => e.CustId == id);
-          if (isUsed)
-          {
-              await _JS.ToastrWarning("Cannot delete. Customer is referenced in Sales Enquiry.");
-              return;
-          }
-          
             DeleteCustID = id;
             await _JS.InvokeVoidAsync("ShowConfirmationModal");
-          
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CustomerList OnStatusChanged() Event");
+        }
+    }
 
-      }
-      catch (Exception ex)
-      {
-          await LoggingService.LogDeveloperError(ex, "An error occurred while handling the CustomerList OnStatusChanged() Event");
-      }
-
-      
-  }
-
-  private async Task confirmDelete_Click(bool isConfirmed)
+    private async Task confirmDelete_Click(bool isConfirmed)
   {
       try
       {

@@ -90,7 +90,7 @@ else
                         <div class="col-12 col-lg-2 ms-md-auto text-end">
                             <button class="btn btn-success btn-sm shadow-sm d-block d-md-inline-block w-100 w-md-auto"
                                     @onclick="AddNewQuote">
-                                <i class="bi bi-plus-square me-1"></i> Add New Quotation
+                                <i class="bi bi-plus-square me-1"></i> Add New Enquiry
                             </button>
                         </div>
                     }
@@ -138,8 +138,8 @@ else
                                             case "KindOfAttention":
                                                 <PropertyColumn Title="Kind of Attention" Property="@(c => c.KindOfAttention)" />
                                                 break;
-                                            case "TotalValue":
-                                                <PropertyColumn Title="Total Value" Property="@(c => c.TotalValue)" Format="N2" />
+                                           @*  case "TotalValue":
+                                                <PropertyColumn Title="Total Value" Property="@(c => c.TotalValue)" Format="N2" /> *@
                                                 break;
                                             case "MfgORLab":
                                                 <PropertyColumn Title="Mfg / Lab" Property="@(c => c.MfgORLab ? "Manufacturing" : "Labour")" />
@@ -342,7 +342,7 @@ else
                 new() { Title = "No of Items", Field = "NoOfItems", IsVisible = false },
                 new() { Title = "Remarks", Field = "Remarks", IsVisible = false },
                 new() { Title = "Kind of Attention", Field = "KindOfAttention", IsVisible = false },
-                new() { Title = "Total Value", Field = "TotalValue", IsVisible = true },
+                //new() { Title = "Total Value", Field = "TotalValue", IsVisible = true },
                 new() { Title = "Mfg or Lab", Field = "MfgORLab", IsVisible = false },
                 new() { Title = "Cancelled", Field = "Cancel", IsVisible = false },
                 new() { Title = "Cancel Date", Field = "CancelDate", IsVisible = false },
@@ -415,7 +415,7 @@ else
             bool hasQuotation = await enquiryService.HasAnyQuotationTransactionMadeAsync(id);
             if (hasQuotation)
             {
-                await _JS.ToastrWarning("You cannot delete this enquiry because a quotation exists.");
+                await _JS.ToastrWarning("You cannot delete this enquiry because a quotation Transaction Made.");
                 return;
             }
 

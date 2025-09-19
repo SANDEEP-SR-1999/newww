@@ -182,6 +182,8 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
             }
         }
 
+
+        //Items 
         public async Task<List<ItemVM>> GetAllActiveItemsAsync()
         {
             try
@@ -209,6 +211,29 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
                 await _loggingService.LogDeveloperError(ex, "Error fetching active items");
                 return new List<ItemVM>();
             }
+        }
+
+        public async Task<ItemVM?> GetItemByItemIdAsync(int? itemId)
+        {
+            if (itemId == null || itemId <= 0)
+                return null;
+
+            var itemVm = await _unitOfWork.ItemRepositories
+                .GetQueryable()
+                .Where(x => x.ItemId == itemId.Value)
+                .Select(x => new ItemVM
+                {
+                    ItemId = x.ItemId,
+                    ItemCode = x.ItemCode,
+                    ItemName = x.ItemName,
+                    measureUnit = x.MeasureUnit,
+                    HsnCode = x.HSNCode,
+                    SacCode = x.SACCode
+
+                })
+                .FirstOrDefaultAsync();
+
+            return itemVm;
         }
 
         public async Task<List<TermsAndConditions>> GetAllActiveTermsAsync()
@@ -307,21 +332,34 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
         }
 
 
-        public async Task<List<CostCenterVM>> GetCostCenterDetailsByCustId(int custId)
+        public async Task<List<CostCenterVM>> GetCostCenterDetailsByCustId(int custId, HashSet<int> usedCostCenterIds)
         {
             try
             {
-                return await _unitOfWork.CostCenters.GetQueryable()
-                    .Where(x => x.CustId == custId &&
-                                ( x.AssToEnq == false) &&
-                                ( x.AssToQuote == false) &&
-                                ( x.AssToMfgPO == false) && ( x.IsClosed == false) && (x.IsDispatch == false))
+                var result = await _unitOfWork.CostCenters.GetQueryable()
+                    .Where(x =>
+                        x.CustId == custId &&
+                        (
+                            // available CostCenters
+                            (x.AssToEnq == false &&
+                             x.AssToQuote == false &&
+                             x.AssToMfgPO == false &&
+                             x.IsClosed == false &&
+                             x.IsDispatch == false)
+
+                            // OR already used in this screen/context
+                            || usedCostCenterIds.Contains(x.Id)
+                        )
+                    )
                     .Select(x => new CostCenterVM
                     {
                         CostCentreId = x.Id,
-                        CostCetreNo = x.ProjectNo
+                        ProjectNo = x.ProjectNo,
+                        CostcenterName = x.CostCenterName
                     })
                     .ToListAsync();
+
+                return result;
             }
             catch (Exception ex)
             {
@@ -333,6 +371,22 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
                 return new List<CostCenterVM>();
             }
         }
+
+
+
+
+        //correspondance and Attachments
+        public async Task<int> GetCorrespondenceAttachmentsCountAsync(int refId, string refType)
+        {
+            return await _unitOfWork.Correspondances.GetQueryable()
+                .Where(c => c.ReferenceId == refId && c.ReferenceType == refType)
+                .CountAsync();
+        }
+
+
+
+
+
 
 
 
