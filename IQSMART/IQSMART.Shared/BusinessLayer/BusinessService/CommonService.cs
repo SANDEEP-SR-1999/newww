@@ -24,7 +24,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
         private readonly CurrentUserService _userService;
         private readonly ILoggingService _loggingService;
 
-        // cache values if safe
+        // Cache decimal places for performance
         private static int? _cachedDecimalPlaces;
 
         public CommonService(
@@ -37,6 +37,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
             _loggingService = loggingService;
         }
 
+        #region Decimal Places
         public async Task<int> GetDecimalPlacesAsync()
         {
             if (_cachedDecimalPlaces.HasValue)
@@ -54,13 +55,18 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
             }
             catch (Exception ex)
             {
-                await _loggingService.LogDeveloperError(ex, "Error fetching decimal places");
+                await _loggingService.LogDeveloperError(ex, "Error fetching decimal places.");
                 return 2; // fallback default
             }
         }
+        #endregion
 
+        #region User Authority
         public async Task<UserAuthority?> GetUserAuthorityAsync(string userName)
         {
+            if (string.IsNullOrWhiteSpace(userName))
+                return null;
+
             try
             {
                 return await _unitOfWork.UserAuthorities
@@ -69,11 +75,13 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
             }
             catch (Exception ex)
             {
-                await _loggingService.LogDeveloperError(ex, "Error fetching user authority");
+                await _loggingService.LogDeveloperError(ex, $"Error fetching user authority for username='{userName}'.");
                 return null;
             }
         }
+        #endregion
 
+        #region States & Currency
         public async Task<IEnumerable<State>> GetStatesAsync()
         {
             try
@@ -82,7 +90,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
             }
             catch (Exception ex)
             {
-                await _loggingService.LogDeveloperError(ex, "Error fetching states");
+                await _loggingService.LogDeveloperError(ex, "Error fetching states.");
                 return Enumerable.Empty<State>();
             }
         }
@@ -95,26 +103,30 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
             }
             catch (Exception ex)
             {
-                await _loggingService.LogDeveloperError(ex, "Error fetching currencies");
+                await _loggingService.LogDeveloperError(ex, "Error fetching currencies.");
                 return Enumerable.Empty<Currency>();
             }
         }
 
         public async Task<Currency?> GetCurrencyByIdAsync(int currId)
         {
+            if (currId <= 0) return null;
+
             try
             {
                 return await _unitOfWork.Currencyis.GetAsync(currId);
             }
             catch (Exception ex)
             {
-                await _loggingService.LogDeveloperError(ex, $"Error fetching currency {currId}");
+                await _loggingService.LogDeveloperError(ex, $"Error fetching currency with CurrId={currId}.");
                 return null;
             }
         }
 
         public async Task<decimal?> GetLatestCurrencyValueAsync(int currId)
         {
+            if (currId <= 0) return null;
+
             try
             {
                 var latestCurrency = await _unitOfWork.CurrencyTodays
@@ -124,11 +136,71 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
             }
             catch (Exception ex)
             {
-                await _loggingService.LogDeveloperError(ex, "Error fetching latest currency value");
+                await _loggingService.LogDeveloperError(ex, $"Error fetching latest currency value for CurrId={currId}.");
                 return null;
             }
         }
+        #endregion
 
+        #region Items
+        public async Task<List<ItemVM>> GetAllActiveItemsAsync()
+        {
+            try
+            {
+                var items = await _unitOfWork.ItemRepositories.FindAllProjectedAsync(
+                    c => !c.Hide,
+                    c => new ItemVM
+                    {
+                        ItemId = c.ItemId,
+                        ItemCode = c.ItemCode,
+                        ItemName = c.ItemName,
+                        Rate = c.Rate,
+                        measureUnit = c.MeasureUnit,
+                        HsnCode = c.HSNCode,
+                        SacCode = c.SACCode,
+                        CGstRate = c.CGST,
+                        SGstRate = c.SGST,
+                        IGstRate = c.IGST
+                    });
+
+                return items.ToList();
+            }
+            catch (Exception ex)
+            {
+                await _loggingService.LogDeveloperError(ex, "Error fetching active items.");
+                return new List<ItemVM>();
+            }
+        }
+
+        public async Task<ItemVM?> GetItemByItemIdAsync(int? itemId)
+        {
+            if (itemId == null || itemId <= 0) return null;
+
+            try
+            {
+                return await _unitOfWork.ItemRepositories
+                    .GetQueryable()
+                    .Where(x => x.ItemId == itemId.Value)
+                    .Select(x => new ItemVM
+                    {
+                        ItemId = x.ItemId,
+                        ItemCode = x.ItemCode,
+                        ItemName = x.ItemName,
+                        measureUnit = x.MeasureUnit,
+                        HsnCode = x.HSNCode,
+                        SacCode = x.SACCode
+                    })
+                    .FirstOrDefaultAsync();
+            }
+            catch (Exception ex)
+            {
+                await _loggingService.LogDeveloperError(ex, $"Error fetching item details for ItemId={itemId}.");
+                return null;
+            }
+        }
+        #endregion
+
+        #region Customer
         public async Task<CustomerVM?> GetCustomerByIdAsync(int custId)
         {
             try
@@ -150,7 +222,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
             }
             catch (Exception ex)
             {
-                await _loggingService.LogDeveloperError(ex, $"Error fetching customer {custId}");
+                await _loggingService.LogDeveloperError(ex, $"Error fetching customer details for CustId={custId}.");
                 return null;
             }
         }
@@ -177,76 +249,8 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
             }
             catch (Exception ex)
             {
-                await _loggingService.LogDeveloperError(ex, "Error fetching active customers");
+                await _loggingService.LogDeveloperError(ex, "Error fetching active customers.");
                 return new List<CustomerVM>();
-            }
-        }
-
-
-        //Items 
-        public async Task<List<ItemVM>> GetAllActiveItemsAsync()
-        {
-            try
-            {
-                var items = await _unitOfWork.ItemRepositories.FindAllProjectedAsync(
-                    c => !c.Hide,
-                    c => new ItemVM
-                    {
-                        ItemId = c.ItemId,
-                        ItemCode = c.ItemCode,
-                        ItemName = c.ItemName,
-                        Rate = c.Rate,
-                        measureUnit = c.MeasureUnit,
-                        HsnCode = c.HSNCode,
-                        SacCode = c.SACCode,
-                        CGstRate = c.CGST,
-                        SGstRate = c.SGST,
-                        IGstRate = c.IGST
-                    });
-
-                return items.ToList();
-            }
-            catch (Exception ex)
-            {
-                await _loggingService.LogDeveloperError(ex, "Error fetching active items");
-                return new List<ItemVM>();
-            }
-        }
-
-        public async Task<ItemVM?> GetItemByItemIdAsync(int? itemId)
-        {
-            if (itemId == null || itemId <= 0)
-                return null;
-
-            var itemVm = await _unitOfWork.ItemRepositories
-                .GetQueryable()
-                .Where(x => x.ItemId == itemId.Value)
-                .Select(x => new ItemVM
-                {
-                    ItemId = x.ItemId,
-                    ItemCode = x.ItemCode,
-                    ItemName = x.ItemName,
-                    measureUnit = x.MeasureUnit,
-                    HsnCode = x.HSNCode,
-                    SacCode = x.SACCode
-
-                })
-                .FirstOrDefaultAsync();
-
-            return itemVm;
-        }
-
-        public async Task<List<TermsAndConditions>> GetAllActiveTermsAsync()
-        {
-            try
-            {
-                var terms = await _unitOfWork.TermsAndConditions.GetAllAsync(c => c.IsActive);
-                return terms.ToList();
-            }
-            catch (Exception ex)
-            {
-                await _loggingService.LogDeveloperError(ex, "Error fetching active terms");
-                return new List<TermsAndConditions>();
             }
         }
 
@@ -255,7 +259,6 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
             try
             {
                 var persons = await _unitOfWork.ContactPersons.FindAsync(cp => cp.CustId == custId);
-
                 return persons
                     .GroupBy(cp => cp.Id)
                     .Select(g => g.First())
@@ -264,7 +267,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
             }
             catch (Exception ex)
             {
-                await _loggingService.LogDeveloperError(ex, $"Error fetching contact persons for customer {custId}");
+                await _loggingService.LogDeveloperError(ex, $"Error fetching contact persons for CustId={custId}.");
                 return new List<ContactPerson>();
             }
         }
@@ -277,7 +280,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
             }
             catch (Exception ex)
             {
-                await _loggingService.LogDeveloperError(ex, $"Error fetching consignee for AltCustId {altCustId}");
+                await _loggingService.LogDeveloperError(ex, $"Error fetching consignee for AltCustId={altCustId}.");
                 return null;
             }
         }
@@ -291,46 +294,51 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
             }
             catch (Exception ex)
             {
-                await _loggingService.LogDeveloperError(ex, $"Error fetching consignee addresses for customer {custId}");
+                await _loggingService.LogDeveloperError(ex, $"Error fetching consignee addresses for CustId={custId}.");
                 return new List<CustomerIndirect>();
             }
         }
+        #endregion
 
-
-        public async Task<Companydetails> get_Companydetails()
+        #region Company
+        public async Task<Companydetails?> GetCompanyDetailsAsync()
         {
             try
             {
-                var details = await _unitOfWork.Companies.GetAllAsync();
-                var company = details.FirstOrDefault();
+                var company = (await _unitOfWork.Companies.GetAllAsync()).FirstOrDefault();
+                if (company == null) return null;
 
-                if (company == null)
-                    return null;
-
-
-                var companyDetails = new Companydetails
+                return new Companydetails
                 {
                     CompanyId = company.CompanyId,
                     CompanyName = company.CompanyName,
                     RegisteredAddress = company.RegisteredAddress,
                     GSTIN = company.GSTIN,
                     LogoUrl = company.LogoUrl
-
                 };
-
-                return companyDetails;
             }
             catch (Exception ex)
             {
-                await _loggingService.LogDeveloperError(
-                    ex,
-                    $"Failed to retrieve enquirySales in to_Get_Customer_EnquiryList method."
-                );
-
+                await _loggingService.LogDeveloperError(ex, "Error fetching company details.");
                 return null;
             }
         }
+        #endregion
 
+        #region Terms & Cost Centers
+        public async Task<List<TermsAndConditions>> GetAllActiveTermsAsync()
+        {
+            try
+            {
+                var terms = await _unitOfWork.TermsAndConditions.GetAllAsync(c => c.IsActive);
+                return terms.ToList();
+            }
+            catch (Exception ex)
+            {
+                await _loggingService.LogDeveloperError(ex, "Error fetching active terms.");
+                return new List<TermsAndConditions>();
+            }
+        }
 
         public async Task<List<CostCenterVM>> GetCostCenterDetailsByCustId(int custId, HashSet<int> usedCostCenterIds)
         {
@@ -339,18 +347,8 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
                 var result = await _unitOfWork.CostCenters.GetQueryable()
                     .Where(x =>
                         x.CustId == custId &&
-                        (
-                            // available CostCenters
-                            (x.AssToEnq == false &&
-                             x.AssToQuote == false &&
-                             x.AssToMfgPO == false &&
-                             x.IsClosed == false &&
-                             x.IsDispatch == false)
-
-                            // OR already used in this screen/context
-                            || usedCostCenterIds.Contains(x.Id)
-                        )
-                    )
+                        ((!x.AssToEnq && !x.AssToQuote && !x.AssToMfgPO && !x.IsClosed && !x.IsDispatch) ||
+                         usedCostCenterIds.Contains(x.Id)))
                     .Select(x => new CostCenterVM
                     {
                         CostCentreId = x.Id,
@@ -363,34 +361,27 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
             }
             catch (Exception ex)
             {
-                await _loggingService.LogDeveloperError(
-                    ex,
-                    $"Failed to retrieve CostCenters in GetCostCenterDetailsByCustId (CustId={custId})."
-                );
-
+                await _loggingService.LogDeveloperError(ex, $"Error fetching cost centers for CustId={custId}.");
                 return new List<CostCenterVM>();
             }
         }
+        #endregion
 
-
-
-
-        //correspondance and Attachments
+        #region Correspondence & Attachments
         public async Task<int> GetCorrespondenceAttachmentsCountAsync(int refId, string refType)
         {
-            return await _unitOfWork.Correspondances.GetQueryable()
-                .Where(c => c.ReferenceId == refId && c.ReferenceType == refType)
-                .CountAsync();
+            try
+            {
+                return await _unitOfWork.Correspondances.GetQueryable()
+                    .Where(c => c.ReferenceId == refId && c.ReferenceType == refType)
+                    .CountAsync();
+            }
+            catch (Exception ex)
+            {
+                await _loggingService.LogDeveloperError(ex, $"Error counting attachments for RefId={refId}, RefType={refType}.");
+                return 0;
+            }
         }
-
-
-
-
-
-
-
-
-
+        #endregion
     }
-
 }

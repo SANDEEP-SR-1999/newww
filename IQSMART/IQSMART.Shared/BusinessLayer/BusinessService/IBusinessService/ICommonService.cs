@@ -14,56 +14,76 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService
 {
     public interface ICommonService
     {
+        #region General / Configuration
 
         Task<int> GetDecimalPlacesAsync();
+        Task<Companydetails?> GetCompanyDetailsAsync();
 
-        //User Authority ByUserId
+        #endregion
 
-        Task<UserAuthority> GetUserAuthorityAsync(string userName);
+        #region User Authority
 
-        //State related methods
+        Task<UserAuthority?> GetUserAuthorityAsync(string userName);
+
+        #endregion
+
+        #region State
+
         Task<IEnumerable<State>> GetStatesAsync();
 
+        #endregion
 
-        //Currency related methods
+        #region Currency
+
         Task<IEnumerable<Currency>> GetCurrenciesAsync();
-
         Task<Currency?> GetCurrencyByIdAsync(int currId);
-
         Task<decimal?> GetLatestCurrencyValueAsync(int currId);
 
+        #endregion
 
-        //Customer related methods
+        #region Customer
+
         Task<List<CustomerVM>> GetAllActiveCustomersAsync();
         Task<CustomerVM?> GetCustomerByIdAsync(int custId);
 
+        #endregion
 
-        //Item related methods
+        #region Item
+
         Task<List<ItemVM>> GetAllActiveItemsAsync();
         Task<ItemVM?> GetItemByItemIdAsync(int? itemId);
 
-        //Terms related methods
+        #endregion
+
+        #region Terms & Conditions
+
         Task<List<TermsAndConditions>> GetAllActiveTermsAsync();
 
+        #endregion
 
-        //Contact Person related methods
+        #region Contact Person
+
         Task<List<ContactPerson>> GetContactPersonsAsync(int custId);
 
+        #endregion
 
-        //Consignee related methods
+        #region Consignee
+
         Task<CustomerIndirect?> GetConsigneeByAltCustIdAsync(int altCustId);
         Task<List<CustomerIndirect>> GetConsigneeAddressesAsync(int custId);
 
+        #endregion
 
-        //company details
-        Task<Companydetails> get_Companydetails();
+        #region Cost Center
 
-        //Cost Center related methods
         Task<List<CostCenterVM>> GetCostCenterDetailsByCustId(int custId, HashSet<int> usedCostCenterIds);
 
+        #endregion
 
-        //Correspondance And Attachmenet related methods
+        #region Correspondence & Attachments
 
         Task<int> GetCorrespondenceAttachmentsCountAsync(int refId, string refType);
+
+        #endregion
     }
 }

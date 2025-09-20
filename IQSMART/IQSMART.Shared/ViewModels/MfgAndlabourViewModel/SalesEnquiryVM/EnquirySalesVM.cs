@@ -41,7 +41,7 @@ namespace IQSMART.Shared.ViewModels.MfgAndlabourViewModel.SalesEnquiryVM
 
 
         [Range(0, int.MaxValue, ErrorMessage = "No of items must be a valid number.")]
-        public int NoOfItems { get; set; }
+        public int NoOfItems => EnquirySalesSubVM?.Count ?? 0;
 
         [StringLength(250, ErrorMessage = "Remarks cannot exceed 250 characters.")]
         public string? MainRemarks { get; set; }
@@ -65,6 +65,7 @@ namespace IQSMART.Shared.ViewModels.MfgAndlabourViewModel.SalesEnquiryVM
         [Phone(ErrorMessage = "Invalid contact number.")]
         public string? POCContactNo { get; set; }
 
+        [DateGreaterThan("EnquiryDate", ErrorMessage = "Expected Reply Date must be greater than Enquiry Date.")]
         public DateTime? ExpectedReplyDate { get; set; }
 
         public string CreatedBy { get; set; }
@@ -78,6 +79,40 @@ namespace IQSMART.Shared.ViewModels.MfgAndlabourViewModel.SalesEnquiryVM
         [MinLength(1, ErrorMessage = "At least one Enquiry item is required.")]
         [ValidateComplexType]
         public List<EnquirySalesSubVM> EnquirySalesSubVM { get; set; } = new();
+
+
+        // ===================== Custom Validation Attribute =====================
+        public class DateGreaterThanAttribute : ValidationAttribute
+        {
+            private readonly string _comparisonProperty;
+
+            public DateGreaterThanAttribute(string comparisonProperty)
+            {
+                _comparisonProperty = comparisonProperty;
+            }
+
+            protected override ValidationResult IsValid(object value, ValidationContext validationContext)
+            {
+                var currentValue = value as DateTime?;
+                var comparisonProperty = validationContext.ObjectType.GetProperty(_comparisonProperty);
+
+                if (comparisonProperty == null)
+                    throw new ArgumentException($"Property {_comparisonProperty} not found.");
+
+                var comparisonValue = comparisonProperty.GetValue(validationContext.ObjectInstance) as DateTime?;
+
+                if (currentValue.HasValue && comparisonValue.HasValue)
+                {
+                    if (currentValue <= comparisonValue)
+                    {
+                        return new ValidationResult(ErrorMessage ??
+                            $"{validationContext.DisplayName} must be greater than {_comparisonProperty}.");
+                    }
+                }
+
+                return ValidationResult.Success;
+            }
+        }
 
     }
 

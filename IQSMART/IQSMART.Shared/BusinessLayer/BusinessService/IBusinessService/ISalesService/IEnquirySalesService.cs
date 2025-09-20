@@ -14,28 +14,33 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ISalesSe
 {
     public interface IEnquirySalesService
     {
-        Task<Companydetails> get_Companydetails();
+        #region Company & Master Data
+        Task<Companydetails> GetCompanyDetailsAsync();
         Task<int> GetDecimalPlacesAsync();
         Task<CustomerVM?> GetCustomerByIdAsync(int custId);
         Task<List<ContactPerson>> GetContactPersonsAsync(int custId);
         Task<List<CostCenterVM>> GetCostCenterDetailsByCustId(int custId, HashSet<int> usedCostCenterIds);
         Task<ItemVM?> GetItemByItemIdAsync(int? itemId);
         Task<int> GetCorrespondenceAttachmentsCountAsync(int refId, string refType);
+        #endregion
 
 
-
-        //Enquiry Related
-        Task<EnquirySalesVM?> GetEnquiryDetailsByEnqId(int EnquiryId);
-        Task<string> GetPrefixFromDb();
-        Task<EnquirySalesVM> UpsertEnquirySales(EnquirySalesVM enquirySalesVM);
-        Task DeleteEnqSubItemAndResequenceAsync(EnquirySalesSubVM subitem, EnquirySalesVM enquiry);
-        Task<List<EnquirySalesSubVM>> GetEnqSubByEnquiryIdAsync(int enqId);
-        Task<bool> IsDuplicateEnquiryNoAsync(string EnquiryNo, int? EnquiryId = null, int? CustId = null);
+        #region Enquiry Operations
+        Task<EnquirySalesVM?> GetEnquiryDetailsByEnqIdAsync(int enquiryId);
+        Task<string> GetPrefixFromDbAsync();
+        Task<EnquirySalesVM> UpsertEnquirySalesAsync(EnquirySalesVM enquirySalesVM);
+        Task<bool> IsDuplicateEnquiryNoAsync(string enquiryNo, int? enquiryId = null, int? custId = null);
         Task<IEnumerable<EnquirySalesVM>> GetAllEnquirySalesAsync();
         Task<bool> HasAnyQuotationTransactionMadeAsync(int enquiryId);
-        Task<bool> DeleteEnquiryAsync(int EnquiryId);
-        Task<EnquirySalesSub> GetEnqSubItemDetailByEnqSubIdAsync(int subEnqId);
+        Task<bool> DeleteEnquiryAsync(int enquiryId);
+        #endregion
 
+
+        #region Enquiry Subitem Operations
+        Task DeleteEnqSubItemAndResequenceAsync(EnquirySalesSubVM subitem, EnquirySalesVM enquiry);
+        Task<List<EnquirySalesSubVM>> GetEnqSubByEnquiryIdAsync(int enqId);
+        Task<EnquirySalesSub?> GetEnqSubItemDetailByEnqSubIdAsync(int subEnqId);
+        #endregion
     }
 
 }

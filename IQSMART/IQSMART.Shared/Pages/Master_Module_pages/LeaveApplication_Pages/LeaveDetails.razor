@@ -145,7 +145,7 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        company = await commonService.get_Companydetails();
+        company = await commonService.GetCompanyDetailsAsync();
         await GetDetails();
     }
 

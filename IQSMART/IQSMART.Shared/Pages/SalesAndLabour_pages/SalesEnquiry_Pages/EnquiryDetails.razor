@@ -83,7 +83,7 @@ else
             </div>
             <div class="table-responsive">
                 <table class="table table-bordered table-sm align-middle mb-0">
-                    <thead class="table-light text-center">
+                    <thead class="custom-blue">
                         <tr>
                             <th>Sl No.</th>
                             <th>Item Code</th>
@@ -95,7 +95,7 @@ else
                             <th>Remarks</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody class="custom-size">
                         @if (EnquirySalesVM?.EnquirySalesSubVM != null && EnquirySalesVM.EnquirySalesSubVM.Any())
                         {
                             @foreach (var item in EnquirySalesVM.EnquirySalesSubVM)
@@ -159,7 +159,7 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        company = await enquiryService.get_Companydetails();
+        company = await enquiryService.GetCompanyDetailsAsync();
         await GetDetails();
         IsLoading = false;
     }
@@ -168,7 +168,7 @@ else
     {
         if (EnquiryId > 0)
         {
-            var existEnquirySales = await enquiryService.GetEnquiryDetailsByEnqId(EnquiryId);
+            var existEnquirySales = await enquiryService.GetEnquiryDetailsByEnqIdAsync(EnquiryId);
             if (existEnquirySales != null)
             {
                 EnquirySalesVM = existEnquirySales;
