@@ -59,6 +59,14 @@ else
     {
         <div class="container-fluid px-2 px-md-5 mt-4">
             <div class="card shadow-sm border-1">
+
+                <!-- Cancelled Watermark -->
+                @if (EnquirySalesVM.Cancel)
+                {
+                    <div class="cancelWatermark">CANCELLED</div>
+                }
+
+                <!-- header-->
                 <PageHeader TitleText="@(EnquiryId == 0 || EnquiryId == null ? "Create EnquirySales" : "Update EnquirySales")"
                             TitleIcon="bi bi-person"
                             Breadcrumbs="@EnquirySalesBreadcrumbs" />
@@ -101,20 +109,8 @@ else
                                 </div>
                             </div>
 
-                            <!-- Cancelled Badge -->
-                            <div class="col-12 col-lg-3 d-flex justify-content-center align-items-center">
-                                @if (EnquirySalesVM.Cancel)
-                                {
-                                    <div class="d-flex align-items-center justify-content-center border border-danger bg-danger bg-opacity-10 text-danger fw-semibold rounded px-3 py-2 shadow-sm"
-                                         style="font-family: Georgia; font-size: 0.95rem;">
-                                        <i class="bi bi-x-circle-fill me-2 fs-5"></i>
-                                        <span>Enquiry Cancelled</span>
-                                    </div>
-                                }
-                            </div>
-
                             <!-- Correspondence Status -->
-                            <div class="col-12 col-lg-3 d-flex justify-content-end align-items-center">
+                            <div class="col-12 col-md-6 d-flex justify-content-end align-items-center">
                                 @if (EnquirySalesVM is not null
                                                         && EnquirySalesVM.EnquiryId > 0
                                                         && !string.IsNullOrWhiteSpace(EnquirySalesVM.EnquiryNo))
@@ -137,54 +133,55 @@ else
                                     <div class="card-header d-flex justify-content-between align-items-center bg-primary-subtle text-dark">
                                         <span class="fw-bold fs-6">Customer Information</span>
                                         <button type="button" class="btn btn-sm btn-success rounded-3" @onclick='() => OpenModal("Customer")'>
-                                            <i class="bi bi-person-add me-1"></i> Add Customer
+                                            <i class="bi bi-person-plus me-1"></i> Add Customer
                                         </button>
                                     </div>
 
                                     <div class="card-body p-3">
 
-                                        <!-- Customer -->
+                                        <!-- Customer Selection -->
                                         <div class="row mb-2 align-items-center">
-                                            <label class="col-12 col-md-3 col-form-label text-dark">
+                                            <label class="col-12 col-sm-3 col-form-label text-dark">
                                                 <small>M/S.*</small>
                                             </label>
-                                            <div class="col-12 col-md-9 mb-2">
+                                            <div class="col-12 col-sm-9">
                                                 <MudAutocomplete T="CustomerVM"
                                                                  Value="SelectedCustomer"
-                                                                 ValueChanged="OnCustomerChanged"
-                                                                 SearchFunc="@( (text, token) => SearchCustomers(text, token, SelectedCustomer))"
+                                                                 ValueChanged="@(async c => await OnCustomerChanged(c))"
                                                                  ToStringFunc="@(c => c?.CustName ?? string.Empty)"
-                                                                 Clearable="true"
-                                                                 ResetValueOnEmptyText="true"
-                                                                 Label="Customer"
+                                                                 SearchFunc="SearchCustomers"
                                                                  Dense="true"
                                                                  Variant="Variant.Outlined"
-                                                                 Class="w-100 rounded-3"
+                                                                 Placeholder="Search Customer"
+                                                                 Title="Search at least 3 letters"
+                                                                 Class="w-100 autocomplete-sm"
+                                                                 MaxItems="50"
+                                                                 Clearable="true"
+                                                                 ResetValueOnEmptyText="true"
                                                                  Required="true"
-                                                                 AvoidSubmit="true"
-                                                                 @onkeydown:preventDefault="true" />
+                                                                 AvoidSubmit="true" />
                                                 <ValidationMessage For="@(() => EnquirySalesVM.CustId)" />
                                             </div>
                                         </div>
 
                                         <!-- Address -->
-                                        <div class="row mb-2">
-                                            <label class="col-12 col-md-3 col-form-label text-dark">
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-12 col-sm-3 col-form-label text-dark">
                                                 <small>Address</small>
                                             </label>
-                                            <div class="col-12 col-md-9 mb-2">
-                                                <textarea class="form-control form-control-sm rounded-3 w-100" rows="1" readonly>
-                                                    @EnquirySalesVM.CustomerAddress
-                                                </textarea>
+                                            <div class="col-12 col-sm-9">
+                                                <textarea class="form-control form-control-sm rounded-3 w-100"
+                                                  rows="1"
+                                                  readonly>@EnquirySalesVM.CustomerAddress</textarea>
                                             </div>
                                         </div>
 
                                         <!-- Phone No -->
                                         <div class="row mb-2 align-items-center">
-                                            <label class="col-12 col-md-3 col-form-label text-dark">
+                                            <label class="col-12 col-sm-3 col-form-label text-dark">
                                                 <small>Phone No</small>
                                             </label>
-                                            <div class="col-12 col-md-9 mb-2">
+                                            <div class="col-12 col-sm-9">
                                                 <input type="text" class="form-control form-control-sm rounded-3 w-100"
                                                        value="@EnquirySalesVM.CustomerPhoneNo" readonly />
                                             </div>
@@ -192,10 +189,10 @@ else
 
                                         <!-- GSTIN -->
                                         <div class="row mb-2 align-items-center">
-                                            <label class="col-12 col-md-3 col-form-label text-dark">
+                                            <label class="col-12 col-sm-3 col-form-label text-dark">
                                                 <small>GSTIN</small>
                                             </label>
-                                            <div class="col-12 col-md-9 mb-2">
+                                            <div class="col-12 col-sm-9">
                                                 <input type="text" class="form-control form-control-sm rounded-3 w-100"
                                                        value="@EnquirySalesVM.CustomerGSTNO" readonly />
                                             </div>
@@ -203,10 +200,10 @@ else
 
                                         <!-- Contact Person -->
                                         <div class="row mb-2 align-items-center">
-                                            <label class="col-12 col-md-3 col-form-label text-dark">
+                                            <label class="col-12 col-sm-3 col-form-label text-dark">
                                                 <small>Contact Person</small>
                                             </label>
-                                            <div class="col-12 col-md-9 mb-2">
+                                            <div class="col-12 col-sm-9">
                                                 <select class="form-select form-select-sm rounded-3 w-100"
                                                         @bind="@EnquirySalesVM.KindOfAttention">
                                                     <option disabled value="">Select a Contact Person</option>
@@ -223,46 +220,41 @@ else
                                 </div>
                             </div>
 
-                            <!-- Document Details -->
+                            <!-- Document / Enquiry Details -->
                             <div class="col-12 col-lg-6 mb-2">
                                 <div class="card h-100 shadow-sm">
 
                                     <!-- Header -->
-                                    <div class="card-header d-flex justify-content-between align-items-center bg-dark-subtle text-dark">
-                                        <span class="bi bi-file-earmark-text fw-bold fs-6">Document Details</span>
+                                    <div class="card-header d-flex justify-content-between align-items-center bg-primary-subtle text-dark">
+                                        <span class="fw-bold fs-6">Document Details</span>
 
                                         @if (EnquirySalesVM.EnquiryId > 0)
                                         {
                                             <button type="button"
-                                                    class="btn btn-sm btn-fabger rounded-3 @(EnquirySalesVM.Cancel ? "btn-success" : "btn-danger")"
+                                                    class="btn btn-sm rounded-3 @(EnquirySalesVM.Cancel ? "btn-success" : "btn-danger")"
                                                     @onclick="Cancel">
-                                                @if (EnquirySalesVM.Cancel == false)
+                                                @if (!EnquirySalesVM.Cancel)
                                                 {
-                                                    <!-- Cancel icon -->
                                                     <i class="bi bi-x-circle me-1"></i>
-
                                                     <span>Cancel</span>
                                                 }
                                                 else
                                                 {
-                                                    <!-- Revert icon -->
                                                     <i class="bi bi-arrow-counterclockwise me-1"></i>
-
                                                     <span>Revert</span>
                                                 }
                                             </button>
                                         }
-
                                     </div>
 
                                     <div class="card-body p-3">
 
                                         <!-- Enquiry No -->
                                         <div class="row mb-2 align-items-center">
-                                            <label class="col-12 col-md-3 col-form-label text-dark">
+                                            <label class="col-12 col-sm-3 col-form-label text-dark">
                                                 <small>Enquiry No.</small>
                                             </label>
-                                            <div class="col-12 col-md-9 mb-2">
+                                            <div class="col-12 col-sm-9">
                                                 <div class="input-group input-group-sm w-100 rounded-3">
                                                     <InputText class="form-control form-control-sm rounded-3"
                                                                placeholder="Prefix"
@@ -282,10 +274,10 @@ else
 
                                         <!-- Date -->
                                         <div class="row mb-2 align-items-center">
-                                            <label class="col-12 col-md-3 col-form-label text-dark">
+                                            <label class="col-12 col-sm-3 col-form-label text-dark">
                                                 <small>Date</small>
                                             </label>
-                                            <div class="col-12 col-md-9 mb-2">
+                                            <div class="col-12 col-sm-9">
                                                 <InputDate class="form-control form-control-sm rounded-3"
                                                            @bind-Value="@EnquirySalesVM.EnquiryDate" />
                                                 <ValidationMessage For="@(() => EnquirySalesVM.EnquiryDate)" />
@@ -294,10 +286,10 @@ else
 
                                         <!-- POC Name -->
                                         <div class="row mb-2 align-items-center">
-                                            <label class="col-12 col-md-3 col-form-label text-dark">
+                                            <label class="col-12 col-sm-3 col-form-label text-dark">
                                                 <small>POC Name</small>
                                             </label>
-                                            <div class="col-12 col-md-9 mb-2">
+                                            <div class="col-12 col-sm-9">
                                                 <InputText class="form-control form-control-sm rounded-3 w-100"
                                                            @bind-Value="@EnquirySalesVM.POCName" />
                                                 <ValidationMessage For="@(() => EnquirySalesVM.POCName)" />
@@ -306,10 +298,10 @@ else
 
                                         <!-- POC Contact -->
                                         <div class="row mb-2 align-items-center">
-                                            <label class="col-12 col-md-3 col-form-label text-dark">
+                                            <label class="col-12 col-sm-3 col-form-label text-dark">
                                                 <small>POC Contact</small>
                                             </label>
-                                            <div class="col-12 col-md-9 mb-2">
+                                            <div class="col-12 col-sm-9">
                                                 <InputText class="form-control form-control-sm rounded-3 w-100"
                                                            @bind-Value="@EnquirySalesVM.POCContactNo"
                                                            maxlength="10" />
@@ -319,10 +311,10 @@ else
 
                                         <!-- Expected Date -->
                                         <div class="row mb-2 align-items-center">
-                                            <label class="col-12 col-md-3 col-form-label text-dark">
+                                            <label class="col-12 col-sm-3 col-form-label text-dark">
                                                 <small>Expected Date</small>
                                             </label>
-                                            <div class="col-12 col-md-9 mb-2">
+                                            <div class="col-12 col-sm-9">
                                                 <InputDate class="form-control form-control-sm rounded-3 w-100"
                                                            @bind-Value="@EnquirySalesVM.ExpectedReplyDate" />
                                                 <ValidationMessage For="@(() => EnquirySalesVM.ExpectedReplyDate)" />
@@ -330,11 +322,11 @@ else
                                         </div>
 
                                         <!-- Remarks -->
-                                        <div class="row mb-2">
-                                            <label class="col-12 col-md-3 col-form-label text-dark">
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-12 col-sm-3 col-form-label text-dark">
                                                 <small>Remarks</small>
                                             </label>
-                                            <div class="col-12 col-md-9 mb-2">
+                                            <div class="col-12 col-sm-9">
                                                 <InputTextArea class="form-control form-control-sm rounded-3 w-100"
                                                                @bind-Value="@EnquirySalesVM.MainRemarks"
                                                                maxlength="250"
@@ -406,8 +398,8 @@ else
                                                                                              SearchFunc="SearchItems"
                                                                                              Dense="true"
                                                                                              Variant="Variant.Outlined"
-                                                                                             Placeholder="Select Item Code"
-                                                                                             Title="Select Item Code"
+                                                                                             Placeholder="Search Item Code"
+                                                                                             Title="Search Atleast 3 Letters in Item-Code"
                                                                                              Class="w-100 autocomplete-sm"
                                                                                              MaxItems="50" />
                                                                             <ValidationMessage For="@(() => enq.ItemId)" />
@@ -851,9 +843,11 @@ else
     private async Task<bool> ValidateRowAsync(EnquirySalesSubVM row)
     {
         var errors = new List<string>();
-        if (row.ItemId == null || row.ItemId == 0)
+
+        if (!row.ItemId.HasValue || row.ItemId.Value == 0)
             errors.Add("Please select an Item.");
-        if (row.Qty <= 0)
+
+        if (!row.Qty.HasValue || row.Qty.Value <= 0)
             errors.Add("Quantity must be greater than 0.");
 
         if (errors.Any())
@@ -861,8 +855,10 @@ else
             await _JS.ToastrInfo(string.Join("<br>", errors));
             return false;
         }
+
         return true;
     }
+
 
     private async Task<bool> ValidateLastRowAsync()
     {
@@ -1255,24 +1251,30 @@ else
 
 
     #region Search Methods
-    private Task<IEnumerable<CustomerVM>> SearchCustomers(string value, CancellationToken token, CustomerVM custSelected)
+    private async Task<IEnumerable<CustomerVM>> SearchCustomers(string value, CancellationToken token)
     {
-        IEnumerable<CustomerVM> result = string.IsNullOrWhiteSpace(value)
-            ? Customers
-            : Customers.Where(c => c.CustName.Contains(value, StringComparison.OrdinalIgnoreCase));
+        if (string.IsNullOrWhiteSpace(value) || value.Length < 3)
+            return Enumerable.Empty<CustomerVM>();
 
-        if (custSelected != null && !result.Any(i => i.CustId == custSelected.CustId))
-            result = result.Append(custSelected);
-
-        return Task.FromResult(result.DistinctBy(i => i.CustId));
+        try
+        {
+            var results = await enquiryService.SearchCustomersAsync(value);
+            return results.Take(50);
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "Error searching customers");
+            return Enumerable.Empty<CustomerVM>();
+        }
     }
+
 
     private async Task<IEnumerable<ItemVM>> SearchItems(string value, CancellationToken token)
     {
         if (string.IsNullOrWhiteSpace(value) || value.Length < 3)
             return Enumerable.Empty<ItemVM>();
+        var results = await enquiryService.SearchItemsAsync(value);
 
-        var results = await _unitOfWork.ItemRepositories.SearchItemsAsync(value);
         return results.Take(50);
     }
     #endregion

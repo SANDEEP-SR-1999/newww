@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 
 namespace IQSMART.Shared.ViewModels.MfgAndlabourViewModel.QuotationVM
 {
+    using Microsoft.EntityFrameworkCore;
     using System.ComponentModel.DataAnnotations;
 
     public class MfgQuoteVM : ICalculationDocument
@@ -84,6 +85,7 @@ namespace IQSMART.Shared.ViewModels.MfgAndlabourViewModel.QuotationVM
         [Range(0, double.MaxValue, ErrorMessage = "Total Gross Amount must be non-negative.")]
         public decimal TotalGrossAmount { get; set; }
 
+        public bool IsItemWiseDiscAmtOrPerReq { get; set; } = false;  // true for amount, false for percent
         public bool DiscAmtOrPer { get; set; } = true;
 
         [Range(0, 100, ErrorMessage = "Discount percent must be between 0 and 100.")]
@@ -146,6 +148,9 @@ namespace IQSMART.Shared.ViewModels.MfgAndlabourViewModel.QuotationVM
         [Range(0, double.MaxValue, ErrorMessage = "Total taxable amount must be non-negative.")]
         public decimal TotalTaxable { get; set; }
 
+        public bool IsRoundOffEnabled { get; set; } = true;
+        public decimal RoundOff { get; set; }
+
         [Range(0, double.MaxValue, ErrorMessage = "Grand total must be non-negative.")]
         public decimal GrandTotal { get; set; }
 
@@ -173,7 +178,6 @@ namespace IQSMART.Shared.ViewModels.MfgAndlabourViewModel.QuotationVM
         public decimal TotalLineGross => MfgQuoteSubVM?.Sum(x => x.LineGross) ?? 0;
         public decimal TotalLineDiscountAmount => MfgQuoteSubVM?.Sum(x => x.LineDiscountAmount) ?? 0;
         public decimal TotalLineBasicAmount => MfgQuoteSubVM?.Sum(x => x.LineBasicAmount) ?? 0;
-
 
     }
 

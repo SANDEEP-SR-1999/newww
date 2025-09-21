@@ -29,6 +29,7 @@ namespace IQSMART.Shared.ViewModels.MfgAndlabourViewModel.QuotationVM
         [Required(ErrorMessage = "Item-Code/PartName is Required")]
         public int? ItemId { get; set; }
 
+        public ItemVM? SelectedItem { get; set; }
         public string? ItemCode { get; set; }
         public string? ItemName { get; set; }
 
@@ -40,7 +41,7 @@ namespace IQSMART.Shared.ViewModels.MfgAndlabourViewModel.QuotationVM
 
         public int? CostId { get; set; }
 
-        public string? CostCenterName { get; set; }
+        public string? ProjectNo { get; set; }
 
         [Required(ErrorMessage = "Quantity is required.")]
         [Range(0.0001, double.MaxValue, ErrorMessage = "Quantity must be greater than zero.")]
@@ -54,8 +55,6 @@ namespace IQSMART.Shared.ViewModels.MfgAndlabourViewModel.QuotationVM
         public decimal? UnitPrice { get; set; }
 
         public bool Quotetally { get; set; } = false;
-
-        public bool IsLineDiscAmtorPcent { get; set; } = true;
 
         [Range(0, 100, ErrorMessage = "Discount percent must be between 0 and 100.")]
         public decimal? LineDiscountPercent { get; set; }

@@ -4975,8 +4975,7 @@ namespace IQSMART.Shared.Migrations
                         .HasColumnType("decimal(18,4)");
 
                     b.Property<decimal>("GrandTotal")
-                        .HasPrecision(18, 4)
-                        .HasColumnType("decimal(18,4)");
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<decimal>("IGstRate")
                         .HasPrecision(18, 3)
@@ -4994,6 +4993,12 @@ namespace IQSMART.Shared.Migrations
                         .HasColumnType("decimal(18,4)");
 
                     b.Property<bool>("IsCancel")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsItemWiseDiscAmtOrPerReq")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsRoundOffEnabled")
                         .HasColumnType("bit");
 
                     b.Property<bool>("IsSameAsShipping")
@@ -5045,6 +5050,10 @@ namespace IQSMART.Shared.Migrations
                     b.Property<string>("QuoteNo")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
+
+                    b.Property<decimal>("RoundOff")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
 
                     b.Property<decimal>("SGstRate")
                         .HasPrecision(18, 3)
@@ -5130,9 +5139,6 @@ namespace IQSMART.Shared.Migrations
 
                     b.Property<int?>("CostId")
                         .HasColumnType("int");
-
-                    b.Property<bool>("IsLineDiscAmtorPcent")
-                        .HasColumnType("bit");
 
                     b.Property<int>("ItemId")
                         .HasColumnType("int");

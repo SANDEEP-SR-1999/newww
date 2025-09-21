@@ -21,8 +21,8 @@
 
 
 <BsModal OnModalConfirmation="@HandleModalConfirmation"
-         ButtonBootstrapStyle="@btnColour"
-         ButtonText="@buttontext"
+         ButtonBootstrapStyle="@btnColor"
+         ButtonText="@btnText"
          Title=@ModalTitle>
 </BsModal>
 
@@ -50,6 +50,11 @@
     else if(ActiveModal == "Terms")
     {
         <TermsUpsert isModelVisible=true OnClose="CloseModal" />
+    }
+    else if (ActiveModal == "Attachments")
+    {
+        <CorrespondenceListByReference refType="Item" refId="@AttachItemSelected.ItemId"
+                                       refName="@AttachItemSelected.ItemCode" docType="Drawing" isModelVisible="true" />
     }
 </MasterModal>
 
@@ -79,6 +84,12 @@ else
     <div class="container-fluid px-2 px-md-5 mt-4">
         <div class="card shadow-sm border-1">
 
+            <!-- Cancelled Watermark -->
+            @if (MfgQuoteVM.IsCancel)
+            {
+                <div class="cancelWatermark">CANCELLED</div>
+            }
+
             <PageHeader TitleText="@(MfgQuoteVM.QuoteId > 0 ? "Update Quotation" : "Create Quotation")"
                         TitleIcon="bi bi-tag"
                         Breadcrumbs="@QuoteFormBreadcrumbs" />
@@ -88,48 +99,54 @@ else
                     <ObjectGraphDataAnnotationsValidator  />
                     <ValidationSummary />
 
-                    <div class="row g-2">
+                    <div class="row g-3 mb-2 align-items-center">
+                        <!-- Manufacturing / Labour Toggle -->
+                        <div class="col-12 col-md-6">
+                            <div class="card shadow-sm border-0 h-100">
+                                <div class="card-body d-flex justify-content-around align-items-center">
 
-                        <div class="col-md-8">
-                            <div class="col-12 col-md-6">
-                                <div class="card shadow-sm border-0 h-100">
-                                    <div class="card-body d-flex justify-content-around align-items-center">
-
-                                         <div class="form-check form-switch">
-                                            <input class="form-check-input" type="checkbox" id="ManufacturingSwitch"
-                                                    checked="@MfgQuoteVM.MfgOrLab"
-                                                    @onchange="(e) => OnManufacturingToggle(e)" />
-                                            <label class="form-check-label fw-semibold @(MfgQuoteVM.MfgOrLab ? "text-success" : "")"
-                                                    for="ManufacturingSwitch">
-                                                <i class="bi bi-gear-fill me-1"></i> Manufacturing
-                                            </label>
-                                        </div>
-
-                                        <div class="form-check form-switch">
-                                            <input class="form-check-input" type="checkbox" id="LabourSwitch"
-                                                    checked="@(!MfgQuoteVM.MfgOrLab)"
-                                                    @onchange="(e) => OnLabourToggle(e)" />
-                                            <label class="form-check-label fw-semibold @(!MfgQuoteVM.MfgOrLab ? "text-danger" : "")"
-                                                    for="LabourSwitch">
-                                                <i class="bi bi-people-fill me-1"></i> Labour
-                                            </label>
-                                        </div>
-
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="ManufacturingSwitch"
+                                                checked="@MfgQuoteVM.MfgOrLab"
+                                                @onchange="(e) => OnManufacturingToggle(e)" />
+                                        <label class="form-check-label fw-semibold @(MfgQuoteVM.MfgOrLab ? "text-success" : "")"
+                                                for="ManufacturingSwitch">
+                                            <i class="bi bi-gear-fill me-1"></i> Manufacturing
+                                        </label>
                                     </div>
-                                    <ValidationMessage For="@(() => MfgQuoteVM.MfgOrLab)" />
+
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="LabourSwitch"
+                                                checked="@(!MfgQuoteVM.MfgOrLab)"
+                                                @onchange="(e) => OnLabourToggle(e)" />
+                                        <label class="form-check-label fw-semibold @(!MfgQuoteVM.MfgOrLab ? "text-danger" : "")"
+                                                for="LabourSwitch">
+                                            <i class="bi bi-people-fill me-1"></i> Labour
+                                        </label>
+                                    </div>
+
+
                                 </div>
+                                <ValidationMessage For="@(() => MfgQuoteVM.MfgOrLab)" />
                             </div>
                         </div>
 
-                        <div class="col-md-4">
+                        <!-- Correspondence Status -->
+                        <div class="col-12 col-md-6 d-flex justify-content-end align-items-center">
                             @if (MfgQuoteVM.QuoteId > 0 && !string.IsNullOrWhiteSpace(MfgQuoteVM.QuoteNo))
                             {
                                 <CorrespondenceStatus ReferenceType="Manufacturing-Quotation"
-                                                      ReferenceId="@MfgQuoteVM.QuoteId"
-                                                      ReferenceTypeName="@MfgQuoteVM.QuoteNo" />
+                                                        ReferenceId="@MfgQuoteVM.QuoteId"
+                                                        ReferenceTypeName="@MfgQuoteVM.QuoteNo" />
                             }
                         </div>
 
+
+                    </div>
+
+                    <div class="row g-3 mb-2">
+
+                        
 
                         <!-- =================== Customer Information Card =================== -->
                         <div class="col-12 col-lg-6 mb-2">
@@ -150,22 +167,21 @@ else
                                             <small>M/S.*</small>
                                         </label>
                                         <div class="col-12 col-sm-9">
-                                            <MudAutocomplete
-                                                T="CustomerVM"
-                                                Value="SelectedCustomer"
-                                                ValueChanged="OnCustomerChanged"
-                                                SearchFunc="SearchCustomers"
-                                                ToStringFunc="@(c => c?.CustName ?? string.Empty)"
-                                                Clearable="true"
-                                                ResetValueOnEmptyText="true"
-                                                Label="Customer"
-                                                Dense="true"
-                                                Variant="Variant.Outlined"
-                                                Class="w-100 rounded-3"
-                                                Required="true"
-                                                RequiredError="Customer is required"
-                                                AvoidSubmit="true"
-                                                @onkeydown:preventDefault="true" />
+                                            <MudAutocomplete T="CustomerVM"
+                                                                 Value="SelectedCustomer"
+                                                                 ValueChanged="@(async c => await OnCustomerChanged(c))"
+                                                                 ToStringFunc="@(c => c?.CustName ?? string.Empty)"
+                                                                 SearchFunc="SearchCustomers"
+                                                                 Dense="true"
+                                                                 Variant="Variant.Outlined"
+                                                                 Placeholder="Search Customer"
+                                                                 Title="Search atleast 3 letters in Customer"
+                                                                 Class="w-100 autocomplete-sm"
+                                                                 MaxItems="50"
+                                                                 Clearable="true"
+                                                                 ResetValueOnEmptyText="true"
+                                                                 Required="true"
+                                                                 AvoidSubmit="true" />
                                         </div>
                                     </div>
 
@@ -301,52 +317,65 @@ else
                             <div class="card h-100 shadow-sm">
 
                                 <!-- Header -->
-                                <div class="card-header d-flex justify-content-between align-items-center bg-dark-subtle text-dark">
-                                    <span class="fw-bold fs-6">Quotation Detail</span>
+                                <div class="card-header d-flex justify-content-between align-items-center bg-primary-subtle text-dark">
+                                    <span class="fw-bold fs-6">Quotation Details</span>
+                                    @if (MfgQuoteVM.QuoteId > 0)
+                                    {
+                                        <button type="button"
+                                                class="btn btn-sm rounded-3 @(MfgQuoteVM.IsCancel ? "btn-success" : "btn-danger")"
+                                                 @onclick="Cancel">
+
+                                            @if (!MfgQuoteVM.IsCancel)
+                                            {
+                                                <i class="bi bi-x-circle me-1"></i> <span>Cancel</span>
+                                            }
+                                            else
+                                            {
+                                                <i class="bi bi-arrow-counterclockwise me-1"></i> <span>Revert</span>
+                                            }
+                                        </button>
+                                    }
                                 </div>
 
                                 <div class="card-body">
-                                    <!-- Apply same col-12 col-lg-3 / col-9 pattern for all fields -->
-                                    <div class="mb-2 row g-2">
+
+                                    <!-- Quotation No -->
+                                    <div class="mb-2 row">
                                         <label class="col-12 col-sm-3 col-form-label pt-1 text-dark">
-                                            <small>Enquiry No.</small>
+                                            <small>Quotation No.</small>
                                         </label>
                                         <div class="col-12 col-sm-9">
-                                            <div class="input-group input-group-sm flex-wrap w-100">
-                                                <input type="text"
-                                                       class="form-control form-control-sm rounded-start"
-                                                       placeholder="Prefix"
-                                                       maxlength="10"
-                                                       @bind="MfgQuoteVM.Prefix" />
-
-                                                <input type="text"
-                                                       class="form-control form-control-sm"
-                                                       placeholder="Quotation No."
-                                                       @bind="MfgQuoteVM.QuoteNo"
-                                                       readonly />
-                                                <span class="input-group-text rounded-end">@MfgQuoteVM.Suffix</span>
-
-
+                                            <div class="input-group input-group-sm w-100 rounded-3">
+                                                <InputText class="form-control form-control-sm rounded-3"
+                                                            placeholder="Prefix"
+                                                            maxlength="10"
+                                                            @bind-Value="@MfgQuoteVM.Prefix"
+                                                            style="flex:0 0 70px;" />
+                                                <InputText class="form-control form-control-sm rounded-3"
+                                                            placeholder="Quotation No."
+                                                            maxlength="30"
+                                                            @bind-Value="@MfgQuoteVM.QuoteNo" />
+                                                <span class="input-group-text rounded-3">@MfgQuoteVM.Suffix</span>
                                             </div>
                                             <ValidationMessage For="@(() => MfgQuoteVM.Prefix)" />
                                             <ValidationMessage For="@(() => MfgQuoteVM.QuoteNo)" />
-                                            <ValidationMessage For="@(() => MfgQuoteVM.Suffix)" />
                                         </div>
                                     </div>
 
-                                    <div class="mb-2 row g-2">
+                                    <!-- Quotation Date -->
+                                    <div class="mb-2 row">
                                         <label class="col-12 col-sm-3 col-form-label pt-1 text-dark">
-                                            <small>Enquiry Date</small>
+                                            <small>Quotation Date</small>
                                         </label>
                                         <div class="col-12 col-sm-9">
-                                            <InputDate class="form-control form-control-sm rounded-2 w-100"
-                                                       @bind-Value="@MfgQuoteVM.QuoteDate" />
+                                            <InputDate class="form-control form-control-sm rounded-3"
+                                                        @bind-Value="@MfgQuoteVM.QuoteDate" />
                                             <ValidationMessage For="@(() => MfgQuoteVM.QuoteDate)" />
                                         </div>
                                     </div>
 
-                                    <!-- Ref Enquiry -->
-                                    <div class="row mb-2 g-2">
+                                    <!-- Reference Enquiry -->
+                                    <div class="mb-2 row">
                                         <label class="col-12 col-sm-3 col-form-label pt-1 text-dark">
                                             <small>Ref. Enquiry</small>
                                         </label>
@@ -358,13 +387,13 @@ else
                                     </div>
 
                                     <!-- Currency -->
-                                    <div class="row mb-2 g-2">
+                                    <div class="mb-2 row">
                                         <label class="col-12 col-sm-3 col-form-label pt-1 text-dark">
                                             <small>Currency</small>
                                         </label>
                                         <div class="col-12 col-sm-9">
-                                            <select value="@MfgQuoteVM.CurrId"
-                                                    class="form-select form-select-sm rounded-3 w-100"
+                                            <select class="form-select form-select-sm rounded-3 w-100"
+                                                    value="@MfgQuoteVM.CurrId"
                                                     @onchange="OnCurrencyChanged"
                                                     disabled>
                                                 @foreach (var currency in Currencies)
@@ -376,73 +405,72 @@ else
                                     </div>
 
                                     <!-- Payment Terms -->
-                                    <div class="row mb-2 g-2">
+                                    <div class="mb-2 row">
                                         <label class="col-12 col-sm-3 col-form-label pt-1 text-dark">
                                             <small>Payment Terms</small>
                                         </label>
                                         <div class="col-12 col-sm-9">
                                             <textarea class="form-control form-control-sm rounded-3 w-100"
-                                                      rows="1"
-                                                      @bind="MfgQuoteVM.PayTerms"></textarea>
+                                                        rows="1"
+                                                        @bind="MfgQuoteVM.PayTerms"></textarea>
                                             <ValidationMessage For="@(() => MfgQuoteVM.PayTerms)" />
                                         </div>
                                     </div>
 
                                     <!-- Delivery Terms -->
-                                    <div class="row mb-2 g-2">
+                                    <div class="mb-2 row">
                                         <label class="col-12 col-sm-3 col-form-label pt-1 text-dark">
                                             <small>Delivery Terms</small>
                                         </label>
                                         <div class="col-12 col-sm-9">
                                             <textarea class="form-control form-control-sm rounded-3 w-100"
-                                                      rows="1"
-                                                      @bind="MfgQuoteVM.DeliveryTems"></textarea>
+                                                        rows="1"
+                                                        @bind="MfgQuoteVM.DeliveryTems"></textarea>
                                             <ValidationMessage For="@(() => MfgQuoteVM.DeliveryTems)" />
                                         </div>
                                     </div>
 
                                     <!-- Remarks -->
-                                    <div class="row mb-2 g-2">
+                                    <div class="mb-2 row">
                                         <label class="col-12 col-sm-3 col-form-label pt-1 text-dark">
                                             <small>Remarks</small>
                                         </label>
                                         <div class="col-12 col-sm-9">
                                             <textarea class="form-control form-control-sm rounded-3 w-100"
-                                                      rows="1"
-                                                      @bind="MfgQuoteVM.MainRemark"></textarea>
+                                                        rows="1"
+                                                        @bind="MfgQuoteVM.MainRemark"></textarea>
                                             <ValidationMessage For="@(() => MfgQuoteVM.MainRemark)" />
                                         </div>
                                     </div>
-
 
                                 </div>
                             </div>
                         </div>
 
 
-
-
-                            <!-- =================== Item Details =================== -->
+                        <!-- =================== Item Details =================== -->
                         <div class="col-12">
                             <div class="card shadow-sm border-1" style="background: linear-gradient(135deg, #f9f9f9, #ffffff); border: 1px solid #e0e6ed;">
                                 <div class="card-header d-flex justify-content-between align-items-center bg-primary-subtle text-dark">
-                                    <!-- Left Section: Title -->
                                     <span class="fw-bold fs-6">Item Details</span>
-
-                                    <!-- Right Section: Toggle + Button -->
                                     <div class="d-flex align-items-center gap-2">
-                                        <!-- Toggle Rs / Percent -->
-                                        <div class="btn-group btn-group-sm rounded-pill border" role="group" aria-label="Toggle Rs and %">
-                                            <input type="radio" class="btn-check" name="toggleRsPercent" id="itemToggleRs" 
-                                                   @onchange='() => OnToggleChange("Rs")' checked="@("Rs" == SelectedToggle)" />
-                                            <label class="btn btn-outline-success rounded-start-pill" for="itemToggleRs">@MfgQuoteVM.Symbol</label>
+                                        <!-- Discount Toggle -->
+                                        <div class="d-flex align-items-center">
+                                            <label class="me-2 mb-0"><small>Discount : </small></label>
+                                            <div class="btn-group btn-group-sm rounded-pill border" role="group" aria-label="Toggle Discount Rs and %">
+                                                <input type="radio" class="btn-check" name="toggleDiscount" id="discountToggleRs" 
+                                                        @onchange='() => SetDiscountMode(true)' 
+                                                        checked="@MfgQuoteVM.IsItemWiseDiscAmtOrPerReq" />
+                                                <label class="btn btn-outline-primary rounded-start-pill" for="discountToggleRs">@MfgQuoteVM.Symbol</label>
 
-                                            <input type="radio" class="btn-check" name="toggleRsPercent" id="itemTogglePercent" 
-                                                   @onchange='() => OnToggleChange("Percent")' checked="@("Percent" == SelectedToggle)" />
-                                            <label class="btn btn-outline-success rounded-end-pill" for="itemTogglePercent">%</label>
+                                                <input type="radio" class="btn-check" name="toggleDiscount" id="discountTogglePercent" 
+                                                        @onchange='() => SetDiscountMode(false)' 
+                                                        checked="@(!MfgQuoteVM.IsItemWiseDiscAmtOrPerReq)" />
+                                                <label class="btn btn-outline-primary rounded-end-pill" for="discountTogglePercent">%</label>
+                                            </div>
                                         </div>
 
-                                        <!-- Create New Item Button -->
+                                        <!-- Add Item Button -->
                                         <button type="button" class="btn btn-sm btn-success rounded-3" @onclick='() => OpenModal("Item")'>
                                             <i class="bi bi-plus-circle me-1"></i> Create New Item
                                         </button>
@@ -450,21 +478,21 @@ else
                                 </div>
 
                                 <div class="card-body p-2">
-                                    <div class="table-responsive" style="max-height: 400px; overflow-y: auto; overflow-x: auto;">
+                                    <div class="table-responsive" style="overflow-x:auto;">
                                         <table class="table table-bordered table-sm align-middle text-center mb-0" style="table-layout: fixed; min-width: 1700px;">
                                             <thead class="custom-blue">
                                                 <tr>
-                                                    <th style="width:60px;">Sl.No</th>
-                                                    <th style="width:90px;">Ref. No</th>
+                                                    <th style="width:50px;">Sl.No</th>
+                                                    <th style="width:70px;">Ref. No</th>
                                                     <th style="width:200px;">Item Code</th>
-                                                    <th style="width:200px;">Item Name</th>
-                                                    <th style="width:80px;">HSN</th>
-                                                    <th style="width:80px;">UOM</th>
+                                                    <th style="width:170px;">Item Name</th>
+                                                    <th style="width:70px;">HSN</th>
+                                                    <th style="width:60px;">UOM</th>
                                                     <th style="width:120px;">Qty</th>
                                                     <th style="width:120px;">Price</th>
                                                     <th style="width:130px;">Gross Amount</th>
 
-                                                    @if (SelectedToggle == "Percent")
+                                                    @if (!MfgQuoteVM.IsItemWiseDiscAmtOrPerReq)
                                                     {
                                                         <th style="width:110px;">Disc %</th>
                                                         <th style="width:110px;">Disc Amt</th>
@@ -474,25 +502,26 @@ else
                                                         <th style="width:110px;">Disc Amt</th>
                                                     }
 
-                                                    @if (SelectedCustomer?.BusiType == "Local")
+                                                    @if (SelectedCustomer?.TaxValidate == false)
                                                     {
-                                                        <th style="width:110px;">CGST %</th>
-                                                        <th style="width:110px;">SGST %</th>
-                                                    }
-                                                    else
-                                                    {
-                                                        <th style="width:110px;">IGST %</th>
+                                                        @if (SelectedCustomer?.BusiType == "Local")
+                                                        {
+                                                            <th style="width:110px;">CGST %</th>
+                                                            <th style="width:110px;">SGST %</th>
+                                                        }
+                                                        else
+                                                        {
+                                                            <th style="width:110px;">IGST %</th>
+                                                        }
                                                     }
 
                                                     <th style="width:130px;">Basic Amount</th>
                                                     <th style="width:200px;">Remarks</th>
                                                     <th style="width:110px;">Ref Enq No.</th>
                                                     <th style="width:110px;">Ref Enq Date</th>
-                                                    <th style="width:110px;">Cost-Center</th>
-
+                                                    <th style="width:150px;">Cost-Center</th>
                                                     <th style="width:90px;" class="freeze-last-col text-end">Action</th>
                                                 </tr>
-
                                             </thead>
 
                                             <tbody class="custom-size">
@@ -500,256 +529,245 @@ else
                                                 {
                                                     <tr @key="subitem">
                                                         <td>@subitem.SlNo</td>
+
+                                                        <!-- Ref No -->
                                                         <td>
                                                             @if (subitem.IsEditable)
                                                             {
-                                                                <input type="number"
-                                                                       class="form-control form-control-sm"
-                                                                       placeholder="RFQ"
-                                                                       title="Enter RFQ"
-                                                                       @bind="subitem.RFQ" />
+                                                                <input type="number" class="form-control form-control-sm" placeholder="RFQ" title="Enter RFQ" @bind="subitem.RFQ" />
                                                                 <ValidationMessage For="@(() => subitem.RFQ)" />
                                                             }
                                                             else
                                                             {
                                                                 @subitem.RFQ
                                                             }
-                                                        </td>          
-
-                                                        <td>
-                                                            @if (subitem.IsEditable)
-                                                            {
-                                                                // Directly declare the variable without "@{ }"
-                                                                ItemVM? selectedItem = new ItemVM
-                                                                {
-                                                                    ItemId = subitem.ItemId ?? 0,
-                                                                    ItemCode = subitem.ItemCode,
-                                                                    ItemName = subitem.ItemName
-                                                                };
-
-                                                                <MudAutocomplete T="ItemVM"
-                                                                                    Value="@selectedItem"
-                                                                                    ValueChanged="@(async item => await OnItemChanged(subitem, item))"
-                                                                                    ToStringFunc="@(item => item?.ItemCode ?? string.Empty)"
-                                                                                    SearchFunc="SearchItems"
-                                                                                    DebounceInterval="300"
-                                                                                    Dense="true"
-                                                                                    Variant="Variant.Outlined"
-                                                                                    Placeholder="Select Item Code"
-                                                                                    Title="Select Item Code"
-                                                                                    Class="w-100 autocomplete-sm"
-                                                                                    MaxItems="50" />
-
-                                                                <ValidationMessage For="@(() => subitem.ItemId)" />
-                                                            }
-                                                            else
-                                                            {
-                                                                @subitem.ItemCode
-                                                            }
                                                         </td>
 
-                                                        
+                                                        <!-- Item Code + Attachments -->
+                                                        <td>
+                                                            <div class="row g-1 align-items-center">
+                                                                <div class="col-10">
+                                                                    @if (subitem.IsEditable  && (subitem.RefEnqSubId == 0 || subitem.RefEnqSubId == null))
+                                                                    {
+                                                                        <MudAutocomplete T="ItemVM"
+                                                                                            Value="subitem.SelectedItem"
+                                                                                            ValueChanged="@(async item => await OnItemChanged(subitem, item))"
+                                                                                            ToStringFunc="@(item => item?.ItemCode ?? string.Empty)"
+                                                                                            SearchFunc="SearchItems"
+                                                                                            Dense="true"
+                                                                                            Variant="Variant.Outlined"
+                                                                                            Placeholder="Search Item Code"
+                                                                                            Title="Search Atleast 3 Letters in Item-Code"
+                                                                                            Class="w-100 autocomplete-sm"
+                                                                                            MaxItems="50" />
+                                                                        <ValidationMessage For="@(() => subitem.ItemId)" />
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        @subitem.ItemCode
+                                                                    }
+                                                                </div>
+                                                                <div class="col-2 text-center">
+                                                                    @if (subitem.ItemId is not null && subitem.ItemId > 0
+                                                                            && attachmentCounts.TryGetValue(subitem.ItemId.Value, out var count) && count > 0)
+                                                                    {
+                                                                        <MudIconButton Icon="@Icons.Material.Filled.AttachFile"
+                                                                                        Size="Size.Small"
+                                                                                        Color="Color.Primary"
+                                                                                        OnClick="@(async () => await OpenAttachmentButton(subitem.ItemId.Value, count))"
+                                                                                        Edge="Edge.End"
+                                                                                        Title=@($"This Item has {count} attachment(s). Click to view.") />
+                                                                    }
+                                                                </div>
+                                                            </div>
+                                                        </td>
 
                                                         <td>@subitem.ItemName</td>
                                                         <td>@subitem.HsnCode</td>
                                                         <td>@subitem.MeasureUnit</td>
 
+                                                        <!-- Qty -->
                                                         <td>
+
                                                             @if (subitem.IsEditable)
                                                             {
-                                                                <input type="number"
-                                                                       class="form-control form-control-sm"
-                                                                       placeholder="Qty"
-                                                                       title="Enter Quantity"
-                                                                       @bind="subitem.Qty"
-                                                                       @bind:event="oninput"
-                                                                       @bind:after='() => _calculationService.UpdateTotalsAsync(MfgQuoteVM)' />
+                                                                  <input type="number"
+                                                                           class="form-control form-control-sm"
+                                                                           placeholder="Qty"
+                                                                           title="Enter Quantity"
+                                                                           @bind="subitem.Qty"
+                                                                           @bind:event="oninput"
+                                                                           @onchange="@(e => OnQtyChange(e, subitem))" />
                                                                 <ValidationMessage For="@(() => subitem.Qty)" />
                                                             }
                                                             else
                                                             {
-
                                                                 <span>@subitem.Qty</span>
                                                             }
                                                         </td>
 
+                                                        <!-- Unit Price -->
                                                         <td>
                                                             @if (subitem.IsEditable)
                                                             {
-                                                                <input type="number"
-                                                                       class="form-control form-control-sm"
-                                                                       placeholder="Price"
-                                                                       title="Enter Unit Price"
-                                                                       @bind="subitem.UnitPrice"
-                                                                       @bind:event="oninput"
-                                                                       @bind:after='() => _calculationService.UpdateTotalsAsync(MfgQuoteVM)' />
+                                                                <input type="number" class="form-control form-control-sm" placeholder="Price" title="Enter Unit Price"
+                                                                        @bind="subitem.UnitPrice" @bind:event="oninput"
+                                                                        @bind:after='() => _calculationService.UpdateTotalsAsync(MfgQuoteVM)' />
                                                                 <ValidationMessage For="@(() => subitem.UnitPrice)" />
                                                             }
                                                             else
                                                             {
-                                                                <NumericDisplay Value="subitem.UnitPrice"
-                                                                                IsEditable="false"
-                                                                                CssClass="form-control-sm" />
+                                                                @FormatDecimal(subitem.UnitPrice)
                                                             }
                                                         </td>
 
-                                                        <td>@subitem.LineGross</td>
+                                                        <!-- Line Gross -->
+                                                        <td>@FormatDecimal(subitem.LineGross)</td>
 
-                                                        @if (SelectedToggle == "Percent")
+                                                        <!-- Discount -->
+                                                        @if (!MfgQuoteVM.IsItemWiseDiscAmtOrPerReq)
                                                         {
                                                             <td>
                                                                 @if (subitem.IsEditable)
                                                                 {
-                                                                    <input type="number"
-                                                                           class="form-control form-control-sm"
-                                                                           placeholder="Disc %"
-                                                                           title="Enter Discount %"
-                                                                           @bind="subitem.LineDiscountPercent"
-                                                                           @bind:event="oninput"
-                                                                           @bind:after='() => OnLineDiscountPercentChanged(subitem)' />
+                                                                    <input type="number" class="form-control form-control-sm" placeholder="Disc %" title="Enter Discount %"
+                                                                            @bind="subitem.LineDiscountPercent" @bind:event="oninput"
+                                                                            @bind:after='() => OnLineDiscountPercentChanged(subitem)' />
                                                                     <ValidationMessage For="@(() => subitem.LineDiscountPercent)" />
                                                                 }
                                                                 else
                                                                 {
-                                                                    <NumericDisplay Value="subitem.LineDiscountPercent"
-                                                                                IsEditable="false"
-                                                                                CssClass="form-control-sm" />
+                                                                    @FormatDecimal(subitem.LineDiscountPercent)
                                                                 }
                                                             </td>
-                                                            <td>@subitem.LineDiscountAmount</td>
+                                                            <td>@FormatDecimal(subitem.LineDiscountAmount)</td>
                                                         }
                                                         else
                                                         {
                                                             <td>
                                                                 @if (subitem.IsEditable)
                                                                 {
-                                                                    <input type="number"
-                                                                           class="form-control form-control-sm"
-                                                                           placeholder="Disc Amt"
-                                                                           title="Enter Discount Amount"
-                                                                           @bind="subitem.LineDiscountAmount"
-                                                                           @bind:event="oninput"
-                                                                           @bind:after='() => _calculationService.UpdateTotalsAsync(MfgQuoteVM)' />
+                                                                    <input type="number" class="form-control form-control-sm" placeholder="Disc Amt" title="Enter Discount Amount"
+                                                                            @bind="subitem.LineDiscountAmount" @bind:event="oninput"
+                                                                            @bind:after='() => _calculationService.UpdateTotalsAsync(MfgQuoteVM)' />
                                                                     <ValidationMessage For="@(() => subitem.LineDiscountAmount)" />
                                                                 }
                                                                 else
                                                                 {
-                                                                    <NumericDisplay Value="subitem.LineDiscountAmount"
-                                                                                IsEditable="false"
-                                                                                CssClass="form-control-sm" />
+                                                                    @FormatDecimal(subitem.LineDiscountAmount)
                                                                 }
                                                             </td>
                                                         }
 
-                                                        @if (SelectedCustomer?.BusiType == "Local")
+                                                        <!-- Taxes -->
+                                                        @if (SelectedCustomer?.TaxValidate == false)
                                                         {
-                                                            <td>
-                                                                @if (subitem.IsEditable)
-                                                                {
-                                                                    <select class="form-select form-select-sm rounded-3 w-100"
-                                                                            value="@subitem.LineCGSTRate"
-                                                                            @onchange="e => OnTaxRateChanged(e, subitem)">
-                                                                        <option value="" disabled selected>CGST %</option>
-                                                                        @foreach (var rate in CommonConstants.GSTRates)
-                                                                        {
-                                                                            <option value="@rate">@rate</option>
-                                                                        }
-                                                                    </select>
-                                                                }
-                                                                else
-                                                                {
-                                                                    <NumericDisplay Value="subitem.LineCGSTRate"
-                                                                                IsEditable="false"
-                                                                                CssClass="form-control-sm" />
-                                                                }
-                                                            </td>
-                                                            <td>
-                                                                @if (subitem.IsEditable)
-                                                                {
-                                                                    <select class="form-select form-select-sm rounded-3 w-100"
-                                                                            value="@subitem.LineSGSTRate"
-                                                                            @onchange="e => OnTaxRateChanged(e, subitem)">
-                                                                        <option value="" disabled selected>SGST %</option>
-                                                                        @foreach (var rate in CommonConstants.GSTRates)
-                                                                        {
-                                                                            <option value="@rate">@rate</option>
-                                                                        }
-                                                                    </select>
-                                                                }
-                                                                else
-                                                                {
-                                                                    <NumericDisplay Value="subitem.LineSGSTRate"
-                                                                                IsEditable="false"
-                                                                                CssClass="form-control-sm" />
-                                                                }
-                                                            </td>
-                                                        }
-                                                        else
-                                                        {
-                                                            <td>
-                                                                @if (subitem.IsEditable)
-                                                                {
-                                                                    <select class="form-select form-select-sm rounded-3 w-100"
-                                                                            @bind="subitem.LineIGSTRate"
-                                                                            @bind:event="oninput"
-                                                                            @bind:after='() => _calculationService.UpdateTotalsAsync(MfgQuoteVM)'>
-                                                                        <option value="" disabled selected>IGST %</option>
-                                                                        @foreach (var rate in CommonConstants.IGSTRates)
-                                                                        {
-                                                                            <option value="@rate">@rate</option>
-                                                                        }
-                                                                    </select>
-                                                                }
-                                                                else
-                                                                {
-                                                                    <NumericDisplay Value="subitem.LineSGSTRate"
-                                                                                IsEditable="false"
-                                                                                CssClass="form-control-sm" />
-                                                                    
-                                                                }
-                                                            </td>
+                                                            @if (SelectedCustomer?.BusiType == "Local")
+                                                            {
+                                                                <td>
+                                                                    @if (subitem.IsEditable)
+                                                                    {
+                                                                        <select class="form-select form-select-sm" @onchange="e => OnTaxRateChanged(e, subitem)">
+                                                                            <option value="" disabled selected>CGST %</option>
+                                                                            @foreach (var rate in CommonConstants.GSTRates)
+                                                                            {
+                                                                                <option value="@rate">@rate</option>
+                                                                            }
+                                                                        </select>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        @FormatDecimal(subitem.LineCGSTRate)
+                                                                    }
+                                                                </td>
+                                                                <td>
+                                                                    @if (subitem.IsEditable)
+                                                                    {
+                                                                        <select class="form-select form-select-sm" @onchange="e => OnTaxRateChanged(e, subitem)">
+                                                                            <option value="" disabled selected>SGST %</option>
+                                                                            @foreach (var rate in CommonConstants.GSTRates)
+                                                                            {
+                                                                                <option value="@rate">@rate</option>
+                                                                            }
+                                                                        </select>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        @FormatDecimal(subitem.LineSGSTRate)
+                                                                    }
+                                                                </td>
+                                                            }
+                                                            else
+                                                            {
+                                                                <td>
+                                                                    @if (subitem.IsEditable)
+                                                                    {
+                                                                        <select class="form-select form-select-sm" @bind="subitem.LineIGSTRate" @bind:event="oninput"
+                                                                                @bind:after='() => _calculationService.UpdateTotalsAsync(MfgQuoteVM)'>
+                                                                            <option value="" disabled selected>IGST %</option>
+                                                                            @foreach (var rate in CommonConstants.IGSTRates)
+                                                                            {
+                                                                                <option value="@rate">@rate</option>
+                                                                            }
+                                                                        </select>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        @FormatDecimal(subitem.LineIGSTRate)
+                                                                    }
+                                                                </td>
+                                                            }
                                                         }
 
-                                                        <td>
-                                                            <NumericDisplay Value="subitem.LineBasicAmount"
-                                                                                IsEditable="false"
-                                                                                CssClass="form-control-sm" />
-                                                        </td>
+                                                        <!-- Basic Amount -->
+                                                        <td>@FormatDecimal(subitem.LineBasicAmount)</td>
 
+                                                        <!-- Remarks -->
                                                         <td>
                                                             @if (subitem.IsEditable)
                                                             {
-                                                                <InputText @bind-Value="subitem.Remarks"
-                                                                           class="form-control form-control-sm"
-                                                                           placeholder="Enter Remarks"
-                                                                           title="Enter Remarks" />
+                                                                <InputText @bind-Value="subitem.Remarks" class="form-control form-control-sm" placeholder="Enter Remarks" />
                                                             }
                                                             else
                                                             {
                                                                 @subitem.Remarks
                                                             }
                                                         </td>
+
+                                                        <!-- Ref Enquiry -->
+                                                        <td>@subitem.RefEnqNo</td>
+                                                        <td>@subitem.RefEnqDate?.ToString("dd/MM/yyyy")</td>
+
+                                                        <!-- Cost Center -->
                                                         <td>
-                                                            @subitem.RefEnqNo
-                                                        </td>            
-                                                        <td>
-                                                            @subitem.RefEnqDate?.ToString("dd/MM/yyyy")
+                                                            @if (subitem.IsEditable && (subitem.RefEnqSubId == 0 || subitem.RefEnqSubId == null))
+                                                            {
+                                                                <select class="form-select form-select-sm" @onchange="(e => OnCostCenterChanged(e, subitem))">
+                                                                    <option value="">select CostCentre</option>
+                                                                    @foreach (var cost in CostCenterVMs.Where(c =>
+                                                                            !MfgQuoteVM.MfgQuoteSubVM.Any(r => r != subitem && r.CostId == c.CostCentreId)))
+                                                                    {
+                                                                        <option value="@cost.CostCentreId">@cost.ProjectNo</option>
+                                                                    }
+                                                                </select>
+                                                                <ValidationMessage For="@(() => subitem.CostId)" />
+                                                            }
+                                                            else
+                                                            {
+                                                                @subitem.ProjectNo
+                                                            }
                                                         </td>
 
-                                                        <td>
-                                                            @subitem.CostCenterName
-                                                        </td>
-
-                                                        <td class="freeze-last-col">
-                                                            <div class="text-end">
+                                                        <!-- Action Buttons -->
+                                                        <td class="freeze-last-col text-end">
+                                                            @if(!MfgQuoteVM.IsCancel)
+                                                            {
                                                                 @if (subitem.IsEditable)
                                                                 {
                                                                     <button type="button" class="btn btn-success btn-icon btn-sm" title="Save" @onclick="() => SaveRow(subitem)">
                                                                         <i class="bi bi-check-lg"></i>
                                                                     </button>
-                                                                    <button type="button" class="btn btn-secondary btn-icon btn-sm"
-                                                                            title="Cancel"
-                                                                            @onclick="() => CancelEdit(subitem, MfgQuoteVM)">
+                                                                    <button type="button" class="btn btn-secondary btn-icon btn-sm" title="Cancel" @onclick="() => CancelEdit(subitem, MfgQuoteVM)">
                                                                         <i class="bi bi-x-lg"></i>
                                                                     </button>
                                                                 }
@@ -762,89 +780,54 @@ else
                                                                         <i class="bi bi-trash"></i>
                                                                     </button>
                                                                 }
-                                                            </div>
+                                                            }
                                                         </td>
                                                     </tr>
                                                 }
                                             </tbody>
 
-
                                             <!-- Totals -->
-                                            @if (MfgQuoteVM.MfgQuoteSubVM != null && MfgQuoteVM.MfgQuoteSubVM.Any())
+                                            @if (MfgQuoteVM.MfgQuoteSubVM?.Any() == true)
                                             {
-                                                <tfoot class="table-warning text-white">
+                                                <tfoot class="table-warning text-dark">
                                                     <tr>
-                                                        <td colspan="6" class="text-end">Totals:</td>
+                                                        <td colspan="6" class="text-end fw-bold">Totals:</td>
+                                                        <td>@MfgQuoteVM.TotalQty</td>
+                                                        <td>Avg: @FormatDecimal(MfgQuoteVM.AvgUnitPrice)</td>
+                                                        <td>@FormatDecimal(MfgQuoteVM.TotalLineGross)</td>
 
-                                                        <td>
-                                                            <span> @MfgQuoteVM.TotalQty </span>
-                                                        </td>
-
-                                                        <td>
-                                                            <span class="text-primary">Avg: </span>
-                                                            <NumericDisplay Value="MfgQuoteVM.AvgUnitPrice"
-                                                                                IsEditable="false"
-                                                                                CssClass="form-control-sm" />
-                                                        </td>
-
-                                                        <td>
-                                                             <NumericDisplay Value="MfgQuoteVM.TotalLineGross"
-                                                                                IsEditable="false"
-                                                                                CssClass="form-control-sm" />
-                                                        </td>
-
-                                                        @if (SelectedToggle == "Percent")
+                                                        @if (!MfgQuoteVM.IsItemWiseDiscAmtOrPerReq)
                                                         {
                                                             <td></td>
-
-                                                            <td>
-                                                                <NumericDisplay Value="MfgQuoteVM.TotalLineDiscountAmount"
-                                                                                IsEditable="false"
-                                                                                CssClass="form-control-sm" />
-                                                            </td>
+                                                            <td>@FormatDecimal(MfgQuoteVM.TotalLineDiscountAmount)</td>
                                                         }
                                                         else
                                                         {
-                                                            <td>
-                                                                <NumericDisplay Value="MfgQuoteVM.TotalLineDiscountAmount"
-                                                                                IsEditable="false"
-                                                                                CssClass="form-control-sm" />
-                                                            </td>
+                                                            <td>@FormatDecimal(MfgQuoteVM.TotalLineDiscountAmount)</td>
                                                         }
 
-                                                        @if (SelectedCustomer?.BusiType == "Local")
+                                                        @if (SelectedCustomer?.TaxValidate == false)
                                                         {
-                                                            <td></td>
-                                                            <td></td>
-                                                        }
-                                                        else
-                                                        {
-                                                            <td></td>
+                                                            <td colspan="@(SelectedCustomer?.BusiType == "Local" ? 2 : 1)"></td>
                                                         }
 
-
-                                                        <td>
-                                                             <NumericDisplay Value="MfgQuoteVM.TotalLineBasicAmount"
-                                                                                IsEditable="false"
-                                                                                CssClass="form-control-sm" />
-                                                        </td>
-
+                                                        <td>@FormatDecimal(MfgQuoteVM.TotalLineBasicAmount)</td>
                                                         <td colspan="5"></td>
                                                     </tr>
                                                 </tfoot>
-
                                             }
-
                                         </table>
                                     </div>
 
-                                    <div class="mt-2 text-start">
-                                        <button type="button" class="btn btn-success btn-sm" @onclick="AddRow">
-                                            <i class="bi bi-plus-circle me-1"></i> Add Item
-                                        </button>
-                                    </div>
+                                    @if(!MfgQuoteVM.IsCancel)
+                                    {
+                                        <div class="mt-2 text-start">
+                                            <button type="button" class="btn btn-success btn-sm" @onclick="AddRow">
+                                                <i class="bi bi-plus-circle me-1"></i> Add Item
+                                            </button>
+                                        </div>
+                                    }
                                 </div>
-
                             </div>
                         </div>
 
@@ -926,7 +909,7 @@ else
                                         <input id="TotalGross"
                                                 class="form-control form-control-sm rounded-3 text-end bg-warning-subtle"
                                                 type="number"
-                                                @bind="MfgQuoteVM.TotalGrossAmount"
+                                                value="@FormatDecimal(MfgQuoteVM.TotalGrossAmount)"
                                                 readonly />
                                     </div>
                                 </div>
@@ -934,20 +917,21 @@ else
                                 <!-- Discount -->
                                 <div class="row mb-2 gx-2">
                                     <label class="col-5 col-md-4 col-form-label text-dark"><small>Discount</small></label>
+    
                                     <div class="col-4 col-md-3">
                                         <div class="btn-group btn-group-sm w-100" role="group">
                                             <input type="radio" class="btn-check" name="discountToggle" id="discountRs"
-                                                    @onchange="() => SetDiscountType(true)"
-                                                    checked="@MfgQuoteVM.DiscAmtOrPer"
-                                                    disabled="@MfgQuoteVM.MfgQuoteSubVM?.Any(x => x.LineDiscountAmount > 0)" />
+                                                   @onchange="() => SetDiscountType(true)"
+                                                   checked="@MfgQuoteVM.DiscAmtOrPer"
+                                                   disabled="@(MfgQuoteVM.TotalLineDiscountAmount > 0)" />
                                             <label class="btn btn-outline-primary" for="discountRs">
                                                 <small>@MfgQuoteVM.Symbol</small>
                                             </label>
 
                                             <input type="radio" class="btn-check" name="discountToggle" id="discountPercent"
-                                                    @onchange="() => SetDiscountType(false)"
-                                                    checked="@(!MfgQuoteVM.DiscAmtOrPer)"
-                                                    disabled="@MfgQuoteVM.MfgQuoteSubVM?.Any(x => x.LineDiscountAmount > 0)" />
+                                                   @onchange="() => SetDiscountType(false)"
+                                                   checked="@(!MfgQuoteVM.DiscAmtOrPer)"
+                                                   disabled="@(MfgQuoteVM.TotalLineDiscountAmount > 0)" />
                                             <label class="btn btn-outline-primary" for="discountPercent"><small>%</small></label>
                                         </div>
                                     </div>
@@ -956,25 +940,35 @@ else
                                         @if (MfgQuoteVM.DiscAmtOrPer)
                                         {
                                             <input class="form-control form-control-sm rounded-3 text-end"
-                                                    type="number" @bind="MfgQuoteVM.DiscountAmount"
-                                                    @bind:after='() => _calculationService.UpdateTotalsAsync(MfgQuoteVM)' />
+                                                   type="number"
+                                                   @bind="MfgQuoteVM.DiscountAmount"
+                                                   @bind:after='() => _calculationService.UpdateTotalsAsync(MfgQuoteVM)'
+                                                   disabled="@(MfgQuoteVM.TotalLineDiscountAmount > 0)" />
                                         }
                                         else
                                         {
                                             <input class="form-control form-control-sm rounded-3 text-end"
-                                                    type="number" @bind="MfgQuoteVM.DiscountPercent"
-                                                    @bind:after="OnDiscountPercentChanged" />
-                                            <small class="text-muted d-block text-end">Amt: @MfgQuoteVM.DiscountAmount</small>
+                                                   type="number"
+                                                   @bind="MfgQuoteVM.DiscountPercent"
+                                                   @bind:after="OnDiscountPercentChanged"
+                                                   disabled="@(MfgQuoteVM.TotalLineDiscountAmount > 0)" />
+                                            <small class="text-muted d-block text-end">
+                                                Amt: @FormatDecimal(MfgQuoteVM.DiscountAmount)
+                                            </small>
                                         }
                                     </div>
                                 </div>
+
+
 
                                 <!-- SubTotal -->
                                 <div class="row mb-2 gx-2">
                                     <label class="col-5 col-md-4 col-form-label text-dark"><small>SubTotal</small></label>
                                     <div class="col-7 col-md-8">
-                                        <input class="form-control form-control-sm rounded-3 text-end"
-                                                type="number" @bind="MfgQuoteVM.TotalBasicAmount" readonly />
+                                        <input class="form-control form-control-sm rounded-3 text-end bg-warning-subtle"
+                                                type="number" 
+                                                value="@FormatDecimal(MfgQuoteVM.TotalBasicAmount)" 
+                                                readonly />
                                     </div>
                                 </div>
 
@@ -1057,87 +1051,96 @@ else
                                     <label class="col-5 col-md-4 col-form-label text-dark"><small>Total Taxable</small></label>
                                     <div class="col-7 col-md-8">
                                         <input class="form-control form-control-sm rounded-3 text-end bg-warning-subtle"
-                                                value="@MfgQuoteVM.TotalTaxable.ToString("0.00")" readonly />
+                                               value="@FormatDecimal(MfgQuoteVM.TotalTaxable)"
+                                               readonly />
                                     </div>
                                 </div>
 
                                 <!-- Taxes -->
-                                <div class="mb-2">
-                                    @if (SelectedCustomer?.BusiType == "Local")
-                                    {
-                                        <!-- CGST -->
-                                        <div class="row mb-2 gx-2">
-                                            <label class="col-5 col-md-4 col-form-label text-dark"><small>CGST (%)</small></label>
-                                            <div class="col-3 col-md-4">
-                                                @if (!MfgQuoteVM.HasItemWiseTax)
-                                                {
-                                                    <select class="form-select form-select-sm rounded-3 w-100"
-                                                            @bind="MfgQuoteVM.CGstRate"
-                                                            @bind:after="() => OnMainTaxRateChanged(MfgQuoteVM.CGstRate)">
-                                                        <option value="0">-- Select CGST % --</option>
-                                                        @foreach (var rate in CommonConstants.GSTRates)
-                                                        {
-                                                            <option value="@((decimal)rate)">@rate</option>
-                                                        }
-                                                    </select>
-                                                }
+                                @if (SelectedCustomer?.TaxValidate == false)
+                                {
+                                    <div class="mb-2">
+                                        @if (SelectedCustomer?.BusiType == "Local")
+                                        {
+                                            <!-- CGST -->
+                                            <div class="row mb-2 gx-2">
+                                                <label class="col-5 col-md-4 col-form-label text-dark"><small>CGST (%)</small></label>
+                                                <div class="col-3 col-md-4">
+                                                    @if (!MfgQuoteVM.HasItemWiseTax)
+                                                    {
+                                                        <select class="form-select form-select-sm rounded-3 w-100"
+                                                                @bind="MfgQuoteVM.CGstRate"
+                                                                @bind:after="() => OnMainTaxRateChanged(MfgQuoteVM.CGstRate)">
+                                                            <option value="0">-- Select CGST % --</option>
+                                                            @foreach (var rate in CommonConstants.GSTRates)
+                                                            {
+                                                                <option value="@((decimal)rate)">@rate</option>
+                                                            }
+                                                        </select>
+                                                    }
+                                                </div>
+                                                <div class="col-4">
+                                                    <input class="form-control form-control-sm text-end"
+                                                            value="@FormatDecimal(MfgQuoteVM.TotalCGSTAmount)"
+                                                            readonly />
+                                                </div>
                                             </div>
-                                            <div class="col-4">
-                                                <input class="form-control form-control-sm text-end"
-                                                        value="@MfgQuoteVM.TotalCGSTAmount.ToString("0.00")" readonly />
-                                            </div>
-                                        </div>
 
-                                        <!-- SGST -->
-                                        <div class="row mb-2 gx-2">
-                                            <label class="col-5 col-md-4 col-form-label text-dark"><small>SGST (%)</small></label>
-                                            <div class="col-3 col-md-4">
-                                                @if (!MfgQuoteVM.HasItemWiseTax)
-                                                {
-                                                    <select class="form-select form-select-sm rounded-3 w-100"
-                                                            @bind="MfgQuoteVM.SGstRate"
-                                                            @bind:after="() => OnMainTaxRateChanged(MfgQuoteVM.SGstRate)">
-                                                        <option value="0">-- Select SGST % --</option>
-                                                        @foreach (var rate in CommonConstants.GSTRates)
-                                                        {
-                                                            <option value="@((decimal)rate)">@rate</option>
-                                                        }
-                                                    </select>
-                                                }
+                                            <!-- SGST -->
+                                            <div class="row mb-2 gx-2">
+                                                <label class="col-5 col-md-4 col-form-label text-dark"><small>SGST (%)</small></label>
+                                                <div class="col-3 col-md-4">
+                                                    @if (!MfgQuoteVM.HasItemWiseTax)
+                                                    {
+                                                        <select class="form-select form-select-sm rounded-3 w-100"
+                                                                @bind="MfgQuoteVM.SGstRate"
+                                                                @bind:after="() => OnMainTaxRateChanged(MfgQuoteVM.SGstRate)">
+                                                            <option value="0">-- Select SGST % --</option>
+                                                            @foreach (var rate in CommonConstants.GSTRates)
+                                                            {
+                                                                <option value="@((decimal)rate)">@rate</option>
+                                                            }
+                                                        </select>
+                                                    }
+                                                </div>
+                                                <div class="col-4">
+                                                    <input class="form-control form-control-sm text-end"
+                                                           value="@FormatDecimal(MfgQuoteVM.TotalSGSTAmount)"
+                                                           readonly />
+                                                </div>
                                             </div>
-                                            <div class="col-4">
-                                                <input class="form-control form-control-sm text-end"
-                                                        value="@MfgQuoteVM.TotalSGSTAmount.ToString("0.00")" readonly />
+                                        }
+                                        else
+                                        {
+                                            <!-- IGST -->
+                                            <div class="row mb-2 gx-2">
+                                                <label class="col-5 col-md-4 col-form-label text-dark"><small>IGST (%)</small></label>
+                                                <div class="col-3 col-md-4">
+                                                    @if (!MfgQuoteVM.HasItemWiseTax)
+                                                    {
+                                                        <select class="form-select form-select-sm rounded-3 w-100"
+                                                                @bind="MfgQuoteVM.IGstRate"
+                                                                @bind:after="() => _calculationService.UpdateTotalsAsync(MfgQuoteVM)"
+                                                                disabled="@(SelectedCustomer?.TaxValidate == true)">
+                                                            <option value="0">-- Select IGST % --</option>
+                                                            @foreach (var rate in CommonConstants.IGSTRates)
+                                                            {
+                                                                <option value="@((decimal)rate)">@rate</option>
+                                                            }
+                                                        </select>
+                                                    }
+                                                </div>
+                                                <div class="col-4">
+                                                    <input class="form-control form-control-sm text-end"
+                                                           value="@FormatDecimal(MfgQuoteVM.TotalIGSTAmount)"
+                                                           readonly />
+                                                </div>
                                             </div>
-                                        </div>
-                                    }
-                                    else
-                                    {
-                                        <!-- IGST -->
-                                        <div class="row mb-2 gx-2">
-                                            <label class="col-5 col-md-4 col-form-label text-dark"><small>IGST (%)</small></label>
-                                            <div class="col-3 col-md-4">
-                                                @if (!MfgQuoteVM.HasItemWiseTax)
-                                                {
-                                                    <select class="form-select form-select-sm rounded-3 w-100"
-                                                            @bind="MfgQuoteVM.IGstRate"
-                                                            @bind:after="() => _calculationService.UpdateTotalsAsync(MfgQuoteVM)"
-                                                            disabled="@(SelectedCustomer?.TaxValidate == true)">
-                                                        <option value="0">-- Select IGST % --</option>
-                                                        @foreach (var rate in CommonConstants.IGSTRates)
-                                                        {
-                                                            <option value="@((decimal)rate)">@rate</option>
-                                                        }
-                                                    </select>
-                                                }
-                                            </div>
-                                            <div class="col-4">
-                                                <input class="form-control form-control-sm text-end"
-                                                        value="@MfgQuoteVM.TotalIGSTAmount.ToString("0.00")" readonly />
-                                            </div>
-                                        </div>
-                                    }
-                                </div>
+                                        }
+                                    </div>
+
+                                }
+                                
 
                                 <!-- TCS -->
                                 <div class="row mb-2 gx-2">
@@ -1181,6 +1184,30 @@ else
                                     </div>
                                 </div>
 
+                                <!-- Round Off -->
+                                <div class="row mb-2 gx-2 align-items-center">
+                                    <div class="col-5 col-md-4 d-flex align-items-center">
+                                        <small class="me-2 text-dark">Round Off</small>
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input"
+                                                   type="checkbox"
+                                                   role="switch"
+                                                   id="roundOffSwitch"
+                                                   @bind="MfgQuoteVM.IsRoundOffEnabled"
+                                                   @bind:after="() => _calculationService.UpdateTotalsAsync(MfgQuoteVM)" >
+                                            <label class="form-check-label" for="roundOffSwitch"></label>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-7 col-md-8">
+                                       <input class="form-control form-control-sm rounded-3 text-end"
+                                               value="@FormatDecimal(MfgQuoteVM.RoundOff)"
+                                               readonly />
+                                    </div>
+                                </div>
+
+
+
                                 <!-- Grand Total -->
                                 <div class="row mb-2 gx-2">
                                     <label class="col-5 col-md-4 col-form-label fw-bold text-dark">
@@ -1188,7 +1215,8 @@ else
                                     </label>
                                     <div class="col-7 col-md-8">
                                         <input class="form-control form-control-sm rounded-3 fw-bold text-primary text-end bg-warning-subtle"
-                                                value="@MfgQuoteVM.GrandTotal.ToString("0.00")" readonly />
+                                                value="@FormatDecimal(MfgQuoteVM.GrandTotal)"
+                                                readonly />
 
                                         @if (MfgQuoteVM.CurrId > 1)
                                         {
@@ -1210,8 +1238,8 @@ else
                                     <div class="col-7 col-md-8 pt-1">
                                         @if (MfgQuoteVM.CurrId > 1)
                                         {
-                                            <small class="fw-bold text-success">
-                                                Converted in Rs: @ConvertNumberToWords(MfgQuoteVM.GrandTotal * MfgQuoteVM.TodayVal)
+                                            <small class="fw-bold text-success d-block">
+                                                Converted Value in Rs: @FormatDecimal(MfgQuoteVM.GrandTotal * MfgQuoteVM.TodayVal)
                                             </small>
                                         }
                                         else
@@ -1229,11 +1257,15 @@ else
                         <!--Action Buttons -->
                         @if (CanCreate || CanEdit)
                         {
-                            <div class="col-6 col-md-3 mt-3">
-                                <button type="submit" class="btn btn-primary w-100 rounded-3" disabled="@isProcessing">
-                                    <i class="bi bi-floppy2-fill me-1"></i> @(MfgQuoteVM.QuoteId > 0 ? "Update" : "Create")
-                                </button>
-                            </div>
+                            @if(!MfgQuoteVM.IsCancel)
+                            {
+                                 <div class="col-6 col-md-3 mt-3">
+                                    <button type="submit" class="btn btn-primary w-100 rounded-3" disabled="@isProcessing">
+                                        <i class="bi bi-floppy2-fill me-1"></i> @(MfgQuoteVM.QuoteId > 0 ? "Update" : "Create")
+                                    </button>
+                                </div>
+                            }
+                           
                         }
 
                         <div class="col-6 col-md-3 mt-3">
@@ -1262,30 +1294,33 @@ else
     private List<ContactPerson> contactPersons = new();
     private List<CustomerIndirect> consineeAddress = new();
     private List<Currency> Currencies = new();
+    private List<CostCenterVM> CostCenterVMs = new List<CostCenterVM>();
 
     private List<TermsAndConditions> TermsList = new();
     private string SelectedTermsText { get; set; } = string.Empty;
 
     private bool IsDiscountDisabled => MfgQuoteVM.MfgQuoteSubVM?.Any(x => x.LineDiscountAmount > 0) == true;
-    private string SelectedToggle { get; set; } = "Rs";
 
     // Modal properties
     private string ModalTitle = string.Empty;
-    private string buttontext = string.Empty;
+    private string btnText = string.Empty;
     private string confirmation = string.Empty;
-    private string btnColour = string.Empty;
+    private string btnColor = string.Empty;
 
     private bool IsEnquiryModalVisible = false;
     private List<Dictionary<string, object>>? EnquiryData;
+    private ItemVM? AttachItemSelected = null;
 
-    private List<string> EnquiryColumns = new() { "Ref EnqSub Id","Enquiry No", "Enquiry Date","Item Id", "Item Code", "Item Name","UOM", "Qty","Bal Qty.","Cost Center Id","CostCenterName" };
-    private List<string> EnquiryFields = new() { "RefEnqSubId","EnquiryNo", "EnquiryDate","ItemId" ,"ItemCode", "ItemName","UOM", "Qty", "BalQty","CostCenterId" ,"CostCenterName"};
+    private Dictionary<int, int> attachmentCounts = new();
+
+    private List<string> EnquiryColumns = new() { "Ref EnqSub Id","Enquiry No", "Enquiry Date","Item Id", "Item Code", "Item Name","UOM", "Qty","Bal Qty.","Cost-Center Id","Project No" };
+    private List<string> EnquiryFields = new() { "RefEnqSubId","EnquiryNo", "EnquiryDate","ItemId" ,"ItemCode", "ItemName","UOM", "Qty", "BalQty","CostCenterId" ,"ProjectNo"};
     // ✅ Add the columns you want hidden here
     private List<string> EnquiryHiddenColumns = new() 
     { 
         "Ref EnqSub Id", 
         "Item Id", 
-        "Cost Center Id" 
+        "Cost-Center Id" 
     };
 
     private string suffix = "";
@@ -1305,11 +1340,6 @@ else
 
     private int DecimalPlaces { get; set; } = 2; 
 
-    private string FormatValue(decimal? value)
-    {
-        return value?.ToString($"N{DecimalPlaces}") ?? string.Empty;
-    }
-
     private void OnManufacturingToggle(ChangeEventArgs e)
     {
         bool isChecked = (bool)e.Value;
@@ -1322,7 +1352,8 @@ else
         MfgQuoteVM.MfgOrLab = !isChecked;
     }
 
-    private void OpenModal(string type)
+
+    private async Task OpenModal(string type)
     {
         ActiveModal = type;
         MasterModalTitle = type switch
@@ -1330,20 +1361,28 @@ else
             "Customer" => "Add New Customer",
             "Item" => "Add New Item",
             "Terms" => "Add New Terms and Conditions",
+            "Attachments" => "Attached Drawing's",
             _ => "Modal"
         };
         isModalVisible = true;
+        await Task.CompletedTask;
     }
 
     private async Task CloseModal()
     {
-        isModalVisible = false;
-        @if (ActiveModal == "Terms")
+        if (ActiveModal == "Terms")
         {
             TermsList = await mfgQuotationService.GetTermsAsync();
         }
 
+        if (ActiveModal == "Attachments")
+        {
+            AttachItemSelected = null;
+        }
+
+        isModalVisible = false;
         ActiveModal = "";
+
     }
 
     protected override async Task OnInitializedAsync()
@@ -1382,7 +1421,11 @@ else
                         await ApplyCurrencyChange(MfgQuoteVM.CurrId);
                     }
 
-
+                    foreach (var quoteSub in MfgQuoteVM.MfgQuoteSubVM)
+                    {
+                        if (quoteSub.ItemId.HasValue && quoteSub.ItemId > 0)
+                            attachmentCounts[quoteSub.ItemId.Value] = await mfgQuotationService.GetCorrespondenceAttachmentsCountAsync(quoteSub.ItemId.Value, "Item");
+                    }
 
                 }
             }
@@ -1403,7 +1446,7 @@ else
 
             }
 
-            
+
         }
         catch (Exception ex)
         {
@@ -1417,11 +1460,19 @@ else
         }
     }
 
-
-    private Task<IEnumerable<CustomerVM>> SearchCustomers(string value, CancellationToken token)
+    // Common formatter
+    private string FormatDecimal(decimal? value) 
     {
-        // Call a service method that filters on the database
-        return mfgQuotationService.SearchCustomersAsync(value);
+        return value?.ToString($"F{DecimalPlaces}") ?? (0m).ToString($"F{DecimalPlaces}");
+    }
+
+    private async Task<IEnumerable<CustomerVM>> SearchCustomers(string value, CancellationToken token)
+    {
+        if (string.IsNullOrWhiteSpace(value) || value.Length < 3)
+            return Enumerable.Empty<CustomerVM>();
+        var results = await mfgQuotationService.SearchCustomersAsync(value);
+
+        return results.Take(50);
     }
 
     private async Task OnCustomerChanged(CustomerVM? customer)
@@ -1453,6 +1504,7 @@ else
         {
             contactPersons.Clear();
             consineeAddress.Clear();
+            CostCenterVMs.Clear();
             await ResetQuoteDefaults();
             return;
         }
@@ -1460,6 +1512,13 @@ else
         // Only load related data on demand
         contactPersons = await mfgQuotationService.GetContactPersonsAsync(customer.CustId);
         consineeAddress = await mfgQuotationService.GetConsigneeAddressesAsync(customer.CustId);
+
+        var usedCostCenters = MfgQuoteVM.MfgQuoteSubVM
+               .Where(x => x.CostId.HasValue  &&  (x.RefEnqSubId ==null || x.RefEnqSubId ==0))
+               .Select(x => x.CostId.Value)
+               .ToHashSet();
+
+        CostCenterVMs = await mfgQuotationService.GetCostCenterDetailsByCustId(customer.CustId, usedCostCenters);
 
         if (contactPersons.Count == 1)
         {
@@ -1513,49 +1572,157 @@ else
         StateHasChanged();
     }
 
+
     private async Task<IEnumerable<ItemVM>> SearchItems(string value, CancellationToken token)
     {
-        // Only search if input has 3 or more characters
         if (string.IsNullOrWhiteSpace(value) || value.Length < 3)
             return Enumerable.Empty<ItemVM>();
 
-        // Call repository (make sure your repository limits to 50 at DB level for performance)
         var results = await _unitOfWork.ItemRepositories.SearchItemsAsync(value);
 
-        // Take top 50 in case repository returns more
         return results.Take(50);
     }
 
-
-
-    private async Task OnItemChanged(MfgQuoteSubVM subitem, ItemVM? selectedItem)
+    private async Task OnItemChanged(MfgQuoteSubVM subitem, ItemVM? item)
     {
-        if (selectedItem != null)
+        if (item != null)
         {
-            subitem.ItemId = selectedItem.ItemId;
-            subitem.ItemCode = selectedItem.ItemCode;
-            subitem.ItemName = selectedItem.ItemName;
-            subitem.HsnCode = selectedItem.HsnCode;
-            subitem.MeasureUnit = selectedItem.measureUnit;
-            subitem.UnitPrice = selectedItem.Rate;
+            subitem.SelectedItem = item;
+            subitem.ItemId = item.ItemId;
+            subitem.ItemCode = item.ItemCode;
+            subitem.ItemName = item.ItemName;
+            subitem.HsnCode = item.HsnCode;
+            subitem.MeasureUnit = item.measureUnit;
+
+            if (MfgQuoteVM?.CustId != null && subitem.ItemId.HasValue)
+            {
+                var rates = await mfgQuotationService.GetBulkLastUnitPricesAsync(
+                    new List<int> { subitem.ItemId.Value},
+                    MfgQuoteVM.CustId
+                );
+
+                if (rates.TryGetValue(subitem.ItemId.Value, out decimal rate))
+                {
+                    subitem.UnitPrice = rate;
+                }
+            }
+
+            if (subitem?.ItemId > 0)
+            {
+                var count = await mfgQuotationService.GetCorrespondenceAttachmentsCountAsync(subitem.ItemId.Value, "Item");
+                attachmentCounts[subitem.ItemId.Value] = count;
+            }
         }
         else
         {
             // Reset when deselected
+            subitem.SelectedItem = null;
             subitem.ItemId = null;
             subitem.ItemCode = null;
             subitem.ItemName = null;
             subitem.HsnCode = null;
             subitem.MeasureUnit = null;
-            subitem.UnitPrice = 0;
+            subitem.UnitPrice = null; // Reset price too
         }
 
-        // Recalculate totals (await if it's async)
         await _calculationService.UpdateTotalsAsync(MfgQuoteVM);
 
         StateHasChanged();
     }
 
+
+    private async Task OnQtyChange(ChangeEventArgs e, MfgQuoteSubVM SubVM)
+    {
+        if (!decimal.TryParse(e.Value?.ToString(), out var newQty)) return;
+
+        // Common validation: Qty must be > 0
+        if (newQty <= 0)
+        {
+            SubVM.Qty = 0;
+            SubVM.BalQty = 0;
+            await _JS.ToastrWarning("Qty must be greater than zero.");
+            return;
+        }
+
+        // 1. New line without Enquiry reference
+        if (SubVM.QuoteSubId == 0 && (SubVM.RefEnqSubId == null || SubVM.RefEnqSubId == 0))
+        {
+            SubVM.Qty = newQty;
+            SubVM.BalQty = newQty;
+        }
+        // 2. New line with Enquiry reference
+        else if (SubVM.QuoteSubId == 0 && SubVM.RefEnqSubId > 0)
+        {
+            var enqBalQty = await mfgQuotationService.GetEnquiryItemBalQtyFromEnqSubId(SubVM.RefEnqSubId.Value);
+
+            if (newQty <= enqBalQty)
+            {
+                SubVM.Qty = newQty;
+                SubVM.BalQty = newQty;
+            }
+            else
+            {
+                SubVM.Qty = enqBalQty;
+                SubVM.BalQty = enqBalQty;
+                await _JS.ToastrWarning($"Qty can't be greater than Enquiry Balance Qty ({enqBalQty}).");
+            }
+        }
+        // 3. Existing Quote line without Enquiry reference
+        else if (SubVM.QuoteSubId > 0 && (SubVM.RefEnqSubId == null || SubVM.RefEnqSubId == 0))
+        {
+            var original = await mfgQuotationService.GetQuoteSubItemDetailByQuoteSubIdAsync(SubVM.QuoteSubId);
+            if (original == null) return;
+
+            var alreadyTransacted = original.Qty - original.BalQty;
+
+            if (newQty < alreadyTransacted)
+            {
+                SubVM.Qty = alreadyTransacted;
+                SubVM.BalQty = 0;
+                await _JS.ToastrWarning($"Qty cannot be less than {alreadyTransacted} (already transacted).");
+            }
+            else
+            {
+                var difference = newQty - original.Qty;
+                SubVM.Qty = newQty;
+                SubVM.BalQty = original.BalQty + difference;
+            }
+        }
+        // 4. Existing Quote line with Enquiry reference
+        else if (SubVM.QuoteSubId > 0 && SubVM.RefEnqSubId > 0)
+        {
+            var original = await mfgQuotationService.GetQuoteSubItemDetailByQuoteSubIdAsync(SubVM.QuoteSubId);
+            var enqBalQty = await mfgQuotationService.GetEnquiryItemBalQtyFromEnqSubId(SubVM.RefEnqSubId.Value);
+            if (original == null) return;
+
+            var alreadyTransacted = original.Qty - original.BalQty;
+
+            if (newQty < alreadyTransacted)
+            {
+                SubVM.Qty = alreadyTransacted;
+                SubVM.BalQty = 0;
+                await _JS.ToastrWarning($"Qty cannot be less than {alreadyTransacted} (already transacted).");
+            }
+            else if (newQty > enqBalQty + alreadyTransacted)
+            {
+                SubVM.Qty = enqBalQty + alreadyTransacted;
+                SubVM.BalQty = enqBalQty;
+                await _JS.ToastrWarning($"Qty cannot exceed Enquiry Balance Qty ({enqBalQty}).");
+            }
+            else
+            {
+                var difference = newQty - original.Qty;
+                SubVM.Qty = newQty;
+                SubVM.BalQty = original.BalQty + difference;
+            }
+        }
+    }
+
+    private void SetDiscountMode(bool isRs)
+    {
+        MfgQuoteVM.IsItemWiseDiscAmtOrPerReq = isRs;
+        _calculationService.UpdateTotalsAsync(MfgQuoteVM);
+    }
 
     private async Task OnTaxRateChanged(ChangeEventArgs e, MfgQuoteSubVM subitem)
     {
@@ -1578,12 +1745,75 @@ else
 
         StateHasChanged();
     }
-
-    private void SetMfgOrLab(bool isMfg)
+    
+    private void OnLineDiscountPercentChanged(MfgQuoteSubVM subitem)
     {
-        MfgQuoteVM.MfgOrLab = isMfg;
+        if (subitem.Qty > 0 && subitem.UnitPrice > 0)
+        {
+            var gross = subitem.Qty * subitem.UnitPrice;
+            subitem.LineDiscountAmount = (gross * subitem.LineDiscountPercent / 100m);
+        }
+        else
+        {
+            subitem.LineDiscountAmount = 0;
+        }
+        _calculationService.UpdateTotalsAsync(MfgQuoteVM);
         StateHasChanged();
     }
+
+    private void OnDiscountPercentChanged()
+    {
+        _calculationService.UpdateTotalsAsync(MfgQuoteVM);
+        StateHasChanged();
+    }
+
+    private void OnPandFPercentChanged()
+    {
+        _calculationService.UpdateTotalsAsync(MfgQuoteVM);
+        StateHasChanged();
+    }
+
+    private void OnInsurancePercentChanged()
+    {
+        _calculationService.UpdateTotalsAsync(MfgQuoteVM);
+        StateHasChanged();
+    }
+
+    private void OnTCSPercentChanged()
+    {
+        _calculationService.UpdateTotalsAsync(MfgQuoteVM);
+        StateHasChanged();
+    }
+
+    private void SetDiscountType(bool isAmount)
+    {
+        MfgQuoteVM.DiscAmtOrPer = isAmount;
+        _calculationService.UpdateTotalsAsync(MfgQuoteVM);
+        StateHasChanged();
+    }
+
+    private void SetPAndFType(bool isRs)
+    {
+        MfgQuoteVM.PackingAmtOrPer = isRs;
+        _calculationService.UpdateTotalsAsync(MfgQuoteVM);
+        StateHasChanged();
+    }
+
+    private void SetInsuranceType(bool isRs)
+    {
+        MfgQuoteVM.InsuranceAmtOrPer = isRs;
+        _calculationService.UpdateTotalsAsync(MfgQuoteVM);
+        StateHasChanged();
+    }
+
+    private void SetTCSType(bool isRs)
+    {
+        MfgQuoteVM.TCSAmtorPer = isRs;
+        _calculationService.UpdateTotalsAsync(MfgQuoteVM);
+        StateHasChanged();
+    }
+
+
 
     private async Task OnShippingChange(ChangeEventArgs e)
     {
@@ -1638,6 +1868,7 @@ else
         MfgQuoteVM.SGstRate = 0m;
         MfgQuoteVM.IGstRate = 0m;
     }
+
 
     private async Task<bool> ValidateRowAsync(MfgQuoteSubVM row)
     {
@@ -1751,8 +1982,8 @@ else
 
         rowToDelete = item;
         ModalTitle = "Are you sure you want to delete this row?";
-        btnColour = "btn-danger";
-        buttontext = "Yes! Delete";
+        btnColor = "btn-danger";
+        btnText = "Yes! Delete";
         confirmation = "confirmDeleteRow_Click";
         await _JS.InvokeVoidAsync("ShowConfirmationModal");
     }
@@ -1766,12 +1997,105 @@ else
         }
     }
 
+
+
     private async Task HandleModalConfirmation(bool isConfirmed)
     {
         await _JS.InvokeVoidAsync("HideConfirmationModal");
         if (confirmation == "confirmDeleteRow_Click")
         {
             await confirmDeleteRow_Click(isConfirmed);
+        }
+        if (confirmation == "OpenFiles" && AttachItemSelected != null  && isConfirmed)
+        {
+            await OpenModal("Attachments");
+        }
+
+        if ((confirmation == "Cancel" || confirmation == "Revert") &&  isConfirmed)
+        {
+            await CancelQuotation();
+        }
+    }
+
+    private async Task Cancel()
+    {
+        try
+        {
+            if (!MfgQuoteVM.IsCancel)
+            {
+                ModalTitle = "Are you sure you want to Cancel this Quotation?";
+                btnColor = "btn-danger";
+                btnText = "Yes! Cancel";
+                confirmation = "Cancel";
+            }
+            else
+            {
+                ModalTitle = "Are you sure you want to Revert this Quotation?";
+                btnColor = "btn-success";
+                btnText = "Yes! Revert";
+                confirmation = "Revert";
+            }
+
+            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+        }
+        catch (Exception ex)
+        {
+            await _JS.ToastrError("An error occurred while processing the Quootation.Cancel method");
+            await LoggingService.LogDeveloperError(ex, "Error in Quotation Sales Cancel() method");
+        }
+        finally
+        {
+            isProcessing = false;
+        }
+    }
+
+    private async Task CancelQuotation()
+    {
+        try
+        {
+            if (!MfgQuoteVM.IsCancel)
+            {
+                MfgQuoteVM.IsCancel = true;
+                await mfgQuotationService.UpsertQuoteAsync(MfgQuoteVM);
+
+                await LoggingService.LogUserAction(
+                    UserName: await _userService.GetUsernameAsync(),
+                    Machine: _userService.MachineName,
+                    IP_Address: _userService.IpAddress,
+                    screen: "Quotation",
+                    action: $"Cancelled Quotation: {MfgQuoteVM.QuoteNo}",
+                    additionalInfo: $"Quotation Id: {MfgQuoteVM.QuoteId}"
+                );
+
+                await _JS.ToastrSuccess("Quoataion cancelled successfully.");
+            }
+            else
+            {
+                MfgQuoteVM.IsCancel = false;
+                await mfgQuotationService.UpsertQuoteAsync(MfgQuoteVM);
+
+                await LoggingService.LogUserAction(
+                    UserName: await _userService.GetUsernameAsync(),
+                    Machine: _userService.MachineName,
+                    IP_Address: _userService.IpAddress,
+                    screen: "Quotation",
+                    action: $"Reverted Quotation: {MfgQuoteVM.QuoteNo}",
+                    additionalInfo: $"Enquiry Id: {MfgQuoteVM.QuoteId}"
+                );
+
+                await _JS.ToastrSuccess("Quotation has been reverted successfully.");
+            }
+
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            await _JS.ToastrError("An error occurred while processing EnquirySales in CancelEnquiry method");
+            await LoggingService.LogDeveloperError(ex, "Error while processing EnquirySales in CancelEnquiry()");
+        }
+        finally
+        {
+            isProcessing = false;
         }
     }
 
@@ -1837,6 +2161,55 @@ else
         }
     }
 
+    private async Task OpenAttachmentButton(int ItemId, int count)
+    {
+        try
+        {
+            if (ItemId == 0)
+            {
+                await _JS.ToastrWarning("Please select an ItemCode/Part No.!");
+                return;
+            }
+
+            if (count == 0)
+            {
+                await _JS.ToastrWarning("There are no attachments for this ItemCode/Part No.!");
+                return;
+            }
+
+            AttachItemSelected = await mfgQuotationService.GetItemByItemIdAsync(ItemId);
+
+            ModalTitle = "Are you sure you want to Open this Attachments";
+            btnColor = "btn-success";
+            btnText = "Yes! Open";
+            confirmation = "OpenFiles";
+
+            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "OpenAttachmentButton");
+            await _JS.ToastrError("Error while opening attachments.");
+        }
+        finally
+        {
+            isProcessing = false;
+        }
+    }
+
+
+
+    private Task OnCostCenterChanged(ChangeEventArgs e, MfgQuoteSubVM row)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var selectedId))
+        {
+            row.CostId = selectedId;
+            var selected = CostCenterVMs.FirstOrDefault(c => c.CostCentreId == selectedId);
+            if (selected != null)
+                row.ProjectNo = selected.ProjectNo;
+        }
+        return Task.CompletedTask;
+    }
 
     private async Task OnTermsChanged(ChangeEventArgs e)
     {
@@ -1845,10 +2218,7 @@ else
         SelectedTermsText = selectedTerm?.Details ?? string.Empty;
     }
 
-    private void OnToggleChange(string value)
-    {
-        SelectedToggle = value;
-    }
+
 
     private async Task OnCurrencyChanged(ChangeEventArgs e)
     {
@@ -1874,17 +2244,19 @@ else
         }
     }
 
+
+
     private async Task UpsertQuote()
     {
         try
         {
             isProcessing = true;
 
+            // Remove empty/invalid rows
             MfgQuoteVM.MfgQuoteSubVM.RemoveAll(x =>
                 !x.ItemId.HasValue &&
                 (!x.Qty.HasValue || x.Qty == 0) &&
                 (!x.UnitPrice.HasValue || x.UnitPrice == 0));
-
 
             if (!MfgQuoteVM.MfgQuoteSubVM.Any())
             {
@@ -1892,45 +2264,28 @@ else
                 return;
             }
 
+            // Validate each line
             foreach (var line in MfgQuoteVM.MfgQuoteSubVM)
             {
-                if (!line.ItemId.HasValue)
-                {
-                    await _JS.ToastrError("One or more items are missing Item selection.");
-                    return;
-                }
-                if (!line.Qty.HasValue || line.Qty <= 0)
-                {
-                    await _JS.ToastrError($"Item {line.ItemId}: Quantity is required and must be greater than 0.");
-                    return;
-                }
-                if (!line.UnitPrice.HasValue || line.UnitPrice <= 0)
-                {
-                    await _JS.ToastrError($"Item {line.ItemId}: Unit Price is required and must be greater than 0.");
-                    return;
-                }
+                bool isValid = await ValidateQuoteLineAsync(line);
+                if (!isValid) return;
             }
 
-            if (MfgQuoteVM.MfgQuoteSubVM.Any(x => x.IsEditable))
+            // Mark editable lines
+            foreach (var line in MfgQuoteVM.MfgQuoteSubVM.Where(x => x.IsEditable))
             {
-                foreach (var line in MfgQuoteVM.MfgQuoteSubVM.Where(x => x.IsEditable))
-                {
-                    line.IsEditable = true;
-                }
+                line.IsEditable = true;
             }
 
-
-            // 🔹 7. Insert or Update quotation
+            // Save
             var isNewQuote = MfgQuoteVM.QuoteId == 0;
             await mfgQuotationService.UpsertQuoteAsync(MfgQuoteVM);
 
-            // 🔹 8. Show success message
             if (isNewQuote)
                 await _JS.ToastrSuccess("Quotation saved successfully.");
             else
                 await _JS.ToastrSuccess("Quotation updated successfully.");
 
-            // 🔹 9. Navigate back to list
             _navigationManager.NavigateTo("/mfgQuoteList");
         }
         catch (Exception ex)
@@ -1944,74 +2299,65 @@ else
         }
     }
 
-
-
-    private void OnLineDiscountPercentChanged(MfgQuoteSubVM subitem)
+    private async Task<bool> ValidateQuoteLineAsync(MfgQuoteSubVM line)
     {
-        if (subitem.Qty > 0 && subitem.UnitPrice > 0)
+        if (!line.ItemId.HasValue)
         {
-            var gross = subitem.Qty * subitem.UnitPrice;
-            subitem.LineDiscountAmount = (gross * subitem.LineDiscountPercent / 100m);
+            await _JS.ToastrError("One or more items are missing Item selection.");
+            return false;
         }
-        else
+
+        if (!line.Qty.HasValue || line.Qty <= 0)
         {
-            subitem.LineDiscountAmount = 0;
+            await _JS.ToastrError($"Item {line.ItemId}: Quantity must be greater than 0.");
+            return false;
         }
-        _calculationService.UpdateTotalsAsync(MfgQuoteVM);
-        StateHasChanged();
+
+        if (!line.UnitPrice.HasValue || line.UnitPrice <= 0)
+        {
+            await _JS.ToastrError($"Item {line.ItemId}: Unit Price must be greater than 0.");
+            return false;
+        }
+
+        // Qty vs Enquiry / Already Transacted validation
+        if (line.QuoteSubId == 0 && line.RefEnqSubId > 0)
+        {
+            var enqBalQty = await mfgQuotationService.GetEnquiryItemBalQtyFromEnqSubId(line.RefEnqSubId.Value);
+            if (line.Qty > enqBalQty)
+            {
+                line.Qty = enqBalQty;
+                line.BalQty = enqBalQty;
+                await _JS.ToastrWarning($"Qty cannot exceed Enquiry Balance Qty ({enqBalQty}).");
+            }
+        }
+        else if (line.QuoteSubId > 0)
+        {
+            var original = await mfgQuotationService.GetQuoteSubItemDetailByQuoteSubIdAsync(line.QuoteSubId);
+            if (original != null)
+            {
+                decimal origBalQty = original.BalQty ?? 0m;
+                decimal origQty = original.Qty ?? 0m;
+                var alreadyTransacted = origQty - origBalQty;
+
+                if (line.Qty < alreadyTransacted)
+                {
+                    line.Qty = alreadyTransacted;
+                    line.BalQty = 0m;
+                    await _JS.ToastrWarning($"Qty cannot be less than {alreadyTransacted} (already transacted).");
+                }
+                else
+                {
+                    var difference = line.Qty.GetValueOrDefault() - origQty;
+                    line.BalQty = Math.Max(0m, (origBalQty + difference));
+
+                }
+            }
+        }
+
+        return true;
     }
 
-    private void OnDiscountPercentChanged()
-    {
-        _calculationService.UpdateTotalsAsync(MfgQuoteVM);
-        StateHasChanged();
-    }
 
-    private void OnPandFPercentChanged()
-    {
-        _calculationService.UpdateTotalsAsync(MfgQuoteVM);
-        StateHasChanged();
-    }
-
-    private void OnInsurancePercentChanged()
-    {
-        _calculationService.UpdateTotalsAsync(MfgQuoteVM);
-        StateHasChanged();
-    }
-
-    private void OnTCSPercentChanged()
-    {
-        _calculationService.UpdateTotalsAsync(MfgQuoteVM);
-        StateHasChanged();
-    }
-
-    private void SetDiscountType(bool isAmount)
-    {
-        MfgQuoteVM.DiscAmtOrPer = isAmount;
-        _calculationService.UpdateTotalsAsync(MfgQuoteVM);
-        StateHasChanged();
-    }
-
-    private void SetPAndFType(bool isRs)
-    {
-        MfgQuoteVM.PackingAmtOrPer = isRs;
-        _calculationService.UpdateTotalsAsync(MfgQuoteVM);
-        StateHasChanged();
-    }
-
-    private void SetInsuranceType(bool isRs)
-    {
-        MfgQuoteVM.InsuranceAmtOrPer = isRs;
-        _calculationService.UpdateTotalsAsync(MfgQuoteVM);
-        StateHasChanged();
-    }
-
-    private void SetTCSType(bool isRs)
-    {
-        MfgQuoteVM.TCSAmtorPer = isRs;
-        _calculationService.UpdateTotalsAsync(MfgQuoteVM);
-        StateHasChanged();
-    }
 
     private async Task ShowEnquiryDetails()
     {
@@ -2065,6 +2411,7 @@ else
                 RefEnqDate = item.ContainsKey("EnquiryDate") && item["EnquiryDate"] != null
                     ? Convert.ToDateTime(item["EnquiryDate"])
                     : null,
+                //SelectedItem = await mfgQuotationService.GetItemByItemIdAsync(itemId),
                 ItemId = itemId,
                 ItemCode = item.ContainsKey("ItemCode") ? item["ItemCode"]?.ToString() : "",
                 ItemName = item.ContainsKey("ItemName") ? item["ItemName"]?.ToString() : "",
@@ -2075,15 +2422,14 @@ else
                 CostId = item.ContainsKey("CostCenterId") && item["CostCenterId"] != null
                         ? (Convert.ToInt32(item["CostCenterId"]) == 0 ? (int?)null : Convert.ToInt32(item["CostCenterId"]))
                         : (int?)null,
-                CostCenterName = item.ContainsKey("CostCenterName") ? item["CostCenterName"]?.ToString() : "",
-                IsEditable = true // ✅ set here
+                ProjectNo = item.ContainsKey("ProjectNo") ? item["ProjectNo"]?.ToString() : "",
+                IsEditable = true 
             };
 
             MfgQuoteVM.MfgQuoteSubVM.Add(subVm);
             await _calculationService.UpdateTotalsAsync(MfgQuoteVM);
         }
 
-        // ✅ Update SlNo sequentially
         int slNo = 1;
         foreach (var row in MfgQuoteVM.MfgQuoteSubVM)
         {

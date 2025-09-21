@@ -55,7 +55,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
 
         public async Task<IEnumerable<CustomerVM>> SearchCustomersAsync(string searchText)
         {
-            return await _unitOfWork.Customers.SearchCustomersAsync(searchText);
+            return await _commonService.SearchCustomersAsync(searchText);
         }
 
         public async Task<CustomerVM?> GetCustomerByIdAsync(int custId)
@@ -63,9 +63,10 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
 
         // 🔹 Items
         public async Task<IEnumerable<ItemVM>> SearchItemsAsync(string searchText)
-        {
-            return await _unitOfWork.ItemRepositories.SearchItemsAsync(searchText);
-        }
+            => await _commonService.SearchItemsAsync(searchText);
+
+        public async Task<ItemVM?> GetItemByItemIdAsync(int? itemId)
+            => await _commonService.GetItemByItemIdAsync(itemId);
 
         // 🔹 Terms
         public async Task<List<TermsAndConditions>> GetTermsAsync()
@@ -94,6 +95,15 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
         // 🔹 Consignee addresses
         public async Task<List<CustomerIndirect>> GetConsigneeAddressesAsync(int custId)
             => await _commonService.GetConsigneeAddressesAsync(custId);
+        // CostCeneter
+        public async Task<List<CostCenterVM>> GetCostCenterDetailsByCustId(int custId, HashSet<int> usedCostCenterIds)
+            => await _commonService.GetCostCenterDetailsByCustId(custId, usedCostCenterIds);
+
+        public Task<int> GetCorrespondenceAttachmentsCountAsync(int refId, string refType)
+            => _commonService.GetCorrespondenceAttachmentsCountAsync(refId, refType);
+
+
+
 
 
         // 🔹 Quotation operations
@@ -381,7 +391,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                                     es.BalQty,
                                     es.UnitPrice,
                                     CostCenterId = es.CostCenterId == 0 ? (int?)null : es.CostCenterId,
-                                    es.CostCenter.CostCenterName
+                                    es.CostCenter.ProjectNo
                                 }).ToListAsync();
 
             var list = result.Select(r => new Dictionary<string, object>
@@ -398,7 +408,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                 ["BalQty"] = r.BalQty,
                 ["Rate"] = r.UnitPrice,
                 ["CostCenterId"] = r.CostCenterId ?? (int?)null,  
-                ["CostCenterName"] = r.CostCenterName ?? string.Empty,
+                ["ProjectNo"] = r.ProjectNo ?? string.Empty,
             }).ToList();
 
             return list;
@@ -496,6 +506,30 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
             return $"{nextNumber}";
         }
 
+
+        public async Task<decimal> GetEnquiryItemBalQtyFromEnqSubId(int enqSubId)
+        {
+            var enqSub = await _unitOfWork.EnquirySalesSubs.GetQueryable()
+                .Where(e => e.EnquirySubId == enqSubId)
+                .Select(e => e.BalQty)
+                .FirstOrDefaultAsync();
+
+            return enqSub;
+;
+        }
+
+        public async Task<MfgQuoteSubVM?> GetQuoteSubItemDetailByQuoteSubIdAsync(int quoteSubId)
+        {
+            return await _unitOfWork.MfgQuoteSubs
+                .GetQueryable()
+                .Where(q => q.QuoteSubId == quoteSubId)
+                .Select(q => new MfgQuoteSubVM
+                {
+                    Qty = q.Qty,
+                    BalQty = q.BalQty
+                })
+                .FirstOrDefaultAsync();
+        }
 
 
     }

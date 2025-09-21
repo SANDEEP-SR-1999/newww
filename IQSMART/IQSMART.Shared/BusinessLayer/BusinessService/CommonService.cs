@@ -198,9 +198,76 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
                 return null;
             }
         }
+
+        public async Task<IEnumerable<ItemVM>> SearchItemsAsync(string searchText)
+        {
+            if (string.IsNullOrWhiteSpace(searchText))
+                return Enumerable.Empty<ItemVM>();
+            try
+            {
+                searchText = searchText.Trim().ToLower();
+                var items = await _unitOfWork.ItemRepositories.GetQueryable()
+                    .Where(i => !i.Hide &&
+                                (EF.Functions.Like(i.ItemCode.ToLower(), $"%{searchText}%") ||
+                                 EF.Functions.Like(i.ItemName.ToLower(), $"%{searchText}%")))
+                    .Select(i => new ItemVM
+                    {
+                        ItemId = i.ItemId,
+                        ItemCode = i.ItemCode,
+                        ItemName = i.ItemName,
+                        Rate = i.Rate,
+                        measureUnit = i.MeasureUnit,
+                        HsnCode = i.HSNCode,
+                        SacCode = i.SACCode,
+                        CGstRate = i.CGST,
+                        SGstRate = i.SGST,
+                        IGstRate = i.IGST
+                    })
+                    .ToListAsync();
+                return items;
+            }
+            catch (Exception ex)
+            {
+                await _loggingService.LogDeveloperError(ex, $"Error searching items with text='{searchText}'.");
+                return Enumerable.Empty<ItemVM>();
+            }
+        }
+
         #endregion
 
         #region Customer
+
+        public async Task<IEnumerable<CustomerVM>> SearchCustomersAsync(string searchText)
+        {
+            if (string.IsNullOrWhiteSpace(searchText))
+                return Enumerable.Empty<CustomerVM>();
+            try
+            {
+                searchText = searchText.Trim().ToLower();
+                var customers = await _unitOfWork.Customers.GetQueryable()
+                    .Where(c => !c.Inactive &&
+                                (EF.Functions.Like(c.CustName.ToLower(), $"%{searchText}%")))
+                    .Select(c => new CustomerVM
+                    {
+                        CustId = c.CustId,
+                        CustName = c.CustName,
+                        CustAddress = c.CustAddr,
+                        ContactNo = c.ContactNo,
+                        GSTNo = c.GSTNo,
+                        BusiType = c.BusiType,
+                        TaxValidate = c.TaxValidate,
+                        CurrId = c.CurrId
+                    })
+                    .ToListAsync();
+                return customers;
+            }
+            catch (Exception ex)
+            {
+                await _loggingService.LogDeveloperError(ex, $"Error searching customers with text='{searchText}'.");
+                return Enumerable.Empty<CustomerVM>();
+            }
+        }
+
         public async Task<CustomerVM?> GetCustomerByIdAsync(int custId)
         {
             try

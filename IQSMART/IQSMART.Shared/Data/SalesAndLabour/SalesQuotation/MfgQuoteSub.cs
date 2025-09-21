@@ -61,8 +61,6 @@ namespace IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation
 
         public bool Quotetally { get; set; } = false;
 
-        public bool IsLineDiscAmtorPcent { get; set; } = true;
-
         [Precision(18, 3)]
         public decimal? LineDiscountPercent { get; set; }
 

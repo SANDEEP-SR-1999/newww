@@ -94,8 +94,21 @@ namespace IQSMART.Shared.Services
                 ? document.TCSAmount   // fixed amount
                 : (grandBeforeTCS * document.TCSPercent / 100m);
 
-            // 9. Grand Total
-            document.GrandTotal = grandBeforeTCS + document.TCSAmount + document.OtherCharges;
+
+            // 9.Grand Total
+            var preRoundGrandTotal = grandBeforeTCS + document.TCSAmount + document.OtherCharges;
+
+            if (document.IsRoundOffEnabled)
+            {
+                var rounded = Math.Round(preRoundGrandTotal, 0, MidpointRounding.AwayFromZero);
+                document.RoundOff = rounded - preRoundGrandTotal;
+                document.GrandTotal = rounded;
+            }
+            else
+            {
+                document.RoundOff = 0;
+                document.GrandTotal = preRoundGrandTotal;
+            }
 
             await Task.CompletedTask;
         }

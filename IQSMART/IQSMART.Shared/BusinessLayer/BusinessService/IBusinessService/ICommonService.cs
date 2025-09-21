@@ -42,7 +42,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService
         #endregion
 
         #region Customer
-
+        Task<IEnumerable<CustomerVM>> SearchCustomersAsync(string searchText);
         Task<List<CustomerVM>> GetAllActiveCustomersAsync();
         Task<CustomerVM?> GetCustomerByIdAsync(int custId);
 
@@ -52,6 +52,8 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService
 
         Task<List<ItemVM>> GetAllActiveItemsAsync();
         Task<ItemVM?> GetItemByItemIdAsync(int? itemId);
+        Task<IEnumerable<ItemVM>> SearchItemsAsync(string searchText);
+
 
         #endregion
 

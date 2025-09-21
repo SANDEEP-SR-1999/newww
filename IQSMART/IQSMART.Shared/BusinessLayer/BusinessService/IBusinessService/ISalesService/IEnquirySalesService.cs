@@ -17,6 +17,8 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ISalesSe
         #region Company & Master Data
         Task<Companydetails> GetCompanyDetailsAsync();
         Task<int> GetDecimalPlacesAsync();
+        Task<IEnumerable<CustomerVM>> SearchCustomersAsync(string searchText);
+        Task<IEnumerable<ItemVM>> SearchItemsAsync(string searchText);
         Task<CustomerVM?> GetCustomerByIdAsync(int custId);
         Task<List<ContactPerson>> GetContactPersonsAsync(int custId);
         Task<List<CostCenterVM>> GetCostCenterDetailsByCustId(int custId, HashSet<int> usedCostCenterIds);

@@ -52,11 +52,15 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
         public async Task<ItemVM?> GetItemByItemIdAsync(int? itemId)
             => await _commonService.GetItemByItemIdAsync(itemId);
 
-        public async Task<Companydetails> GetCompanyDetailsAsync()
+        public async Task<Companydetails?> GetCompanyDetailsAsync()
             => await _commonService.GetCompanyDetailsAsync();
 
         public async Task<int> GetDecimalPlacesAsync()
             => await _commonService.GetDecimalPlacesAsync();
+        public async Task<IEnumerable<CustomerVM>> SearchCustomersAsync(string searchText)
+            => await _commonService.SearchCustomersAsync(searchText);
+        public async Task<IEnumerable<ItemVM>> SearchItemsAsync(string searchText)
+            => await _commonService.SearchItemsAsync(searchText);
 
         public async Task<CustomerVM?> GetCustomerByIdAsync(int custId)
             => await _commonService.GetCustomerByIdAsync(custId);
@@ -157,23 +161,21 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                 else
                 {
                     // UPDATE
-                    var existingEnquiry = await _unitOfWork.EnquirySaless
+                    entity = await _unitOfWork.EnquirySaless
                         .GetQueryable()
                         .Include(e => e.EnquirySalesSub)
                         .FirstOrDefaultAsync(e => e.EnquiryId == vm.EnquiryId)
                         ?? throw new InvalidOperationException("Enquiry not found.");
 
-                    var parentChanges = GetPropertyChanges(existingEnquiry, vm);
+                    var parentChanges = GetPropertyChanges(entity, vm);
                     if (!string.IsNullOrEmpty(parentChanges))
                         changes.AppendLine("Parent Changes:\n" + parentChanges);
 
-                    _mapper.Map(vm, existingEnquiry);
-                    existingEnquiry.ModifiedBy = currentUser;
-                    existingEnquiry.ModifiedDate = now;
+                    _mapper.Map(vm, entity);
+                    entity.ModifiedBy = currentUser;
+                    entity.ModifiedDate = now;
 
-                    await HandleChildUpdatesAsync(existingEnquiry, vm.EnquirySalesSubVM, changes);
-
-                    entity = existingEnquiry;
+                    await HandleChildUpdatesAsync(entity, vm.EnquirySalesSubVM, changes);
                 }
 
                 await _unitOfWork.SaveAsync();
@@ -230,6 +232,11 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                     var existingSub = existingEnquiry.EnquirySalesSub.FirstOrDefault(s => s.EnquirySubId == subVM.EnquirySubId);
                     if (existingSub != null)
                     {
+                        if(existingSub.CostCenterId != subVM.CostCenterId)
+                        {
+                            await UpdateCostCenterAssignmentAsync(existingSub.CostCenterId, false, changes);
+                        }
+
                         var subChanges = GetPropertyChanges(existingSub, subVM);
                         if (!string.IsNullOrEmpty(subChanges))
                             changes.AppendLine($"Child Updated - ItemCode {subVM.ItemCode}:\n{subChanges}");

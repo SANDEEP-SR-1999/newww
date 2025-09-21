@@ -73,6 +73,8 @@ namespace IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation
         [Precision(18, 4)]
         public decimal TotalGrossAmount { get; set; }
 
+        public bool IsItemWiseDiscAmtOrPerReq { get; set; } = false;
+
         public bool DiscAmtOrPer { get; set; } = true;
 
         [Precision(18, 4)]
@@ -134,8 +136,11 @@ namespace IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation
 
         [Precision(18, 4)]
         public decimal TotalTaxable { get; set; }
+        public bool IsRoundOffEnabled { get; set; } = true;
 
         [Precision(18, 4)]
+        public decimal RoundOff { get; set; }
+
         public decimal GrandTotal { get; set; }
 
         public int? TermsId { get; set; }

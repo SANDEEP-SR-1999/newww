@@ -21,7 +21,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ISalesSe
 
 
         Task<IEnumerable<ItemVM>> SearchItemsAsync(string searchText);
-
+        Task<ItemVM?> GetItemByItemIdAsync(int? itemId);
         Task<List<TermsAndConditions>> GetTermsAsync();
         Task<List<Currency>> GetCurrenciesAsync();
         Task<Currency?> GetCurrencyByIdAsync(int currId);
@@ -31,6 +31,9 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ISalesSe
 
         Task<List<ContactPerson>> GetContactPersonsAsync(int custId);
         Task<List<CustomerIndirect>> GetConsigneeAddressesAsync(int custId);
+
+        Task<List<CostCenterVM>> GetCostCenterDetailsByCustId(int custId, HashSet<int> usedCostCenterIds);
+        Task<int> GetCorrespondenceAttachmentsCountAsync(int refId, string refType);
 
         // 🔹 Quotation-specific logic
         Task<MfgQuoteVM?> GetQuotationAsync(int quoteId);
@@ -46,6 +49,9 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ISalesSe
         Task<Dictionary<int, decimal>> GetBulkLastUnitPricesAsync(List<int> itemIds, int custId);
         Task<string> GetPrefixFromDb();
         Task<string> GetQuotationNumberAsync(string suffix);
+
+        Task<decimal> GetEnquiryItemBalQtyFromEnqSubId(int enqSubId);
+        Task<MfgQuoteSubVM?> GetQuoteSubItemDetailByQuoteSubIdAsync(int quoteSubId);
     }
 
 }

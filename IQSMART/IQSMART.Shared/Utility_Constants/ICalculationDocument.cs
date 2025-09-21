@@ -31,6 +31,9 @@ namespace IQSMART.Shared.Utility_Constants
         decimal TCSPercent { get; set; }
         bool TCSAmtorPer { get; set; }
         decimal OtherCharges { get; set; }
+
+        bool IsRoundOffEnabled { get; set; }
+        decimal RoundOff { get; set; }
         decimal GrandTotal { get; set; }
 
         IEnumerable<ICalculationDocumentSubItem> CalculationDocumentSubItem { get; }
