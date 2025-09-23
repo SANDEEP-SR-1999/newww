@@ -27,9 +27,6 @@ namespace IQSMART.Shared.Mappings.MfgQuotation
                 .ForMember(dest => dest.ShippingGstin, opt => opt.MapFrom(src => src.Consinee != null ? src.Consinee.GSTNo : string.Empty))
                 .ForMember(dest => dest.ShippingContactNo, opt => opt.MapFrom(src => src.Consinee != null ? src.Consinee.ContactNo : string.Empty))
 
-                // Contact Person
-                .ForMember(dest => dest.ContactPerson, opt => opt.MapFrom(src => src.ContactPerson != null ? src.ContactPerson.ContactPersonName : string.Empty))
-
                 // Currency
                 .ForMember(dest => dest.CurrName, opt => opt.MapFrom(src => src.Currency != null ? src.Currency.CurrName : string.Empty))
                 .ForMember(dest => dest.Symbol, opt => opt.MapFrom(src => src.Currency != null ? src.Currency.Symbol : string.Empty))
@@ -45,9 +42,8 @@ namespace IQSMART.Shared.Mappings.MfgQuotation
                 .ForMember(dest => dest.Customer, opt => opt.Ignore()) // handled separately
                 .ForMember(dest => dest.Currency, opt => opt.Ignore())
                 .ForMember(dest => dest.Consinee, opt => opt.Ignore())
-                .ForMember(dest => dest.ContactPerson, opt => opt.Ignore())
                 .ForMember(dest => dest.TermsAndConditions, opt => opt.Ignore())
-                .ForMember(dest => dest.MfgQuoteSub, opt => opt.MapFrom(src => src.MfgQuoteSubVM));
+                .ForMember(dest => dest.MfgQuoteSub, opt => opt.Ignore());
         }
     }
 }

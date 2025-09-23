@@ -119,6 +119,10 @@ else
                                             case "CustAddr":
                                                 <PropertyColumn Title="Customer Address" Property="@(c => c.CustAddr)" Sortable="true" />
                                                 break;
+                                            case "GSTNo":
+                                                 <PropertyColumn Title="Customer GST No." Property="@(c => c.GSTNo)" Sortable="true" />
+                                                break;
+
                                             case "StateName":
                                                 <PropertyColumn Title="State Name" Property="@(c => c.StateName)" Sortable="true" />
                                                 break;
@@ -217,9 +221,6 @@ else
                                                 break;
                                             case "TaxValidate":
                                                 <PropertyColumn Title="Tax Validate" Property="@(c => c.TaxValidate)" />
-                                                break;
-                                            case "GSTNo":
-                                                <PropertyColumn Title="Customer GST No." Property="@(c => c.GSTNo)" />
                                                 break;
                                             case "PANNo":
                                                 <PropertyColumn Title="Customer PAN No." Property="@(c => c.PANNo)" />

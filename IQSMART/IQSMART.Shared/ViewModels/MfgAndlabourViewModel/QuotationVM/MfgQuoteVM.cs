@@ -48,12 +48,9 @@ namespace IQSMART.Shared.ViewModels.MfgAndlabourViewModel.QuotationVM
 
         [RegularExpression(@"^[A-Z]{5}[0-9]{4}[A-Z]{1}$", ErrorMessage = "Invalid PAN number.")]
         public string? PANNo { get; set; }
-
-        public int? ContactId { get; set; }
-        public string? ContactPerson { get; set; }
-
+        public string? KindOfAttention { get; set; }
         public bool IsSameAsShipping { get; set; } = true;
-
+        public bool QuotationTally { get; set; } = false; 
         public int? ShipAddrsId { get; set; }
         public string? ShippingName { get; set; }
         public string? ShippingAddress { get; set; }

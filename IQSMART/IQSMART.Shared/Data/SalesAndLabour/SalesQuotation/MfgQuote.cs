@@ -43,9 +43,7 @@ namespace IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation
         [ForeignKey(nameof(CustId))]
         public Customer Customer { get; set; }
 
-        public int? ContactId { get; set; }
-        [ForeignKey(nameof(ContactId))]
-        public ContactPerson? ContactPerson { get; set; }
+        public string? KindOfAttention { get; set; }
 
         public bool IsSameAsShipping { get; set; } = true;
 
@@ -63,6 +61,7 @@ namespace IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation
         [ForeignKey(nameof(CurrId))]
         public Currency Currency { get; set; }
 
+        public bool QuotationTally { get; set; } = false; 
         public decimal TodayVal { get; set; }
         public bool IsCancel { get; set; } = false;
 

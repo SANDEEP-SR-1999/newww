@@ -28,7 +28,6 @@ namespace IQSMART.Shared.Repository.SalesAndLabourRepository.MfgQuotation
             _currentUserService = currentUserService;
         }
 
-
         public async Task<List<MfgQuoteSub>> GetMfgSubDataByQuoteId(int quoteId)
         {
             return await _db.MfgQuoteSub

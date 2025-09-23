@@ -45,8 +45,9 @@
 
 @if (isProcessing)
 {
-    <div class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-white z-3">
-        <img src="/_content/IQSMART.Shared/images/loading.gif" alt="loading.." style="max-width: 100px;" />
+    <div class="position-fixed top-50 start-50 translate-middle d-flex align-items-center justify-content-center"
+         style="width: 100vw; height: 100vh; background-color: rgba(255,255,255,0.5); z-index: 1050;">
+        <img src="/_content/IQSMART.Shared/images/loading.gif" alt="Loading..." />
     </div>
 }
 else
@@ -389,7 +390,7 @@ else
                                                             <td>
                                                                 <div class="row g-1 align-items-center">
                                                                     <div class="col-10">
-                                                                        @if (enq.IsEditable)
+                                                                        @if (enq.IsEditable && enq.Qty == enq.BalQty)
                                                                         {
                                                                             <MudAutocomplete T="ItemVM"
                                                                                              Value="enq.SelectedItem"
@@ -408,6 +409,7 @@ else
                                                                         {
                                                                             @enq.ItemCode
                                                                         }
+
                                                                     </div>
 
                                                                     <!-- Attachment column -->
@@ -454,14 +456,14 @@ else
 
                                                             <!-- Cost Centre -->
                                                             <td>
-                                                                @if (enq.IsEditable)
+                                                                @if (enq.IsEditable && enq.Qty == enq.BalQty)
                                                                 {
                                                                     <select class="form-select form-select-sm rounded-3"
                                                                             value="@enq.CostCenterId"
                                                                             @onchange="(e => OnCostCenterChanged(e, enq))">
                                                                         <option value="">Select CostCentre No.</option>
                                                                         @foreach (var cost in CostCenterVMs.Where(c =>
-                                                                                                                            !EnquirySalesVM.EnquirySalesSubVM.Any(r => r != enq && r.CostCenterId == c.CostCentreId)))
+                                                                            !EnquirySalesVM.EnquirySalesSubVM.Any(r => r != enq && r.CostCenterId == c.CostCentreId)))
                                                                         {
                                                                             <option value="@cost.CostCentreId">@cost.ProjectNo</option>
                                                                         }
@@ -800,12 +802,19 @@ else
 
     private Task OnCostCenterChanged(ChangeEventArgs e, EnquirySalesSubVM row)
     {
-        if (int.TryParse(e.Value?.ToString(), out var selectedId))
+        int.TryParse(e.Value?.ToString(), out var selectedId);
+
+        if (selectedId > 0)
         {
             row.CostCenterId = selectedId;
             var selected = CostCenterVMs.FirstOrDefault(c => c.CostCentreId == selectedId);
             if (selected != null)
                 row.ProjectNo = selected.ProjectNo;
+        }
+        else
+        {
+            row.CostCenterId= null;
+            row.ProjectNo = null;
         }
         return Task.CompletedTask;
     }

@@ -150,7 +150,7 @@ else
                                                     @if (c.ExpectedReplyDate != null)
                                                     {
                                                         var today = DateTime.Today;
-                                                        if (c.ExpectedReplyDate < today)
+                                                        if (c.ExpectedReplyDate < today  && c.EnquiryTally == false)
                                                         {
                                                             var daysOver = (today - c.ExpectedReplyDate.Value.Date).Days;
                                                             <span class="badge bg-danger">Overdue @daysOver days</span>
@@ -189,26 +189,14 @@ else
                                             </TemplateColumn>
                                             break;
 
-                                            case "Cancel":
-                                                <TemplateColumn Title="Cancel Status" Context="c">
+                                            case "EnquiryTally":
+                                                <TemplateColumn Title="Enquiry Status" Context="c">
+
                                                     @if (c.Cancel)
                                                     {
                                                         <span class="badge bg-danger">Cancelled</span>
                                                     }
-                                                    else
-                                                    {
-                                                        <span>-</span>
-                                                    }
-                                                </TemplateColumn>
-                                                break;
-
-                                            case "CancelDate":
-                                                <PropertyColumn Title="Cancel Date" Property="@(c => c.CancelDate)" Format="dd/MM/yyyy" />
-                                                break;
-
-                                            case "EnquiryTally":
-                                                <TemplateColumn Title="Enquiry Status" Context="c">
-                                                    @if (c.EnquiryTally)
+                                                    else if (c.EnquiryTally)
                                                     {
                                                         <span class="badge bg-success">Completed</span>
                                                     }
@@ -217,6 +205,10 @@ else
                                                         <span class="badge bg-warning">Pending</span>
                                                     }
                                                 </TemplateColumn>
+                                                break;
+
+                                            case "CancelDate":
+                                                <PropertyColumn Title="Cancel Date" Property="@(c => c.CancelDate)" Format="dd/MM/yyyy" />
                                                 break;
 
                                             case "CreatedBy":
@@ -249,7 +241,7 @@ else
                                     @if (c.ExpectedReplyDate != null)
                                     {
                                         var today = DateTime.Today;
-                                        if (c.ExpectedReplyDate < today)
+                                        if (c.ExpectedReplyDate < today  && c.EnquiryTally == false)
                                         {
                                             var daysOver = (today - c.ExpectedReplyDate.Value.Date).Days;
                                             <span class="badge bg-danger">Overdue @daysOver days</span>
@@ -265,21 +257,13 @@ else
                                     }
 
                                 </TemplateColumn>
-                                <TemplateColumn Title="Cancelled" Context="c">
+
+                                <TemplateColumn Title="Enquiry Status" Context="c">
                                     @if (c.Cancel)
                                     {
                                         <span class="badge bg-danger">Cancelled</span>
                                     }
-                                    else
-                                    {
-                                        <span>-</span>
-                                    }
-                                </TemplateColumn>
-
-                                <PropertyColumn Title="Cancel Date" Property="@(c => c.CancelDate)" Format="dd/MM/yyyy" />
-
-                                <TemplateColumn Title="Enquiry Status" Context="c">
-                                    @if (c.EnquiryTally)
+                                    else if (c.EnquiryTally)
                                     {
                                         <span class="badge bg-success">Completed</span>
                                     }
@@ -288,7 +272,7 @@ else
                                         <span class="badge bg-warning">Pending</span>
                                     }
                                 </TemplateColumn>
-
+                                <PropertyColumn Title="Cancel Date" Property="@(c => c.CancelDate)" Format="dd/MM/yyyy" />
                                 <PropertyColumn Title="Created By" Property="@(c => c.CreatedBy)" Sortable="true" />
                                 <PropertyColumn Title="Created Date" Property="@(c => c.CreatedDate)" Format="dd/MM/yyyy" />
                             }
@@ -405,7 +389,6 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "Error in OnInitializedAsync()");
-            await _JS.ToastrError("Failed to load Enquiry Sales.");
         }
         finally
         {
@@ -445,7 +428,6 @@ else
                 new() { Title = "Main Remarks", Field = "MainRemarks", IsVisible = false },
                 new() { Title = "No of Items", Field = "NoOfItems", IsVisible = false },
                 new() { Title = "Mfg or Lab", Field = "MfgORLab", IsVisible = false },
-                new() { Title = "Cancel Status", Field = "Cancel", IsVisible = false },
                 new() { Title = "Cancel Date", Field = "CancelDate", IsVisible = false },
                 new() { Title = "Enquiry Status", Field = "EnquiryTally", IsVisible = false },
                 new() { Title = "Created By", Field = "CreatedBy", IsVisible = false },

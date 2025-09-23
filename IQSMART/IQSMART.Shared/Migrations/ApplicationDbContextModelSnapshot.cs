@@ -4938,9 +4938,6 @@ namespace IQSMART.Shared.Migrations
                         .HasPrecision(18, 3)
                         .HasColumnType("decimal(18,3)");
 
-                    b.Property<int?>("ContactId")
-                        .HasColumnType("int");
-
                     b.Property<string>("CreatedBy")
                         .HasColumnType("nvarchar(max)");
 
@@ -5004,6 +5001,9 @@ namespace IQSMART.Shared.Migrations
                     b.Property<bool>("IsSameAsShipping")
                         .HasColumnType("bit");
 
+                    b.Property<string>("KindOfAttention")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("MainRemark")
                         .HasColumnType("nvarchar(max)");
 
@@ -5040,6 +5040,9 @@ namespace IQSMART.Shared.Migrations
                     b.Property<string>("Prefix")
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
+
+                    b.Property<bool>("QuotationTally")
+                        .HasColumnType("bit");
 
                     b.Property<DateTime>("QuoteDate")
                         .HasColumnType("datetime2");
@@ -5108,8 +5111,6 @@ namespace IQSMART.Shared.Migrations
                         .HasColumnType("decimal(18,4)");
 
                     b.HasKey("QuoteId");
-
-                    b.HasIndex("ContactId");
 
                     b.HasIndex("CurrId");
 
@@ -5754,11 +5755,6 @@ namespace IQSMART.Shared.Migrations
 
             modelBuilder.Entity("IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation.MfgQuote", b =>
                 {
-                    b.HasOne("IQSMART.Shared.Data.Master.General.ContactPerson", "ContactPerson")
-                        .WithMany()
-                        .HasForeignKey("ContactId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
                     b.HasOne("IQSMART.Shared.Data.Master.Accounts.Currency", "Currency")
                         .WithMany()
                         .HasForeignKey("CurrId")
@@ -5782,8 +5778,6 @@ namespace IQSMART.Shared.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Consinee");
-
-                    b.Navigation("ContactPerson");
 
                     b.Navigation("Currency");
 

@@ -1,4 +1,5 @@
 ﻿using IQSMART.Shared.Data.Master.Accounts;
+using IQSMART.Shared.Data.Master.Company_Module;
 using IQSMART.Shared.Data.Master.General;
 using IQSMART.Shared.Data.Master.MasterScreeenManagement_Module;
 using IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation;
@@ -34,9 +35,13 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ISalesSe
 
         Task<List<CostCenterVM>> GetCostCenterDetailsByCustId(int custId, HashSet<int> usedCostCenterIds);
         Task<int> GetCorrespondenceAttachmentsCountAsync(int refId, string refType);
+        Task<Companydetails?> GetCompanyDetailsAsync();
+
+
+
 
         // 🔹 Quotation-specific logic
-        Task<MfgQuoteVM?> GetQuotationAsync(int quoteId);
+        Task<MfgQuoteVM?> GetQuotationByQuoteIdAsync(int quoteId);
         Task<IEnumerable<MfgQuoteVM>> GetAllQuoteAsync();
         Task<MfgQuote?> GetLastQuoteAsync(int custId);
         Task<bool> IsDuplicateQuoteAsync(string? quoteNo, int quoteId);
@@ -50,8 +55,11 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ISalesSe
         Task<string> GetPrefixFromDb();
         Task<string> GetQuotationNumberAsync(string suffix);
 
+        Task<bool> DeleteQuotationByQuoteIdAsync(int QuoteId);
+
         Task<decimal> GetEnquiryItemBalQtyFromEnqSubId(int enqSubId);
         Task<MfgQuoteSubVM?> GetQuoteSubItemDetailByQuoteSubIdAsync(int quoteSubId);
+        Task<List<MfgQuoteSubVM>> GetDistinctRefEnquiriesByQuoteIdAsync(int quoteId);
     }
 
 }
