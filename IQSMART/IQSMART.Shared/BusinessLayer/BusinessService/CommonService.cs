@@ -307,9 +307,15 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
                         CustAddress = c.CustAddr,
                         ContactNo = c.ContactNo,
                         GSTNo = c.GSTNo,
-                        BusiType = c.BusiType,
+                        State = c.StateName,
+                        StateCode = c.StateId,
+                        Pincode = c.PinCode,
+                        Distance = c.Distance,
+                        Location = c.Location,
                         TaxValidate = c.TaxValidate,
-                        CurrId = c.CurrId
+                        CustomerType = c.SupTyp,
+                        BusiType = c.BusiType,
+                        CurrId = c.CurrId,
                     });
 
                 return customers.ToList();
@@ -320,6 +326,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
                 return new List<CustomerVM>();
             }
         }
+
 
         public async Task<List<ContactPerson>> GetContactPersonsAsync(int custId)
         {

@@ -43,10 +43,7 @@ namespace IQSMART.Shared.ViewModels.MfgAndlabourViewModel.QuotationVM
         [Phone(ErrorMessage = "Invalid contact number.")]
         public string? ContactNo { get; set; }
 
-        [RegularExpression(@"^([0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1})?$", ErrorMessage = "Invalid GST number.")]
         public string? GSTNo { get; set; }
-
-        [RegularExpression(@"^[A-Z]{5}[0-9]{4}[A-Z]{1}$", ErrorMessage = "Invalid PAN number.")]
         public string? PANNo { get; set; }
         public string? KindOfAttention { get; set; }
         public bool IsSameAsShipping { get; set; } = true;

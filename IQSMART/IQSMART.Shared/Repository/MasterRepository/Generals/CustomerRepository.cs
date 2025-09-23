@@ -50,13 +50,13 @@ namespace IQSMART.Shared.Repository.MasterRepository.GeneralRepository
                     GSTNo = c.GSTNo,
                     ContactNo = c.ContactNo,
                     CurrId = c.CurrId,
-                    BusiType= c.BusiType,
-                    TaxValidate= c.TaxValidate
-
+                    BusiType = c.BusiType,
+                    TaxValidate = c.TaxValidate
                 })
                 .Take(25) // Return a limited number of results
                 .ToListAsync();
         }
+
 
 
         public override async Task<Customer> UpdateAsync(Customer obj)

@@ -506,7 +506,7 @@ else
                                                             <th style="width:110px;">CGST %</th>
                                                             <th style="width:110px;">SGST %</th>
                                                         }
-                                                        else
+                                                        else if(SelectedCustomer?.BusiType == "InterState")
                                                         {
                                                             <th style="width:110px;">IGST %</th>
                                                         }
@@ -759,23 +759,27 @@ else
 
                                                         <!-- Action Buttons -->
                                                         <td class="freeze-last-col text-end">
-                                                            @if(!MfgQuoteVM.IsCancel)
+                                                            @if (!MfgQuoteVM.IsCancel)
                                                             {
                                                                 @if (subitem.IsEditable)
                                                                 {
-                                                                    <button type="button" class="btn btn-success btn-icon btn-sm" title="Save" @onclick="() => SaveRow(subitem)">
+                                                                    <button type="button" class="btn btn-success btn-icon btn-sm" title="Save" 
+                                                                            @onclick="async () => await SaveRow(subitem)">
                                                                         <i class="bi bi-check-lg"></i>
                                                                     </button>
-                                                                    <button type="button" class="btn btn-secondary btn-icon btn-sm" title="Cancel" @onclick="() => CancelEdit(subitem, MfgQuoteVM)">
+                                                                    <button type="button" class="btn btn-secondary btn-icon btn-sm" title="Cancel" 
+                                                                            @onclick="async () => await CancelEdit(subitem, MfgQuoteVM)">
                                                                         <i class="bi bi-x-lg"></i>
                                                                     </button>
                                                                 }
                                                                 else
                                                                 {
-                                                                    <button type="button" class="btn btn-primary btn-icon btn-sm" title="Edit" @onclick="() => EditRowAsync(subitem)">
+                                                                    <button type="button" class="btn btn-primary btn-icon btn-sm" title="Edit" 
+                                                                            @onclick="async () => await EditRowAsync(subitem)">
                                                                         <i class="bi bi-pencil"></i>
                                                                     </button>
-                                                                    <button type="button" class="btn btn-danger btn-icon btn-sm" title="Delete" @onclick="() => RemoveRow(subitem)">
+                                                                    <button type="button" class="btn btn-danger btn-icon btn-sm" title="Delete" 
+                                                                            @onclick="async () => await RemoveRow(subitem)">
                                                                         <i class="bi bi-trash"></i>
                                                                     </button>
                                                                 }
@@ -807,7 +811,17 @@ else
 
                                                         @if (SelectedCustomer?.TaxValidate == false)
                                                         {
-                                                            <td colspan="@(SelectedCustomer?.BusiType == "Local" ? 2 : 1)"></td>
+                                                            @if(SelectedCustomer?.BusiType == "Local")
+                                                            {
+                                                                <td></td>
+                                                            }
+                                                            else if(SelectedCustomer?.BusiType == "InterState")
+                                                            {
+                                                                <td></td>
+                                                                <td></td>
+
+                                                            }
+
                                                         }
 
                                                         <td>@FormatDecimal(MfgQuoteVM.TotalLineBasicAmount)</td>
@@ -1786,6 +1800,7 @@ else
                     SubVM.BalQty = newQty - alreadyTransacted;
                 }
             }
+            await _calculationService.UpdateTotalsAsync(MfgQuoteVM);
         }
         catch (Exception ex)
         {

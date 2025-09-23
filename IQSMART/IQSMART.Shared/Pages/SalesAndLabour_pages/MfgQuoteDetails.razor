@@ -283,7 +283,24 @@ else
                                 <tr><td class="text-secondary">TCS</td><td class="text-end">@FormatDecimal(MfgQuoteVMs.TCSAmount)</td></tr>
                                 <tr><td class="text-secondary">Other Charges</td><td class="text-end">@FormatDecimal(MfgQuoteVMs.OtherCharges)</td></tr>
                                 <tr><td class="text-secondary">Round Off</td><td class="text-end">@FormatDecimal(MfgQuoteVMs.RoundOff)</td></tr>
-                                <tr class="fw-bold fs-6 text-primary"><td>Grand Total</td><td class="text-end">@FormatDecimal(MfgQuoteVMs.GrandTotal)</td></tr>
+                                <tr class="fw-bold fs-6 text-primary">
+                                    <td>Grand Total</td>
+                                    <td class="text-end">@FormatDecimal(MfgQuoteVMs.GrandTotal)</td>
+                                </tr>
+
+                                @if (MfgQuoteVMs.CurrId > 1)
+                                {
+                                    <tr>
+                                        <td colspan="2" class="text-end">
+                                            <small class="text-muted d-block">
+                                                Today's value: @MfgQuoteVMs.TodayVal
+                                            </small>
+                                            <small class="fw-bold text-success d-block">
+                                                Converted Value in Rs: @((MfgQuoteVMs.GrandTotal * MfgQuoteVMs.TodayVal).ToString("0.00"))
+                                            </small>
+                                        </td>
+                                    </tr>
+                                }
                             </tbody>
                         </table>
                     </div>
@@ -300,9 +317,20 @@ else
                     </div>
                     <div class="card-body p-2 small">
                         <p class="mb-0">
-                            <strong>@NumberToWordsHelper.ConvertNumberToWords(MfgQuoteVMs.GrandTotal)</strong>
+                            @if (MfgQuoteVMs.CurrId > 1 && MfgQuoteVMs.TodayVal > 0)
+                            {
+                                <small class="fw-bold text-success d-block">
+                                    Converted Value in Rs:
+                                    @NumberToWordsHelper.ConvertNumberToWords(MfgQuoteVMs.GrandTotal * MfgQuoteVMs.TodayVal)
+                                </small>
+                            }
+                            else
+                            {
+                                <strong>@NumberToWordsHelper.ConvertNumberToWords(MfgQuoteVMs.GrandTotal)</strong>
+                            }
                         </p>
                     </div>
+
                 </div>
             </div>
         </div>
