@@ -68,6 +68,7 @@ namespace IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation
         public string? PayTerms { get; set; }
         public string? DeliveryTems { get; set; }
 
+
         // Calculation fields
         [Precision(18, 4)]
         public decimal TotalGrossAmount { get; set; }

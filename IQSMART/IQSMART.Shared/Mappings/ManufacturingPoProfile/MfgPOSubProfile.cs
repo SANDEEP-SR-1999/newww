@@ -1,0 +1,35 @@
+﻿using AutoMapper;
+using IQSMART.Shared.Data.SalesAndLabour.SalesPo;
+using IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation;
+using IQSMART.Shared.ViewModels.MfgAndlabourViewModel.ManufacturingPoVM;
+using IQSMART.Shared.ViewModels.MfgAndlabourViewModel.QuotationVM;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace IQSMART.Shared.Mappings.ManufacturingPoProfile
+{
+    public class MfgPOSubProfile : Profile
+    {
+        public MfgPOSubProfile()
+        {
+            // Entity -> VM
+            CreateMap<MfgPoSub, MfgPoSubVM>()
+                .ForMember(dest => dest.ItemCode, opt => opt.MapFrom(src => src.Item != null ? src.Item.ItemCode : string.Empty))
+                .ForMember(dest => dest.ItemName, opt => opt.MapFrom(src => src.Item != null ? src.Item.ItemName : string.Empty))
+                .ForMember(dest => dest.HSNCode, opt => opt.MapFrom(src => src.Item != null ? src.Item.HSNCode : string.Empty))
+                .ForMember(dest => dest.MeasureUnit, opt => opt.MapFrom(src => src.Item != null ? src.Item.MeasureUnit : string.Empty))
+
+                .ForMember(dest => dest.ProjectNo, opt => opt.MapFrom(src => src.CostCenter != null ? src.CostCenter.ProjectNo : string.Empty));
+
+            // VM -> Entity
+            CreateMap<MfgPoSubVM, MfgPoSub>()
+                .ForMember(dest => dest.Item, opt => opt.Ignore())
+                .ForMember(dest => dest.CostCenter, opt => opt.Ignore())
+                .ForMember(dest => dest.MfgQuoteSub, opt => opt.Ignore());
+        }
+    }
+
+}

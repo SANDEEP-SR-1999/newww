@@ -3,15 +3,13 @@ using IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation;
 using IQSMART.Shared.Utility_Constants;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
 namespace IQSMART.Shared.ViewModels.MfgAndlabourViewModel.QuotationVM
 {
-    using Microsoft.EntityFrameworkCore;
-    using System.ComponentModel.DataAnnotations;
-
     public class MfgQuoteVM : ICalculationDocument
     {
         public int QuoteId { get; set; }
@@ -131,7 +129,7 @@ namespace IQSMART.Shared.ViewModels.MfgAndlabourViewModel.QuotationVM
         [Range(0, double.MaxValue, ErrorMessage = "Other charges must be non-negative.")]
         public decimal OtherCharges { get; set; }
 
-        public bool TCSAmtorPer { get; set; } = true;
+        public bool TCSAmtOrPer { get; set; } = true;
 
         [Range(0, 100, ErrorMessage = "TCS percent must be between 0 and 100.")]
         public decimal TCSPercent { get; set; }
@@ -156,12 +154,13 @@ namespace IQSMART.Shared.ViewModels.MfgAndlabourViewModel.QuotationVM
         public string? ModifiedBy { get; set; }
         public DateTime? ModifiedDate { get; set; }
 
+
         [MinLength(1, ErrorMessage = "At least one quote item is required.")]
+        [ValidateComplexType]
         public List<MfgQuoteSubVM> MfgQuoteSubVM { get; set; } = new();
 
         // ICalculationDocument implementation
         // Use this attribute to tell the validator to check the collection.
-        [ValidateComplexType]
         public IEnumerable<ICalculationDocumentSubItem> CalculationDocumentSubItem => MfgQuoteSubVM;
         public bool HasItemWiseTax =>
             CalculationDocumentSubItem?.Any(i => i.LineCGSTRate > 0 || i.LineSGSTRate > 0 || i.LineIGSTRate > 0) == true;

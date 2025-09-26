@@ -15,6 +15,7 @@ using IQSMART.Shared.Data.Master.MasterScreeenManagement_Module;
 using IQSMART.Shared.Data.Planning;
 using IQSMART.Shared.Data.SalesAndLabour.Leads;
 using IQSMART.Shared.Data.SalesAndLabour.SalesEnquiry;
+using IQSMART.Shared.Data.SalesAndLabour.SalesPo;
 using IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation;
 using IQSMART.Shared.Data.Utilities;
 using IQSMART.Shared.Data.Utilities.Correspondence;
@@ -100,6 +101,11 @@ namespace IQSMART.Shared.Data
         public DbSet<EnquirySalesSub> EnquirySalesSub { get; set; }
         public DbSet<MfgQuote> MfgQuote { get; set; }
         public DbSet<MfgQuoteSub> MfgQuoteSub { get; set; }
+
+        public DbSet<PoType> PoType { get; set; }
+        public DbSet<MfgPo> MfgPo { get; set; }
+        public DbSet<MfgPoSub> MfgPoSub { get; set; }
+
 
 
         //Planning
@@ -226,7 +232,8 @@ namespace IQSMART.Shared.Data
                 new Screens { Id = 37, ScreenCode = 37, ScreenName = "TermsAndConditions" },
                 new Screens { Id = 38, ScreenCode = 38, ScreenName = "Leads" },
                 new Screens { Id = 39, ScreenCode = 39, ScreenName = "EnquirySales" },
-                new Screens { Id = 40, ScreenCode = 40, ScreenName = "Authorization" }
+                new Screens { Id = 40, ScreenCode = 40, ScreenName = "Authorization" },
+                new Screens { Id = 41, ScreenCode = 41, ScreenName = "Mfg-PurchaseOrder" }
 
             );
 
@@ -270,7 +277,8 @@ namespace IQSMART.Shared.Data
                 new UserRight { Id = 37, UserId = 1, ScreenCode = 37, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
                 new UserRight { Id = 38, UserId = 1, ScreenCode = 38, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
                 new UserRight { Id = 39, UserId = 1, ScreenCode = 39, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
-                new UserRight { Id = 40, UserId = 1, ScreenCode = 40, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true }
+                new UserRight { Id = 40, UserId = 1, ScreenCode = 40, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
+                new UserRight { Id = 41, UserId = 1, ScreenCode = 41, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true }
 
             );
 
@@ -292,7 +300,22 @@ namespace IQSMART.Shared.Data
                     Topic = "Allow assigning specific users as state-level leads",
                     Description = "Enable this option if you want to grant users the ability to manage or lead operations within a specific state or region.",
                     Required = true
+                },
+                new ScreenManagement
+                {
+                    Id = 3,
+                    ScreenName = "SalesOrder", 
+                    Display = "Auto Generate SalesOrder No.",
+                    Topic = "Automatically generate SalesOrder numbers for new PO",
+                    Description = "When enabled, the system will automatically assign a unique SalesOrder number to each new quote created, following a predefined format or sequence.",
+                    Required = false
                 }
+
+
+
+
+
+
             );  
 
             builder.Entity<Category>().HasData(

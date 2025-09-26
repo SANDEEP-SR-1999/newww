@@ -29,7 +29,7 @@ namespace IQSMART.Shared.Utility_Constants
         decimal TotalIGSTAmount { get; set; }
         decimal TCSAmount { get; set; }
         decimal TCSPercent { get; set; }
-        bool TCSAmtorPer { get; set; }
+        bool TCSAmtOrPer { get; set; }
         decimal OtherCharges { get; set; }
 
         bool IsRoundOffEnabled { get; set; }

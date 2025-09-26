@@ -1,0 +1,800 @@
+﻿using AutoMapper;
+using DocumentFormat.OpenXml.Drawing;
+using DocumentFormat.OpenXml.InkML;
+using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService;
+using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ISalesService;
+using IQSMART.Shared.Data.Master.Accounts;
+using IQSMART.Shared.Data.Master.Company_Module;
+using IQSMART.Shared.Data.Master.General;
+using IQSMART.Shared.Data.Master.MasterScreeenManagement_Module;
+using IQSMART.Shared.Data.SalesAndLabour.SalesPo;
+using IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation;
+using IQSMART.Shared.Repository;
+using IQSMART.Shared.Repository.IRepository;
+using IQSMART.Shared.Services;
+using IQSMART.Shared.ViewModels;
+using IQSMART.Shared.ViewModels.MfgAndlabourViewModel.ManufacturingPoVM;
+using IQSMART.Shared.ViewModels.MfgAndlabourViewModel.QuotationVM;
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
+{
+    public class MfgPoService : IMfgPoService
+    {
+        private readonly IUnitOfWork _unitOfWork;
+        private readonly ICommonService _commonService;
+        private readonly CurrentUserService _currentUserService;
+        private readonly ILoggingService _logs;
+        private readonly IMapper _mapper;
+
+        public MfgPoService(
+            IUnitOfWork unitOfWork,
+            ICommonService commonService,
+            CurrentUserService userService,
+            ILoggingService logs,
+            IMapper mapper)
+        {
+            _unitOfWork = unitOfWork;
+            _commonService = commonService;
+            _currentUserService = userService;
+            _logs = logs;
+            _mapper = mapper;
+        }
+
+
+
+        // 🔹 Customers
+
+        public async Task<bool> GetLineIdByCustomerAsync(int custId)
+        {
+            return await _commonService.GetLineIdByCustomerAsync(custId);
+        }
+        public async Task<List<CustomerVM>> GetCustomersAsync(int? custId = null)
+        {
+            if (custId.HasValue && custId.Value > 0)
+            {
+                var customer = await _commonService.GetCustomerByIdAsync(custId.Value);
+                return customer != null ? new List<CustomerVM> { customer } : new List<CustomerVM>();
+            }
+            return await _commonService.GetAllActiveCustomersAsync();
+        }
+        public async Task<IEnumerable<CustomerVM>> SearchCustomersAsync(string searchText)
+        {
+            return await _commonService.SearchCustomersAsync(searchText);
+        }
+        public async Task<CustomerVM?> GetCustomerByIdAsync(int custId)
+            => await _commonService.GetCustomerByIdAsync(custId);
+        // 🔹 Items
+        public async Task<IEnumerable<ItemVM>> SearchItemsAsync(string searchText)
+            => await _commonService.SearchItemsAsync(searchText);
+        public async Task<ItemVM?> GetItemByItemIdAsync(int? itemId)
+            => await _commonService.GetItemByItemIdAsync(itemId);
+        // 🔹 Terms
+        public async Task<List<TermsAndConditions>> GetTermsAsync()
+            => await _commonService.GetAllActiveTermsAsync();
+        // 🔹 Currency
+        public async Task<List<Currency>> GetCurrenciesAsync()
+            => (await _commonService.GetCurrenciesAsync()).ToList();
+        public async Task<Currency?> GetCurrencyByIdAsync(int currId)
+            => (await _commonService.GetCurrencyByIdAsync(currId));
+        // 🔹 Get latest currency rate (from CurrencyToday Service)
+        public async Task<decimal?> GetLatestCurrencyValueAsync(int currId)
+            => await _commonService.GetLatestCurrencyValueAsync(currId);
+        // 🔹 Decimal places
+        public async Task<int> GetDecimalPlacesAsync()
+            => await _commonService.GetDecimalPlacesAsync();
+
+        // 🔹 Contacts
+        public async Task<List<ContactPerson>> GetContactPersonsAsync(int custId)
+            => await _commonService.GetContactPersonsAsync(custId);
+
+        // 🔹 Consignee addresses
+        public async Task<List<CustomerIndirect>> GetConsigneeAddressesAsync(int custId)
+            => await _commonService.GetConsigneeAddressesAsync(custId);
+
+        // CostCeneter
+        public async Task<List<CostCenterVM>> GetCostCenterDetailsByCustId(int custId, HashSet<int> usedCostCenterIds)
+            => await _commonService.GetCostCenterDetailsByCustId(custId, usedCostCenterIds);
+
+        public Task<int> GetCorrespondenceAttachmentsCountAsync(int refId, string refType)
+            => _commonService.GetCorrespondenceAttachmentsCountAsync(refId, refType);
+
+        public async Task<Companydetails?> GetCompanyDetailsAsync()
+            => await _commonService.GetCompanyDetailsAsync();
+
+
+
+        // 🔹 Po operations
+        public async Task<bool> GetAutoGenerateSalesOrderFlagAsync()
+        {
+            try
+            {
+                var screenSetting = await _unitOfWork.ScreenManagements.GetQueryable()
+                    .Where(s => s.ScreenName == "SalesOrder" && s.Display == "Auto Generate SalesOrder No.")
+                    .Select(s => s.Required)
+                    .FirstOrDefaultAsync();
+
+                return screenSetting;
+            }
+            catch (Exception ex)
+            {
+                await _logs.LogDeveloperError(ex, "GetAutoGenerateSalesOrderFlagAsync");
+                return false;
+            }
+        }
+
+        public async Task<List<PoType>> GetAllPoTypesAsync()
+        {
+            try
+            {
+                return await _unitOfWork.PoTypes.GetQueryable()
+                    .GroupBy(e => e.TypeName)
+                    .Select(g => g.First())
+                    .ToListAsync();
+            }
+            catch (Exception ex)
+            {
+                await _logs.LogDeveloperError(ex, "GetAllPoTypesAsync");
+                return new List<PoType>();
+            }
+        }
+
+        public async Task<string> GenerateNextWoNoAsync(IEnumerable<MfgPoSubVM> existingSubItems)
+        {
+            var previousItem = existingSubItems.LastOrDefault();
+            if (previousItem != null && !string.IsNullOrEmpty(previousItem.WoNO))
+            {
+                return GenerateNextWoNo(previousItem.WoNO);
+            }
+
+            var lastWoNoFromDb = await GetLastWoNoAsync();
+            if (!string.IsNullOrEmpty(lastWoNoFromDb))
+            {
+                return GenerateNextWoNo(lastWoNoFromDb);
+            }
+
+            return "";
+        }
+
+        public async Task<string?> GetLastWoNoAsync()
+        {
+            return await _unitOfWork.MfgPoSubs.GetQueryable()
+                .Where(s => !string.IsNullOrEmpty(s.WoNO))
+                .OrderByDescending(s => s.PoSubId)
+                .Select(s => s.WoNO)
+                .FirstOrDefaultAsync();
+        }
+
+        public string GenerateNextWoNo(string lastWoNo)
+        {
+            if (!string.IsNullOrEmpty(lastWoNo))
+            {
+                int i = lastWoNo.Length - 1;
+                while (i >= 0 && char.IsDigit(lastWoNo[i]))
+                    i--;
+
+                string prefix = lastWoNo.Substring(0, i + 1);
+                string numericPart = lastWoNo.Substring(i + 1);
+
+                if (int.TryParse(numericPart, out int number))
+                {
+                    int length = numericPart.Length;
+                    return prefix + (number + 1).ToString("D" + length);
+                }
+            }
+
+            return "";
+        }
+
+
+        public async Task<IEnumerable<MfgPoVM>> GetAllPODetailsAsync()
+        {
+            try
+            {
+                var entities = await _unitOfWork.MfgPos.GetAllWithIncludeAsync(q => true,
+                    q => q.Customer,
+                    q => q.Currency,
+                    q => q.PoType,
+                    q =>q.Consinee,
+                    q => q.MfgPoSubs);
+                return _mapper.Map<IEnumerable<MfgPoVM>>(entities);
+            }
+            catch (Exception ex)
+            {
+                await _logs.LogDeveloperError(ex, "GetAllPODetailsAsync");
+                return Enumerable.Empty<MfgPoVM>();
+            }
+        }
+        public async Task<bool> DeletePOByPOIdAsync(int poId)
+        {
+            using var transaction = await _unitOfWork.BeginTransactionAsync();
+            try
+            {
+                var po = await _unitOfWork.MfgPos
+                    .GetQueryable()
+                    .Include(e => e.MfgPoSubs)
+                    .FirstOrDefaultAsync(e => e.PoId == poId);
+
+                if (po == null)
+                    return false;
+
+                var changes = new StringBuilder();
+
+                foreach (var sub in po.MfgPoSubs)
+                {
+                    if (sub.RefQuoteSubId > 0)
+                    {
+                        await AdjustQuoteBalanceAsync(sub.RefQuoteSubId, sub.Qty, 0, "PO Deletion");
+                    }
+                    else
+                    {
+                        await UpdateCostCenterAsync(sub.CostId, false, changes);
+                    }
+                }
+
+                var deleted = await _unitOfWork.MfgPos.DeleteAsync(poId);
+                if (!deleted) return false;
+
+                await _unitOfWork.SaveAsync();
+                await transaction.CommitAsync();
+
+                await _logs.LogUserAction(
+                    UserName: await _currentUserService.GetUsernameAsync(),
+                    Machine: _currentUserService.MachineName,
+                    IP_Address: _currentUserService.IpAddress,
+                    screen: "Sales-Order List",
+                    action: $"Deleted Po: {po.PONo}",
+                    additionalInfo: $"Po Id: {po.PoId}\n{changes}"
+                );
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                await _logs.LogDeveloperError(ex, $"Failed to delete PO: {poId}");
+                throw;
+            }
+        }
+        public async Task<MfgPoVM?> GetPoByPoIdAsync(int poId)
+        {
+            try
+            {
+                var entity = await _unitOfWork.MfgPos.GetQueryable()
+                    .Include(q => q.MfgPoSubs)
+                    .Include(q => q.MfgPoSubs).ThenInclude(s => s.Item)
+                    .Include(q => q.MfgPoSubs).ThenInclude(s => s.CostCenter)
+                    .Include(q => q.Customer).ThenInclude(c => c.CustomerIndirects)
+                    .Include(q => q.Currency)
+                    .FirstOrDefaultAsync(q => q.PoId == poId);
+
+                return _mapper.Map<MfgPoVM?>(entity);
+            }
+            catch (Exception ex)
+            {
+                await _logs.LogDeveloperError(ex, $"GetPoByPoIdAsync({poId})");
+                return null;
+            }
+        }
+        public async Task<MfgPo?> GetLastPoAsync(int custId)
+        {
+            try
+            {
+                return await _unitOfWork.MfgPos.GetLatestAsync(
+                    q => q.CustId == custId,
+                    q => q.PoId);
+            }
+            catch (Exception ex)
+            {
+                await _logs.LogDeveloperError(ex, $"Error in GetLastPoAsync for CustId: {custId}");
+                throw new InvalidOperationException("Failed to retrieve last MfgPo. Please try again.");
+            }
+        }
+        public async Task<Dictionary<int, decimal>> GetBulkLastUnitPricesAsync(List<int> itemIds, int custId)
+        {
+            var result = new Dictionary<int, decimal>();
+
+            try
+            {
+                foreach (var itemId in itemIds.Distinct())
+                {
+                    decimal rate = 0;
+
+                    rate = await (from qs in _unitOfWork.MfgPoSubs.GetQueryable()
+                                  join q in _unitOfWork.MfgPos.GetQueryable() on qs.PoId equals q.PoId
+                                  where qs.ItemId == itemId && q.CustId == custId
+                                  orderby q.PoId descending
+                                  select qs.UnitPrice)
+                                    .FirstOrDefaultAsync();
+
+                    if (rate == 0)
+                    {
+                        rate = await (from qs in _unitOfWork.MfgPoSubs.GetQueryable()
+                                      where qs.ItemId == itemId
+                                      orderby qs.PoSubId descending
+                                      select qs.UnitPrice)
+                                        .FirstOrDefaultAsync();
+                    }
+
+                    if (rate == 0)
+                    {
+                        rate = await (from isub in _unitOfWork.ItemSubs.GetQueryable()
+                                      where isub.ItemId == itemId && isub.CustomerId == custId
+                                      select isub.Rate)
+                                        .FirstOrDefaultAsync();
+                    }
+
+                    if (rate == 0)
+                    {
+                        rate = await (from i in _unitOfWork.ItemRepositories.GetQueryable()
+                                      where i.ItemId == itemId
+                                      select i.Rate)
+                                        .FirstOrDefaultAsync();
+                    }
+
+                    result[itemId] = rate;
+                }
+
+                return result;
+            }
+            catch (Exception ex)
+            {
+                await _logs.LogDeveloperError(ex, $"Error fetching bulk last unit prices for CustId: {custId}");
+                throw new InvalidOperationException("Failed to fetch last unit prices. Please try again.");
+            }
+        }
+        public async Task<decimal> GetQuoteItemBalQtyFromQuoteSubId(int quoteSubId)
+        {
+            try
+            {
+                return await _unitOfWork.MfgQuoteSubs.GetQueryable()
+                    .Where(e => e.QuoteSubId == quoteSubId)
+                    .Select(e => e.BalQty)
+                    .FirstOrDefaultAsync();
+            }
+            catch (Exception ex)
+            {
+                await _logs.LogDeveloperError(ex, $"Error fetching BalQty for MfgQuoteSubId: {quoteSubId}");
+                throw new InvalidOperationException("Failed to retrieve Quotation balance quantity.");
+            }
+        }
+        public async Task<MfgPoSubVM?> GetPoSubItemDetailByPoSubIdAsync(int PoSubId)
+        {
+            try
+            {
+                return await _unitOfWork.MfgPoSubs
+                    .GetQueryable()
+                    .Where(q => q.PoSubId == PoSubId)
+                    .Select(q => new MfgPoSubVM
+                    {
+                        Qty = q.Qty,
+                        BalQty = q.BalQty
+                    })
+                    .FirstOrDefaultAsync();
+            }
+            catch (Exception ex)
+            {
+                await _logs.LogDeveloperError(ex, $"Error fetching Po sub item detail for PoSubId: {PoSubId}");
+                throw new InvalidOperationException("Failed to retrieve Po sub-item details.");
+            }
+        }
+        public async Task<bool> IsDuplicatePoAsync(string? poNo, int poId)
+        {
+            if (string.IsNullOrWhiteSpace(poNo)) return false;
+
+            try
+            {
+                return await _unitOfWork.MfgPos.ExistsByNameAsync(
+                    "PoNo",
+                    poNo.Trim(),
+                    "Poid",
+                    poId == 0 ? null : poId);
+            }
+            catch (Exception ex)
+            {
+                await _logs.LogDeveloperError(ex, $"Error in IsDuplicatePoAsync for PoNO: {poNo}");
+                throw new InvalidOperationException("Failed to check duplicate PO.");
+            }
+        }
+        public async Task<MfgPoVM> UpsertPoAsync(MfgPoVM mfgPoVM)
+        {
+            if (mfgPoVM == null)
+                throw new ArgumentNullException(nameof(mfgPoVM));
+
+            var now = DateTime.Now;
+            var currentUser = await _currentUserService.GetUsernameAsync();
+            var changes = new StringBuilder();
+
+            using var transaction = await _unitOfWork.BeginTransactionAsync();
+
+            try
+            {
+                MfgPo entity;
+
+                if (mfgPoVM.PoId == 0)
+                {
+                    entity = _mapper.Map<MfgPo>(mfgPoVM);
+
+                    if (await IsDuplicatePoAsync(entity.PONo, entity.PoId))
+                        throw new InvalidOperationException("Po Number already exists.");
+
+                    entity.CreatedBy = currentUser;
+                    entity.CreatedDate = now;
+                    entity.MfgPoSubs = mfgPoVM.MfgPOSubVMs.Select(s => _mapper.Map<MfgPoSub>(s)).ToList();
+
+                    await _unitOfWork.MfgPos.CreateAsync(entity);
+                    await _unitOfWork.SaveAsync();
+
+                    foreach (var subVM in mfgPoVM.MfgPOSubVMs)
+                    {
+                        if (subVM.RefQuoteSubId > 0)
+                            await AdjustQuoteBalanceAsync(subVM.RefQuoteSubId, 0, subVM.Qty ?? 0, "PO Creation");
+                        else
+                            await UpdateCostCenterAsync(subVM.CostId, true, changes);
+                    }
+
+                    changes.AppendLine("Quotation Created.");
+                }
+                else
+                {
+                    entity = await _unitOfWork.MfgPos.GetQueryable()
+                        .Include(q => q.MfgPoSubs)
+                        .FirstOrDefaultAsync(q => q.PoId == mfgPoVM.PoId)
+                        ?? throw new InvalidOperationException("PO not found.");
+
+                    var parentChanges = GetPropertyChanges(entity, mfgPoVM);
+                    if (!string.IsNullOrEmpty(parentChanges))
+                        changes.AppendLine("Parent Changes:\n" + parentChanges);
+
+                    _mapper.Map(mfgPoVM, entity);
+                    entity.ModifiedBy = currentUser;
+                    entity.ModifiedDate = now;
+
+                    await HandleChildUpdatesAsync(entity, mfgPoVM.MfgPOSubVMs, changes);
+
+                    changes.AppendLine("Quotation Updated.");
+                }
+
+                await _unitOfWork.SaveAsync();
+                await transaction.CommitAsync();
+
+                await LogChangesAsync(changes, mfgPoVM.PoId == 0 ? "Manufacturing PO Created" : "Manufacturing PO  Updated");
+
+                var savedEntity = await _unitOfWork.MfgPos.GetQueryable()
+                    .Include(q => q.MfgPoSubs).ThenInclude(s => s.Item)
+                    .Include(q => q.Customer)
+                    .Include(q => q.Currency)
+                    .Include(q => q.MfgPoSubs).ThenInclude(s => s.CostCenter)
+                    .FirstOrDefaultAsync(q => q.PoId == entity.PoId);
+
+                return _mapper.Map<MfgPoVM>(savedEntity!);
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                await _logs.LogDeveloperError(ex, $"Failed to upsert Manufacturing PO: {mfgPoVM.PONo}");
+                throw new InvalidOperationException("Failed to save Manufacturing PO. Please try again.");
+            }
+        }
+        private async Task HandleChildUpdatesAsync(MfgPo existingPo, List<MfgPoSubVM> incomingSubVMs, StringBuilder changes)
+        {
+            var existingSubIds = existingPo.MfgPoSubs.Select(s => s.PoSubId).ToHashSet();
+            var incomingSubIds = incomingSubVMs.Select(s => s.PoSubId).ToHashSet();
+
+            // DELETE removed children
+            foreach (var sub in existingPo.MfgPoSubs.Where(s => !incomingSubIds.Contains(s.PoSubId)).ToList())
+            {
+                changes.AppendLine($"Child Deleted - PoSubId: {sub.PoSubId}, Item: {sub.Item?.ItemCode}");
+                await _unitOfWork.MfgPoSubs.DeleteAsync(sub.PoSubId);
+                await _unitOfWork.SaveAsync();
+
+                if (sub.RefQuoteSubId > 0)
+                    await AdjustQuoteBalanceAsync(sub.RefQuoteSubId, sub.Qty, 0, "PO Deletion");
+                else
+                    await UpdateCostCenterAsync(sub.CostId, false, changes);
+            }
+
+            // ADD or UPDATE children
+            foreach (var subVM in incomingSubVMs)
+            {
+                if (subVM.RefQuoteSubId == 0)
+                {
+                    var newSub = _mapper.Map<MfgPoSub>(subVM);
+                    newSub.PoId = existingPo.PoId;
+                    await _unitOfWork.MfgPoSubs.CreateAsync(newSub);
+                    await _unitOfWork.SaveAsync();
+
+                    changes.AppendLine($"Child Added - ItemCode: {subVM.ItemCode}, Qty: {subVM.Qty}");
+
+                    if (subVM.RefQuoteSubId > 0)
+                        await AdjustQuoteBalanceAsync(subVM.RefQuoteSubId, 0, subVM.Qty ?? 0, "PO Creation");
+                    else
+                        await UpdateCostCenterAsync(subVM.CostId, true, changes);
+                }
+                else
+                {
+                    var existingSub = existingPo.MfgPoSubs.FirstOrDefault(s => s.PoSubId == subVM.PoSubId);
+                    if (existingSub != null)
+                    {
+                        if ((existingSub.CostId != subVM.CostId) && (existingSub.RefQuoteSubId == null || existingSub.RefQuoteSubId == 0))
+                            await UpdateCostCenterAsync(existingSub.CostId, false, changes);
+
+                        if (subVM.RefQuoteSubId > 0)
+                            await AdjustQuoteBalanceAsync(subVM.RefQuoteSubId, existingSub.Qty, subVM.Qty ?? 0, "PO Update");
+
+                        if ((subVM.CostId > 0) && (subVM.RefQuoteSubId == null || subVM.RefQuoteSubId == 0))
+                            await UpdateCostCenterAsync(subVM.CostId, true, changes);
+
+                        var subChanges = GetPropertyChanges(existingSub, subVM);
+                        if (!string.IsNullOrEmpty(subChanges))
+                            changes.AppendLine($"Child Updated - ItemCode {subVM.ItemCode}:\n{subChanges}");
+
+                        _mapper.Map(subVM, existingSub);
+                    }
+                }
+            }
+        }
+        private async Task UpdateCostCenterAsync(int? costCenterId, bool assign, StringBuilder changes)
+        {
+            if (!costCenterId.HasValue || costCenterId == 0) return;
+
+            var cost = await _unitOfWork.CostCenters.GetAsync(costCenterId.Value);
+            if (cost != null && cost.AssToMfgPO != assign)
+            {
+                cost.AssToMfgPO = assign;
+                await _unitOfWork.CostCenters.UpdateAsync(cost);
+                await _unitOfWork.SaveAsync();
+                changes.AppendLine($"CostCenter Updated - ProjectNo {cost.ProjectNo}: AssToMfgPo set to '{assign}'");
+            }
+        }
+        private async Task AdjustQuoteBalanceAsync(int? refQuoteSubId,decimal oldQty,decimal newQty,string context)
+        {
+            if (!refQuoteSubId.HasValue || refQuoteSubId == 0) return;
+
+            var quoteSub = await _unitOfWork.MfgQuoteSubs.GetAsync(refQuoteSubId.Value);
+            if (quoteSub == null) return;
+
+            // Rollback old qty first
+            if (oldQty > 0)
+                quoteSub.BalQty += oldQty;
+
+            // Apply new qty
+            if (newQty > quoteSub.BalQty)
+                throw new InvalidOperationException($"{context}: Qty cannot exceed Quote BalQty.");
+
+            if (newQty > 0)
+                quoteSub.BalQty -= newQty;
+
+            await _unitOfWork.MfgQuoteSubs.UpdateAsync(quoteSub);
+            await _unitOfWork.SaveAsync();
+        }
+
+        // Get property changes for logging
+        private string GetPropertyChanges<TSource, TTarget>(TSource entity, TTarget vm)
+        {
+            var sb = new StringBuilder();
+            foreach (var prop in typeof(TSource).GetProperties())
+            {
+                var vmProp = typeof(TTarget).GetProperty(prop.Name);
+                if (vmProp == null) continue;
+
+                var oldVal = prop.GetValue(entity)?.ToString() ?? "null";
+                var newVal = vmProp.GetValue(vm)?.ToString() ?? "null";
+
+                if (oldVal != newVal)
+                    sb.AppendLine($"{prop.Name}: '{oldVal}' → '{newVal}'");
+            }
+            return sb.ToString();
+        }
+
+        // Logging
+        private async Task LogChangesAsync(StringBuilder changes, string action)
+        {
+            if (changes.Length == 0) return;
+
+            await _logs.LogUserAction(
+                UserName: await _currentUserService.GetUsernameAsync(),
+                Machine: _currentUserService.MachineName,
+                IP_Address: _currentUserService.IpAddress,
+                screen: "Enquiry Sales",
+                action: action,
+                additionalInfo: changes.ToString()
+            );
+        }
+        public async Task DeleteAndResequenceAsync(MfgPoSubVM subitem, MfgPoVM poVM)
+        {
+            using var transaction = await _unitOfWork.BeginTransactionAsync();
+            var changes = new StringBuilder();
+
+            try
+            {
+                if (subitem.PoSubId > 0) // persisted subitem
+                {
+                    var entity = await _unitOfWork.MfgQuoteSubs.GetAsync(subitem.PoSubId);
+                    if (entity == null)
+                        throw new InvalidOperationException("Sub item not found.");
+
+                    // Restore balance qty
+                    if (entity.RefEnqSubId > 0)
+                    {
+                        await AdjustQuoteBalanceAsync(subitem.RefQuoteSubId, entity.Qty, 0, "PO Deletion");
+                    }
+                    else
+                    {
+                        await UpdateCostCenterAsync(subitem.CostId, false, changes);
+                    }
+
+                    // Delete from DB
+                    await _unitOfWork.MfgQuoteSubs.DeleteAsync(entity.QuoteSubId);
+                    await _unitOfWork.SaveAsync();
+
+                    // Log action
+                    await _logs.LogUserAction(
+                        await _currentUserService.GetUsernameAsync(),
+                        _currentUserService.MachineName,
+                        _currentUserService.IpAddress,
+                        "Mfg PO",
+                        $"Deleted Item: {subitem.ItemCode}",
+                        $"PO No: {poVM?.PONo}"
+                    );
+                }
+                else
+                {
+                    // Not yet persisted → just remove from VM
+                    poVM.MfgPOSubVMs.Remove(subitem);
+                    return;
+                }
+
+                // Resequence persisted subitems
+                var remaining = await _unitOfWork.MfgPoSubs
+                    .GetQueryable()
+                    .Where(x => x.PoId == poVM.PoId)
+                    .OrderBy(x => x.SlNo)
+                    .ToListAsync();
+
+                int slno = 1;
+                foreach (var item in remaining)
+                {
+                    item.SlNo = slno++;
+                }
+
+                await _unitOfWork.SaveAsync();
+                await transaction.CommitAsync();
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
+        }
+        public async Task<List<MfgPoSubVM>> GetPOSubByPoIdAsync(int poId)
+        {
+            try
+            {
+                var subs = await _unitOfWork.MfgPoSubs
+                    .GetQueryable()
+                    .Include(s => s.Item)
+                    .Where(s => s.PoId == poId)
+                    .OrderBy(s => s.SlNo)
+                    .ToListAsync();
+
+                return _mapper.Map<List<MfgPoSubVM>>(subs);
+            }
+            catch (Exception ex)
+            {
+                await _logs.LogDeveloperError(ex, $"Error fetching Manufacturing PO items for PoId: {poId}");
+                throw new InvalidOperationException("Failed to retrieve Sales Order sub-items. Please try again.");
+            }
+        }
+        public async Task<List<Dictionary<string, object>>> GetQuoteDetailsByCustId(int custId)
+        {
+            try
+            {
+                var result = await (from q in _unitOfWork.MfgQuotes.GetQueryable()
+                                    join qs in _unitOfWork.MfgQuoteSubs.GetQueryable()
+                                        on q.QuoteId equals qs.QuoteId
+                                    where q.CustId == custId && !q.QuotationTally && !q.IsCancel && qs.BalQty > 0
+                                    select new
+                                    {
+                                        qs.QuoteSubId,
+                                        q.QuoteNo,
+                                        q.QuoteDate,
+                                        qs.ItemId,
+                                        qs.Item.ItemCode,
+                                        qs.Item.ItemName,
+                                        qs.Item.MeasureUnit,
+                                        qs.Item.HSNCode,
+                                        qs.Qty,
+                                        qs.BalQty,
+                                        qs.UnitPrice,
+                                        CostCenterId = qs.CostId == 0 ? (int?)null : qs.CostId,
+                                        qs.CostCenter.ProjectNo
+                                    }).ToListAsync();
+
+                return result.Select(r => new Dictionary<string, object>
+                {
+                    ["Selected"] = false,
+                    ["QuoteSubId"] = r.QuoteSubId,
+                    ["QuoteNo"] = r.QuoteNo,
+                    ["QuoteDate"] = r.QuoteDate,
+                    ["ItemId"] = r.ItemId,
+                    ["ItemCode"] = r.ItemCode ?? string.Empty,
+                    ["ItemName"] = r.ItemName ?? string.Empty,
+                    ["UOM"] = r.MeasureUnit ?? string.Empty,
+                    ["HSNCode"] = r.HSNCode ?? string.Empty,
+                    ["Qty"] = r.Qty,
+                    ["BalQty"] = r.BalQty,
+                    ["UnitPrice"] = r.UnitPrice,
+                    ["CostCenterId"] = r.CostCenterId ?? (int?)null,
+                    ["ProjectNo"] = r.ProjectNo ?? string.Empty,
+                }).ToList();
+            }
+            catch (Exception ex)
+            {
+                await _logs.LogDeveloperError(ex, $"Error fetching Quotation details for CustId: {custId}");
+                throw new InvalidOperationException("Failed to retrieve Quotation details. Please try again.");
+            }
+        }
+        public async Task<List<MfgQuoteSubVM>> GetDistinctRefEnquiriesByQuoteIdAsync(int quoteId)
+        {
+            return await _unitOfWork.MfgQuoteSubs
+                .GetQueryable()
+                .Where(s => s.QuoteId == quoteId)
+                .GroupBy(s => new { s.RefEnqNo, s.RefEnqDate })
+                .Select(g => new MfgQuoteSubVM
+                {
+                    RefEnqNo = g.Key.RefEnqNo,
+                    RefEnqDate = g.Key.RefEnqDate
+                })
+                .ToListAsync();
+        }
+        public async Task<string> GetNextSaleOrderNoAsync(int poTypeId)
+        {
+            try
+            {
+                var query = _unitOfWork.MfgPos.GetQueryable().Where(x => x.PoTypeId == poTypeId);
+
+                if (await query.AnyAsync())
+                {
+                    var lastOrderNo = await query
+                        .OrderByDescending(x => x.SaleOrderNo)
+                        .Select(x => x.SaleOrderNo)
+                        .FirstOrDefaultAsync();
+
+                    int nextOrderNo = 1;
+                    if (!string.IsNullOrEmpty(lastOrderNo) && int.TryParse(lastOrderNo, out int parsedNo))
+                    {
+                        nextOrderNo = parsedNo + 1;
+                    }
+
+                    return $"{nextOrderNo}";
+                }
+                else
+                {
+                    var seriesNo = await _unitOfWork.PoTypes
+                        .GetQueryable()
+                        .Where(p => p.Id == poTypeId)
+                        .Select(p => p.SeriesNo)
+                        .FirstOrDefaultAsync();
+
+                    if (!string.IsNullOrEmpty(seriesNo))
+                        return seriesNo;
+
+                    return "SO-0001";
+                }
+            }
+            catch (Exception ex)
+            {
+                await _logs.LogDeveloperError(ex, $"Error generating SaleOrderNo for PoTypeId {poTypeId}");
+                return "SO-0001";
+            }
+        }
+
+
+    }
+}

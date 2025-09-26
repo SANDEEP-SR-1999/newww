@@ -21,5 +21,9 @@ namespace IQSMART.Shared.Utility_Constants
             1.500m, 2.500m, 3.000m, 3.750m, 6.000m,
             9.000m, 14.000m
         };
+
+        public static decimal GetIGST(decimal rate) => IGSTRates.FirstOrDefault(r => r == rate);
+        public static decimal GetGST(decimal rate) => GSTRates.FirstOrDefault(r => r == rate);
+
     }
 }

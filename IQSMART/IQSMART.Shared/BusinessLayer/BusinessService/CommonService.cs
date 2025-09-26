@@ -237,6 +237,15 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
 
         #region Customer
 
+        public async Task<bool> GetLineIdByCustomerAsync(int custId)
+        {
+            var customer = await _unitOfWork.Customers.GetQueryable()
+                .Where(c => c.CustId == custId)
+                .Select(c => new { c.LineId })
+                .FirstOrDefaultAsync();
+
+            return customer.LineId;
+        }
         public async Task<IEnumerable<CustomerVM>> SearchCustomersAsync(string searchText)
         {
             if (string.IsNullOrWhiteSpace(searchText))
@@ -267,7 +276,6 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
                 return Enumerable.Empty<CustomerVM>();
             }
         }
-
         public async Task<CustomerVM?> GetCustomerByIdAsync(int custId)
         {
             try
@@ -293,7 +301,6 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
                 return null;
             }
         }
-
         public async Task<List<CustomerVM>> GetAllActiveCustomersAsync()
         {
             try
@@ -326,8 +333,6 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
                 return new List<CustomerVM>();
             }
         }
-
-
         public async Task<List<ContactPerson>> GetContactPersonsAsync(int custId)
         {
             try
@@ -345,7 +350,6 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
                 return new List<ContactPerson>();
             }
         }
-
         public async Task<CustomerIndirect?> GetConsigneeByAltCustIdAsync(int altCustId)
         {
             try
@@ -358,7 +362,6 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
                 return null;
             }
         }
-
         public async Task<List<CustomerIndirect>> GetConsigneeAddressesAsync(int custId)
         {
             try
@@ -372,6 +375,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
                 return new List<CustomerIndirect>();
             }
         }
+
         #endregion
 
         #region Company

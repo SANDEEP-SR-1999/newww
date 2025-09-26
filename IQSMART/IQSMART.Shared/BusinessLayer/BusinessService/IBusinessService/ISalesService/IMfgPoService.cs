@@ -1,0 +1,66 @@
+﻿using IQSMART.Shared.Data.Master.Accounts;
+using IQSMART.Shared.Data.Master.Company_Module;
+using IQSMART.Shared.Data.Master.General;
+using IQSMART.Shared.Data.Master.MasterScreeenManagement_Module;
+using IQSMART.Shared.Data.SalesAndLabour.SalesPo;
+using IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation;
+using IQSMART.Shared.ViewModels;
+using IQSMART.Shared.ViewModels.MfgAndlabourViewModel.ManufacturingPoVM;
+using IQSMART.Shared.ViewModels.MfgAndlabourViewModel.QuotationVM;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ISalesService
+{
+    public interface IMfgPoService
+    {
+        // 🔹 Customer + Item data reused from Common Service
+
+        Task<bool> GetLineIdByCustomerAsync(int custId);
+        Task<List<CustomerVM>> GetCustomersAsync(int? custId = null);
+        Task<CustomerVM?> GetCustomerByIdAsync(int custId);
+        Task<IEnumerable<CustomerVM>> SearchCustomersAsync(string searchText);
+
+
+        Task<IEnumerable<ItemVM>> SearchItemsAsync(string searchText);
+        Task<ItemVM?> GetItemByItemIdAsync(int? itemId);
+        Task<List<TermsAndConditions>> GetTermsAsync();
+        Task<List<Currency>> GetCurrenciesAsync();
+        Task<Currency?> GetCurrencyByIdAsync(int currId);
+
+        Task<decimal?> GetLatestCurrencyValueAsync(int currId);
+        Task<int> GetDecimalPlacesAsync();
+
+        Task<List<ContactPerson>> GetContactPersonsAsync(int custId);
+        Task<List<CustomerIndirect>> GetConsigneeAddressesAsync(int custId);
+
+        Task<List<CostCenterVM>> GetCostCenterDetailsByCustId(int custId, HashSet<int> usedCostCenterIds);
+        Task<int> GetCorrespondenceAttachmentsCountAsync(int refId, string refType);
+        Task<Companydetails?> GetCompanyDetailsAsync();
+
+
+
+
+        // 🔹 Quotation-specific logic
+        Task<bool> GetAutoGenerateSalesOrderFlagAsync();
+        Task<string> GenerateNextWoNoAsync(IEnumerable<MfgPoSubVM> existingSubItems);
+        Task<List<PoType>> GetAllPoTypesAsync();
+        Task<IEnumerable<MfgPoVM>> GetAllPODetailsAsync();
+        Task<bool> DeletePOByPOIdAsync(int poId);
+        Task<MfgPoVM?> GetPoByPoIdAsync(int poId);
+        Task<MfgPo?> GetLastPoAsync(int custId);
+        Task<Dictionary<int, decimal>> GetBulkLastUnitPricesAsync(List<int> itemIds, int custId);
+        Task<decimal> GetQuoteItemBalQtyFromQuoteSubId(int quoteSubId);
+        Task<MfgPoSubVM?> GetPoSubItemDetailByPoSubIdAsync(int PoSubId);
+        Task<MfgPoVM> UpsertPoAsync(MfgPoVM mfgPoVM);
+        Task<bool> IsDuplicatePoAsync(string? poNo, int poId);
+        Task DeleteAndResequenceAsync(MfgPoSubVM subitem, MfgPoVM poVM);
+        Task<List<MfgPoSubVM>> GetPOSubByPoIdAsync(int poId);
+        Task<List<Dictionary<string, object>>> GetQuoteDetailsByCustId(int custId);
+        Task<List<MfgQuoteSubVM>> GetDistinctRefEnquiriesByQuoteIdAsync(int quoteId);
+        Task<string> GetNextSaleOrderNoAsync(int poTypeId);
+    }
+}

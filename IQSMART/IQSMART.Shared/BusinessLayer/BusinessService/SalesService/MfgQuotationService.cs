@@ -342,6 +342,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
             }
         }
 
+
         // Enquiry balance adjustment helper
         private async Task AdjustEnquiryBalanceAsync(MfgQuoteSubVM subVM, bool assign)
         {
@@ -361,6 +362,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
             await _unitOfWork.SaveAsync();
         }
 
+
         private async Task AdjustEnquiryBalanceAsync(MfgQuoteSub subVM, bool assign)
         {
             if (!subVM.RefEnqSubId.HasValue || subVM.RefEnqSubId == 0) return;
@@ -377,9 +379,6 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
 
             await _unitOfWork.EnquirySalesSubs.UpdateAsync(enquirySub);
             await _unitOfWork.SaveAsync();
-
-
-
         }
 
 
@@ -742,6 +741,9 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                 throw new InvalidOperationException("Failed to retrieve enquiry balance quantity.");
             }
         }
+
+
+
 
         public async Task<MfgQuoteSubVM?> GetQuoteSubItemDetailByQuoteSubIdAsync(int quoteSubId)
         {

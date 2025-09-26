@@ -42,6 +42,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService
         #endregion
 
         #region Customer
+        Task<bool> GetLineIdByCustomerAsync(int custId);
         Task<IEnumerable<CustomerVM>> SearchCustomersAsync(string searchText);
         Task<List<CustomerVM>> GetAllActiveCustomersAsync();
         Task<CustomerVM?> GetCustomerByIdAsync(int custId);

@@ -744,7 +744,7 @@ else
                                                                     @onchange="(e => OnCostCenterChanged(e, subitem))">
                                                                     <option value="">select CostCentre</option>
                                                                     @foreach (var cost in CostCenterVMs.Where(c =>
-                                                                            !MfgQuoteVM.MfgQuoteSubVM.Any(r => r != subitem && r.CostId == c.CostCentreId)))
+                                                                        !MfgQuoteVM.MfgQuoteSubVM.Any(r => r != subitem && r.CostId == c.CostCentreId)))
                                                                     {
                                                                         <option value="@cost.CostCentreId">@cost.ProjectNo</option>
                                                                     }
@@ -814,10 +814,11 @@ else
                                                             @if(SelectedCustomer?.BusiType == "Local")
                                                             {
                                                                 <td></td>
+                                                                <td></td>
+
                                                             }
                                                             else if(SelectedCustomer?.BusiType == "InterState")
                                                             {
-                                                                <td></td>
                                                                 <td></td>
 
                                                             }
@@ -1163,16 +1164,16 @@ else
                                     <div class="col-4 col-md-3">
                                         <div class="btn-group btn-group-sm w-100" role="group">
                                             <input type="radio" class="btn-check" name="tcsToggle" id="tcsToggleRs"
-                                                   @onchange="() => SetTCSType(true)" checked="@MfgQuoteVM.TCSAmtorPer" />
+                                                   @onchange="() => SetTCSType(true)" checked="@MfgQuoteVM.TCSAmtOrPer" />
                                             <label class="btn btn-outline-primary" for="tcsToggleRs"><small>@MfgQuoteVM.Symbol</small></label>
 
                                             <input type="radio" class="btn-check" name="tcsToggle" id="tcsTogglePercent"
-                                                   @onchange="() => SetTCSType(false)" checked="@(!MfgQuoteVM.TCSAmtorPer)" />
+                                                   @onchange="() => SetTCSType(false)" checked="@(!MfgQuoteVM.TCSAmtOrPer)" />
                                             <label class="btn btn-outline-primary" for="tcsTogglePercent"><small>%</small></label>
                                         </div>
                                     </div>
                                     <div class="col-3 col-md-5">
-                                        @if (MfgQuoteVM.TCSAmtorPer)
+                                        @if (MfgQuoteVM.TCSAmtOrPer)
                                         {
                                             <input class="form-control form-control-sm rounded-3 text-end"
                                                    type="number" @bind="MfgQuoteVM.TCSAmount"
@@ -1521,17 +1522,17 @@ else
                 }
                 else
                 {
-                    if (string.Equals(customer.BusiType, "Local", StringComparison.OrdinalIgnoreCase))
+                    if (string.Equals(customer.BusiType, "Local", StringComparison.OrdinalIgnoreCase) && customer.TaxValidate == false )
                     {
-                        MfgQuoteVM.CGstRate = 9m;
-                        MfgQuoteVM.SGstRate = 9m;
-                        MfgQuoteVM.IGstRate = 0m;
+                        MfgQuoteVM.CGstRate = CommonConstants.GetGST(9.000m);
+                        MfgQuoteVM.SGstRate = CommonConstants.GetGST(9.000m);
+                        MfgQuoteVM.IGstRate = CommonConstants.GetIGST(0.000m);
                     }
-                    else
+                    else if (string.Equals(customer.BusiType, "InterState", StringComparison.OrdinalIgnoreCase) && customer.TaxValidate == false )
                     {
-                        MfgQuoteVM.CGstRate = 0m;
-                        MfgQuoteVM.SGstRate = 0m;
-                        MfgQuoteVM.IGstRate = 18m;
+                        MfgQuoteVM.CGstRate = CommonConstants.GetGST(0.000m);
+                        MfgQuoteVM.SGstRate = CommonConstants.GetGST(0.000m);
+                        MfgQuoteVM.IGstRate = CommonConstants.GetIGST(18.000m);
                     }
                 }
             }
@@ -2350,7 +2351,7 @@ else
 
     private void SetTCSType(bool isRs)
     {
-        MfgQuoteVM.TCSAmtorPer = isRs;
+        MfgQuoteVM.TCSAmtOrPer = isRs;
         _calculationService.UpdateTotalsAsync(MfgQuoteVM);
         StateHasChanged();
     }
@@ -2684,6 +2685,7 @@ else
 
 
     #region Formatting
+
     // Common decimal formatter
     private string FormatDecimal(decimal? value) 
     {

@@ -16,6 +16,7 @@ using IQSMART.Shared.Repository.IRepository.IPlanningRepository;
 using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.IMfgLeads;
 using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.IMfgQuotation;
 using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.ISalesEnquiry;
+using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.ISalesPoRepository;
 using IQSMART.Shared.Repository.IRepository.IUtilitiesRepository;
 using Microsoft.EntityFrameworkCore.Storage;
 
@@ -102,6 +103,10 @@ namespace IQSMART.Shared.Repository.IRepository
         IEnquirySalesSubRepository EnquirySalesSubs { get; }
         IMfgQuoteRepository MfgQuotes { get; }
         IMfgQuoteSubRepository MfgQuoteSubs { get; }
+
+        IMfgPoTypeRepository PoTypes { get; }
+        IMfgPoRepository MfgPos { get; }
+        IMfgPoSubRepository MfgPoSubs { get; }
 
         //Planning
         IApprovalHistoryRepository ApprovalHistories { get; }

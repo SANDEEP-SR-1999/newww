@@ -90,7 +90,7 @@ namespace IQSMART.Shared.Services
                                + document.TotalIGSTAmount;
 
             // 8. TCS
-            document.TCSAmount = document.TCSAmtorPer
+            document.TCSAmount = document.TCSAmtOrPer
                 ? document.TCSAmount   // fixed amount
                 : (grandBeforeTCS * document.TCSPercent / 100m);
 
