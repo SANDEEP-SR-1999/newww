@@ -127,6 +127,7 @@ namespace IQSMART.Shared.Data.Master.General
         public bool TdsDeductInSales { get; set; }
 
         public bool LineId { get; set; }
+        public bool IsWoNoReq { get; set; }
 
         public bool TaxValidate { get; set; }
 

@@ -182,7 +182,8 @@ else
                                                                  Clearable="true"
                                                                  ResetValueOnEmptyText="true"
                                                                  Required="true"
-                                                                 AvoidSubmit="true" />
+                                                                 AvoidSubmit="true" 
+                                                                 Disabled="@IsSomeItemsTransMade"/>
                                         </div>
                                     </div>
 
@@ -1319,6 +1320,7 @@ else
     private List<CostCenterVM> CostCenterVMs = new();
 
     private List<TermsAndConditions> TermsList = new();
+    private bool IsSomeItemsTransMade { get; set; } = false;
 
     // Modal properties
     private string ModalTitle = string.Empty;
@@ -1412,6 +1414,9 @@ else
                 attachmentCounts[quoteSub.ItemId.Value] =
                     await mfgQuotationService.GetCorrespondenceAttachmentsCountAsync(quoteSub.ItemId.Value, "Item");
             }
+
+            //Check Transaction Completed flag
+            IsSomeItemsTransMade = CheckIsTransMade();
         }
         catch (Exception ex)
         {
@@ -1419,6 +1424,25 @@ else
             await LoggingService.LogDeveloperError(ex, $"LoadExistingQuote failed for QuoteId: {quoteId}");
         }
     }
+
+
+    private bool CheckIsTransMade()
+    {
+        var list = MfgQuoteVM?.MfgQuoteSubVM;
+        if (list == null || list.Count == 0)
+            return false;
+
+        decimal totalQty = 0, totalBalQty = 0;
+
+        for (int i = 0; i < list.Count; i++)
+        {
+            totalQty += list[i].Qty.GetValueOrDefault();
+            totalBalQty += list[i].BalQty.GetValueOrDefault();
+        }
+
+        return totalQty != totalBalQty;
+    }
+
 
     private async Task InitializeNewQuote(int custId)
     {
@@ -1546,7 +1570,7 @@ else
             MfgQuoteVM.CurrId = (customer.CurrId.HasValue && customer.CurrId > 0) ? customer.CurrId.Value : 1;
             await ApplyCurrencyChange(MfgQuoteVM.CurrId);
 
-            //Pending EnquiryDetaile
+            //Pending EnquiryDetails
             enqPendingCount = await mfgQuotationService.GetPendingEnquiryCountAsync(customer.CustId);
 
             // Update totals
@@ -1645,7 +1669,7 @@ else
             await LoggingService.LogDeveloperError(ex, "Error in OnConsigneeChangedAsync");
         }
     }
-    
+
     private void ResetShippingDefaults()
     {
         MfgQuoteVM.ShipAddrsId = null;
@@ -2112,6 +2136,12 @@ else
     {
         try
         {
+            if(IsSomeItemsTransMade)
+            {
+                await _JS.ToastrError("Some Items Transaction Are Made!.. You Can't Cancel the Complete Quotation");
+                return;
+            }
+
             if (!MfgQuoteVM.IsCancel)
             {
                 ModalTitle = "Are you sure you want to Cancel this Quotation?";

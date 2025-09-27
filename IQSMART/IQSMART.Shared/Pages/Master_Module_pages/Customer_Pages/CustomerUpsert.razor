@@ -55,23 +55,65 @@ else
                             }
 
                             <div class="col-12 d-flex flex-wrap gap-4 ps-3">
+
                                 <div class="form-check">
-                                    <InputCheckbox @bind-Value="Customer.LineId" id="lineId" class="form-check-input" />
-                                    <label class="form-check-label text-primary" for="lineId">LineId Required</label>
+                                    <InputCheckbox @bind-Value="Customer.LineId"
+                                                   id="lineId"
+                                                   class="form-check-input" />
+                                    <label class="form-check-label text-primary"
+                                           for="lineId"
+                                           title="Check this if a Line ID is required for this customer in SalesOrder">
+                                        LineId Required
+                                    </label>
                                 </div>
+
                                 <div class="form-check">
-                                    <InputCheckbox @bind-Value="Customer.RejectRetrac" id="Rejection" class="form-check-input" />
-                                    <label class="form-check-label text-danger" for="Rejection">Rejection Retrack</label>
+                                    <InputCheckbox @bind-Value="Customer.IsWoNoReq"
+                                                   id="wowno"
+                                                   class="form-check-input" />
+                                    <label class="form-check-label text-danger"
+                                           for="wowno"
+                                           title="Check this if a Work Order number is required for this customer in SalesOrder">
+                                        WONo. Required
+                                    </label>
                                 </div>
+
                                 <div class="form-check">
-                                    <InputCheckbox @bind-Value="Customer.Inactive" id="Inactive" class="form-check-input" />
-                                    <label class="form-check-label text-danger" for="Inactive">Inactive</label>
+                                    <InputCheckbox @bind-Value="Customer.RejectRetrac"
+                                                   id="Rejection"
+                                                   class="form-check-input" />
+                                    <label class="form-check-label text-danger"
+                                           for="Rejection"
+                                           title="Check this if rejection retracking is enabled for this customer ">
+                                        Rejection Retrack
+                                    </label>
                                 </div>
+
                                 <div class="form-check">
-                                    <InputCheckbox @bind-Value="Customer.TaxValidate" id="Taxation" class="form-check-input" />
-                                    <label class="form-check-label text-success" for="Taxation">Taxation Validation Not Required</label>
+                                    <InputCheckbox @bind-Value="Customer.Inactive"
+                                                   id="Inactive"
+                                                   class="form-check-input" />
+                                    <label class="form-check-label text-danger"
+                                           for="Inactive"
+                                           title="Check this to mark the customer as inactive">
+                                        Inactive
+                                    </label>
                                 </div>
+
+                                <div class="form-check">
+                                    <InputCheckbox @bind-Value="Customer.TaxValidate"
+                                                   id="Taxation"
+                                                   class="form-check-input" />
+                                    <label class="form-check-label text-success"
+                                           for="Taxation"
+                                           title="Check this if tax validation is NOT required for this customer">
+                                        Taxation Validation Not Required
+                                    </label>
+                                </div>
+
                             </div>
+
+
                         </div>
 
                         <!-- Customer Name and Address -->
@@ -653,6 +695,9 @@ else
     private List<ContactPerson> ContactPersons { get; set; } = new List<ContactPerson>();
     private List<State> States { get; set; } = new List<State>();
     private List<Currency> Currencies { get; set; } = new List<Currency>();
+
+    private bool HasMfgDcForCustomer { get; set; } = false;
+
 
     private string activeTab = "";
     private void SetTab(string tab) => activeTab = tab;

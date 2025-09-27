@@ -668,12 +668,12 @@ else
     {
         try
         {
-            //bool hasQuotation = await _mfgQuotationService.HasAnyQuotationTransactionMadeAsync(enquiryId);
-            // if (hasQuotation)
-            // {
-            //     await _js.ToastrWarning("Cannot delete this enquiry as a quotation transaction exists.");
-            //     return;
-            // }
+            bool hasPoTrans = await _mfgQuotationService.HasAnyPOTransactionMadeAsync(quoteId);
+            if (hasPoTrans)
+            {
+                await _js.ToastrWarning("Cannot delete this Quotation as a Purchase Order transaction exists.");
+                return;
+            }
 
             DeleteQuoteID = quoteId;
             await _js.InvokeVoidAsync("ShowConfirmationModal");

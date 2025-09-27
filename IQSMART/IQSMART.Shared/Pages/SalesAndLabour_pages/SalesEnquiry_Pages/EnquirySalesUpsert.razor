@@ -161,7 +161,7 @@ else
                                                                  ResetValueOnEmptyText="true"
                                                                  Required="true"
                                                                  AvoidSubmit="true"
-                                                                 Disabled="IsCustomerDisabled || !IsEditable()" />
+                                                                 Disabled="@IsSomeItemsTransMade" />
                                                 <ValidationMessage For="@(() => EnquirySalesVM.CustId)" />
                                             </div>
                                         </div>
@@ -646,7 +646,7 @@ else
     private List<CostCenterVM> CostCenterVMs = new List<CostCenterVM>();
 
     private int DecimalPlaces { get; set; } = 2;
-    private bool IsCustomerDisabled { get; set; } = false;
+    private bool IsSomeItemsTransMade { get; set; } = false;
 
     private string ModalTitle = string.Empty;
     private string buttonText = string.Empty;
@@ -678,19 +678,26 @@ else
         EnquirySalesVM.MfgORLab = !isChecked;
     }
 
-
-    private bool IsEditable()
+    private bool CheckIsTransMade()
     {
-        if (EnquirySalesVM?.EnquirySalesSubVM == null)
+        var list = EnquirySalesVM?.EnquirySalesSubVM;
+        if (list == null || list.Count == 0)
             return false;
 
-        return EnquirySalesVM.EnquirySalesSubVM.Sum(x => x.Qty)
-             == EnquirySalesVM.EnquirySalesSubVM.Sum(x => x.BalQty);
+        decimal totalQty = 0, totalBalQty = 0;
+
+        for (int i = 0; i < list.Count; i++)
+        {
+            totalQty += list[i].Qty.GetValueOrDefault();
+            totalBalQty += list[i].BalQty.GetValueOrDefault();
+        }
+
+        return totalQty != totalBalQty;
     }
 
 
-
     #region Initialization
+
     protected override async Task OnInitializedAsync()
     {
         try
@@ -742,6 +749,8 @@ else
                     if (enq.ItemId.HasValue && enq.ItemId > 0)
                         attachmentCounts[enq.ItemId.Value] = await enquiryService.GetCorrespondenceAttachmentsCountAsync(enq.ItemId.Value, "Item");
                 }
+
+                IsSomeItemsTransMade = CheckIsTransMade();
             }
         }
         catch (Exception ex)
@@ -768,6 +777,7 @@ else
             await _JS.ToastrError("Failed to initialize new Enquiry.");
         }
     }
+
     #endregion
 
 
@@ -1163,6 +1173,13 @@ else
     {
         try
         {
+
+            if (IsSomeItemsTransMade)
+            {
+                await _JS.ToastrError("Some Transactions Made !.. You Can't cancel the Complete Enquiry");
+                return;
+            }
+
             if (!EnquirySalesVM.Cancel)
             {
                 ModalTitle = "Are you sure you want to Cancel this Enquiry?";

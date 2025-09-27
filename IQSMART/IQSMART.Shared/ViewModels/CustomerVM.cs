@@ -18,10 +18,15 @@ namespace IQSMART.Shared.ViewModels
         public string? Pincode { get; set; }
         public double Distance { get; set; }
         public string? Location { get; set; }
-        public bool TaxValidate { get; set; }
         public string CustomerType { get; set; }
         public string BusiType { get; set; }
         public int? CurrId { get; set; }
+
+
+        public bool islineId { get; set; }
+        public bool isWoNo { get; set; }
+        public bool isRejAndRetrack { get; set; }
+        public bool TaxValidate { get; set; }
 
 
     }

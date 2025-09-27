@@ -290,9 +290,21 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
                     CustAddress = cust.CustAddr,
                     ContactNo = cust.ContactNo,
                     GSTNo = cust.GSTNo,
+                    State = cust.StateName,
+                    StateCode = cust.StateId,
+                    Pincode = cust.PinCode,
+                    Distance = cust.Distance,
+                    Location = cust.Location,
+                    CustomerType = cust.SupTyp,
                     BusiType = cust.BusiType,
+                    CurrId = cust.CurrId,
+
                     TaxValidate = cust.TaxValidate,
-                    CurrId = cust.CurrId
+                    islineId = cust.LineId,
+                    isWoNo = cust.IsWoNoReq,
+                    isRejAndRetrack = cust.RejectRetrac,
+
+
                 };
             }
             catch (Exception ex)
@@ -319,10 +331,14 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
                         Pincode = c.PinCode,
                         Distance = c.Distance,
                         Location = c.Location,
-                        TaxValidate = c.TaxValidate,
                         CustomerType = c.SupTyp,
                         BusiType = c.BusiType,
                         CurrId = c.CurrId,
+
+                        TaxValidate = c.TaxValidate,
+                        islineId = c.LineId,
+                        isWoNo = c.IsWoNoReq,
+                        isRejAndRetrack = c.RejectRetrac,
                     });
 
                 return customers.ToList();

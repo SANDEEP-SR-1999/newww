@@ -1586,6 +1586,9 @@ namespace IQSMART.Shared.Migrations
                     b.Property<bool>("Inactive")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsWoNoReq")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("LineId")
                         .HasColumnType("bit");
 
@@ -5063,7 +5066,7 @@ namespace IQSMART.Shared.Migrations
                     b.Property<string>("OATerms")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("OAWODate")
+                    b.Property<DateTime?>("OAWODate")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("OAWONO")
@@ -5171,6 +5174,9 @@ namespace IQSMART.Shared.Migrations
                     b.Property<decimal>("TotalTaxable")
                         .HasPrecision(18, 4)
                         .HasColumnType("decimal(18,4)");
+
+                    b.Property<bool>("isRejTrackReq")
+                        .HasColumnType("bit");
 
                     b.HasKey("PoId");
 

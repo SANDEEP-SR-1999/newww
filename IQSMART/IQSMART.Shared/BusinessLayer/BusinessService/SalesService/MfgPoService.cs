@@ -122,9 +122,15 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
         }
 
 
-
-
         // 🔹 Po operations
+        public async Task<int> GetPendingQuoteCountAsync(int custId)
+        {
+            return await _unitOfWork.MfgQuotes
+                .GetQueryable()
+                .Where(e => e.CustId == custId && e.QuotationTally == false)
+                .CountAsync();
+        }
+
         public async Task<bool> GetAutoGenerateSalesOrderFlagAsync()
         {
             try

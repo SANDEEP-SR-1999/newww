@@ -79,6 +79,7 @@ namespace IQSMART.Shared.ViewModels.MfgAndlabourViewModel.ManufacturingPoVM
         public string? MainRemark { get; set; }
 
         // 🔹 PO Status
+        public bool isRejTrackReq { get; set; } = false;
         public bool IsOpenPO { get; set; } = false;
         public bool IsSchPO { get; set; } = false;
         public bool PoTally { get; set; } = false;

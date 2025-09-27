@@ -46,6 +46,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ISalesSe
 
         // 🔹 Quotation-specific logic
 
+        Task<int> GetPendingQuoteCountAsync(int custId);
         Task<bool> IsDuplicatePoAsync(string poNo, string suffix, int? currentPoId = null, int? custId = null);
         Task<bool> GetAutoGenerateSalesOrderFlagAsync();
         Task<string> GenerateNextWoNoAsync(IEnumerable<MfgPoSubVM> existingSubItems);

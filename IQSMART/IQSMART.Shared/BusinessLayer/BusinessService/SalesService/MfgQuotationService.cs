@@ -418,6 +418,30 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                 additionalInfo: changes.ToString()
             );
         }
+
+        public async Task<bool> HasAnyPOTransactionMadeAsync(int quoteId)
+        {
+            try
+            {
+                var quoteSubIds = await _unitOfWork.MfgQuoteSubs
+                    .GetQueryable()
+                    .Where(s => s.QuoteId == quoteId)
+                    .Select(s => s.QuoteSubId)
+                    .ToListAsync();
+
+                if (!quoteSubIds.Any())
+                    return false;
+
+                return await _unitOfWork.MfgPoSubs
+                    .GetQueryable()
+                    .AnyAsync(qs => qs.RefQuoteSubId.HasValue && quoteSubIds.Contains(qs.RefQuoteSubId.Value));
+            }
+            catch (Exception ex)
+            {
+                await _logs.LogDeveloperError(ex, $"Error in HasAnyPOTransactionMadeAsync for QuoteId: {quoteId}");
+                throw;
+            }
+        }
         public async Task DeleteAndResequenceAsync(MfgQuoteSubVM subitem, MfgQuoteVM quote)
         {
             using var transaction = await _unitOfWork.BeginTransactionAsync();

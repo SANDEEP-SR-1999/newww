@@ -191,20 +191,21 @@ else
                                         </label>
                                         <div class="col-12 col-sm-9">
                                             <MudAutocomplete T="CustomerVM"
-                                                                 Value="SelectedCustomer"
-                                                                 ValueChanged="@(async c => await OnCustomerChanged(c))"
-                                                                 ToStringFunc="@(c => c?.CustName ?? string.Empty)"
-                                                                 SearchFunc="SearchCustomers"
-                                                                 Dense="true"
-                                                                 Variant="Variant.Outlined"
-                                                                 Placeholder="Search Customer"
-                                                                 Title="Search atleast 3 letters in Customer"
-                                                                 Class="w-100 autocomplete-sm"
-                                                                 MaxItems="50"
-                                                                 Clearable="true"
-                                                                 ResetValueOnEmptyText="true"
-                                                                 Required="true"
-                                                                 AvoidSubmit="true" />
+                                                Value="SelectedCustomer"
+                                                ValueChanged="@(async c => await OnCustomerChanged(c))"
+                                                ToStringFunc="@(c => c?.CustName ?? string.Empty)"
+                                                SearchFunc="SearchCustomers"
+                                                Dense="true"
+                                                Variant="Variant.Outlined"
+                                                Placeholder="Search Customer"
+                                                Title="Search atleast 3 letters in Customer"
+                                                Class="w-100 autocomplete-sm"
+                                                MaxItems="50"
+                                                Clearable="true"
+                                                ResetValueOnEmptyText="true"
+                                                Required="true"
+                                                AvoidSubmit="true" 
+                                                Disabled="@IsSomeItemsTransMade"/>
                                         </div>
                                     </div>
 
@@ -429,16 +430,19 @@ else
                                     </div>
 
                                     <!-- Reference Quotation -->
-                                    <div class="mb-2 row">
-                                        <label class="col-12 col-sm-3 col-form-label pt-1 text-dark">
-                                            <small>Ref. Quotation</small>
-                                        </label>
-                                        <div class="col-12 col-sm-9 d-flex flex-wrap gap-2">
-                                            <button type="button" class="btn btn-sm btn-primary" @onclick="ShowQuotationDetails">
-                                                Quotation Details
-                                            </button>
+                                    @if(quotePendingCount > 0)
+                                    {
+                                        <div class="mb-2 row">
+                                            <label class="col-12 col-sm-3 col-form-label pt-1 text-dark">
+                                                <small>Ref. Quotation</small>
+                                            </label>
+                                            <div class="col-12 col-sm-9 d-flex flex-wrap gap-2">
+                                                <button type="button" class="btn btn-sm btn-primary" @onclick="ShowQuotationDetails">
+                                                    Quotation Details
+                                                </button>
+                                            </div>
                                         </div>
-                                    </div>
+                                    }
 
                                     <!-- Currency -->
                                     <div class="mb-2 row">
@@ -497,6 +501,23 @@ else
                                         </div>
                                     </div>
 
+                                    <!-- Rejection & Re-track Required Checkbox -->
+                                    <div class="form-check mt-1">
+                                        <InputCheckbox 
+                                            @bind-Value="MfgPoVMs.isRejTrackReq" 
+                                            id="isRejectionReq" 
+                                            class="form-check-input"
+                                            disabled="@IsSomeItemsTransMade" />
+                                        <label 
+                                            class="form-check-label text-danger" 
+                                            for="isRejectionReq" 
+                                            title="Check this if rejection and re-tracking are required for this PO">
+                                            Rejection & Re-track Required
+                                        </label>
+                                    </div>
+
+
+
                                 </div>
                             </div>
                         </div>
@@ -548,17 +569,15 @@ else
                                     </div>
                                 </div>
 
-
-
                                 <div class="card-body p-2">
                                     <div class="table-responsive" style="overflow-x:auto;">
                                         <table class="table table-bordered table-sm align-middle text-center mb-0" style="table-layout: fixed; min-width: 1700px;">
                                             <thead class="custom-blue">
                                                 <tr>
                                                     <th style="width:50px;">Sl.No</th>
-                                                    @if(IsLineId)
+                                                    @if(SelectedCustomer.islineId)
                                                     {
-                                                    <th style="width:70px;">Line NO.</th>
+                                                        <th style="width:70px;">Line NO.</th>
                                                     }
                                                     <th style="width:200px;">Item Code</th>
                                                     <th style="width:170px;">Item Name</th>
@@ -592,7 +611,10 @@ else
                                                     }
 
                                                     <th style="width:130px;">Basic Amount</th>
+                                                    @if(SelectedCustomer.isWoNo)
+                                                    {
                                                     <th style="width:140px;">WO No.</th>
+                                                    }
                                                     <th style="width:130px;"> Due Date</th>
                                                     <th style="width:200px;">Remarks</th>
                                                     <th style="width:110px;">Ref Quote No.</th>
@@ -612,7 +634,7 @@ else
                                                         <td>@subitem.SlNo</td>
 
                                                         <!-- Line No -->
-                                                        @if(IsLineId)
+                                                        @if(SelectedCustomer.islineId)
                                                         {
                                                             <td>
                                                                 @if (subitem.IsEditable)
@@ -818,19 +840,22 @@ else
                                                         <!-- Basic Amount -->
                                                         <td>@FormatDecimal(subitem.LineBasicAmount)</td>
 
-                                                        <td>
-                                                            @if (subitem.IsEditable)
-                                                            {
-                                                                <InputText @bind-Value="subitem.WoNO"
-                                                                            class="form-control form-control-sm" 
-                                                                            placeholder="Enter WONO." />
-                                                                <ValidationMessage For="@(() => subitem.WoNO)" />
-                                                            }
-                                                            else
-                                                            {
-                                                                @subitem.WoNO
-                                                            }
-                                                        </td>
+                                                        @if(SelectedCustomer.isWoNo)
+                                                        {
+                                                            <td>
+                                                                @if (subitem.IsEditable)
+                                                                {
+                                                                    <InputText @bind-Value="subitem.WoNO"
+                                                                                class="form-control form-control-sm" 
+                                                                                placeholder="Enter WONO." />
+                                                                    <ValidationMessage For="@(() => subitem.WoNO)" />
+                                                                }
+                                                                else
+                                                                {
+                                                                    @subitem.WoNO
+                                                                }
+                                                            </td>
+                                                        }
 
                                                         <td>
                                                             @if (subitem.IsEditable)
@@ -951,7 +976,7 @@ else
                                             {
                                                 <tfoot class="table-warning text-dark">
                                                     <tr>
-                                                        <td colspan="@(IsLineId ? 6 : 5)" class="text-end fw-bold">
+                                                        <td colspan="@(SelectedCustomer.islineId ? 6 : 5)" class="text-end fw-bold">
                                                             Totals:
                                                         </td>
                                                         <td>@MfgPoVMs.TotalQty</td>
@@ -982,7 +1007,9 @@ else
                                                         }
 
                                                         <td>@FormatDecimal(MfgPoVMs.TotalLineBasicAmount)</td>
-                                                        <td colspan="9"></td>
+
+                                                        <td colspan="@(SelectedCustomer.isWoNo ? 8 : 9)"></td>
+
                                                     </tr>
                                                 </tfoot>
                                             }
@@ -1472,9 +1499,10 @@ else
     private MfgPoSubVM? rowToCancel;
 
     private DateTime? DueDate { get; set; } = DateTime.Today;
+    private bool IsSomeItemsTransMade { get; set; } = false;
 
     private CustomerVM? SelectedCustomer;
-    private bool IsLineId = false;
+
     private List<ContactPerson> contactPersons = new();
     private List<CustomerIndirect> consineeAddress = new();
     private List<Currency> Currencies = new();
@@ -1491,6 +1519,7 @@ else
     private string confirmation = string.Empty;
     private string btnColor = string.Empty;
 
+    private int quotePendingCount = 0;
     private bool IsQuoteModalVisible = false;
     private List<Dictionary<string, object>>? QuoteData;
     private ItemVM? AttachItemSelected = null;
@@ -1546,6 +1575,7 @@ else
             else if (CustId > 0)
             {
                 await InitializeNewPo(CustId);
+                MfgPoVMs.isRejTrackReq = SelectedCustomer.isRejAndRetrack;
             }
         }
         catch (Exception ex)
@@ -1582,12 +1612,32 @@ else
                 attachmentCounts[poSub.ItemId.Value] =
                     await mfgPoService.GetCorrespondenceAttachmentsCountAsync(poSub.ItemId.Value, "Item");
             }
+
+            //Check Transaction Completed flag
+            IsSomeItemsTransMade = CheckIsTransMade();
         }
         catch (Exception ex)
         {
             await _JS.ToastrError("Failed to load existing Po.");
             await LoggingService.LogDeveloperError(ex, $"LoadExistingPo failed for PoId: {PoId}");
         }
+    }
+
+    private bool CheckIsTransMade()
+    {
+        var list = MfgPoVMs?.MfgPOSubVMs;
+        if (list == null || list.Count == 0)
+            return false;
+
+        decimal totalQty = 0, totalBalQty = 0;
+
+        for (int i = 0; i < list.Count; i++)
+        {
+            totalQty += list[i].Qty.GetValueOrDefault();
+            totalBalQty += list[i].BalQty.GetValueOrDefault();
+        }
+
+        return totalQty != totalBalQty;
     }
 
     private async Task InitializeNewPo(int custId)
@@ -1671,9 +1721,6 @@ else
                 return;
             }
 
-            // Load related data
-            IsLineId = await mfgPoService.GetLineIdByCustomerAsync(customer.CustId);
-
             contactPersons = await mfgPoService.GetContactPersonsAsync(customer.CustId);
             consineeAddress = await mfgPoService.GetConsigneeAddressesAsync(customer.CustId);
 
@@ -1716,6 +1763,9 @@ else
             // Currency
             MfgPoVMs.CurrId = (customer.CurrId.HasValue && customer.CurrId > 0) ? customer.CurrId.Value : 1;
             await ApplyCurrencyChange(MfgPoVMs.CurrId.Value);
+
+            //Pending QuotationDetails
+            quotePendingCount = await mfgPoService.GetPendingQuoteCountAsync(customer.CustId);
 
             // Update totals
             await _calculationService.UpdateTotalsAsync(MfgPoVMs);
@@ -2334,6 +2384,13 @@ else
     {
         try
         {
+            if(IsSomeItemsTransMade)
+            {
+                await _JS.ToastrError("Some Items Transaction Are Made!.. You Can't Cancel the Complete Sales Order");
+                return;
+            }
+
+
             if (!MfgPoVMs.PoCancl)
             {
                 ModalTitle = "Are you sure you want to Cancel this PO?";
@@ -2928,7 +2985,7 @@ else
                     return;
                 }
             }
-            
+
             try
             {
                 await mfgPoService.UpsertPoAsync(MfgPoVMs);
@@ -2979,7 +3036,7 @@ else
                 return false;
             }
 
-            if(IsLineId)
+            if(SelectedCustomer.islineId)
             {
                 await _JS.ToastrError($"Item {line.ItemCode}: Line No is Required");
                 return false;
@@ -3040,6 +3097,7 @@ else
             if(OAbuttonText == "Save")
             {
                 await _JS.ToastrSuccess("Order Acceptance saved successfully!");
+                OAbuttonText = "Update";
             }
             else
             {

@@ -73,7 +73,7 @@ namespace IQSMART.Shared.Data.SalesAndLabour.SalesPo
         public string? MainRemark { get; set; }
 
 
-
+        public bool isRejTrackReq { get; set; } = false;
         public bool IsOpenPO { get; set; } = false;
         public bool IsSchPO { get; set; } = false;
         public bool PoTally { get; set; } = false;
