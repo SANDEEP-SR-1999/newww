@@ -3,6 +3,7 @@ using IQSMART.Shared.Data.Master.Accounts;
 using IQSMART.Shared.Data.Master.Admin_Module;
 using IQSMART.Shared.Data.Master.Company_Module;
 using IQSMART.Shared.Data.Master.General;
+using IQSMART.Shared.Data.Master.Inventory;
 using IQSMART.Shared.Data.Master.MasterScreeenManagement_Module;
 using IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation;
 using IQSMART.Shared.Data.Utilities;
@@ -476,6 +477,24 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
                 return 0;
             }
         }
+        #endregion
+
+        #region Stores
+        public async Task<IEnumerable<Store>> GetAllIssueStoresAsync()
+        {
+            try
+            {
+                return await _unitOfWork.Stores.GetQueryable()
+                        .Where(x => x.CanIssue == true)
+                        .ToListAsync();
+            }
+            catch (Exception ex)
+            {
+                await _loggingService.LogDeveloperError(ex, "Error fetching stores");
+                return Enumerable.Empty<Store>();
+            }
+        }
+
         #endregion
     }
 }

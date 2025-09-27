@@ -229,6 +229,7 @@ builder.Services.AddScoped<ILeadService, LeadService>();
 builder.Services.AddScoped<IEnquirySalesService, EnquirySalesService>();
 builder.Services.AddScoped<IMfgQuotationService, MfgQuotationService>();
 builder.Services.AddScoped<IMfgPoService, MfgPoService>();
+builder.Services.AddScoped<IMfgDcInvService, MfgDcInvService>();
 
 
 builder.Services.AddScoped<IApprovalService, ApprovalService>();

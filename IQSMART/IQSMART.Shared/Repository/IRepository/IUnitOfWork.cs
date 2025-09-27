@@ -13,6 +13,7 @@ using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItems;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IMasterSettings;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.ITermsAndConditions;
 using IQSMART.Shared.Repository.IRepository.IPlanningRepository;
+using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.IManufacturingDcInv;
 using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.IMfgLeads;
 using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.IMfgQuotation;
 using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.ISalesEnquiry;
@@ -103,6 +104,9 @@ namespace IQSMART.Shared.Repository.IRepository
         IEnquirySalesSubRepository EnquirySalesSubs { get; }
         IMfgQuoteRepository MfgQuotes { get; }
         IMfgQuoteSubRepository MfgQuoteSubs { get; }
+
+        IMfgDcInvRepository MfgDcInvs { get; }
+        IMfgDcInvSubRepository MfgDcInvSubs { get; }
 
         IMfgPoTypeRepository PoTypes { get; }
         IMfgPoRepository MfgPos { get; }

@@ -17,6 +17,7 @@ using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItems;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IMasterSettings;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.ITermsAndConditions;
 using IQSMART.Shared.Repository.IRepository.IPlanningRepository;
+using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.IManufacturingDcInv;
 using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.IMfgLeads;
 using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.IMfgQuotation;
 using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.ISalesEnquiry;
@@ -35,6 +36,7 @@ using IQSMART.Shared.Repository.MasterRepository.ItemsRepository;
 using IQSMART.Shared.Repository.MasterRepository.MasterSettings;
 using IQSMART.Shared.Repository.MasterRepository.TermsAndCondition;
 using IQSMART.Shared.Repository.PlanningRepository;
+using IQSMART.Shared.Repository.SalesAndLabourRepository.ManufacturingDcInv;
 using IQSMART.Shared.Repository.SalesAndLabourRepository.MfgLeads;
 using IQSMART.Shared.Repository.SalesAndLabourRepository.MfgQuotation;
 using IQSMART.Shared.Repository.SalesAndLabourRepository.SalesEnquiry;
@@ -136,6 +138,8 @@ namespace IQSMART.Shared.Repository
         public IMfgPoRepository MfgPos { get; private set; }
         public IMfgPoSubRepository MfgPoSubs { get; private set; }
 
+        public IMfgDcInvRepository MfgDcInvs { get; private set; }
+        public IMfgDcInvSubRepository MfgDcInvSubs { get; private set; }
 
         //Planning 
         public IApprovalHistoryRepository ApprovalHistories { get; private set; }
@@ -218,6 +222,9 @@ namespace IQSMART.Shared.Repository
             PoTypes = new MfgPoTypeRepository(_db, loggingService, currentUserService);
             MfgPos = new MfgPoRepository(_db, loggingService, currentUserService);
             MfgPoSubs = new MfgPoSubRepository(_db, loggingService, currentUserService);
+
+            MfgDcInvs = new MfgDcInvRepository(_db, loggingService, currentUserService);
+            MfgDcInvSubs = new MfgDcInvSubRepository(_db, loggingService, currentUserService);
 
             //Planning
             ApprovalHistories = new ApprovalHistoryRepository(_db, loggingService, currentUserService);

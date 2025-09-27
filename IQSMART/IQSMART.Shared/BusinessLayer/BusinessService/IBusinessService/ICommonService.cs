@@ -2,6 +2,7 @@
 using IQSMART.Shared.Data.Master.Admin_Module;
 using IQSMART.Shared.Data.Master.Company_Module;
 using IQSMART.Shared.Data.Master.General;
+using IQSMART.Shared.Data.Master.Inventory;
 using IQSMART.Shared.Data.Master.MasterScreeenManagement_Module;
 using IQSMART.Shared.ViewModels;
 using System;
@@ -86,6 +87,11 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService
         #region Correspondence & Attachments
 
         Task<int> GetCorrespondenceAttachmentsCountAsync(int refId, string refType);
+
+        #endregion
+
+        #region Stores
+        Task<IEnumerable<Store>> GetAllIssueStoresAsync();
 
         #endregion
     }
