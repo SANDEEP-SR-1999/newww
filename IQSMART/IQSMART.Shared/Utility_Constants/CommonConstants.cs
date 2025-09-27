@@ -15,7 +15,7 @@ namespace IQSMART.Shared.Utility_Constants
             18.000m, 28.000m
         };
 
-            public static readonly List<decimal> GSTRates = new()
+        public static readonly List<decimal> GSTRates = new()
         {
             0.000m, 0.050m, 0.125m, 0.500m, 0.750m,
             1.500m, 2.500m, 3.000m, 3.750m, 6.000m,

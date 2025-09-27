@@ -13,6 +13,7 @@ using IQSMART.Shared.Data.Utilities;
 using IQSMART.Shared.Repository.IRepository;
 using IQSMART.Shared.Services;
 using IQSMART.Shared.ViewModels;
+using IQSMART.Shared.ViewModels.MfgAndlabourViewModel.ManufacturingPoVM;
 using IQSMART.Shared.ViewModels.MfgAndlabourViewModel.QuotationVM;
 using Microsoft.EntityFrameworkCore;
 using MudBlazor;
@@ -113,7 +114,18 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
             => await _commonService.GetCompanyDetailsAsync();
 
 
+
+
         // 🔹 Quotation operations
+
+        public async Task<int> GetPendingEnquiryCountAsync(int custId)
+        {
+            return await _unitOfWork.EnquirySaless
+                .GetQueryable()
+                .Where(e => e.CustId == custId && e.EnquiryTally == false)
+                .CountAsync();
+        }
+
         public async Task<MfgQuoteVM?> GetQuotationByQuoteIdAsync(int quoteId)
         {
             try
@@ -165,24 +177,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
             }
         }
 
-        public async Task<bool> IsDuplicateQuoteAsync(string? quoteNo, int quoteId)
-        {
-            if (string.IsNullOrWhiteSpace(quoteNo)) return false;
-
-            try
-            {
-                return await _unitOfWork.MfgQuotes.ExistsByNameAsync(
-                    "QuoteNo",
-                    quoteNo.Trim(),
-                    "QuoteId",
-                    quoteId == 0 ? null : quoteId);
-            }
-            catch (Exception ex)
-            {
-                await _logs.LogDeveloperError(ex, $"Error in IsDuplicateQuoteAsync for QuoteNo: {quoteNo}");
-                throw new InvalidOperationException("Failed to check duplicate quotation.");
-            }
-        }
+       
 
         public async Task<MfgQuoteVM> UpsertQuoteAsync(MfgQuoteVM quoteVM)
         {
@@ -203,8 +198,11 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                 {
                     entity = _mapper.Map<MfgQuote>(quoteVM);
 
-                    if (await IsDuplicateQuoteAsync(entity.QuoteNo, entity.QuoteId))
-                        throw new InvalidOperationException("Quotation Number already exists.");
+
+                    // 🔹 Get last number with locking from repository
+                    var NextNumber = await _unitOfWork.MfgQuotes.GetLastQuoteNoAsync(entity.Suffix);
+                    entity.QuoteNo = NextNumber;
+
 
                     entity.CreatedBy = currentUser;
                     entity.CreatedDate = now;
@@ -216,7 +214,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                     foreach (var subVM in quoteVM.MfgQuoteSubVM)
                     {
                         if (subVM.RefEnqSubId > 0)
-                            await AdjustEnquiryBalanceAsync(subVM, true);
+                            await AdjustEnquiryBalanceAsync(subVM.RefEnqSubId, 0, subVM.Qty ?? 0, "Quote Creation");
                         else
                             await UpdateCostCenterAsync(subVM.CostId, true, changes);
                     }
@@ -278,7 +276,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                 await _unitOfWork.SaveAsync();
 
                 if (sub.RefEnqSubId > 0)
-                    await AdjustEnquiryBalanceAsync(sub, assign: false);
+                    await AdjustEnquiryBalanceAsync(sub.RefEnqSubId, sub.Qty, 0, "Quote Deletion");
                 else
                     await UpdateCostCenterAsync(sub.CostId, false, changes);
             }
@@ -296,7 +294,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                     changes.AppendLine($"Child Added - ItemCode: {subVM.ItemCode}, Qty: {subVM.Qty}");
 
                     if (subVM.RefEnqSubId > 0)
-                        await AdjustEnquiryBalanceAsync(subVM, assign: true);
+                        await AdjustEnquiryBalanceAsync(subVM.RefEnqSubId, 0, subVM.Qty ?? 0, "Quote Creation");
                     else
                         await UpdateCostCenterAsync(subVM.CostId, true, changes);
                 }
@@ -311,7 +309,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
 
                         // Adjust Enquiry balance if RefEnqSubId > 0
                         if (subVM.RefEnqSubId > 0)
-                            await AdjustEnquiryBalanceAsync(existingSub, subVM);
+                            await AdjustEnquiryBalanceAsync(subVM.RefEnqSubId, existingSub.Qty, subVM.Qty ?? 0, "Quote Update");
 
                         // Assign new CostCenter if needed
                         if ((subVM.CostId > 0) && (subVM.RefEnqSubId == null || subVM.RefEnqSubId == 0))
@@ -333,72 +331,60 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
             if (!costCenterId.HasValue || costCenterId == 0) return;
 
             var cost = await _unitOfWork.CostCenters.GetAsync(costCenterId.Value);
-            if (cost != null && cost.AssToEnq != assign)
+            if (cost != null && cost.AssToQuote != assign)
             {
-                cost.AssToEnq = assign;
+                cost.AssToQuote = assign;
                 await _unitOfWork.CostCenters.UpdateAsync(cost);
                 await _unitOfWork.SaveAsync();
-                changes.AppendLine($"CostCenter Updated - ProjectNo {cost.ProjectNo}: AssToEnq set to '{assign}'");
+                changes.AppendLine($"CostCenter Updated - ProjectNo {cost.ProjectNo}: AssToQuote set to '{assign}'");
             }
         }
 
-
-        // Enquiry balance adjustment helper
-        private async Task AdjustEnquiryBalanceAsync(MfgQuoteSubVM subVM, bool assign)
+        private async Task AdjustEnquiryBalanceAsync(int? refEnqSubId, decimal oldQty, decimal newQty, string context)
         {
-            if (!subVM.RefEnqSubId.HasValue || subVM.RefEnqSubId == 0) return;
+            try
+            {
+                if (!refEnqSubId.HasValue || refEnqSubId == 0) return;
 
-            var enquirySub = await _unitOfWork.EnquirySalesSubs.GetAsync(subVM.RefEnqSubId.Value);
-            if (enquirySub == null) return;
+                var enqSub = await _unitOfWork.EnquirySalesSubs.GetAsync(refEnqSubId.Value);
+                if (enqSub == null) return;
 
-            if (assign && subVM.Qty > enquirySub.BalQty)
-                throw new InvalidOperationException("Quote Qty cannot exceed Enquiry BalQty.");
+                if (oldQty > 0)
+                    enqSub.BalQty += oldQty;
 
-            enquirySub.BalQty = assign
-                ? enquirySub.BalQty - subVM.Qty.GetValueOrDefault()
-                : enquirySub.BalQty + subVM.Qty.GetValueOrDefault();
+                if (newQty > enqSub.BalQty)
+                    throw new InvalidOperationException($"{context}: Qty cannot exceed Enquiry BalQty.");
 
-            await _unitOfWork.EnquirySalesSubs.UpdateAsync(enquirySub);
-            await _unitOfWork.SaveAsync();
+                if (newQty > 0)
+                    enqSub.BalQty -= newQty;
+
+                await _unitOfWork.EnquirySalesSubs.UpdateAsync(enqSub);
+                await _unitOfWork.SaveAsync();
+
+                var totalBalQty = await _unitOfWork.EnquirySalesSubs
+                    .GetQueryable()
+                    .Where(e => e.EnquiryId == enqSub.EnquiryId)
+                    .SumAsync(e => e.BalQty);
+
+                var Enquiry = await _unitOfWork.EnquirySaless.GetAsync(enqSub.EnquiryId);
+                if (Enquiry != null)
+                {
+                    Enquiry.EnquiryTally = (totalBalQty == 0);
+                    await _unitOfWork.EnquirySaless.UpdateAsync(Enquiry);
+                    await _unitOfWork.SaveAsync();
+                }
+            }
+            catch (InvalidOperationException ex)
+            {
+                await _logs.LogDeveloperError(ex, $"[AdjustEnquiryBalanceAsync] Validation failed in {context}");
+                throw;
+            }
+            catch (Exception ex)
+            {
+                await _logs.LogDeveloperError(ex, $"[AdjustQuoteBalance] Unexpected error in {context}");
+                throw new InvalidOperationException("Failed to Adjust Enquiry Balance. Please contact support.");
+            }
         }
-
-
-        private async Task AdjustEnquiryBalanceAsync(MfgQuoteSub subVM, bool assign)
-        {
-            if (!subVM.RefEnqSubId.HasValue || subVM.RefEnqSubId == 0) return;
-
-            var enquirySub = await _unitOfWork.EnquirySalesSubs.GetAsync(subVM.RefEnqSubId.Value);
-            if (enquirySub == null) return;
-
-            if (assign && subVM.Qty > enquirySub.BalQty)
-                throw new InvalidOperationException("Quote Qty cannot exceed Enquiry BalQty.");
-
-            enquirySub.BalQty = assign
-                ? enquirySub.BalQty - subVM.Qty
-                : enquirySub.BalQty + subVM.Qty;
-
-            await _unitOfWork.EnquirySalesSubs.UpdateAsync(enquirySub);
-            await _unitOfWork.SaveAsync();
-        }
-
-
-        //Adjust Enquiry balance for existing lines
-        private async Task AdjustEnquiryBalanceAsync(MfgQuoteSub existingSub, MfgQuoteSubVM subVM)
-        {
-            if (!subVM.RefEnqSubId.HasValue || subVM.RefEnqSubId == 0) return;
-
-            var enquirySub = await _unitOfWork.EnquirySalesSubs.GetAsync(subVM.RefEnqSubId.Value);
-            if (enquirySub == null) return;
-
-            enquirySub.BalQty += existingSub.Qty; // rollback old
-            if (subVM.Qty > enquirySub.BalQty)
-                throw new InvalidOperationException("Quote Qty cannot exceed Enquiry BalQty.");
-            enquirySub.BalQty -= subVM.Qty.GetValueOrDefault(); // assign new
-
-            await _unitOfWork.EnquirySalesSubs.UpdateAsync(enquirySub);
-            await _unitOfWork.SaveAsync();
-        }
-
 
         // Get property changes for logging
         private string GetPropertyChanges<TSource, TTarget>(TSource entity, TTarget vm)
@@ -432,7 +418,6 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                 additionalInfo: changes.ToString()
             );
         }
-
         public async Task DeleteAndResequenceAsync(MfgQuoteSubVM subitem, MfgQuoteVM quote)
         {
             using var transaction = await _unitOfWork.BeginTransactionAsync();
@@ -449,7 +434,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                     // Restore balance qty
                     if (entity.RefEnqSubId > 0)
                     {
-                        await AdjustEnquiryBalanceAsync(subitem, false);
+                        await AdjustEnquiryBalanceAsync(subitem.RefEnqSubId, entity.Qty, 0, "Quote Deletion");
                     }
                     else
                     {
@@ -499,7 +484,6 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                 throw;
             }
         }
-
         public async Task<bool> DeleteQuotationByQuoteIdAsync(int QuoteId)
         {
             using var transaction = await _unitOfWork.BeginTransactionAsync();
@@ -523,7 +507,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                 {
                     if (sub.RefEnqSubId > 0)
                     {
-                        await AdjustEnquiryBalanceAsync(sub, false);
+                        await AdjustEnquiryBalanceAsync(sub.RefEnqSubId, sub.Qty, 0, "Quote Deletion");
                     }
                     else
                     {
@@ -557,7 +541,6 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                 throw;
             }
         }
-
         public async Task<List<MfgQuoteSubVM>> GetQuoteSubByQuoteIdAsync(int quoteId)
         {
             try
@@ -577,7 +560,6 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                 throw new InvalidOperationException("Failed to retrieve quote sub-items. Please try again.");
             }
         }
-
         public async Task<List<Dictionary<string, object>>> GetEnquiryDetailsByCustId(int custId)
         {
             try
@@ -625,7 +607,6 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                 throw new InvalidOperationException("Failed to retrieve enquiry details. Please try again.");
             }
         }
-
         public async Task<Dictionary<int, decimal>> GetBulkLastUnitPricesAsync(List<int> itemIds, int custId)
         {
             var result = new Dictionary<int, decimal>();
@@ -679,7 +660,6 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                 throw new InvalidOperationException("Failed to fetch last unit prices. Please try again.");
             }
         }
-
         public async Task<string> GetPrefixFromDb()
         {
             try
@@ -698,7 +678,6 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                 return string.Empty;
             }
         }
-
         public async Task<string> GetQuotationNumberAsync(string suffix)
         {
             try
@@ -725,7 +704,6 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                 throw new InvalidOperationException("Failed to generate quotation number.");
             }
         }
-
         public async Task<decimal> GetEnquiryItemBalQtyFromEnqSubId(int enqSubId)
         {
             try
@@ -741,10 +719,6 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                 throw new InvalidOperationException("Failed to retrieve enquiry balance quantity.");
             }
         }
-
-
-
-
         public async Task<MfgQuoteSubVM?> GetQuoteSubItemDetailByQuoteSubIdAsync(int quoteSubId)
         {
             try
@@ -765,7 +739,6 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                 throw new InvalidOperationException("Failed to retrieve quote sub-item details.");
             }
         }
-
         public async Task<List<MfgQuoteSubVM>> GetDistinctRefEnquiriesByQuoteIdAsync(int quoteId)
         {
             return await _unitOfWork.MfgQuoteSubs

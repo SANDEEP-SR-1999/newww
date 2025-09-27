@@ -952,12 +952,14 @@ else
                 {
                     indirect.CustId = Customer.CustId;
                     await _unitOfWork.CustomerIndirects.CreateAsync(indirect);
+                    await _unitOfWork.SaveAsync();
                 }
 
                 foreach (var contact in ContactPersons.Where(c => !string.IsNullOrWhiteSpace(c.ContactPersonName)))
                 {
                     contact.CustId = Customer.CustId;
                     await _unitOfWork.ContactPersons.CreateAsync(contact);
+                    await _unitOfWork.SaveAsync();
                 }
 
                 await _unitOfWork.SaveAsync();
@@ -990,19 +992,23 @@ else
                 foreach (var indirectToDelete in indirectsToDelete)
                 {
                     await _unitOfWork.CustomerIndirects.DeleteAsync(indirectToDelete.AltCustId);
+                    await _unitOfWork.SaveAsync();
                 }
 
                 foreach (var indirect in Indirects.Where(i => !string.IsNullOrWhiteSpace(i.AltCustName)))
                 {
-                    indirect.CustId = Customer.CustId;
+                    
                     if (indirect.AltCustId == 0)
                     {
+                        indirect.CustId = Customer.CustId;
                         await _unitOfWork.CustomerIndirects.CreateAsync(indirect);
+                        await _unitOfWork.SaveAsync();
 
                     }
                     else
                     {
                         await _unitOfWork.CustomerIndirects.UpdateAsync(indirect);
+                        await _unitOfWork.SaveAsync();
 
                     }
                 }
@@ -1012,18 +1018,21 @@ else
                 foreach (var contactToDelete in contactPersonsToDelete)
                 {
                     await _unitOfWork.ContactPersons.DeleteAsync(contactToDelete.Id);
+                    await _unitOfWork.SaveAsync();
                 }
 
                 foreach (var contact in ContactPersons.Where(c => !string.IsNullOrWhiteSpace(c.ContactPersonName)))
                 {
-                    contact.CustId = Customer.CustId;
                     if (contact.Id == 0)
                     {
+                        contact.CustId = Customer.CustId;
                         await _unitOfWork.ContactPersons.CreateAsync(contact);
+                        await _unitOfWork.SaveAsync();
                     }
                     else
                     {
                         await _unitOfWork.ContactPersons.UpdateAsync(contact);
+                        await _unitOfWork.SaveAsync();
                     }
                 }
 

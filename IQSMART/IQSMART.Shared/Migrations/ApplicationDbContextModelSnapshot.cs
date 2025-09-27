@@ -5057,9 +5057,17 @@ namespace IQSMART.Shared.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<string>("OARemarks")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("OATerms")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("OAWODate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("OAWONO")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal>("OtherCharges")
                         .HasPrecision(18, 4)

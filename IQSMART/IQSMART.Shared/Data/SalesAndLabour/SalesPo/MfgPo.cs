@@ -165,12 +165,11 @@ namespace IQSMART.Shared.Data.SalesAndLabour.SalesPo
         //Order Acceptance Details
         [StringLength(50)]
         public string? OANo { get; set; }
-
-        public DateTime? OADate { get; set; }
-
-        [StringLength(500)]
+        public DateTime? OADate { get; set; } = DateTime.Now;
+        public string? OAWONO { get; set; }
+        public DateTime? OAWODate { get; set; } = DateTime.Now;
+        public string? OARemarks { get; set; }
         public string? OATerms { get; set; }
-
 
 
         // Audit Fields

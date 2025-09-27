@@ -40,11 +40,13 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ISalesSe
         Task<List<CostCenterVM>> GetCostCenterDetailsByCustId(int custId, HashSet<int> usedCostCenterIds);
         Task<int> GetCorrespondenceAttachmentsCountAsync(int refId, string refType);
         Task<Companydetails?> GetCompanyDetailsAsync();
-
+        Task<bool> CheckAssemblyExistsAsync(int itemId);
 
 
 
         // 🔹 Quotation-specific logic
+
+        Task<bool> IsDuplicatePoAsync(string poNo, string suffix, int? currentPoId = null, int? custId = null);
         Task<bool> GetAutoGenerateSalesOrderFlagAsync();
         Task<string> GenerateNextWoNoAsync(IEnumerable<MfgPoSubVM> existingSubItems);
         Task<List<PoType>> GetAllPoTypesAsync();
@@ -56,11 +58,13 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ISalesSe
         Task<decimal> GetQuoteItemBalQtyFromQuoteSubId(int quoteSubId);
         Task<MfgPoSubVM?> GetPoSubItemDetailByPoSubIdAsync(int PoSubId);
         Task<MfgPoVM> UpsertPoAsync(MfgPoVM mfgPoVM);
-        Task<bool> IsDuplicatePoAsync(string? poNo, int poId);
         Task DeleteAndResequenceAsync(MfgPoSubVM subitem, MfgPoVM poVM);
         Task<List<MfgPoSubVM>> GetPOSubByPoIdAsync(int poId);
         Task<List<Dictionary<string, object>>> GetQuoteDetailsByCustId(int custId);
         Task<List<MfgQuoteSubVM>> GetDistinctRefEnquiriesByQuoteIdAsync(int quoteId);
         Task<string> GetNextSaleOrderNoAsync(int poTypeId);
+        Task UpdateItemCancelAsync(MfgPoSubVM subItem);
+        Task<string> GetNextOANumberAsync(string suffix);
+        Task<string> GetLastOATermsAsync();
     }
 }

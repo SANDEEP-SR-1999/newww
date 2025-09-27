@@ -62,7 +62,24 @@
     {
         <PoTypeUpsert isModelVisible=true OnClose="CloseModal" />
     }
+    else if(ActiveModal == "OA")
+    {
+        <OrderAccecptance MfgPoVMs="MfgPoVMs" />
+        <div class="modal-footer">
+            <button class="btn btn-primary" @onclick="SaveOrderAcceptance" disabled="@isProcessing">
+                <i class="bi bi-save me-1"></i> @OAbuttonText 
+            </button>
+            <button class="btn btn-info text-white" @onclick="PrintOrderAcceptance" disabled="@isProcessing">
+                <i class="bi bi-printer me-1"></i> Print
+            </button>
+            <button class="btn btn-secondary" @onclick="CloseModal" disabled="@isProcessing">
+                <i class="bi bi-x-circle me-1"></i> Close
+            </button>
+        </div>
+    }
+
 </MasterModal>
+
 
 <style>
     .freeze-last-col {
@@ -87,7 +104,6 @@ else if (!CanView)
 }
 else
 {
-
     <div class="container-fluid px-2 px-md-5 mt-4">
         <div class="card shadow-sm border-1">
 
@@ -98,8 +114,8 @@ else
             }
 
             <PageHeader TitleText="@(MfgPoVMs.PoId > 0 ? "Update Sales Order" : "Create Sales Order")"
-                        TitleIcon="bi bi-tag"
-                        Breadcrumbs="@PoFormBreadcrumbs" />
+                TitleIcon="bi bi-tag"
+                Breadcrumbs="@PoFormBreadcrumbs" />
 
             <div class="card-body bg-light">
                 <EditForm Model="MfgPoVMs" OnValidSubmit="UpsertPo">
@@ -836,7 +852,7 @@ else
                                                         <td>
                                                             @if (subitem.IsEditable)
                                                             {
-                                                                <InputText @bind-Value="subitem.Remark"
+                                                                <InputTextArea @bind-Value="subitem.Remark"
                                                                             class="form-control form-control-sm" 
                                                                             placeholder="Enter Remarks" />
                                                                 <ValidationMessage For="@(() => subitem.Remark)" />
@@ -874,9 +890,13 @@ else
                                                         </td>
 
                                                         <td class="text-center align-middle">
+
                                                             <div class="form-check form-switch d-flex justify-content-center">
-                                                                <InputCheckbox @bind-Value="subitem.ItemCancel"
-                                                                    class="form-check-input border border-2 shadow-lg focus-ring focus-ring-primary p-2 fs-4 rounded-pill" />
+                                                                <InputCheckbox 
+                                                                @bind-Value="subitem.ItemCancel"
+                                                                @bind-Value:event="onchange"
+                                                                ValueChanged="@(async (value) => await OnItemCancelChanged(subitem))"
+                                                                class="form-check-input border border-2 shadow-lg focus-ring focus-ring-primary p-2 fs-4 rounded-pill" />
                                                             </div>
                                                             <ValidationMessage For="@(() => subitem.ItemCancel)" 
                                                                 class="text-danger fw-semibold small mt-2 d-block" />
@@ -884,7 +904,10 @@ else
 
                                                         <td class="text-center align-middle">
                                                             <div class="form-check form-switch d-flex justify-content-center">
-                                                                <InputCheckbox @bind-Value="subitem.IsAnnexure"
+                                                                <InputCheckbox 
+                                                                    @bind-Value="subitem.IsAnnexure"
+                                                                    @bind-Value:event="onchange"
+                                                                    ValueChanged="@(async (value) => await OnItemAnnexureChanged(subitem))"
                                                                     class="form-check-input border border-2 shadow-lg focus-ring focus-ring-success p-2 fs-4 rounded-pill" />
                                                             </div>
                                                             <ValidationMessage For="@(() => subitem.IsAnnexure)" 
@@ -1146,7 +1169,7 @@ else
                                                    type="number" @bind="MfgPoVMs.PackingPercent"
                                                    @bind:after="() => OnPandFPercentChanged()" />
                                             <ValidationMessage For="@(() => MfgPoVMs.PackingPercent)" />
-                                            <small class="text-muted d-block text-end">Amt: @MfgPoVMs.PackingCharges</small>
+                                            <small class="text-muted d-block text-end">Amt: @FormatDecimal(MfgPoVMs.PackingCharges)</small>
                                         }
                                     </div>
                                 </div>
@@ -1179,7 +1202,7 @@ else
                                                    type="number" @bind="MfgPoVMs.InsurancePercent"
                                                    @bind:after="() => OnInsurancePercentChanged()" />
                                             <ValidationMessage For="@(() => MfgPoVMs.InsurancePercent)" />
-                                            <small class="text-muted d-block text-end">Amt: @MfgPoVMs.InsuranceCharges</small>
+                                            <small class="text-muted d-block text-end">Amt: @FormatDecimal(MfgPoVMs.InsuranceCharges)</small>
                                         }
                                     </div>
                                 </div>
@@ -1389,25 +1412,42 @@ else
                             </div>
                         </div>
 
-                        <!--Action Buttons -->
-                        @if (CanCreate || CanEdit)
-                        {
-                            @if(!MfgPoVMs.PoCancl)
+                        <div class="row g-3">
+                            <!-- Action Buttons -->
+                            @if (CanCreate || CanEdit)
                             {
-                                 <div class="col-6 col-md-3 mt-3">
-                                    <button type="submit" class="btn btn-primary w-100 rounded-3" disabled="@isProcessing">
-                                        <i class="bi bi-floppy2-fill me-1"></i> @(MfgPoVMs.PoId > 0 ? "Update" : "Create")
-                                    </button>
-                                </div>
-                            }
-                           
-                        }
+                                @if(!MfgPoVMs.PoCancl)
+                                {
+                                    <div class="col-6 col-md-3 mt-3">
+                                        <button type="submit" class="btn btn-primary w-100 rounded-3" disabled="@isProcessing">
+                                            <i class="bi bi-floppy2-fill me-1"></i> @(MfgPoVMs.PoId > 0 ? "Update" : "Create")
+                                        </button>
+                                    </div>
 
-                        <div class="col-6 col-md-3 mt-3">
-                            <a href="/mfgPOList" class="btn btn-secondary w-100 rounded-3" disabled="@isProcessing">
-                                <i class="bi bi-arrow-bar-left me-1"></i> Back To List
-                            </a>
+                                    <!-- Order Acceptance Button -->
+                                    @if(MfgPoVMs.PoId > 0)
+                                    {
+                                        <div class="col-6 col-md-3 mt-3">
+                                            <button type="button" class="btn btn-success w-100 rounded-3" 
+                                                    disabled="@isProcessing" 
+                                                    @onclick="OrderAcceptance">
+                                                <i class="bi bi-check2-circle me-1"></i> Order Acceptance
+                                            </button>
+                                        </div>
+                                    }
+                                }
+                            }
+
+                            <div class="col-6 col-md-3 mt-3">
+                                <a href="/mfgPOList" class="btn btn-secondary w-100 rounded-3" disabled="@isProcessing">
+                                    <i class="bi bi-arrow-bar-left me-1"></i> Back To List
+                                </a>
+                            </div>
                         </div>
+
+                        
+
+
                     </div>
                    
                 </EditForm>
@@ -1429,6 +1469,7 @@ else
     private bool isProcessing = true;
     private MfgPoVM MfgPoVMs { get; set; } = new();
     private MfgPoSubVM? rowToDelete;
+    private MfgPoSubVM? rowToCancel;
 
     private DateTime? DueDate { get; set; } = DateTime.Today;
 
@@ -1455,11 +1496,12 @@ else
     private ItemVM? AttachItemSelected = null;
     private Dictionary<int, int> attachmentCounts = new();
 
-    private List<string> QuoteColumns = new() { "QuoteSub Id","Quote No", "Quote Date","Item Id", "Item Code", "Item Name","UOM", "HSNCode" ,"Qty","Bal Qty.","UnitPrice", "Cost-Center Id","Project No" };
-    private List<string> QuoteFields = new() { "QuoteSubId","QuoteNo","QuoteDate","ItemId" ,"ItemCode", "ItemName","UOM", "HSNCode","Qty", "BalQty","UnitPrice","CostCenterId" ,"ProjectNo"};
+    private List<string> QuoteColumns = new() { "QuoteSub Id","Quote No","Suffix", "Quote Date","Item Id", "Item Code", "Item Name","UOM", "HSNCode" ,"Qty","Bal Qty.","UnitPrice", "Cost-Center Id","Project No" };
+    private List<string> QuoteFields = new() { "QuoteSubId","QuoteNo","Suffix","QuoteDate","ItemId" ,"ItemCode", "ItemName","UOM", "HSNCode","Qty", "BalQty","UnitPrice","CostCenterId" ,"ProjectNo"};
     private List<string> QuoteHiddenColumns = new() { "QuoteSub Id", "Item Id", "Cost-Center Id" };
 
     private bool AtoGenPo { get; set; } = false;
+    private string OAbuttonText = "Save";
 
     private List<PageHeader.BreadcrumbItem> PoFormBreadcrumbs = new()
     {
@@ -1557,6 +1599,7 @@ else
                 await ApplyCustomerSelectionAsync(customer);
 
             MfgPoVMs.Suffix = FinancialYearHelper.GetFinancialYearSuffix(DateTime.Now);
+
         }
         catch (Exception ex)
         {
@@ -1748,8 +1791,8 @@ else
             else
             {
                 consineeAddress.Clear();
+                ResetShippingDefaults();
             }
-
             StateHasChanged();
         }
         catch (Exception ex)
@@ -1759,12 +1802,30 @@ else
         }
     }
 
+    private void ResetShippingDefaults()
+    {
+        MfgPoVMs.ShipAddrsId = null;
+        MfgPoVMs.ShippingName = null;
+        MfgPoVMs.ShippingAddress = null;
+        MfgPoVMs.ShippingGstin = null;
+        MfgPoVMs.ShippingContactNo = null;
+    }
+
+
     private async Task OnConsigneeChangedAsync(ChangeEventArgs e)
     {
         try
         {
-            if (!int.TryParse(e.Value?.ToString(), out var selectedId))
+            if (!int.TryParse(e.Value?.ToString(), out var selectedId) || selectedId == 0)
+            {
+                MfgPoVMs.IsSameAsShipping = true; 
+                ResetShippingDefaults();
+
+                StateHasChanged();
                 return;
+            }
+
+            MfgPoVMs.IsSameAsShipping = false; 
 
             var selectedConsignee = consineeAddress.FirstOrDefault(c => c.AltCustId == selectedId);
             if (selectedConsignee == null)
@@ -1786,6 +1847,7 @@ else
             await LoggingService.LogDeveloperError(ex, "Error in OnConsigneeChangedAsync");
         }
     }
+
 
     #endregion
 
@@ -2195,7 +2257,7 @@ else
         try
         {
             if (DueDate == null)
-            return;
+                return;
 
             foreach (var subItem in MfgPoVMs.MfgPOSubVMs)
             {
@@ -2300,6 +2362,93 @@ else
         }
     }
 
+    private async Task OnItemCancelChanged(MfgPoSubVM subitem)
+    {
+        try
+        {
+            if (subitem.ItemId.HasValue)
+            {
+                if (!subitem.ItemCancel)
+                {
+                    ModalTitle = "Are you sure you want to Cancel this Item?";
+                    btnColor = "btn-danger";
+                    btnText = "Yes! Cancel";
+                    confirmation = "ItemCancel";
+                }
+                else
+                {
+                    ModalTitle = "Are you sure you want to Revert this Item?";
+                    btnColor = "btn-success";
+                    btnText = "Yes! Revert";
+                    confirmation = "ItemCancel";
+                }
+                rowToCancel = subitem;
+
+                await _JS.InvokeVoidAsync("ShowConfirmationModal");
+            }
+            else
+            {
+                await _JS.ToastrError("ItemCode is missing or invalid.");
+                return;
+            }
+        }
+        catch (Exception ex)
+        {
+            await _JS.ToastrError("An error occurred while processing the Item.Cancel method");
+            await LoggingService.LogDeveloperError(ex, "Error in Item Cancel in PO Sales");
+        }
+        finally
+        {
+            isProcessing = false;
+        }
+    }
+
+    private async Task OnItemAnnexureChanged(MfgPoSubVM subitem)
+    {
+        if (subitem == null) return;
+
+        try
+        {
+            if (!subitem.ItemId.HasValue)
+            {
+                await _JS.ToastrError("ItemCode is missing or invalid.");
+                subitem.IsAnnexure = false;
+                return;
+            }
+
+            bool bomExists = await mfgPoService.CheckAssemblyExistsAsync(subitem.ItemId.Value);
+
+            if (!bomExists)
+            {
+                await _JS.ToastrError("Assembly Item doesn't exist for the selected item.");
+                subitem.IsAnnexure = false;
+                return;
+            }
+
+            if(subitem.IsAnnexure)
+            {
+                subitem.IsAnnexure = false;
+            }
+            else
+            {
+                subitem.IsAnnexure = true;
+            }
+
+
+
+
+        }
+        catch (Exception ex)
+        {
+            await _JS.ToastrError("An error occurred while processing the Item Annexure.");
+            await LoggingService.LogDeveloperError(ex, "Error in Item Annexure in PO Sales");
+        }
+        finally
+        {
+            isProcessing = false;
+        }
+    }
+
     private async Task HandleModalConfirmation(bool isConfirmed)
     {
         try
@@ -2329,6 +2478,10 @@ else
                     await OpenModal("POType");
                     break;
 
+                case "ItemCancel":
+                    await CancelItem(rowToCancel);
+                    break;
+
                 default:
                     await _JS.ToastrWarning("Unknown confirmation action.");
                     break;
@@ -2338,6 +2491,63 @@ else
         {
             await LoggingService.LogDeveloperError(ex, $"HandleModalConfirmation failed for action: {confirmation}");
             await _JS.ToastrError("An error occurred while processing your action. Please try again.");
+        }
+    }
+
+    private async Task CancelItem(MfgPoSubVM rowToCancel)
+    {
+        if (rowToCancel == null) return;
+
+        try
+        {
+            isProcessing = true;
+
+            var username = await _userService.GetUsernameAsync();
+            var machine = _userService.MachineName;
+            var ip = _userService.IpAddress;
+
+            rowToCancel.ItemCancel = !rowToCancel.ItemCancel;
+
+            await mfgPoService.UpdateItemCancelAsync(rowToCancel);
+
+            var action = rowToCancel.ItemCancel
+                ? $"Item Cancelled SalesOrder No: {rowToCancel.ItemCode}"
+                : $"Item Reverted SalesOrder No: {rowToCancel.ItemCode}";
+
+            await LoggingService.LogUserAction(
+                UserName: username,
+                Machine: machine,
+                IP_Address: ip,
+                screen: "Manufacturing PO",
+                action: action,
+                additionalInfo: $"PO No: {MfgPoVMs.PONo}"
+            );
+
+            MfgPoVMs.MfgPOSubVMs = await mfgPoService.GetPOSubByPoIdAsync(MfgPoVMs.PoId);
+            await ResetSlno();
+
+            // Update totals
+            await _calculationService.UpdateTotalsAsync(MfgPoVMs);
+
+            var toastMessage = rowToCancel.ItemCancel
+                ? "Item cancelled successfully."
+                : "Item has been reverted successfully.";
+
+            await _JS.ToastrSuccess(toastMessage);
+            rowToCancel = null;
+
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            rowToCancel = null;
+            await _JS.ToastrError("An error occurred while cancelling/reverting the Item.");
+            await LoggingService.LogDeveloperError(ex, $"Item Cancel/Reverse failed for POId: {MfgPoVMs.PoId}");
+        }
+        finally
+        {
+            rowToCancel = null;
+            isProcessing = false;
         }
     }
 
@@ -2603,8 +2813,9 @@ else
         _calculationService.UpdateTotalsAsync(MfgPoVMs);
         StateHasChanged();
     }
+
     #endregion
-  
+
 
     #region Tax
 
@@ -2688,7 +2899,13 @@ else
 
             if (! MfgPoVMs.MfgPOSubVMs.Any())
             {
-                await _JS.ToastrError("Cannot save a quotation without valid items.");
+                await _JS.ToastrError("Cannot save a SalesOrder without valid items.");
+                return;
+            }
+
+            if(AtoGenPo && string.IsNullOrEmpty(MfgPoVMs.SaleOrderNo))
+            {
+                await _JS.ToastrError("Generate the SalesOrder No.");
                 return;
             }
 
@@ -2700,7 +2917,18 @@ else
             }
 
             // Save
-            var isNewQuote = MfgPoVMs.PoId == 0;
+            var isNewPo = MfgPoVMs.PoId == 0;
+
+            @if(isNewPo)
+            {
+                bool isDuplicate = await mfgPoService.IsDuplicatePoAsync(MfgPoVMs.PONo, MfgPoVMs.Suffix, MfgPoVMs.PoId, MfgPoVMs.CustId);
+                if (isDuplicate)
+                {
+                   await _JS.ToastrError($"PO No '{MfgPoVMs.PONo}' with Suffix '{MfgPoVMs.Suffix}' already exists.");
+                    return;
+                }
+            }
+            
             try
             {
                 await mfgPoService.UpsertPoAsync(MfgPoVMs);
@@ -2711,17 +2939,17 @@ else
                 return;
             }
 
-            if (isNewQuote)
-                await _JS.ToastrSuccess("Quotation saved successfully.");
+            if (isNewPo)
+                await _JS.ToastrSuccess("Sales Order saved successfully.");
             else
-                await _JS.ToastrSuccess("Quotation updated successfully.");
+                await _JS.ToastrSuccess("Sales order updated successfully.");
 
             _navigationManager.NavigateTo("/mfgPOList");
         }
         catch (Exception ex)
         {
-            await LoggingService.LogDeveloperError(ex, "UpsertQuote failed.");
-            await _JS.ToastrError("Error saving quotation.");
+            await LoggingService.LogDeveloperError(ex, "UpsertPo failed.");
+            await _JS.ToastrError("Error saving Sales Order.");
         }
         finally
         {
@@ -2801,6 +3029,83 @@ else
         }
     }
 
+    private async Task SaveOrderAcceptance()
+    {
+        try
+        {
+            isProcessing = true;
+
+            await mfgPoService.UpsertPoAsync(MfgPoVMs);
+
+            if(OAbuttonText == "Save")
+            {
+                await _JS.ToastrSuccess("Order Acceptance saved successfully!");
+            }
+            else
+            {
+                await _JS.ToastrSuccess("Order Acceptance Modified successfully!");
+            }
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "Error in SaveOrderAcceptance");
+        }
+        finally
+        {
+            isProcessing = false;
+        }
+    }
+
+    private void PrintOrderAcceptance()
+    {
+        _JS.InvokeVoidAsync("window.print");
+    }
+
+    private async Task OrderAcceptance()
+    {
+        try
+        {
+            isProcessing = true;
+
+            if (MfgPoVMs.PoId <= 0)
+            {
+                await _JS.ToastrError("Invalid PO.");
+                return;
+            }
+
+            if(string.IsNullOrEmpty(MfgPoVMs.OANo))
+            {
+                var generatedOANo = await mfgPoService.GetNextOANumberAsync(MfgPoVMs.Suffix);
+                MfgPoVMs.OANo = generatedOANo;
+                MfgPoVMs.OAWONO = generatedOANo;
+                MfgPoVMs.OATerms = await mfgPoService.GetLastOATermsAsync();
+
+                OAbuttonText = "Save";
+            }
+            else
+            {
+                OAbuttonText = "Update";
+            }
+            ActiveModal = "OA";
+            ModalTitle = "Order Accecptance";
+            isModalVisible = true;
+
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "Error in OrderAcceptance");
+            await _JS.ToastrError("Failed to generate OA Number.");
+        }
+        finally
+        {
+            isProcessing = false;
+        }
+    }
+
+
+
     #endregion
 
 
@@ -2861,6 +3166,7 @@ else
                 {
                     RefQuoteSubId = QuoteSubId,
                     RefQuoteNo = item.ContainsKey("QuoteNo") ? item["QuoteNo"]?.ToString() : "",
+
                     RefQuoteDate = item.ContainsKey("QuoteDate") && item["QuoteDate"] != null
                         ? Convert.ToDateTime(item["QuoteDate"])
                         : null,
@@ -2877,6 +3183,11 @@ else
                             ? (Convert.ToInt32(item["CostCenterId"]) == 0 ? (int?)null : Convert.ToInt32(item["CostCenterId"]))
                             : (int?)null,
                     ProjectNo = item.ContainsKey("ProjectNo") ? item["ProjectNo"]?.ToString() : "",
+
+                    WoNO = await mfgPoService.GenerateNextWoNoAsync(
+                            MfgPoVMs?.MfgPOSubVMs
+                                .TakeWhile(x => !(x.ItemId == itemId && x.RefQuoteSubId == QuoteSubId))),
+
                     IsEditable = true
                 };
 

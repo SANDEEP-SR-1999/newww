@@ -23,18 +23,18 @@ namespace IQSMART.Web.Services
                     string extension = Path.GetExtension(filePath).ToLowerInvariant();
 
                     // List of image extensions
-                    var imageExtensions = new[] { ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp", ".svg", ".txt", ".dwg", ".dxf", ".svg", ".eml", ".msg" };
+                    var imageExtensions = new[] { ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp", ".svg", ".txt", ".dwg", ".dxf", ".svg", ".eml", ".msg", ".Pdf" };
 
-                    if (imageExtensions.Contains(extension))
-                    {
-                        // Open in new tab for images text files
+                    //if (imageExtensions.Contains(extension))
+                    //{
+                    // // Open in new tab for images text files
                         await _jsRuntime.InvokeVoidAsync("open", filePath, "_blank");
-                    }
-                    else
-                    {
-                        // Open in same tab for others downloadable files
-                        await _jsRuntime.InvokeVoidAsync("open", filePath, "_self");
-                    }
+                    //}
+                    //else
+                    //{
+                    //    // Open in same tab for others downloadable files
+                    //    await _jsRuntime.InvokeVoidAsync("open", filePath, "_self");
+                    //}
 
                     return true;
                 }

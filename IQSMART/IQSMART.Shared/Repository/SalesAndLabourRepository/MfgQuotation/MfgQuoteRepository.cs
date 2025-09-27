@@ -37,7 +37,13 @@ namespace IQSMART.Shared.Repository.SalesAndLabourRepository.MfgQuotation
                 .Select(q => q.QuoteNo)
                 .FirstOrDefaultAsync();
 
-            return lastNumberStr ?? "0";
+            int nextNumber = 1;
+            if (int.TryParse(lastNumberStr, out int lastNumber))
+            {
+                nextNumber = lastNumber + 1;
+            }
+
+            return nextNumber.ToString();
         }
 
 

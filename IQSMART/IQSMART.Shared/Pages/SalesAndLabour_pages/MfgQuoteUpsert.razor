@@ -372,17 +372,21 @@ else
                                         </div>
                                     </div>
 
-                                    <!-- Reference Enquiry -->
-                                    <div class="mb-2 row">
-                                        <label class="col-12 col-sm-3 col-form-label pt-1 text-dark">
-                                            <small>Ref. Enquiry</small>
-                                        </label>
-                                        <div class="col-12 col-sm-9 d-flex flex-wrap gap-2">
-                                            <button type="button" class="btn btn-sm btn-primary" @onclick="ShowEnquiryDetails">
-                                                Enquiry Details
-                                            </button>
+                                     <!-- Reference Enquiry -->
+                                    @if(enqPendingCount >0)
+                                    {
+                                        <div class="mb-2 row">
+                                            <label class="col-12 col-sm-3 col-form-label pt-1 text-dark">
+                                                <small>Ref. Enquiry</small>
+                                            </label>
+                                            <div class="col-12 col-sm-9 d-flex flex-wrap gap-2">
+                                                <button type="button" class="btn btn-sm btn-primary" @onclick="ShowEnquiryDetails">
+                                                    Enquiry Details
+                                                </button>
+                                            </div>
                                         </div>
-                                    </div>
+                                    }
+                                    
 
                                     <!-- Currency -->
                                     <div class="mb-2 row">
@@ -1023,7 +1027,7 @@ else
                                                    type="number" @bind="MfgQuoteVM.PackingPercent"
                                                    @bind:after="() => OnPandFPercentChanged()" />
                                             <ValidationMessage For="@(() => MfgQuoteVM.PackingPercent)" />
-                                            <small class="text-muted d-block text-end">Amt: @MfgQuoteVM.PackingCharges</small>
+                                            <small class="text-muted d-block text-end">Amt: @FormatDecimal(MfgQuoteVM.PackingCharges) </small>
                                         }
                                     </div>
                                 </div>
@@ -1056,7 +1060,7 @@ else
                                                    type="number" @bind="MfgQuoteVM.InsurancePercent"
                                                    @bind:after="() => OnInsurancePercentChanged()" />
                                             <ValidationMessage For="@(() => MfgQuoteVM.InsurancePercent)" />
-                                            <small class="text-muted d-block text-end">Amt: @MfgQuoteVM.InsuranceCharges</small>
+                                            <small class="text-muted d-block text-end">Amt: @FormatDecimal(MfgQuoteVM.InsuranceCharges)</small>
                                         }
                                     </div>
                                 </div>
@@ -1307,6 +1311,7 @@ else
     private MfgQuoteVM MfgQuoteVM { get; set; } = new();
     private MfgQuoteSubVM? rowToDelete;
 
+    private int enqPendingCount = 0;
     private CustomerVM? SelectedCustomer;
     private List<ContactPerson> contactPersons = new();
     private List<CustomerIndirect> consineeAddress = new();
@@ -1541,6 +1546,9 @@ else
             MfgQuoteVM.CurrId = (customer.CurrId.HasValue && customer.CurrId > 0) ? customer.CurrId.Value : 1;
             await ApplyCurrencyChange(MfgQuoteVM.CurrId);
 
+            //Pending EnquiryDetaile
+            enqPendingCount = await mfgQuotationService.GetPendingEnquiryCountAsync(customer.CustId);
+
             // Update totals
             await _calculationService.UpdateTotalsAsync(MfgQuoteVM);
 
@@ -1592,8 +1600,8 @@ else
             else
             {
                 consineeAddress.Clear();
+                ResetShippingDefaults();
             }
-
             StateHasChanged();
         }
         catch (Exception ex)
@@ -1607,8 +1615,15 @@ else
     {
         try
         {
-            if (!int.TryParse(e.Value?.ToString(), out var selectedId))
+            if (!int.TryParse(e.Value?.ToString(), out var selectedId) || selectedId == 0)
+            {
+                MfgQuoteVM.IsSameAsShipping = true; 
+                ResetShippingDefaults();
+
+                StateHasChanged();
                 return;
+            }
+            MfgQuoteVM.IsSameAsShipping = false; 
 
             var selectedConsignee = consineeAddress.FirstOrDefault(c => c.AltCustId == selectedId);
             if (selectedConsignee == null)
@@ -1631,6 +1646,15 @@ else
         }
     }
     
+    private void ResetShippingDefaults()
+    {
+        MfgQuoteVM.ShipAddrsId = null;
+        MfgQuoteVM.ShippingName = null;
+        MfgQuoteVM.ShippingAddress = null;
+        MfgQuoteVM.ShippingGstin = null;
+        MfgQuoteVM.ShippingContactNo = null;
+    }
+
     #endregion
 
 
@@ -2492,6 +2516,7 @@ else
 
             // Save
             var isNewQuote = MfgQuoteVM.QuoteId == 0;
+
             try
             {
                 await mfgQuotationService.UpsertQuoteAsync(MfgQuoteVM);

@@ -31,7 +31,6 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ISalesSe
         Task<EnquirySalesVM?> GetEnquiryDetailsByEnqIdAsync(int enquiryId);
         Task<string> GetPrefixFromDbAsync();
         Task<EnquirySalesVM> UpsertEnquirySalesAsync(EnquirySalesVM enquirySalesVM);
-        Task<bool> IsDuplicateEnquiryNoAsync(string enquiryNo, int? enquiryId = null, int? custId = null);
         Task<IEnumerable<EnquirySalesVM>> GetAllEnquirySalesAsync();
         Task<bool> HasAnyQuotationTransactionMadeAsync(int enquiryId);
         Task<bool> DeleteEnquiryAsync(int enquiryId);
@@ -39,6 +38,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ISalesSe
 
 
         #region Enquiry Subitem Operations
+        Task<bool> IsDuplicateEnquiryAsync(string enquiryNo, string suffix, int? enquiryId = null, int? custId = null);
         Task DeleteEnqSubItemAndResequenceAsync(EnquirySalesSubVM subitem, EnquirySalesVM enquiry);
         Task<List<EnquirySalesSubVM>> GetEnqSubByEnquiryIdAsync(int enqId);
         Task<EnquirySalesSub?> GetEnqSubItemDetailByEnqSubIdAsync(int subEnqId);

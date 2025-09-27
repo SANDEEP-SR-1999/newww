@@ -160,7 +160,8 @@ else
                                                                  Clearable="true"
                                                                  ResetValueOnEmptyText="true"
                                                                  Required="true"
-                                                                 AvoidSubmit="true" />
+                                                                 AvoidSubmit="true"
+                                                                 Disabled="IsCustomerDisabled || !IsEditable()" />
                                                 <ValidationMessage For="@(() => EnquirySalesVM.CustId)" />
                                             </div>
                                         </div>
@@ -645,7 +646,7 @@ else
     private List<CostCenterVM> CostCenterVMs = new List<CostCenterVM>();
 
     private int DecimalPlaces { get; set; } = 2;
-
+    private bool IsCustomerDisabled { get; set; } = false;
 
     private string ModalTitle = string.Empty;
     private string buttonText = string.Empty;
@@ -676,6 +677,18 @@ else
         bool isChecked = (bool)e.Value;
         EnquirySalesVM.MfgORLab = !isChecked;
     }
+
+
+    private bool IsEditable()
+    {
+        if (EnquirySalesVM?.EnquirySalesSubVM == null)
+            return false;
+
+        return EnquirySalesVM.EnquirySalesSubVM.Sum(x => x.Qty)
+             == EnquirySalesVM.EnquirySalesSubVM.Sum(x => x.BalQty);
+    }
+
+
 
     #region Initialization
     protected override async Task OnInitializedAsync()
@@ -968,7 +981,7 @@ else
     }
     #endregion
 
-     #region Attachments / Modal
+    #region Attachments / Modal
     private async Task OpenAttachmentButton(int ItemId, int count)
     {
         try
@@ -1029,7 +1042,7 @@ else
     }
     #endregion
 
-     #region Quantity / Item Change
+    #region Quantity / Item Change
     private async Task OnQtyChange(ChangeEventArgs e, EnquirySalesSubVM enq)
     {
         if (!decimal.TryParse(e.Value?.ToString(), out var newQty)) return;
@@ -1302,6 +1315,17 @@ else
             if (await toValidateEnuiry())
             {
                 var isNewEnquiry = EnquirySalesVM.EnquiryId == 0;
+
+                @if (isNewEnquiry)
+                {
+                    bool isDuplicate = await enquiryService.IsDuplicateEnquiryAsync(EnquirySalesVM.EnquiryNo, EnquirySalesVM.Suffix, EnquirySalesVM.EnquiryId, EnquirySalesVM.CustId);
+                    if (isDuplicate)
+                    {
+                        await _JS.ToastrError($"Enquiry No '{EnquirySalesVM.EnquiryNo}' with Customer '{EnquirySalesVM.CustomerName}' already exists.");
+                        return;
+                    }
+                }
+
                 await enquiryService.UpsertEnquirySalesAsync(EnquirySalesVM);
 
                 if (isNewEnquiry)

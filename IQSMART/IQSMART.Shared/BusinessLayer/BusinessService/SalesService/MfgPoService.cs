@@ -100,12 +100,27 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
         // CostCeneter
         public async Task<List<CostCenterVM>> GetCostCenterDetailsByCustId(int custId, HashSet<int> usedCostCenterIds)
             => await _commonService.GetCostCenterDetailsByCustId(custId, usedCostCenterIds);
-
         public Task<int> GetCorrespondenceAttachmentsCountAsync(int refId, string refType)
             => _commonService.GetCorrespondenceAttachmentsCountAsync(refId, refType);
-
         public async Task<Companydetails?> GetCompanyDetailsAsync()
             => await _commonService.GetCompanyDetailsAsync();
+        public async Task<bool> CheckAssemblyExistsAsync(int itemId)
+        {
+            try
+            {
+                if (itemId <= 0)
+                    throw new ArgumentException("Invalid ItemId. Must be greater than zero.", nameof(itemId));
+
+                return await _unitOfWork.AssmblyDefs
+                    .AnyAsync(a => a.AssmblyID == itemId);
+            }
+            catch (Exception ex)
+            {
+                await _logs.LogDeveloperError(ex, $"Error checking Assembly existence for ItemId: {itemId}");
+                throw;
+            }
+        }
+
 
 
 
@@ -383,17 +398,20 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                 throw new InvalidOperationException("Failed to retrieve Po sub-item details.");
             }
         }
-        public async Task<bool> IsDuplicatePoAsync(string? poNo, int poId)
+
+        public async Task<bool> IsDuplicatePoAsync(string poNo, string suffix, int? currentPoId = null, int? custId = null)
         {
-            if (string.IsNullOrWhiteSpace(poNo)) return false;
+            if (string.IsNullOrWhiteSpace(poNo))
+                return false;
 
             try
             {
-                return await _unitOfWork.MfgPos.ExistsByNameAsync(
-                    "PoNo",
-                    poNo.Trim(),
-                    "Poid",
-                    poId == 0 ? null : poId);
+                return await _unitOfWork.MfgPos
+                    .GetQueryable()
+                    .AnyAsync(x => x.PONo == poNo
+                                && x.Suffix == suffix
+                                && x.CustId == custId
+                                && (currentPoId == null || x.PoId != currentPoId));
             }
             catch (Exception ex)
             {
@@ -401,6 +419,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                 throw new InvalidOperationException("Failed to check duplicate PO.");
             }
         }
+
         public async Task<MfgPoVM> UpsertPoAsync(MfgPoVM mfgPoVM)
         {
             if (mfgPoVM == null)
@@ -419,10 +438,6 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                 if (mfgPoVM.PoId == 0)
                 {
                     entity = _mapper.Map<MfgPo>(mfgPoVM);
-
-                    if (await IsDuplicatePoAsync(entity.PONo, entity.PoId))
-                        throw new InvalidOperationException("Po Number already exists.");
-
                     entity.CreatedBy = currentUser;
                     entity.CreatedDate = now;
                     entity.MfgPoSubs = mfgPoVM.MfgPOSubVMs.Select(s => _mapper.Map<MfgPoSub>(s)).ToList();
@@ -438,7 +453,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                             await UpdateCostCenterAsync(subVM.CostId, true, changes);
                     }
 
-                    changes.AppendLine("Quotation Created.");
+                    changes.AppendLine("Sales Order Created.");
                 }
                 else
                 {
@@ -457,7 +472,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
 
                     await HandleChildUpdatesAsync(entity, mfgPoVM.MfgPOSubVMs, changes);
 
-                    changes.AppendLine("Quotation Updated.");
+                    changes.AppendLine("Sals Order Updated.");
                 }
 
                 await _unitOfWork.SaveAsync();
@@ -502,7 +517,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
             // ADD or UPDATE children
             foreach (var subVM in incomingSubVMs)
             {
-                if (subVM.RefQuoteSubId == 0)
+                if (subVM.PoSubId == 0)
                 {
                     var newSub = _mapper.Map<MfgPoSub>(subVM);
                     newSub.PoId = existingPo.PoId;
@@ -552,27 +567,55 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                 changes.AppendLine($"CostCenter Updated - ProjectNo {cost.ProjectNo}: AssToMfgPo set to '{assign}'");
             }
         }
-        private async Task AdjustQuoteBalanceAsync(int? refQuoteSubId,decimal oldQty,decimal newQty,string context)
+        private async Task AdjustQuoteBalanceAsync(int? refQuoteSubId, decimal oldQty, decimal newQty, string context)
         {
-            if (!refQuoteSubId.HasValue || refQuoteSubId == 0) return;
+            try
+            {
+                if (!refQuoteSubId.HasValue || refQuoteSubId == 0) return;
 
-            var quoteSub = await _unitOfWork.MfgQuoteSubs.GetAsync(refQuoteSubId.Value);
-            if (quoteSub == null) return;
+                var quoteSub = await _unitOfWork.MfgQuoteSubs.GetAsync(refQuoteSubId.Value);
+                if (quoteSub == null) return;
 
-            // Rollback old qty first
-            if (oldQty > 0)
-                quoteSub.BalQty += oldQty;
+                // Rollback old qty first
+                if (oldQty > 0)
+                    quoteSub.BalQty += oldQty;
 
-            // Apply new qty
-            if (newQty > quoteSub.BalQty)
-                throw new InvalidOperationException($"{context}: Qty cannot exceed Quote BalQty.");
+                // Apply new qty
+                if (newQty > quoteSub.BalQty)
+                    throw new InvalidOperationException($"{context}: Qty cannot exceed Quote BalQty.");
 
-            if (newQty > 0)
-                quoteSub.BalQty -= newQty;
+                if (newQty > 0)
+                    quoteSub.BalQty -= newQty;
 
-            await _unitOfWork.MfgQuoteSubs.UpdateAsync(quoteSub);
-            await _unitOfWork.SaveAsync();
+                await _unitOfWork.MfgQuoteSubs.UpdateAsync(quoteSub);
+                await _unitOfWork.SaveAsync();
+
+                // ✅ Now check total BalQty for the parent Quotation
+                var totalBalQty = await _unitOfWork.MfgQuoteSubs
+                    .GetQueryable()
+                    .Where(e => e.QuoteId == quoteSub.QuoteId)
+                    .SumAsync(e => e.BalQty);
+
+                var quotation = await _unitOfWork.MfgQuotes.GetAsync(quoteSub.QuoteId);
+                if (quotation != null)
+                {
+                    quotation.QuotationTally = (totalBalQty == 0); 
+                    await _unitOfWork.MfgQuotes.UpdateAsync(quotation);
+                    await _unitOfWork.SaveAsync();
+                }
+            }
+            catch (InvalidOperationException ex)
+            {
+                await _logs.LogDeveloperError(ex, $"[AdjustQuoteBalance] Validation failed in {context}");
+                throw; // rethrow so UI/business logic can show proper error
+            }
+            catch (Exception ex)
+            {
+                await _logs.LogDeveloperError(ex, $"[AdjustQuoteBalance] Unexpected error in {context}");
+                throw new InvalidOperationException("Failed to adjust Quote balance. Please contact support.");
+            }
         }
+
 
         // Get property changes for logging
         private string GetPropertyChanges<TSource, TTarget>(TSource entity, TTarget vm)
@@ -615,12 +658,12 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
             {
                 if (subitem.PoSubId > 0) // persisted subitem
                 {
-                    var entity = await _unitOfWork.MfgQuoteSubs.GetAsync(subitem.PoSubId);
+                    var entity = await _unitOfWork.MfgPoSubs.GetAsync(subitem.PoSubId);
                     if (entity == null)
                         throw new InvalidOperationException("Sub item not found.");
 
                     // Restore balance qty
-                    if (entity.RefEnqSubId > 0)
+                    if (entity.RefQuoteSubId > 0)
                     {
                         await AdjustQuoteBalanceAsync(subitem.RefQuoteSubId, entity.Qty, 0, "PO Deletion");
                     }
@@ -630,7 +673,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                     }
 
                     // Delete from DB
-                    await _unitOfWork.MfgQuoteSubs.DeleteAsync(entity.QuoteSubId);
+                    await _unitOfWork.MfgPoSubs.DeleteAsync(entity.PoSubId);
                     await _unitOfWork.SaveAsync();
 
                     // Log action
@@ -679,6 +722,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                 var subs = await _unitOfWork.MfgPoSubs
                     .GetQueryable()
                     .Include(s => s.Item)
+                    .Include(s => s.CostCenter)
                     .Where(s => s.PoId == poId)
                     .OrderBy(s => s.SlNo)
                     .ToListAsync();
@@ -703,6 +747,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                                     {
                                         qs.QuoteSubId,
                                         q.QuoteNo,
+                                        q.Suffix,
                                         q.QuoteDate,
                                         qs.ItemId,
                                         qs.Item.ItemCode,
@@ -721,6 +766,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                     ["Selected"] = false,
                     ["QuoteSubId"] = r.QuoteSubId,
                     ["QuoteNo"] = r.QuoteNo,
+                    ["Suffix"] = r.Suffix,
                     ["QuoteDate"] = r.QuoteDate,
                     ["ItemId"] = r.ItemId,
                     ["ItemCode"] = r.ItemCode ?? string.Empty,
@@ -762,30 +808,28 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                 if (await query.AnyAsync())
                 {
                     var lastOrderNo = await query
-                        .OrderByDescending(x => x.SaleOrderNo)
+                        .OrderByDescending(x => x.PoId)
                         .Select(x => x.SaleOrderNo)
                         .FirstOrDefaultAsync();
 
-                    int nextOrderNo = 1;
-                    if (!string.IsNullOrEmpty(lastOrderNo) && int.TryParse(lastOrderNo, out int parsedNo))
+                    if (!string.IsNullOrEmpty(lastOrderNo))
                     {
-                        nextOrderNo = parsedNo + 1;
+                        var match = System.Text.RegularExpressions.Regex.Match(lastOrderNo, @"(\d+)$");
+                        if (match.Success)
+                        {
+                            int lastNumber = int.Parse(match.Value);
+                            int nextNumber = lastNumber + 1;
+
+                            string prefix = lastOrderNo.Substring(0, match.Index);
+                            return $"{prefix}{nextNumber.ToString(new string('0', match.Value.Length))}";
+                        }
                     }
 
-                    return $"{nextOrderNo}";
+                    return await GetSeriesNoAsync(poTypeId) ?? "SO-0001";
                 }
                 else
                 {
-                    var seriesNo = await _unitOfWork.PoTypes
-                        .GetQueryable()
-                        .Where(p => p.Id == poTypeId)
-                        .Select(p => p.SeriesNo)
-                        .FirstOrDefaultAsync();
-
-                    if (!string.IsNullOrEmpty(seriesNo))
-                        return seriesNo;
-
-                    return "SO-0001";
+                    return await GetSeriesNoAsync(poTypeId) ?? "SO-0001";
                 }
             }
             catch (Exception ex)
@@ -795,6 +839,92 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
             }
         }
 
+        private async Task<string?> GetSeriesNoAsync(int poTypeId)
+        {
+            return await _unitOfWork.PoTypes
+                .GetQueryable()
+                .Where(p => p.Id == poTypeId)
+                .Select(p => p.SeriesNo)
+                .FirstOrDefaultAsync();
+        }
+
+        public async Task UpdateItemCancelAsync(MfgPoSubVM subItem)
+        {
+            if (subItem == null)
+                throw new ArgumentNullException(nameof(subItem), "Subitem cannot be null.");
+
+            if (subItem.PoSubId == 0)
+                throw new ArgumentException("Cannot update unsaved subitem.");
+
+            try
+            {
+                var entity = await _unitOfWork.MfgPoSubs
+                    .FirstOrDefaultAsync(x => x.PoSubId == subItem.PoSubId);
+
+                if (entity == null)
+                    throw new KeyNotFoundException($"Subitem with PoSubId {subItem.PoSubId} not found.");
+
+                entity.ItemCancel = subItem.ItemCancel;
+
+                await _unitOfWork.MfgPoSubs.UpdateAsync(entity);
+                await _unitOfWork.SaveAsync();
+            }
+            catch (Exception ex)
+            {
+                await _logs.LogDeveloperError(ex, $"Error in UpdateItemCancelAsync for ItemCode {subItem.ItemCode}");
+                throw;
+            }
+        }
+        public async Task<string> GetNextOANumberAsync(string suffix)
+        {
+            try
+            {
+                var lastPo = await _unitOfWork.MfgPos
+                    .GetQueryable()
+                    .Where(q => !string.IsNullOrEmpty(q.OANo) && q.Suffix == suffix)
+                    .OrderByDescending(q => q.PoId)
+                    .FirstOrDefaultAsync();
+
+                int nextNumber = 1;
+
+                if (lastPo != null)
+                {
+                    var parts = lastPo.OANo.Split('/');
+                    if (parts.Length > 0 && int.TryParse(parts[0], out int lastNumber))
+                    {
+                        nextNumber = lastNumber + 1;
+                    }
+                }
+
+                return $"{nextNumber}{suffix}";
+            }
+            catch (Exception ex)
+            {
+                await _logs.LogDeveloperError(ex, $"Error generating OA number for suffix: {suffix}");
+                throw new InvalidOperationException("Failed to generate Order Acceptance number.");
+            }
+        }
+        public async Task<string> GetLastOATermsAsync()
+        {
+            try
+            {
+                var lastTerms = await _unitOfWork.MfgPos
+                    .GetQueryable()
+                    .Where(p => !string.IsNullOrEmpty(p.OATerms))
+                    .OrderByDescending(p => p.PoId)
+                    .Select(p => p.OATerms)
+                    .FirstOrDefaultAsync();
+
+                return lastTerms ?? string.Empty;
+            }
+            catch (Exception ex)
+            {
+                await _logs.LogDeveloperError(ex, "Error fetching last OA Terms");
+                return string.Empty;
+            }
+        }
+
+       
 
     }
 }

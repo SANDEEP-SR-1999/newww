@@ -41,10 +41,10 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ISalesSe
 
 
         // 🔹 Quotation-specific logic
+        Task<int> GetPendingEnquiryCountAsync(int custId);
         Task<MfgQuoteVM?> GetQuotationByQuoteIdAsync(int quoteId);
         Task<IEnumerable<MfgQuoteVM>> GetAllQuoteAsync();
         Task<MfgQuote?> GetLastQuoteAsync(int custId);
-        Task<bool> IsDuplicateQuoteAsync(string? quoteNo, int quoteId);
         Task<MfgQuoteVM> UpsertQuoteAsync(MfgQuoteVM quote);
         Task DeleteAndResequenceAsync(MfgQuoteSubVM subitem, MfgQuoteVM quote);
         Task<List<MfgQuoteSubVM>> GetQuoteSubByQuoteIdAsync(int quoteId);

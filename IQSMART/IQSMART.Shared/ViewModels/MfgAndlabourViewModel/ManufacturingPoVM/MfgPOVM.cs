@@ -167,7 +167,12 @@ namespace IQSMART.Shared.ViewModels.MfgAndlabourViewModel.ManufacturingPoVM
 
         public DateTime OADate { get; set; } = DateTime.Now;
 
-        [StringLength(500, ErrorMessage = "Order Acceptance Terms cannot exceed 500 characters.")]
+        public string? OAWONO { get; set; }
+        public DateTime OAWODate { get; set; } = DateTime.Now;
+
+        [StringLength(500, ErrorMessage = "Order Acceptance Remarks cannot exceed 500 characters.")]
+        public string? OARemarks { get; set; }
+
         public string? OATerms { get; set; }
 
         // 🔹 Audit

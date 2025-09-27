@@ -1,6 +1,7 @@
 ﻿using DocumentFormat.OpenXml.Presentation;
 using IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation;
 using IQSMART.Shared.Utility_Constants;
+using IQSMART.Shared.ViewModels.MfgAndlabourViewModel.ManufacturingPoVM;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -52,7 +53,7 @@ namespace IQSMART.Shared.ViewModels.MfgAndlabourViewModel.QuotationVM
         public string? ShippingGstin { get; set; }
         public string? ShippingContactNo { get; set; }
 
-        public int? NoOfItems { get; set; }
+        public int NoOfItems => MfgQuoteSubVM?.Count ?? 0;
         public string? MainRemark { get; set; }
 
         [Required(ErrorMessage = "Currency is required.")]

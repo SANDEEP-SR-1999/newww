@@ -39,7 +39,7 @@ namespace IQSMART.Shared.Repository.MasterRepository.GeneralRepository
             try
             {
                 var tracked = await _db.ContactPerson
-                    .FirstOrDefaultAsync(c => c.CustId == obj.CustId);
+                    .FirstOrDefaultAsync(c => c.CustId == obj.CustId && c.Id == obj.Id);
 
                 if (tracked == null)
                     return new ContactPerson();

@@ -81,6 +81,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
 
         #region Enquiry Operations
 
+        
         public async Task<EnquirySalesVM?> GetEnquiryDetailsByEnqIdAsync(int enquiryId)
         {
             try
@@ -139,9 +140,6 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                 {
                     // INSERT
                     entity = _mapper.Map<EnquirySales>(vm);
-
-                    if (await IsDuplicateEnquiryNoAsync(entity.EnquiryNo, entity.EnquiryId, entity.CustId))
-                        throw new InvalidOperationException("Enquiry No already exists.");
 
                     entity.CreatedBy = currentUser;
                     entity.CreatedDate = now;
@@ -291,13 +289,14 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                 additionalInfo: changes.ToString()
             );
         }
-        public async Task<bool> IsDuplicateEnquiryNoAsync(string enquiryNo, int? enquiryId = null, int? custId = null)
+
+        public async Task<bool> IsDuplicateEnquiryAsync(string enquiryNo, string suffix,int? enquiryId = null, int? custId = null)
         {
             try
             {
                 return await _unitOfWork.EnquirySaless
                     .AnyAsync(e =>
-                        e.EnquiryNo == enquiryNo &&
+                        e.EnquiryNo == enquiryNo && e.Suffix == suffix &&
                         (!enquiryId.HasValue || e.EnquiryId != enquiryId) &&
                         (!custId.HasValue || e.CustId == custId));
             }

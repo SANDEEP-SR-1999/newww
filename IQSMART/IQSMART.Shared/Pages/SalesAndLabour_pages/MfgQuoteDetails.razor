@@ -260,9 +260,9 @@ else
                     <div class="card-body p-2 small">
                         <table class="table table-sm table-borderless mb-0">
                             <tbody>
-                                <tr><td class="text-secondary">Total Gross Amount</td><td class="text-end">@FormatDecimal(MfgQuoteVMs.TotalLineGross)</td></tr>
+                                <tr><td class="text-secondary">Total Gross Amount</td><td class="text-end">@FormatDecimal(MfgQuoteVMs.TotalGrossAmount)</td></tr>
                                 <tr><td class="text-secondary">Total Discount</td><td class="text-end">@FormatDecimal(MfgQuoteVMs.DiscountAmount)</td></tr>
-                                <tr><td class="text-secondary">Total Basic Amount</td><td class="text-end">@FormatDecimal(MfgQuoteVMs.TotalLineBasicAmount)</td></tr>
+                                <tr><td class="text-secondary">Total Basic Amount</td><td class="text-end">@FormatDecimal(MfgQuoteVMs.TotalBasicAmount)</td></tr>
                                 <tr><td class="text-secondary">Freight Charges</td><td class="text-end">@FormatDecimal(MfgQuoteVMs.FreightCharges)</td></tr>
                                 <tr><td class="text-secondary">Packing Charges</td><td class="text-end">@FormatDecimal(MfgQuoteVMs.PackingCharges)</td></tr>
                                 <tr><td class="text-secondary">Insurance Charges</td><td class="text-end">@FormatDecimal(MfgQuoteVMs.InsuranceCharges)</td></tr>
@@ -339,7 +339,7 @@ else
             <a href="/mfgQuoteList" class="btn btn-outline-secondary">
                 <i class="bi bi-arrow-left-circle"></i> Back To List
             </a>
-            <a href="@($"/mfgQuoteList/update/{QuoteId}")" class="btn btn-outline-primary">
+            <a href="@($"/MfgQuote/update/{QuoteId}")" class="btn btn-outline-primary">
                 <i class="bi bi-pencil-square"></i> Modify
             </a>
             <button class="btn btn-outline-success" onclick="window.print()">
