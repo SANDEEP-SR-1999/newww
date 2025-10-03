@@ -91,6 +91,8 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService
         #endregion
 
         #region Stores
+
+        Task<IEnumerable<Store>> GetAllActiveStoresAsync();
         Task<IEnumerable<Store>> GetAllIssueStoresAsync();
 
         #endregion

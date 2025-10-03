@@ -13,11 +13,12 @@ using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItems;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IMasterSettings;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.ITermsAndConditions;
 using IQSMART.Shared.Repository.IRepository.IPlanningRepository;
-using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.IManufacturingDcInv;
 using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.IMfgLeads;
 using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.IMfgQuotation;
+using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.ISalesDCRepoditory;
 using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.ISalesEnquiry;
 using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.ISalesPoRepository;
+using IQSMART.Shared.Repository.IRepository.ISettingsRepository;
 using IQSMART.Shared.Repository.IRepository.IUtilitiesRepository;
 using Microsoft.EntityFrameworkCore.Storage;
 
@@ -32,6 +33,8 @@ namespace IQSMART.Shared.Repository.IRepository
         IScreenManagementRepository ScreenManagements { get; }
         IScreenRepository Screens { get; }
         ITermsAndConditionsRepository TermsAndConditions { get; }
+        IStoreMapRepository StoreMaps { get; }
+
 
         //Utilities
         ICorrespondanceRepository Correspondances { get; }
@@ -105,8 +108,8 @@ namespace IQSMART.Shared.Repository.IRepository
         IMfgQuoteRepository MfgQuotes { get; }
         IMfgQuoteSubRepository MfgQuoteSubs { get; }
 
-        IMfgDcInvRepository MfgDcInvs { get; }
-        IMfgDcInvSubRepository MfgDcInvSubs { get; }
+        IMfgDcRepository MfgDcs { get; }
+        IMfgDcSubRepository MfgDcSubs { get; }
 
         IMfgPoTypeRepository PoTypes { get; }
         IMfgPoRepository MfgPos { get; }

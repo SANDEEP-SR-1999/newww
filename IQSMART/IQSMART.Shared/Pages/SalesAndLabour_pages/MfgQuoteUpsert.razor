@@ -1691,7 +1691,7 @@ else
 
         try
         {
-            var results = await _unitOfWork.ItemRepositories.SearchItemsAsync(value);
+            var results = await mfgQuotationService.SearchItemsAsync(value);
             return results?.Take(50) ?? Enumerable.Empty<ItemVM>();
         }
         catch (OperationCanceledException)

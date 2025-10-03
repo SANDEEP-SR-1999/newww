@@ -11,6 +11,7 @@ using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IMasterServi
 using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IMasterServices.IInventoryService;
 using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IPlanningService;
 using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ISalesService;
+using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ISettingsService;
 using IQSMART.Shared.BusinessLayer.BusinessService.LeadService;
 using IQSMART.Shared.BusinessLayer.BusinessService.MasterService;
 using IQSMART.Shared.BusinessLayer.BusinessService.MasterService.AccountsService;
@@ -19,6 +20,7 @@ using IQSMART.Shared.BusinessLayer.BusinessService.MasterService.HRMasterService
 using IQSMART.Shared.BusinessLayer.BusinessService.MasterService.InventoryService;
 using IQSMART.Shared.BusinessLayer.BusinessService.PlanningService;
 using IQSMART.Shared.BusinessLayer.BusinessService.SalesService;
+using IQSMART.Shared.BusinessLayer.SettingsService;
 using IQSMART.Shared.Data;
 using IQSMART.Shared.Data.Master.Admin;
 using IQSMART.Shared.Mappings;
@@ -40,8 +42,10 @@ using IQSMART.Shared.Repository.IRepository.IMasterRepository.ITermsAndCondition
 using IQSMART.Shared.Repository.IRepository.IPlanningRepository;
 using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.IMfgLeads;
 using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.IMfgQuotation;
+using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.ISalesDCRepoditory;
 using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.ISalesEnquiry;
 using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.ISalesPoRepository;
+using IQSMART.Shared.Repository.IRepository.ISettingsRepository;
 using IQSMART.Shared.Repository.IRepository.IUtilitiesRepository;
 using IQSMART.Shared.Repository.MasterRepository.Accounts;
 using IQSMART.Shared.Repository.MasterRepository.AdminRepository;
@@ -58,8 +62,10 @@ using IQSMART.Shared.Repository.MasterRepository.TermsAndCondition;
 using IQSMART.Shared.Repository.PlanningRepository;
 using IQSMART.Shared.Repository.SalesAndLabourRepository.MfgLeads;
 using IQSMART.Shared.Repository.SalesAndLabourRepository.MfgQuotation;
+using IQSMART.Shared.Repository.SalesAndLabourRepository.SalesDCRepository;
 using IQSMART.Shared.Repository.SalesAndLabourRepository.SalesEnquiry;
 using IQSMART.Shared.Repository.SalesAndLabourRepository.SalesPoRepository;
+using IQSMART.Shared.Repository.SettingsRepository;
 using IQSMART.Shared.Repository.UtilitiesRepository;
 using IQSMART.Shared.Services;
 using IQSMART.Shared.Services.MultiCompanyService;
@@ -208,6 +214,8 @@ namespace IQSMART
             builder.Services.AddScoped<IMfgQuoteSubRepository, MfgQuoteSubRepository>();
             builder.Services.AddScoped<IMfgPoRepository, MfgPoRepository>();
             builder.Services.AddScoped<IMfgPoSubRepository, MfgPoSubRepository>();
+            builder.Services.AddScoped<IMfgDcRepository, MfgDcRepository>();
+            builder.Services.AddScoped<IMfgDcSubRepository, MfgDcSubRepository>();
 
             // Approval
             builder.Services.AddScoped<IApprovalHistoryRepository, ApprovalHistoryRepository>();
@@ -215,6 +223,8 @@ namespace IQSMART
             // Terms & Correspondence
             builder.Services.AddScoped<ITermsAndConditionsRepository, TermsAndConditionsRepository>();
             builder.Services.AddScoped<ICorrespondanceRepository, CorrespondanceRepository>();
+            builder.Services.AddScoped<IStoreMapRepository, StoreMapRepository>();
+
 
             // =========================
             // Services
@@ -233,13 +243,16 @@ namespace IQSMART
             builder.Services.AddScoped<IEnquirySalesService, EnquirySalesService>();
             builder.Services.AddScoped<IMfgQuotationService, MfgQuotationService>();
             builder.Services.AddScoped<IMfgPoService, MfgPoService>();
-            builder.Services.AddScoped<IMfgDcInvService, MfgDcInvService>();
+            builder.Services.AddScoped<IMfgDcService, MfgDcService>();
 
 
             builder.Services.AddScoped<IApprovalService, ApprovalService>();
             builder.Services.AddScoped<ICustomerService, CustomerService>();
             builder.Services.AddScoped<IItemService, ItemService>();
             builder.Services.AddScoped<ICostCenterService, CostCenterService>();
+
+            //Settings service
+            builder.Services.AddScoped<IStoreMappingService, StoreMapService>();
 
 
             // =========================

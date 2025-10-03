@@ -1,4 +1,5 @@
 ﻿using IQSMART.Shared.Data;
+using IQSMART.Shared.Data.GeneralSettingsMaster;
 using IQSMART.Shared.Data.Master.Admin;
 using IQSMART.Shared.Data.Planning;
 using IQSMART.Shared.Data.Utilities;
@@ -17,11 +18,12 @@ using IQSMART.Shared.Repository.IRepository.IMasterRepository.IItems;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IMasterSettings;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.ITermsAndConditions;
 using IQSMART.Shared.Repository.IRepository.IPlanningRepository;
-using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.IManufacturingDcInv;
 using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.IMfgLeads;
 using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.IMfgQuotation;
+using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.ISalesDCRepoditory;
 using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.ISalesEnquiry;
 using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.ISalesPoRepository;
+using IQSMART.Shared.Repository.IRepository.ISettingsRepository;
 using IQSMART.Shared.Repository.IRepository.IUtilitiesRepository;
 using IQSMART.Shared.Repository.MasterRepository.Accounts;
 using IQSMART.Shared.Repository.MasterRepository.AdminRepository;
@@ -36,11 +38,12 @@ using IQSMART.Shared.Repository.MasterRepository.ItemsRepository;
 using IQSMART.Shared.Repository.MasterRepository.MasterSettings;
 using IQSMART.Shared.Repository.MasterRepository.TermsAndCondition;
 using IQSMART.Shared.Repository.PlanningRepository;
-using IQSMART.Shared.Repository.SalesAndLabourRepository.ManufacturingDcInv;
 using IQSMART.Shared.Repository.SalesAndLabourRepository.MfgLeads;
 using IQSMART.Shared.Repository.SalesAndLabourRepository.MfgQuotation;
+using IQSMART.Shared.Repository.SalesAndLabourRepository.SalesDCRepository;
 using IQSMART.Shared.Repository.SalesAndLabourRepository.SalesEnquiry;
 using IQSMART.Shared.Repository.SalesAndLabourRepository.SalesPoRepository;
+using IQSMART.Shared.Repository.SettingsRepository;
 using IQSMART.Shared.Repository.UtilitiesRepository;
 using IQSMART.Shared.Services;
 using IQSMART.Shared.Services.MultiCompanyService;
@@ -59,8 +62,10 @@ namespace IQSMART.Shared.Repository
 
         public IScreenRepository Screens { get; private set; }
         public IScreenManagementRepository ScreenManagements { get; private set; }
-
         public ITermsAndConditionsRepository TermsAndConditions { get; private set; }
+        public IStoreMapRepository StoreMaps { get; private set; }
+
+
 
         //Correspondence
         public ICorrespondanceRepository Correspondances { get; private set; }
@@ -138,8 +143,8 @@ namespace IQSMART.Shared.Repository
         public IMfgPoRepository MfgPos { get; private set; }
         public IMfgPoSubRepository MfgPoSubs { get; private set; }
 
-        public IMfgDcInvRepository MfgDcInvs { get; private set; }
-        public IMfgDcInvSubRepository MfgDcInvSubs { get; private set; }
+        public IMfgDcRepository MfgDcs { get; private set; }
+        public IMfgDcSubRepository MfgDcSubs { get; private set; }
 
         //Planning 
         public IApprovalHistoryRepository ApprovalHistories { get; private set; }
@@ -149,7 +154,6 @@ namespace IQSMART.Shared.Repository
                             CurrentUserService currentUserService)
         {
             _db = dbFactory.CreateDbContext();
-
 
             //Admins
             Users = new UserRepository(_db, passwordHasher, loggingService, currentUserService);
@@ -209,6 +213,7 @@ namespace IQSMART.Shared.Repository
             //Settings 
             ScreenManagements = new ScreenManagementRepository(_db, loggingService);
             TermsAndConditions = new TermsAndConditionsRepository(_db, loggingService, currentUserService);
+            StoreMaps = new StoreMapRepository(_db, loggingService, currentUserService);
 
             //Manufacturing
             Leads = new LeadsRepository(_db, loggingService, currentUserService);
@@ -223,8 +228,8 @@ namespace IQSMART.Shared.Repository
             MfgPos = new MfgPoRepository(_db, loggingService, currentUserService);
             MfgPoSubs = new MfgPoSubRepository(_db, loggingService, currentUserService);
 
-            MfgDcInvs = new MfgDcInvRepository(_db, loggingService, currentUserService);
-            MfgDcInvSubs = new MfgDcInvSubRepository(_db, loggingService, currentUserService);
+            MfgDcs = new MfgDcRepository(_db, loggingService, currentUserService);
+            MfgDcSubs = new MfgDcSubRepository(_db, loggingService, currentUserService);
 
             //Planning
             ApprovalHistories = new ApprovalHistoryRepository(_db, loggingService, currentUserService);

@@ -1,0 +1,88 @@
+﻿@page "/generalSettings"
+@using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IMasterServices.IInventoryService
+
+@inherits BaseUserRightsComponent
+
+@inject ICategoryService categoryService
+@inject NavigationManager _navigationManager
+@inject IJSRuntime _JS
+
+@if (isProcessing)
+{
+    <div class="position-fixed top-50 start-50 translate-middle d-flex align-items-center justify-content-center"
+         style="width: 100vw; height: 100vh; background-color: rgba(255,255,255,0.5); z-index: 1050;">
+        <img src="/_content/IQSMART.Shared/images/loading.gif" alt="Loading..." />
+    </div>
+}
+else if (!CanView)
+{
+    <RedirectToLogin />
+}
+else
+{
+    <div class="container-fluid px-2 px-md-5 mt-4">
+        <div class="card shadow-sm border-1">
+            <PageHeader TitleText="General Settings"
+                        TitleIcon="bi bi-gear-fill"
+                        Breadcrumbs="@gnrlSettingsFormBreadcrumbs" />
+
+            <div class="card-body">
+                <div class="row g-3 justify-content-center">
+
+                    <!-- Store Map Button -->
+                    <div class="col-6 col-md-3">
+                        <div class="card text-center shadow-sm h-100 border-0 settings-card"
+                             style="cursor:pointer"
+                             @onclick="@(() => _navigationManager.NavigateTo("/store-map"))">
+                            <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                                <i class="bi bi-map-fill fs-1 text-success mb-2"></i>
+                                <span class="fw-semibold">Store Map</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- More Settings Button -->
+                    <div class="col-6 col-md-3">
+                        <div class="card text-center shadow-sm h-100 border-0 settings-card"
+                             style="cursor:pointer"
+                             @onclick="@(() => _navigationManager.NavigateTo("/"))">
+                            <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                                <i class="bi bi-sliders fs-1 text-primary mb-2"></i>
+                                <span class="fw-semibold">More Settings</span>
+                            </div>
+                        </div>
+                    </div>
+
+                  
+
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    protected override string ScreenName => "General Settings";
+
+    private Category Category { get; set; } = new();
+    private bool isProcessing = true;
+
+    private List<PageHeader.BreadcrumbItem> gnrlSettingsFormBreadcrumbs = new()
+    {
+        new() { Text = "Master" },
+        new() { Text = "Settings" },
+        new() { Text = "General Settings", IsLast = true }
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadRightsAsync();
+        if (!CanView)
+        {
+            _navigationManager.NavigateTo("/access-denied");
+            return;
+        }
+
+        isProcessing = false;
+    }
+}

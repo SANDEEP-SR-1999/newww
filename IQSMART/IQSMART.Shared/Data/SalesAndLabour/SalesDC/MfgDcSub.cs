@@ -1,0 +1,70 @@
+﻿using IQSMART.Shared.Data.Master.Accounts_Module;
+using IQSMART.Shared.Data.Master.Inventory;
+using IQSMART.Shared.Data.SalesAndLabour.SalesPo;
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace IQSMART.Shared.Data.SalesAndLabour.SalesDC
+{
+    public class MfgDcSub
+    {
+        [Key]
+        public int DcSubId { get; set; }
+
+        [Required]
+        public int DcId { get; set; }
+
+        [ForeignKey(nameof(DcId))]
+        public MfgDc MfgDc { get; set; }
+
+        [Required]
+        public int SlNo { get; set; }
+        public string? LineId { get; set; }
+
+        [Required(ErrorMessage = "Please select ItemCode.")]
+        public int? ItemId { get; set; }
+        [ForeignKey(nameof(ItemId))]
+        public Item? Item { get; set; }
+
+
+        [Required(ErrorMessage = "Qty is Required")]
+        [Range(0.001, double.MaxValue, ErrorMessage = "Quantity must be greater than 0.")]
+        [Precision(18, 3)]
+        public decimal Qty { get; set; }
+
+        [Required(ErrorMessage = "UnitPrice is Required")]
+        [Range(0.0001, double.MaxValue, ErrorMessage = "UnitPrice must be greater than 0.")]
+        [Precision(18, 4)]
+        public decimal UnitPrice { get; set; }
+
+        [Precision(18, 3)]
+        public decimal BalQty { get; set; }
+
+        public int? RefPoSubId { get; set; }
+
+        [ForeignKey(nameof(RefPoSubId))]
+        public virtual MfgPoSub MfgPoSub {  get; set; }
+
+        public string? RefPoNo { get; set; }
+        public DateTime? RefPoDate { get; set; }
+        public DateTime? PoDueDate { get; set; }
+
+        public string? Remark { get; set; }
+        public bool ItemCancel { get; set; }
+
+
+        [Required]
+        public string TypeOfPo { get; set; } = string.Empty;
+
+        public int? CostId { get; set; }
+        [ForeignKey(nameof(CostId))]
+        public CostCenter? CostCenter { get; set; }
+    }
+
+}

@@ -1,4 +1,6 @@
-﻿using IQSMART.Shared.Data.Enum;
+﻿using IQSMART.Shared.Data.DataSeeder;
+using IQSMART.Shared.Data.Enum;
+using IQSMART.Shared.Data.GeneralSettingsMaster;
 using IQSMART.Shared.Data.Master.Accounts;
 using IQSMART.Shared.Data.Master.Accounts_Module;
 using IQSMART.Shared.Data.Master.Admin;
@@ -14,7 +16,7 @@ using IQSMART.Shared.Data.Master.MasterScreeenManagement;
 using IQSMART.Shared.Data.Master.MasterScreeenManagement_Module;
 using IQSMART.Shared.Data.Planning;
 using IQSMART.Shared.Data.SalesAndLabour.Leads;
-using IQSMART.Shared.Data.SalesAndLabour.SalesDcndInvoice;
+using IQSMART.Shared.Data.SalesAndLabour.SalesDC;
 using IQSMART.Shared.Data.SalesAndLabour.SalesEnquiry;
 using IQSMART.Shared.Data.SalesAndLabour.SalesPo;
 using IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation;
@@ -35,6 +37,7 @@ namespace IQSMART.Shared.Data
         public DbSet<ScreenManagement> ScreenManagements { get; set; }
         public DbSet<Screens> Screens { get; set; }
         public DbSet<TermsAndConditions> TermsAndConditions { get; set; }
+        public DbSet<StoreMap> StoreMap { get; set; }
 
         //Correspondence
         public DbSet<Correspondence> Correspondences { get; set; }
@@ -107,8 +110,8 @@ namespace IQSMART.Shared.Data
         public DbSet<MfgPo> MfgPo { get; set; }
         public DbSet<MfgPoSub> MfgPoSub { get; set; }
 
-        public DbSet<MfgDcInv> MfgDcInv { get; set; }
-        public DbSet<MfgDcInvSub> MfgDcInvSub { get; set; }
+        public DbSet<MfgDc> MfgDc { get; set; }
+        public DbSet<MfgDcSub> MfgDcSub{ get; set; }
 
 
 
@@ -238,7 +241,10 @@ namespace IQSMART.Shared.Data
                 new Screens { Id = 39, ScreenCode = 39, ScreenName = "EnquirySales" },
                 new Screens { Id = 40, ScreenCode = 40, ScreenName = "Authorization" },
                 new Screens { Id = 41, ScreenCode = 41, ScreenName = "Mfg-PurchaseOrder" },
-                new Screens { Id = 42, ScreenCode = 42, ScreenName = "Mfg-DC" }
+                new Screens { Id = 42, ScreenCode = 42, ScreenName = "Mfg-DC" },
+                new Screens { Id = 43, ScreenCode = 43, ScreenName = "General Settings" },
+                new Screens { Id = 44, ScreenCode = 44, ScreenName = "Store Map" }
+
 
             );
 
@@ -284,7 +290,9 @@ namespace IQSMART.Shared.Data
                 new UserRight { Id = 39, UserId = 1, ScreenCode = 39, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
                 new UserRight { Id = 40, UserId = 1, ScreenCode = 40, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
                 new UserRight { Id = 41, UserId = 1, ScreenCode = 41, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
-                new UserRight { Id = 42, UserId = 1, ScreenCode = 42, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true }
+                new UserRight { Id = 42, UserId = 1, ScreenCode = 42, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
+                new UserRight { Id = 43, UserId = 1, ScreenCode = 43, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
+                new UserRight { Id = 44, UserId = 1, ScreenCode = 44, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true }
 
             );
 
@@ -459,6 +467,10 @@ namespace IQSMART.Shared.Data
                 new Currency { CurrId = 2, CurrName = "US Dollar", CurrSub = "Cent", Symbol = "$", IsSystemDefined = true },
                 new Currency { CurrId = 3, CurrName = "Euro", CurrSub = "Cent", Symbol = "€", IsSystemDefined = true }
             );
+
+            // For Store MapFor all Screens
+            builder.Entity<StoreMap>().HasData(StoreMapSeeder.GetDefaultStoreMaps());
+
         }
 
     }
