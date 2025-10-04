@@ -15,6 +15,7 @@ using IQSMART.Shared.Repository.IRepository.IMasterRepository.ITermsAndCondition
 using IQSMART.Shared.Repository.IRepository.IPlanningRepository;
 using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.IMfgLeads;
 using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.IMfgQuotation;
+using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.IPerformaInvoiceRepository;
 using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.ISalesDCRepoditory;
 using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.ISalesEnquiry;
 using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.ISalesPoRepository;
@@ -108,12 +109,16 @@ namespace IQSMART.Shared.Repository.IRepository
         IMfgQuoteRepository MfgQuotes { get; }
         IMfgQuoteSubRepository MfgQuoteSubs { get; }
 
-        IMfgDcRepository MfgDcs { get; }
-        IMfgDcSubRepository MfgDcSubs { get; }
-
         IMfgPoTypeRepository PoTypes { get; }
         IMfgPoRepository MfgPos { get; }
         IMfgPoSubRepository MfgPoSubs { get; }
+
+        IPerformaInvRepository PerformaInvs { get; }
+        IPerformaInvSubRepository PerformaInvSubs { get; }
+
+
+        IMfgDcRepository MfgDcs { get; }
+        IMfgDcSubRepository MfgDcSubs { get; }
 
         //Planning
         IApprovalHistoryRepository ApprovalHistories { get; }

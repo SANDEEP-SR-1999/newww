@@ -1984,45 +1984,31 @@ else
 
     #region Quantity Handlers
 
+
     private async Task OnQtyChange(ChangeEventArgs e, MfgPoSubVM SubVM)
     {
         try
         {
-            // Common validation: Qty must be positive
             if (!decimal.TryParse(e.Value?.ToString(), out var newQty) || newQty <= 0)
             {
-                SubVM.Qty = 0;
-                SubVM.BalQty = 0;
-                await _JS.ToastrWarning("Qty must be a positive number.");
+                UpdateQuantities(SubVM, 0);
+                await _JS.ToastrWarning("Quantity must be a positive number.");
                 return;
             }
 
-            // NEW quote line
             if (SubVM.PoSubId == 0)
             {
                 if (SubVM.RefQuoteSubId > 0)
                 {
                     var quoteBalQty = await mfgPoService.GetQuoteItemBalQtyFromQuoteSubId(SubVM.RefQuoteSubId.Value);
-
-                    if (newQty <= quoteBalQty)
+                    if (newQty > quoteBalQty)
                     {
-                        SubVM.Qty = newQty;
-                        SubVM.BalQty = newQty;
-                    }
-                    else
-                    {
-                        SubVM.Qty = quoteBalQty;
-                        SubVM.BalQty = quoteBalQty;
-                        await _JS.ToastrWarning($"Qty can't be greater than Quotation Balance Qty ({quoteBalQty}).");
+                        newQty = quoteBalQty;
+                        await _JS.ToastrWarning($"Quantity cannot be greater than Quotation Balance Qty ({quoteBalQty}).");
                     }
                 }
-                else
-                {
-                    SubVM.Qty = newQty;
-                    SubVM.BalQty = newQty;
-                }
+                UpdateQuantities(SubVM, newQty);
             }
-            // EXISTING quote line
             else
             {
                 var original = await mfgPoService.GetPoSubItemDetailByPoSubIdAsync(SubVM.PoSubId);
@@ -2030,40 +2016,29 @@ else
 
                 var alreadyTransacted = original.Qty - original.BalQty;
 
-                // Cannot decrease below transacted quantity
                 if (newQty < alreadyTransacted)
                 {
-                    SubVM.Qty = alreadyTransacted;
-                    SubVM.BalQty = 0;
-                    await _JS.ToastrWarning($"Qty cannot be less than {alreadyTransacted} (already transacted).");
+                    UpdateQuantities(SubVM, alreadyTransacted.GetValueOrDefault(), alreadyTransacted);
+                    await _JS.ToastrWarning($"Quantity cannot be less than {alreadyTransacted} (already transacted).");
                     return;
                 }
 
                 if (SubVM.RefQuoteSubId > 0)
                 {
-                    var quotebalQty = await mfgPoService.GetQuoteItemBalQtyFromQuoteSubId(SubVM.RefQuoteSubId.Value);
-                    var maxAllowedQty = original.Qty + quotebalQty;
+                    var quoteBalQty = await mfgPoService.GetQuoteItemBalQtyFromQuoteSubId(SubVM.RefQuoteSubId.Value);
+                    var maxAllowedQty = original.Qty + quoteBalQty;
 
                     if (newQty > maxAllowedQty)
                     {
-                        SubVM.Qty = maxAllowedQty;
-                        SubVM.BalQty = maxAllowedQty - alreadyTransacted;
-                        await _JS.ToastrWarning($"Qty cannot be greater than {maxAllowedQty}.");
-                    }
-                    else
-                    {
-                        SubVM.Qty = newQty;
-                        SubVM.BalQty = newQty - alreadyTransacted;
+                        newQty = maxAllowedQty.GetValueOrDefault();
+                        await _JS.ToastrWarning($"Quantity cannot be greater than {maxAllowedQty}.");
                     }
                 }
-                else
-                {
-                    SubVM.Qty = newQty;
-                    SubVM.BalQty = newQty - alreadyTransacted;
-                }
-            }
-            await _calculationService.UpdateTotalsAsync(MfgPoVMs);
 
+                UpdateQuantities(SubVM, newQty, alreadyTransacted);
+            }
+
+            await _calculationService.UpdateTotalsAsync(MfgPoVMs);
         }
         catch (Exception ex)
         {
@@ -2071,6 +2046,23 @@ else
             await _JS.ToastrError("Failed to update quantity. Please try again.");
         }
     }
+
+    private void UpdateQuantities(MfgPoSubVM subVM, decimal newQty, decimal? alreadyTransacted = null)
+    {
+        subVM.Qty = newQty;
+
+        subVM.BalQty = alreadyTransacted.HasValue
+            ? Math.Max(newQty - alreadyTransacted.Value, 0)
+            : newQty;
+
+        subVM.IndentBalQty = newQty;
+        subVM.WOBalQty = newQty;
+        subVM.PerformaBalQty = newQty;
+        subVM.RouteCardBalQty = newQty;
+    }
+
+
+
 
     #endregion
 

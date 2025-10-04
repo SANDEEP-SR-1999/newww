@@ -41,6 +41,7 @@ using IQSMART.Shared.Repository.IRepository.IMasterRepository.ITermsAndCondition
 using IQSMART.Shared.Repository.IRepository.IPlanningRepository;
 using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.IMfgLeads;
 using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.IMfgQuotation;
+using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.IPerformaInvoiceRepository;
 using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.ISalesDCRepoditory;
 using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.ISalesEnquiry;
 using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.ISalesPoRepository;
@@ -61,6 +62,7 @@ using IQSMART.Shared.Repository.MasterRepository.TermsAndCondition;
 using IQSMART.Shared.Repository.PlanningRepository;
 using IQSMART.Shared.Repository.SalesAndLabourRepository.MfgLeads;
 using IQSMART.Shared.Repository.SalesAndLabourRepository.MfgQuotation;
+using IQSMART.Shared.Repository.SalesAndLabourRepository.PerformaInvoiceRepository;
 using IQSMART.Shared.Repository.SalesAndLabourRepository.SalesDCRepository;
 using IQSMART.Shared.Repository.SalesAndLabourRepository.SalesEnquiry;
 using IQSMART.Shared.Repository.SalesAndLabourRepository.SalesPoRepository;
@@ -199,8 +201,12 @@ builder.Services.AddScoped<IEnquirySalesRepository, EnquirySalesRepository>();
 builder.Services.AddScoped<IEnquirySalesSubRepository, EnquirySalesSubRepository>();
 builder.Services.AddScoped<IMfgQuoteRepository, MfgQuoteRepository>();
 builder.Services.AddScoped<IMfgQuoteSubRepository, MfgQuoteSubRepository>();
+
 builder.Services.AddScoped<IMfgPoRepository, MfgPoRepository>();
 builder.Services.AddScoped<IMfgPoSubRepository, MfgPoSubRepository>();
+
+builder.Services.AddScoped<IPerformaInvRepository, PerformaInvRepository>();
+builder.Services.AddScoped<IPerformaInvSubRepository, PerformaInvSubRepository>();
 
 builder.Services.AddScoped<IMfgDcRepository, MfgDcRepository>();
 builder.Services.AddScoped<IMfgDcSubRepository, MfgDcSubRepository>();
@@ -239,6 +245,7 @@ builder.Services.AddScoped<ILeadService, LeadService>();
 builder.Services.AddScoped<IEnquirySalesService, EnquirySalesService>();
 builder.Services.AddScoped<IMfgQuotationService, MfgQuotationService>();
 builder.Services.AddScoped<IMfgPoService, MfgPoService>();
+builder.Services.AddScoped<IPerformaInvService, PerformaInvService>();
 
 builder.Services.AddScoped<IMfgDcService, MfgDcService>();
 

@@ -22,12 +22,14 @@ namespace IQSMART.Shared.ViewModels.MfgAndlabourViewModel.ManufacturingPoVM
         [Range(1, int.MaxValue, ErrorMessage = "Please select a valid Customer.")]
         public int CustId { get; set; }
 
+
         // 🔹 Customer
         public string? CustName { get; set; }
         public string? CustAddress { get; set; }
         public string? CustGst { get; set; }
         public string? CustContactNo { get; set; }
         public string? KindOfAttention { get; set; }
+
 
         // 🔹 Consignee / Shipping
         public bool IsSameAsShipping { get; set; } = true;
@@ -36,6 +38,7 @@ namespace IQSMART.Shared.ViewModels.MfgAndlabourViewModel.ManufacturingPoVM
         public string? ShippingAddress { get; set; }
         public string? ShippingGstin { get; set; }
         public string? ShippingContactNo { get; set; }
+
 
         // 🔹 Currency
         [Range(1, int.MaxValue, ErrorMessage = "Please select a valid Currency.")]

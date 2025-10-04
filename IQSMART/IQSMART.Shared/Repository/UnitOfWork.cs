@@ -20,6 +20,7 @@ using IQSMART.Shared.Repository.IRepository.IMasterRepository.ITermsAndCondition
 using IQSMART.Shared.Repository.IRepository.IPlanningRepository;
 using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.IMfgLeads;
 using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.IMfgQuotation;
+using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.IPerformaInvoiceRepository;
 using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.ISalesDCRepoditory;
 using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.ISalesEnquiry;
 using IQSMART.Shared.Repository.IRepository.ISalesAndLabourRepository.ISalesPoRepository;
@@ -40,6 +41,7 @@ using IQSMART.Shared.Repository.MasterRepository.TermsAndCondition;
 using IQSMART.Shared.Repository.PlanningRepository;
 using IQSMART.Shared.Repository.SalesAndLabourRepository.MfgLeads;
 using IQSMART.Shared.Repository.SalesAndLabourRepository.MfgQuotation;
+using IQSMART.Shared.Repository.SalesAndLabourRepository.PerformaInvoiceRepository;
 using IQSMART.Shared.Repository.SalesAndLabourRepository.SalesDCRepository;
 using IQSMART.Shared.Repository.SalesAndLabourRepository.SalesEnquiry;
 using IQSMART.Shared.Repository.SalesAndLabourRepository.SalesPoRepository;
@@ -143,6 +145,9 @@ namespace IQSMART.Shared.Repository
         public IMfgPoRepository MfgPos { get; private set; }
         public IMfgPoSubRepository MfgPoSubs { get; private set; }
 
+        public IPerformaInvRepository PerformaInvs { get; private set; }
+        public IPerformaInvSubRepository PerformaInvSubs { get; private set; }
+
         public IMfgDcRepository MfgDcs { get; private set; }
         public IMfgDcSubRepository MfgDcSubs { get; private set; }
 
@@ -227,6 +232,10 @@ namespace IQSMART.Shared.Repository
             PoTypes = new MfgPoTypeRepository(_db, loggingService, currentUserService);
             MfgPos = new MfgPoRepository(_db, loggingService, currentUserService);
             MfgPoSubs = new MfgPoSubRepository(_db, loggingService, currentUserService);
+
+            PerformaInvs = new PerformaInvRepository(_db, loggingService, currentUserService);
+            PerformaInvSubs = new PerformaInvSubRepository(_db, loggingService, currentUserService);
+
 
             MfgDcs = new MfgDcRepository(_db, loggingService, currentUserService);
             MfgDcSubs = new MfgDcSubRepository(_db, loggingService, currentUserService);

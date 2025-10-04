@@ -1,5 +1,7 @@
-﻿using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService;
+﻿using DocumentFormat.OpenXml.InkML;
+using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService;
 using IQSMART.Shared.Data.Master.Accounts;
+using IQSMART.Shared.Data.Master.Accounts_Module;
 using IQSMART.Shared.Data.Master.Admin_Module;
 using IQSMART.Shared.Data.Master.Company_Module;
 using IQSMART.Shared.Data.Master.General;
@@ -510,6 +512,18 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
 
         #endregion
 
+        #region Banks
+
+        public async Task<List<Banks>> GetAllActiveBanksDetailaAsync()
+        {
+            var allBanks = await _unitOfWork.Banks.GetAllAsync();
+            return allBanks
+                .OrderBy(b => b.BankName)
+                .ToList();
+        }
+
+
+        #endregion
 
 
     }
