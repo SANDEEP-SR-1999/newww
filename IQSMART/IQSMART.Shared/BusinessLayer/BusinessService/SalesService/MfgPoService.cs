@@ -123,6 +123,8 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
 
 
         // 🔹 Po operations
+
+
         public async Task<int> GetPendingQuoteCountAsync(int custId)
         {
             return await _unitOfWork.MfgQuotes
@@ -231,6 +233,49 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                 return Enumerable.Empty<MfgPoVM>();
             }
         }
+
+        public async Task<(bool CanDelete, string Message)> CanDeletePurchaseOrderAsync(int poId)
+        {
+            try
+            {
+                // Check if any Performa Invoice transaction exists for this PO
+                var poSubIds = await _unitOfWork.MfgPoSubs
+                    .GetQueryable()
+                    .Where(s => s.PoId == poId)
+                    .Select(s => s.PoSubId)
+                    .ToListAsync();
+
+                if (!poSubIds.Any())
+                    return (true, "Purchase Order can be safely deleted.");
+
+
+                // Check Performa Invoice
+                bool hasPerformaInv = await _unitOfWork.PerformaInvSubs
+                    .GetQueryable()
+                    .AnyAsync(qs => qs.RefPoSubId.HasValue && poSubIds.Contains(qs.RefPoSubId.Value));
+                if (hasPerformaInv)
+                    return (false, "Cannot delete this Purchase Order as a Performa Invoice transaction exists.");
+
+
+                // Check Sales DC
+                bool hasDcTrans = await _unitOfWork.MfgDcSubs
+                    .GetQueryable()
+                    .AnyAsync(qs => qs.RefPoSubId.HasValue && poSubIds.Contains(qs.RefPoSubId.Value));
+                if (hasDcTrans)
+                    return (false, "Cannot delete this Purchase Order as a Sales DC transaction exists.");
+
+
+                return (true, "Purchase Order can be safely deleted.");
+            }
+            catch (Exception ex)
+            {
+                await _logs.LogDeveloperError(ex, $"Error in CanDeletePurchaseOrderAsync for PoId: {poId}");
+                throw new Exception("Error checking Purchase Order delete eligibility", ex);
+            }
+        }
+
+
+
         public async Task<bool> DeletePOByPOIdAsync(int poId)
         {
             using var transaction = await _unitOfWork.BeginTransactionAsync();
@@ -930,7 +975,21 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
             }
         }
 
-       
+
+
+        public async Task<List<MfgPoSubVM>> GetDistinctRefQuoteByPoIdAsync(int poId)
+        {
+            return await _unitOfWork.MfgPoSubs
+                .GetQueryable()
+                .Where(s => s.PoId == poId)
+                .GroupBy(s => new { s.RefQuoteNo, s.RefQuoteDate })
+                .Select(g => new MfgPoSubVM
+                {
+                    RefQuoteNo = g.Key.RefQuoteNo,
+                    RefQuoteDate = g.Key.RefQuoteDate
+                })
+                .ToListAsync();
+        }
 
     }
 

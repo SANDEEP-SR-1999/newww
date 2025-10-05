@@ -64,11 +64,11 @@ else
                         <table class="table table-sm table-borderless mb-0">
                             <tbody>
                                 <tr>
-                                    <td class="text-secondary" style="width: 40%;"><strong>Quotation No</strong></td>
+                                    <td class="text-secondary" style="width: 40%;"><strong>Performa Inv No</strong></td>
                                     <td>@(PerformaInvVMs != null ? $"{PerformaInvVMs.Prefix}{PerformaInvVMs.InvNo}{PerformaInvVMs.Suffix}" : "N/A")</td>
                                 </tr>
                                 <tr>
-                                    <td class="text-secondary" style="width: 40%;"><strong>Quotation Date</strong></td>
+                                    <td class="text-secondary" style="width: 40%;"><strong>Performa Inv Date</strong></td>
                                     <td>@(PerformaInvVMs?.InvDate.ToString("dd/MM/yyyy") ?? "N/A")</td>
                                 </tr>
                                 <tr>
@@ -76,12 +76,12 @@ else
                                     <td>@(!string.IsNullOrEmpty(PerformaInvVMs?.CurrName) ? PerformaInvVMs.CurrName : "N/A")</td>
                                 </tr>
                                 <tr>
-                                    <td class="text-secondary" style="width: 40%;"><strong>Ref Enq No.</strong></td>
+                                    <td class="text-secondary" style="width: 40%;"><strong>Ref Po No.</strong></td>
                                     <td>@refPoNosDisplay</td>
                                 </tr>
 
                                 <tr>
-                                    <td class="text-secondary" style="width: 40%;"><strong>Ref Enq Dt.</strong></td>
+                                    <td class="text-secondary" style="width: 40%;"><strong>Ref Po Dt.</strong></td>
                                     <td>@refPoDatesDisplay</td>
                                 </tr>
                             </tbody>

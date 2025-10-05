@@ -32,7 +32,6 @@ namespace IQSMART.Shared.ViewModels.MfgAndlabourViewModel.ManufacturingPoVM
         public string? RefQuoteNo { get; set; }
         public DateTime? RefQuoteDate { get; set; }
 
-        [Range(0.001, double.MaxValue, ErrorMessage = "Qty must be greater than zero.")]
         public decimal? Qty { get; set; }
 
         [Range(0, double.MaxValue, ErrorMessage = "Bal Qty must be non-negative.")]

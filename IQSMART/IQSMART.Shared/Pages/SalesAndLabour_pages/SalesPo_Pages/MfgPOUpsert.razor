@@ -115,6 +115,7 @@ else
                     <ValidationSummary />
 
                     <div class="row g-3 mb-2 align-items-center">
+
                         <!-- Manufacturing / Labour Toggle -->
                         <div class="col-12 col-md-6">
                             <div class="card shadow-sm border-0 h-100">
@@ -122,47 +123,61 @@ else
 
                                     <div class="form-check form-switch">
                                         <input class="form-check-input" type="checkbox" id="ManufacturingSwitch"
-                                                checked="@MfgPoVMs.MfgORLab"
-                                                @onchange="(e) => OnManufacturingToggle(e)" />
+                                               checked="@MfgPoVMs.MfgORLab"
+                                               @onchange="(e) => OnManufacturingToggle(e)" />
                                         <label class="form-check-label fw-semibold @(MfgPoVMs.MfgORLab ? "text-success" : "")"
-                                                for="ManufacturingSwitch">
+                                               for="ManufacturingSwitch">
                                             <i class="bi bi-gear-fill me-1"></i> Manufacturing
                                         </label>
                                     </div>
 
                                     <div class="form-check form-switch">
                                         <input class="form-check-input" type="checkbox" id="LabourSwitch"
-                                                checked="@(!MfgPoVMs.MfgORLab)"
-                                                @onchange="(e) => OnLabourToggle(e)" />
+                                               checked="@(!MfgPoVMs.MfgORLab)"
+                                               @onchange="(e) => OnLabourToggle(e)" />
                                         <label class="form-check-label fw-semibold @(!MfgPoVMs.MfgORLab ? "text-danger" : "")"
-                                                for="LabourSwitch">
+                                               for="LabourSwitch">
                                             <i class="bi bi-people-fill me-1"></i> Labour
                                         </label>
                                     </div>
-
 
                                 </div>
                                 <ValidationMessage For="@(() => MfgPoVMs.MfgORLab)" />
                             </div>
                         </div>
 
-                        <!-- Correspondence Status -->
-                        <div class="col-12 col-md-6 d-flex justify-content-end align-items-center">
-                            @if (MfgPoVMs.PoId > 0 && !string.IsNullOrWhiteSpace(MfgPoVMs.PONo))
+                        <!-- Open PO Toggle -->
+
+                        <div class="col-12 col-md-3 d-flex justify-content-end align-items-center">
+                            @if (!MfgPoVMs.MfgPOSubVMs.Any(x => x.RefQuoteSubId > 0))
                             {
-                                <CorrespondenceStatus ReferenceType="Manufacturing-Quotation"
-                                                        ReferenceId="@MfgPoVMs.PoId"
-                                                        ReferenceTypeName="@MfgPoVMs.PONo" />
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="OpenPOSwitch"
+                                            checked="@MfgPoVMs.IsOpenPO"
+                                            disabled="@MfgPoVMs.MfgPOSubVMs.Any(x => !string.IsNullOrEmpty(x.ItemCode))"
+                                            @onchange="(e) => OnOpenPOToggle(e)" />
+                                    <label class="form-check-label fw-semibold @(MfgPoVMs.IsOpenPO ? "text-primary" : "")"
+                                            for="OpenPOSwitch">
+                                        <i class="bi bi-folder2-open me-1"></i> Open PO
+                                    </label>
+                                </div>
+                                <ValidationMessage For="@(() => MfgPoVMs.IsOpenPO)" />
                             }
                         </div>
 
+                        <!-- Correspondence Status -->
+                        <div class="col-12 col-md-3 d-flex justify-content-end align-items-center">
+                            @if (MfgPoVMs.PoId > 0 && !string.IsNullOrWhiteSpace(MfgPoVMs.PONo))
+                            {
+                                <CorrespondenceStatus ReferenceType="Manufacturing-PO"
+                                                      ReferenceId="@MfgPoVMs.PoId"
+                                                      ReferenceTypeName="@MfgPoVMs.PONo" />
+                            }
+                        </div>
 
                     </div>
 
                     <div class="row g-3 mb-2">
-
-                        
-
                         <!-- =================== Customer Information Card =================== -->
                         <div class="col-12 col-lg-6 mb-2">
                             <div class="card h-100 shadow-sm">
@@ -422,7 +437,7 @@ else
                                     </div>
 
                                     <!-- Reference Quotation -->
-                                    @if(quotePendingCount > 0)
+                                    @if(quotePendingCount > 0 && !MfgPoVMs.IsOpenPO)
                                     {
                                         <div class="mb-2 row">
                                             <label class="col-12 col-sm-3 col-form-label pt-1 text-dark">
@@ -1025,47 +1040,7 @@ else
                         <div class="col-12 col-lg-6 mb-3">
                             <div class="card shadow-sm rounded-4 border-0">
                                 <div class="card-body">
-                                    <div class="row g-3">
-
-                                        <!-- ================= Terms & Conditions ================= -->
-                                        <div class="col-12 col-md-7">
-                                            <label class="form-label fw-semibold text-dark">
-                                                <i class="bi bi-file-text me-1 text-primary"></i> Terms & Conditions
-                                            </label>
-                                            <select class="form-select form-select-sm rounded-3 shadow-sm"
-                                                    value="@MfgPoVMs.TermsId"
-                                                    @onchange="OnTermsChanged">
-                                                <option value="">-- Select Terms --</option>
-                                                @if (TermsList != null && TermsList.Any())
-                                                {
-                                                    @foreach (var term in TermsList)
-                                                    {
-                                                        <option value="@term.Id">@term.Title</option>
-                                                    }
-                                                }
-                                            </select>
-                                            <ValidationMessage For="@(() => MfgPoVMs.TermsId)" />
-                                        </div>
-
-                                        <!-- ================= Create New Terms Button ================= -->
-                                        <div class="col-12 col-md-2 d-flex align-items-end">
-                                            <button type="button" class="btn btn-sm btn-success rounded-3 w-100" 
-                                                    @onclick='() => OpenModal("Terms")'>
-                                                <i class="bi bi-plus-circle me-1"></i> New Terms
-                                            </button>
-                                        </div>
-
-                                        <!-- ================= Selected Terms Display ================= -->
-                                        @if (!string.IsNullOrEmpty(MfgPoVMs.TermsDetails))
-                                        {
-                                            <div class="col-12">
-                                                <div class="p-3 border rounded-3 bg-light shadow-sm">
-                                                    <h6 class="fw-bold text-primary mb-1">Details</h6>
-                                                    <p class="mb-0 text-muted">@MfgPoVMs.TermsDetails</p>
-                                                </div>
-                                            </div>
-                                        }
-                                    </div>
+                                    
                                 </div>
                             </div>
                         </div>
@@ -1464,9 +1439,6 @@ else
                             </div>
                         </div>
 
-                        
-
-
                     </div>
                    
                 </EditForm>
@@ -1527,7 +1499,7 @@ else
     private List<PageHeader.BreadcrumbItem> PoFormBreadcrumbs = new()
     {
         new() { Text = "Sales" },
-        new() { Text = "SalesOrder(Incoming)", IsLast = true }
+        new() { Text = "SalesOrder-Incoming", IsLast = true }
     };
 
     // Modal state
@@ -1652,6 +1624,18 @@ else
 
     #endregion
 
+
+    #region OpenPotoggle 
+
+    private void OnOpenPOToggle(ChangeEventArgs e)
+    {
+        bool newValue = e.Value is bool b && b;
+        MfgPoVMs.IsOpenPO = newValue;
+        StateHasChanged();
+    }
+
+
+    #endregion 
 
     #region Customer data, Currency And Tax  Handlers
 
@@ -2080,7 +2064,7 @@ else
             if (row.ItemId == null)
                 errors.Add("Please select an Item.");
 
-            if (row.Qty == null || row.Qty <= 0)
+            if (!MfgPoVMs.IsOpenPO &&  (row.Qty == null || row.Qty <= 0))
                 errors.Add("Quantity must be greater than 0.");
 
             if (row.UnitPrice == null || row.UnitPrice <= 0)
@@ -2235,7 +2219,7 @@ else
                 return;
             }
 
-            if (item.Qty != item.BalQty)
+            if ((item.Qty ?? 0) != (item.BalQty ?? 0) || (item.Qty ?? 0) != item.PerformaBalQty)
             {
                 await _JS.ToastrWarning("This row cannot be deleted because some transactions are done.");
                 return;
@@ -2407,6 +2391,12 @@ else
     {
         try
         {
+            if ((subitem.Qty ?? 0) != (subitem.BalQty ?? 0))
+            {
+                await _JS.ToastrError("Item cannot be cancelled — some transactions have been made on it.");
+                return;
+            }
+
             if (subitem.ItemId.HasValue)
             {
                 if (!subitem.ItemCancel)
@@ -2538,7 +2528,6 @@ else
     private async Task CancelItem(MfgPoSubVM rowToCancel)
     {
         if (rowToCancel == null) return;
-
         try
         {
             isProcessing = true;
@@ -2904,23 +2893,7 @@ else
 
         return Task.CompletedTask;
     }
-
-    private Task OnTermsChanged(ChangeEventArgs e)
-    {
-        if (e?.Value != null && int.TryParse(e.Value.ToString(), out int selectedId))
-        {
-            var selectedTerm = TermsList.FirstOrDefault(t => t.Id == selectedId);
-            MfgPoVMs.TermsId = selectedTerm?.Id ?? null;
-            MfgPoVMs.TermsDetails = selectedTerm?.Details ?? string.Empty;
-        }
-        else
-        {
-            MfgPoVMs.TermsDetails = string.Empty;
-        }
-
-        return Task.CompletedTask;
-    }
-
+    
     #endregion
 
 
@@ -3008,7 +2981,8 @@ else
                 return false;
             }
 
-            if (!line.Qty.HasValue || line.Qty <= 0)
+            
+            if ( !MfgPoVMs.IsOpenPO &&  (!line.Qty.HasValue || line.Qty <= 0))
             {
                 await _JS.ToastrError($"Item {line.ItemCode}: Quantity must be greater than 0.");
                 return false;
@@ -3217,6 +3191,12 @@ else
                     ItemName = item.ContainsKey("ItemName") ? item["ItemName"]?.ToString() : "",
                     Qty = item.ContainsKey("BalQty") && item["BalQty"] != null ? Convert.ToInt32(item["BalQty"]) : 0,
                     BalQty = item.ContainsKey("BalQty") && item["BalQty"] != null ? Convert.ToInt32(item["BalQty"]) : 0,
+
+                    IndentBalQty = item.ContainsKey("BalQty") && item["BalQty"] != null ? Convert.ToInt32(item["BalQty"]) : 0,
+                    WOBalQty = item.ContainsKey("BalQty") && item["BalQty"] != null ? Convert.ToInt32(item["BalQty"]) : 0,
+                    PerformaBalQty = item.ContainsKey("BalQty") && item["BalQty"] != null ? Convert.ToInt32(item["BalQty"]) : 0,
+                    RouteCardBalQty = item.ContainsKey("BalQty") && item["BalQty"] != null ? Convert.ToInt32(item["BalQty"]) : 0,
+
                     //UnitPrice = priceDict.TryGetValue(itemId, out var price) ? price : 0,
                     UnitPrice = item.ContainsKey("UnitPrice") && item["UnitPrice"] != null
                                 ? Convert.ToDecimal(item["UnitPrice"])

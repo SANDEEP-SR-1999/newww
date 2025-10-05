@@ -86,10 +86,11 @@ else
         <div class="card shadow-sm border-1">
 
             <!-- Cancelled Watermark -->
-            @if (MfgQuoteVM.IsCancel)
+            @if ((MfgQuoteVM?.IsCancel ?? false))
             {
                 <div class="cancelWatermark">CANCELLED</div>
             }
+
 
             <PageHeader TitleText="@(MfgQuoteVM.QuoteId > 0 ? "Update Quotation" : "Create Quotation")"
                         TitleIcon="bi bi-tag"
@@ -350,10 +351,13 @@ else
                                                             maxlength="10"
                                                             @bind-Value="@MfgQuoteVM.Prefix"
                                                             style="flex:0 0 70px;" />
+
                                                 <InputText class="form-control form-control-sm rounded-3"
                                                             placeholder="Quotation No."
                                                             maxlength="30"
-                                                            @bind-Value="@MfgQuoteVM.QuoteNo" />
+                                                            @bind-Value="@MfgQuoteVM.QuoteNo" 
+                                                            readonly />
+
                                                 <span class="input-group-text rounded-3">@MfgQuoteVM.Suffix</span>
                                             </div>
                                             <ValidationMessage For="@(() => MfgQuoteVM.Prefix)" />
@@ -1340,7 +1344,7 @@ else
     private List<PageHeader.BreadcrumbItem> QuoteFormBreadcrumbs = new()
     {
         new() { Text = "Sales" },
-        new() { Text = "Quotation-Outwards", IsLast = true }
+        new() { Text = "Quotation-Outgoing", IsLast = true }
     };
 
     // Modal state
@@ -2028,7 +2032,7 @@ else
                 return;
             }
 
-            if (item.Qty != item.BalQty)
+            if ((item.Qty ?? 0) != (item.BalQty ?? 0))
             {
                 await _JS.ToastrWarning("This row cannot be deleted because some transactions are done.");
                 return;

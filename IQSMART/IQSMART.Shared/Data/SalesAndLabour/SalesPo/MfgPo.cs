@@ -75,7 +75,6 @@ namespace IQSMART.Shared.Data.SalesAndLabour.SalesPo
 
         public bool isRejTrackReq { get; set; } = false;
         public bool IsOpenPO { get; set; } = false;
-        public bool IsSchPO { get; set; } = false;
         public bool PoTally { get; set; } = false;
         public bool PoCancl { get; set; } = false;
         public bool RejAndRet { get; set; } = false;
@@ -154,12 +153,6 @@ namespace IQSMART.Shared.Data.SalesAndLabour.SalesPo
         public decimal RoundOff { get; set; }
 
         public decimal GrandTotal { get; set; }
-
-        public int? TermsId { get; set; }
-
-        [ForeignKey(nameof(TermsId))]
-        public TermsAndConditions TermsAndConditions { get; set; }
-
 
 
         //Order Acceptance Details

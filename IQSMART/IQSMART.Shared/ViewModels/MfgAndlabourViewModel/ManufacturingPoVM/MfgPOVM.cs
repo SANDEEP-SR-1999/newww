@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace IQSMART.Shared.ViewModels.MfgAndlabourViewModel.ManufacturingPoVM
 {
-    public class MfgPoVM : ICalculationDocument
+    public class MfgPoVM : ICalculationDocument, IValidatableObject
     {
         [Key]
         public int PoId { get; set; }
@@ -84,7 +84,6 @@ namespace IQSMART.Shared.ViewModels.MfgAndlabourViewModel.ManufacturingPoVM
         // 🔹 PO Status
         public bool isRejTrackReq { get; set; } = false;
         public bool IsOpenPO { get; set; } = false;
-        public bool IsSchPO { get; set; } = false;
         public bool PoTally { get; set; } = false;
         public bool PoCancl { get; set; } = false;
         public bool RejAndRet { get; set; } = false;
@@ -162,11 +161,8 @@ namespace IQSMART.Shared.ViewModels.MfgAndlabourViewModel.ManufacturingPoVM
         [Range(0, double.MaxValue, ErrorMessage = "Grand total must be non-negative.")]
         public decimal GrandTotal { get; set; }
 
-        // 🔹 Terms & Order Acceptance
-        public int? TermsId { get; set; }
-        public string? TermsDetails { get; set; }
+        // 🔹 Order Acceptance
 
-        [StringLength(30, ErrorMessage = "Order Acceptance Number cannot exceed 30 characters.")]
         public string? OANo { get; set; }
 
         public DateTime OADate { get; set; } = DateTime.Now;
@@ -192,6 +188,50 @@ namespace IQSMART.Shared.ViewModels.MfgAndlabourViewModel.ManufacturingPoVM
         [MinLength(1, ErrorMessage = "At least one PO item is required.")]
         [ValidateComplexType]
         public List<MfgPoSubVM> MfgPOSubVMs { get; set; } = new();
+
+
+
+        // ================= VALIDATION LOGIC =================
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+            var errors = new List<ValidationResult>();
+
+            // ---- Rule 1: Check duplicate items ----
+            var duplicateItems = MfgPOSubVMs
+                .GroupBy(x => x.ItemId)
+                .Where(g => g.Key != null && g.Count() > 1)
+                .Select(g => g.Key)
+                .ToList();
+
+            if (duplicateItems.Any())
+            {
+                errors.Add(new ValidationResult(
+                    $"Duplicate items are not allowed. Duplicates found for Item IDs: {string.Join(", ", duplicateItems)}.",
+                    new[] { nameof(MfgPOSubVMs) }));
+            }
+
+            // ---- Rule 2: Check Qty and Rate per sub-item ----
+            foreach (var sub in MfgPOSubVMs)
+            {
+                // Qty validation only if not open PO
+                if (!IsOpenPO && (sub.Qty ?? 0) <= 0)
+                {
+                    errors.Add(new ValidationResult(
+                        $"Qty must be greater than zero for item '{sub.ItemCode ?? sub.ItemName ?? ""}'.",
+                        new[] { nameof(sub.Qty) }));
+                }
+
+                // Rate (UnitPrice) must be greater than zero
+                if ((sub.UnitPrice ?? 0) <= 0)
+                {
+                    errors.Add(new ValidationResult(
+                        $"Rate is required and must be greater than zero for item '{sub.ItemName ?? sub.ItemCode ?? "Unknown"}'.",
+                        new[] { nameof(sub.UnitPrice) }));
+                }
+            }
+
+            return errors;
+        }
 
         // 🔹 CalculationDocument interface
         public IEnumerable<ICalculationDocumentSubItem> CalculationDocumentSubItem => MfgPOSubVMs;

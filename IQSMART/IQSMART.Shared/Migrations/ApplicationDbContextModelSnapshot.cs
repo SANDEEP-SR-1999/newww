@@ -5819,9 +5819,6 @@ namespace IQSMART.Shared.Migrations
                     b.Property<bool>("IsSameAsShipping")
                         .HasColumnType("bit");
 
-                    b.Property<bool>("IsSchPO")
-                        .HasColumnType("bit");
-
                     b.Property<string>("KindOfAttention")
                         .HasColumnType("nvarchar(max)");
 
@@ -5933,9 +5930,6 @@ namespace IQSMART.Shared.Migrations
                         .HasPrecision(18, 4)
                         .HasColumnType("decimal(18,4)");
 
-                    b.Property<int?>("TermsId")
-                        .HasColumnType("int");
-
                     b.Property<decimal>("TodayVal")
                         .HasPrecision(18, 4)
                         .HasColumnType("decimal(18,4)");
@@ -5976,8 +5970,6 @@ namespace IQSMART.Shared.Migrations
                     b.HasIndex("PoTypeId");
 
                     b.HasIndex("ShipAddrsId");
-
-                    b.HasIndex("TermsId");
 
                     b.ToTable("MfgPo");
                 });
@@ -7117,11 +7109,6 @@ namespace IQSMART.Shared.Migrations
                         .HasForeignKey("ShipAddrsId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("IQSMART.Shared.Data.Master.MasterScreeenManagement_Module.TermsAndConditions", "TermsAndConditions")
-                        .WithMany()
-                        .HasForeignKey("TermsId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
                     b.Navigation("Consinee");
 
                     b.Navigation("Currency");
@@ -7129,8 +7116,6 @@ namespace IQSMART.Shared.Migrations
                     b.Navigation("Customer");
 
                     b.Navigation("PoType");
-
-                    b.Navigation("TermsAndConditions");
                 });
 
             modelBuilder.Entity("IQSMART.Shared.Data.SalesAndLabour.SalesPo.MfgPoSub", b =>

@@ -25,16 +25,33 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.MasterService.GeneralServ
                 // Enquiry
                 bool hasEnquiry = await _unitOfWork.EnquirySaless
                     .AnyAsync(e => e.CustId == custId);
-
                 if (hasEnquiry)
                     return (false, "Cannot delete. Customer is referenced in Enquiry.");
 
                 // Quotation
                 bool hasQuote = await _unitOfWork.MfgQuotes
                     .AnyAsync(q => q.CustId == custId);
-
                 if (hasQuote)
                     return (false, "Cannot delete. Customer is referenced in Quotation.");
+
+                // Sales Order
+                bool hasSalesOrder = await _unitOfWork.MfgPos
+                    .AnyAsync(so => so.CustId == custId);
+                if (hasSalesOrder)
+                    return (false, "Cannot delete. Customer is referenced in Sales Order.");
+
+                //Performa Invoice
+                bool hasPerformaInvoice = await _unitOfWork.PerformaInvs
+                    .AnyAsync(pi => pi.CustId == custId);
+                if (hasPerformaInvoice)
+                    return (false, "Cannot delete. Customer is referenced in Performa Invoice.");
+
+                //Sales DC
+                bool hasSalesDC = await _unitOfWork.MfgDcs
+                    .AnyAsync(dc => dc.CustId == custId);
+                if (hasSalesDC)
+                    return (false, "Cannot delete. Customer is referenced in Sales DC.");
+
 
                 return (true, "Customer can be safely deleted.");
             }

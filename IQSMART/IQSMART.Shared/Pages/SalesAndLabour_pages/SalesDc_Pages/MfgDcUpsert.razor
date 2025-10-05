@@ -85,7 +85,7 @@ else
 
             <PageHeader TitleText="@(MfgDcVMs.DcId > 0 ? "Update Sales DC" : "Create Sales DC")"
                 TitleIcon="bi bi-tag"
-                Breadcrumbs="@PoFormBreadcrumbs" />
+                Breadcrumbs="@DcFormBreadcrumbs" />
 
             <div class="card-body bg-light">
                 <EditForm Model="MfgDcVMs" OnValidSubmit="UpsertDC">
@@ -94,14 +94,12 @@ else
 
                     <div class="row g-3 mb-2 align-items-center">
                         <!-- Correspondence Status -->
-                        <div class="col-12 col-md-6 d-flex justify-content-end align-items-center">
-                            @if (MfgDcVMs.DcId > 0 && !string.IsNullOrWhiteSpace(MfgDcVMs.DcNo))
-                            {
-                                <CorrespondenceStatus ReferenceType="Manufacturing-Dc"
-                                                        ReferenceId="@MfgDcVMs.DcId"
-                                                        ReferenceTypeName="@MfgDcVMs.DcNo" />
-                            }
-                        </div>
+                        @if (MfgDcVMs.DcId > 0 && !string.IsNullOrWhiteSpace(MfgDcVMs.DcNo))
+                        {
+                            <CorrespondenceStatus ReferenceType="Manufacturing-Dc"
+                                                    ReferenceId="@MfgDcVMs.DcId"
+                                                    ReferenceTypeName="@MfgDcVMs.DcNo" />
+                        }
                     </div>
 
                     <div class="row g-3 mb-2">
@@ -119,7 +117,6 @@ else
                                 </div>
 
                                 <div class="card-body">
-
                                     <!-- Customer Autocomplete -->
                                     <div class="mb-2 row">
                                         <label class="col-12 col-sm-3 col-form-label pt-1 text-dark">
@@ -127,21 +124,21 @@ else
                                         </label>
                                         <div class="col-12 col-sm-9">
                                             <MudAutocomplete T="CustomerVM"
-                                                             Value="SelectedCustomer"
-                                                             ValueChanged="@(async c => await OnCustomerChanged(c))"
-                                                             ToStringFunc="@(c => c?.CustName ?? string.Empty)"
-                                                             SearchFunc="SearchCustomers"
-                                                             Dense="true"
-                                                             Variant="Variant.Outlined"
-                                                             Placeholder="Search Customer"
-                                                             Title="Search atleast 3 letters in Customer"
-                                                             Class="w-100 autocomplete-sm"
-                                                             MaxItems="50"
-                                                             Clearable="true"
-                                                             ResetValueOnEmptyText="true"
-                                                             Required="true"
-                                                             AvoidSubmit="true"
-                                                             Disabled="@IsSomeItemsTransMade" />
+                                                Value="SelectedCustomer"
+                                                ValueChanged="@(async c => await OnCustomerChanged(c))"
+                                                ToStringFunc="@(c => c?.CustName ?? string.Empty)"
+                                                SearchFunc="SearchCustomers"
+                                                Dense="true"
+                                                Variant="Variant.Outlined"
+                                                Placeholder="Search Customer"
+                                                Title="Search atleast 3 letters in Customer"
+                                                Class="w-100 autocomplete-sm"
+                                                MaxItems="50"
+                                                Clearable="true"
+                                                ResetValueOnEmptyText="true"
+                                                Required="true"
+                                                AvoidSubmit="true"
+                                                Disabled="@IsSomeItemsTransMade" />
                                         </div>
                                     </div>
 
@@ -618,6 +615,7 @@ else
                                             <option value="2">ForOwnUse</option>
                                             <option value="3">Others</option>
                                         </select>
+                                        <ValidationMessage For="@(() => MfgDcVMs.SubSuppType)" />
                                     </div>
                                 </div>
 
@@ -929,7 +927,7 @@ else
                             }
 
                             <div class="col-6 col-md-3 mt-3">
-                                <a href="/mfgPOList" class="btn btn-secondary w-100 rounded-3" disabled="@isProcessing">
+                                <a href="/mfgDcList" class="btn btn-secondary w-100 rounded-3" disabled="@isProcessing">
                                     <i class="bi bi-arrow-bar-left me-1"></i> Back To List
                                 </a>
                             </div>
@@ -983,7 +981,7 @@ else
     // 🔹 Visible Column Titles
     private List<string> PoColumns = new()
     {
-        "PoSub Id", "Po No", "Suffix", "Po Date","LineId","ItemId",
+        "PoSubId", "IsOpenPo","Po No", "Suffix", "Po Date","LineId","ItemId",
         "Item Code", "Item Name", "UOM", "HSN Code",
         "Qty", "Bal Qty", "Unit Price", "Po Due Date","CostCenterId",
         "Project No", "Remark"
@@ -992,7 +990,7 @@ else
     // 🔹 Field Names (backend binding)
     private List<string> PoFields = new()
     {
-        "PoSubId", "PoNo", "Suffix", "PoDate","LineId","ItemId",
+        "PoSubId", "IsOpenPo","PoNo", "Suffix", "PoDate","LineId","ItemId",
         "ItemCode", "ItemName", "UOM", "HSNCode",
         "Qty", "BalQty", "UnitPrice", "PoDuedate","CostCenterId",
         "ProjectNo", "Remark"
@@ -1004,10 +1002,10 @@ else
         "PoSubId","ItemId", "CostCenterId"
     };
 
-    private List<PageHeader.BreadcrumbItem> PoFormBreadcrumbs = new()
+    private List<PageHeader.BreadcrumbItem> DcFormBreadcrumbs = new()
     {
         new() { Text = "Sales" },
-        new() { Text = "SalesOrder(Incoming)", IsLast = true }
+        new() { Text = "DC-Outgoing", IsLast = true }
     };
 
     // Modal state
@@ -1420,6 +1418,8 @@ else
     {
         try
         {
+            var isOpenPo = await mfgDcService.IsOpenPoAsync(SubVM.RefPoSubId.Value);
+
             // Common validation: Qty must be positive
             if (!decimal.TryParse(e.Value?.ToString(), out var newQty) || newQty <= 0)
             {
@@ -1436,7 +1436,12 @@ else
                 {
                     var poBalQty = await mfgDcService.GetPoItemBalQtyFromPoSubId(SubVM.RefPoSubId.Value);
 
-                    if (newQty <= poBalQty)
+                    if(isOpenPo)
+                    {
+                        SubVM.Qty = newQty;
+                        SubVM.BalQty = newQty;
+                    }
+                    else if (newQty <= poBalQty)
                     {
                         SubVM.Qty = newQty;
                         SubVM.BalQty = newQty;
@@ -1454,6 +1459,7 @@ else
                     SubVM.BalQty = newQty;
                 }
             }
+
             // EXISTING DC line
             else
             {
@@ -1476,7 +1482,7 @@ else
                     var poBalQty = await mfgDcService.GetPoItemBalQtyFromPoSubId(SubVM.RefPoSubId.Value);
                     var maxAllowedQty = original.Qty + poBalQty;
 
-                    if (newQty > maxAllowedQty)
+                    if (newQty > maxAllowedQty && !isOpenPo)
                     {
                         SubVM.Qty = maxAllowedQty;
                         SubVM.BalQty = maxAllowedQty.GetValueOrDefault() - alreadyTransacted.GetValueOrDefault();
@@ -2138,6 +2144,7 @@ else
 
             _navigationManager.NavigateTo("/mfgDcList");
         }
+
         catch (Exception ex)
         {
             await _logs.LogDeveloperError(ex, "UpsertDc failed.");
@@ -2180,13 +2187,18 @@ else
             // Qty vs PO / Already Transacted validation
             if (line.DcSubId == 0 && line.RefPoSubId > 0)
             {
+                var isOpenPo = await mfgDcService.IsOpenPoAsync(line.RefPoSubId.Value);
                 var poBalQty = await mfgDcService.GetPoItemBalQtyFromPoSubId(line.RefPoSubId.Value);
-                if (line.Qty > poBalQty)
+
+                if (!isOpenPo && (line.Qty > poBalQty))
                 {
                     line.Qty = poBalQty;
                     line.BalQty = poBalQty;
                     await _js.ToastrWarning($"Qty cannot exceed Po Balance Qty ({poBalQty}).");
+                    return false;
                 }
+                
+                
             }
             else if (line.DcSubId > 0)
             {
@@ -2202,6 +2214,7 @@ else
                         line.Qty = alreadyTransacted;
                         line.BalQty = 0m;
                         await _js.ToastrWarning($"Qty cannot be less than {alreadyTransacted} (already transacted).");
+                        return false;
                     }
                     else
                     {

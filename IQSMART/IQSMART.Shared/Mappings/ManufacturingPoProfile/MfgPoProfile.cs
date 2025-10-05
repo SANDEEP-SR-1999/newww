@@ -38,9 +38,6 @@ namespace IQSMART.Shared.Mappings.ManufacturingPoProfile
                 // PO Type
                 .ForMember(dest => dest.PoTypename, opt => opt.MapFrom(src => src.PoType != null ? src.PoType.TypeName : string.Empty))
 
-                // Terms
-                .ForMember(dest => dest.TermsDetails, opt => opt.MapFrom(src => src.TermsAndConditions != null ? src.TermsAndConditions.Details : string.Empty))
-
                 // Child Collection
                 .ForMember(dest => dest.MfgPOSubVMs, opt => opt.MapFrom(src => src.MfgPoSubs));
 
@@ -50,7 +47,6 @@ namespace IQSMART.Shared.Mappings.ManufacturingPoProfile
                 .ForMember(dest => dest.Consinee, opt => opt.Ignore())
                 .ForMember(dest => dest.Currency, opt => opt.Ignore())
                 .ForMember(dest => dest.PoType, opt => opt.Ignore())
-                .ForMember(dest => dest.TermsAndConditions, opt => opt.Ignore())
                 .ForMember(dest => dest.MfgPoSubs, opt => opt.Ignore());
         }
     }

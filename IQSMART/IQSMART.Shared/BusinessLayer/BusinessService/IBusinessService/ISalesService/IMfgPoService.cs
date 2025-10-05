@@ -46,6 +46,8 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ISalesSe
 
         // 🔹 Quotation-specific logic
 
+        Task<(bool CanDelete, string Message)> CanDeletePurchaseOrderAsync(int poId);
+
         Task<int> GetPendingQuoteCountAsync(int custId);
         Task<bool> IsDuplicatePoAsync(string poNo, string suffix, int? currentPoId = null, int? custId = null);
         Task<bool> GetAutoGenerateSalesOrderFlagAsync();
@@ -67,5 +69,6 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ISalesSe
         Task UpdateItemCancelAsync(MfgPoSubVM subItem);
         Task<string> GetNextOANumberAsync(string suffix);
         Task<string> GetLastOATermsAsync();
+        Task<List<MfgPoSubVM>> GetDistinctRefQuoteByPoIdAsync(int poId);
     }
 }

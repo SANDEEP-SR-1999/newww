@@ -296,6 +296,8 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                 throw new InvalidOperationException("Failed to retrieve GetExistingPerformaQtyByInvSubId.");
             }
         }
+
+
         public async Task<PerformaInvSubVM?> GetPerformsSubItemDetailByPerformaSubIdAsync(int invSubId)
         {
             try
@@ -315,6 +317,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                 throw new InvalidOperationException("Failed to retrieve Po sub-item details.");
             }
         }
+
 
         public async Task<PerformaInvVM> UpsertPerformaInvAsync(PerformaInvVM performaInvVM)
         {

@@ -1,7 +1,8 @@
 ﻿@page "/mfgDc/details/{DcId:int}"
 @using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ISalesService
 @using IQSMART.Shared.ViewModels.MfgAndlabourViewModel.QuotationVM
-@inject IMfgQuotationService _quoteService
+@using IQSMART.Shared.ViewModels.MfgAndlabourViewModel.SalesDCVM
+@inject IMfgDcService _mfgDcService
 @inject IJSRuntime _js
 
 @if (isProcessing)
@@ -42,11 +43,11 @@ else
                     <div class="card-body p-2 small">
                         <table class="table table-sm table-borderless mb-0">
                             <tbody>
-                                <tr><td class="text-secondary" style="width: 40%;"><strong>Name</strong></td><td>@(!string.IsNullOrEmpty(MfgQuoteVMs?.CustName) ? MfgQuoteVMs.CustName : "N/A")</td></tr>
-                                <tr><td class="text-secondary" style="width: 40%;"><strong>Address</strong></td><td>@(!string.IsNullOrEmpty(MfgQuoteVMs?.CustAddress) ? MfgQuoteVMs.CustAddress : "N/A")</td></tr>
-                                <tr><td class="text-secondary" style="width: 40%;"><strong>GST No.</strong></td><td>@(!string.IsNullOrEmpty(MfgQuoteVMs?.GSTNo) ? MfgQuoteVMs.GSTNo : "N/A")</td></tr>
-                                <tr><td class="text-secondary" style="width: 40%;"><strong>Contact No.</strong></td><td>@(!string.IsNullOrEmpty(MfgQuoteVMs?.ContactNo) ? MfgQuoteVMs.ContactNo : "N/A")</td></tr>
-                                <tr><td class="text-secondary" style="width: 40%;"><strong>Contact Person</strong></td><td>@(!string.IsNullOrEmpty(MfgQuoteVMs?.KindOfAttention) ? MfgQuoteVMs.KindOfAttention : "N/A")</td></tr>
+                                <tr><td class="text-secondary" style="width: 40%;"><strong>Name</strong></td><td>@(!string.IsNullOrEmpty(MfgDcVMs?.CustName) ? MfgDcVMs.CustName : "N/A")</td></tr>
+                                <tr><td class="text-secondary" style="width: 40%;"><strong>Address</strong></td><td>@(!string.IsNullOrEmpty(MfgDcVMs?.CustAddress) ? MfgDcVMs.CustAddress : "N/A")</td></tr>
+                                <tr><td class="text-secondary" style="width: 40%;"><strong>GST No.</strong></td><td>@(!string.IsNullOrEmpty(MfgDcVMs?.CustGstNo) ? MfgDcVMs.CustGstNo : "N/A")</td></tr>
+                                <tr><td class="text-secondary" style="width: 40%;"><strong>Contact No.</strong></td><td>@(!string.IsNullOrEmpty(MfgDcVMs?.ContactNo) ? MfgDcVMs.ContactNo : "N/A")</td></tr>
+                                <tr><td class="text-secondary" style="width: 40%;"><strong>Contact Person</strong></td><td>@(!string.IsNullOrEmpty(MfgDcVMs?.KindofAttention) ? MfgDcVMs.KindofAttention : "N/A")</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -63,25 +64,21 @@ else
                         <table class="table table-sm table-borderless mb-0">
                             <tbody>
                                 <tr>
-                                    <td class="text-secondary" style="width: 40%;"><strong>Quotation No</strong></td>
-                                    <td>@(MfgQuoteVMs != null ? $"{MfgQuoteVMs.Prefix}{MfgQuoteVMs.QuoteNo}{MfgQuoteVMs.Suffix}" : "N/A")</td>
+                                    <td class="text-secondary" style="width: 40%;"><strong>DC No</strong></td>
+                                    <td>@(MfgDcVMs != null ? $"{MfgDcVMs.Prefix}{MfgDcVMs.DcNo}{MfgDcVMs.Suffix}" : "N/A")</td>
                                 </tr>
                                 <tr>
-                                    <td class="text-secondary" style="width: 40%;"><strong>Quotation Date</strong></td>
-                                    <td>@(MfgQuoteVMs?.QuoteDate.ToString("dd/MM/yyyy") ?? "N/A")</td>
+                                    <td class="text-secondary" style="width: 40%;"><strong>DC Date</strong></td>
+                                    <td>@(MfgDcVMs?.DcDate.ToString("dd/MM/yyyy") ?? "N/A")</td>
                                 </tr>
                                 <tr>
-                                    <td class="text-secondary" style="width: 40%;"><strong>Currency</strong></td>
-                                    <td>@(!string.IsNullOrEmpty(MfgQuoteVMs?.CurrName) ? MfgQuoteVMs.CurrName : "N/A")</td>
-                                </tr>
-                                <tr>
-                                    <td class="text-secondary" style="width: 40%;"><strong>Ref Enq No.</strong></td>
-                                    <td>@refEnqNosDisplay</td>
+                                    <td class="text-secondary" style="width: 40%;"><strong>Ref Po No.</strong></td>
+                                    <td>@refPoNosDisplay</td>
                                 </tr>
 
                                 <tr>
-                                    <td class="text-secondary" style="width: 40%;"><strong>Ref Enq Dt.</strong></td>
-                                    <td>@refEnqDatesDisplay</td>
+                                    <td class="text-secondary" style="width: 40%;"><strong>Ref Po Dt.</strong></td>
+                                    <td>@refPoDatesDisplay</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -99,15 +96,15 @@ else
                         Consignee Details
                     </div>
                     <div class="card-body p-2 small">
-                        @if (MfgQuoteVMs.IsSameAsShipping)
+                        @if (MfgDcVMs.IsSameAsShipping)
                         {
                             <table class="table table-sm table-borderless mb-0">
                                 <tbody>
-                                    <tr><td class="text-secondary" style="width: 40%;"><strong>Name</strong></td><td>@(!string.IsNullOrEmpty(MfgQuoteVMs?.CustName) ? MfgQuoteVMs.CustName : "N/A")</td></tr>
-                                    <tr><td class="text-secondary" style="width: 40%;"><strong>Address</strong></td><td>@(!string.IsNullOrEmpty(MfgQuoteVMs?.CustAddress) ? MfgQuoteVMs.CustAddress : "N/A")</td></tr>
-                                    <tr><td class="text-secondary" style="width: 40%;"><strong>GST No.</strong></td><td>@(!string.IsNullOrEmpty(MfgQuoteVMs?.GSTNo) ? MfgQuoteVMs.GSTNo : "N/A")</td></tr>
-                                    <tr><td class="text-secondary" style="width: 40%;"><strong>Contact No.</strong></td><td>@(!string.IsNullOrEmpty(MfgQuoteVMs?.ContactNo) ? MfgQuoteVMs.ContactNo : "N/A")</td></tr>
-                                    <tr><td class="text-secondary" style="width: 40%;"><strong>Contact Person</strong></td><td>@(!string.IsNullOrEmpty(MfgQuoteVMs?.KindOfAttention) ? MfgQuoteVMs.KindOfAttention : "N/A")</td></tr>
+                                    <tr><td class="text-secondary" style="width: 40%;"><strong>Name</strong></td><td>@(!string.IsNullOrEmpty(MfgDcVMs?.CustName) ? MfgDcVMs.CustName : "N/A")</td></tr>
+                                    <tr><td class="text-secondary" style="width: 40%;"><strong>Address</strong></td><td>@(!string.IsNullOrEmpty(MfgDcVMs?.CustAddress) ? MfgDcVMs.CustAddress : "N/A")</td></tr>
+                                    <tr><td class="text-secondary" style="width: 40%;"><strong>GST No.</strong></td><td>@(!string.IsNullOrEmpty(MfgDcVMs?.CustGstNo) ? MfgDcVMs.CustGstNo : "N/A")</td></tr>
+                                    <tr><td class="text-secondary" style="width: 40%;"><strong>Contact No.</strong></td><td>@(!string.IsNullOrEmpty(MfgDcVMs?.ContactNo) ? MfgDcVMs.ContactNo : "N/A")</td></tr>
+                                    <tr><td class="text-secondary" style="width: 40%;"><strong>Contact Person</strong></td><td>@(!string.IsNullOrEmpty(MfgDcVMs?.KindofAttention) ? MfgDcVMs.KindofAttention : "N/A")</td></tr>
                                 </tbody>
                             </table>
                         }
@@ -115,10 +112,10 @@ else
                         {
                             <table class="table table-sm table-borderless mb-0">
                                 <tbody>
-                                    <tr><td class="text-secondary" style="width: 40%;"><strong>Name</strong></td><td>@(!string.IsNullOrEmpty(MfgQuoteVMs?.ShippingName) ? MfgQuoteVMs.ShippingName : "N/A")</td></tr>
-                                    <tr><td class="text-secondary" style="width: 40%;"><strong>Address</strong></td><td>@(!string.IsNullOrEmpty(MfgQuoteVMs?.ShippingAddress) ? MfgQuoteVMs.ShippingAddress : "N/A")</td></tr>
-                                    <tr><td class="text-secondary" style="width: 40%;"><strong>GST No.</strong></td><td>@(!string.IsNullOrEmpty(MfgQuoteVMs?.ShippingGstin) ? MfgQuoteVMs.ShippingGstin : "N/A")</td></tr>
-                                    <tr><td class="text-secondary" style="width: 40%;"><strong>Contact No.</strong></td><td>@(!string.IsNullOrEmpty(MfgQuoteVMs?.ShippingContactNo) ? MfgQuoteVMs.ShippingContactNo : "N/A")</td></tr>
+                                    <tr><td class="text-secondary" style="width: 40%;"><strong>Name</strong></td><td>@(!string.IsNullOrEmpty(MfgDcVMs?.ShippingName) ? MfgDcVMs.ShippingName : "N/A")</td></tr>
+                                    <tr><td class="text-secondary" style="width: 40%;"><strong>Address</strong></td><td>@(!string.IsNullOrEmpty(MfgDcVMs?.ShippingAddress) ? MfgDcVMs.ShippingAddress : "N/A")</td></tr>
+                                    <tr><td class="text-secondary" style="width: 40%;"><strong>GST No.</strong></td><td>@(!string.IsNullOrEmpty(MfgDcVMs?.ShippingGstNo) ? MfgDcVMs.ShippingGstNo : "N/A")</td></tr>
+                                    <tr><td class="text-secondary" style="width: 40%;"><strong>Contact No.</strong></td><td>@(!string.IsNullOrEmpty(MfgDcVMs?.ShippingPhone) ? MfgDcVMs.ShippingPhone : "N/A")</td></tr>
                                 </tbody>
                             </table>
                         }
@@ -137,20 +134,9 @@ else
                         <table class="table table-sm table-borderless mb-0">
                             <tbody>
                                 <tr>
-                                    <td class="text-secondary" style="width: 40%;"><strong>Payment Terms</strong></td>
-                                    <td>@(MfgQuoteVMs?.PayTerms ?? "N/A")</td>
-                                </tr>
-
-                                <tr>
-                                    <td class="text-secondary" style="width: 40%;"><strong>Delivery Terms</strong></td>
-                                    <td>@(MfgQuoteVMs?.DeliveryTems ?? "N/A")</td>
-                                </tr>
-
-                                <tr>
                                     <td class="text-secondary" style="width: 40%;"><strong>Main Remarks</strong></td>
-                                    <td>@(MfgQuoteVMs?.MainRemark ?? "N/A")</td>
+                                    <td>@(MfgDcVMs?.MainRemarks ?? "N/A")</td>
                                 </tr>
-
                             </tbody>
                         </table>
                     </div>
@@ -159,69 +145,41 @@ else
 
         </div>
 
-        <!-- Quotation Items Section -->
+        <!-- DC Items Section -->
         <div class="card border-1 shadow-sm rounded-3 mb-4">
             <div class="card-header bg-info-subtle text-info-emphasis fw-semibold p-2">
-                Quotation Items
+                Delivery Challan Items
             </div>
             <div class="table-responsive" style="overflow-x:auto;">
                 <table class="table table-bordered table-sm align-middle text-center mb-0" style="table-layout: fixed; min-width: 1700px;">
                     <thead class="custom-blue">
                         <tr>
-                            <th class="text-center">Sl No.</th>
+                            <th>Sl No.</th>
                             <th>Item Code</th>
                             <th>Description</th>
-                            <th class="text-center">UOM</th>
-                            <th class="text-center">HSN</th>
-                            <th class="text-end">Qty</th>
-                            <th class="text-end">Unit Price</th>
-                            <th class="text-end">Discount</th>
-                            <th class="text-end">Basic Amount</th>
-                            @if (CustomerVMs.TaxValidate == false)
-                            {
-                                @if (CustomerVMs.BusiType == "Local")
-                                {
-                                    <th class="text-end">CGST</th>
-                                    <th class="text-end">SGST</th>
-                                }
-                                else if (CustomerVMs.BusiType == "InterState")
-                                {
-                                    <th class="text-end">IGST</th>
-                                }
-                            }
+                            <th>UOM</th>
+                            <th>HSN</th>
+                            <th>Qty</th>
+                            <th>Unit Price</th>
+                            <th>Basic Amount</th>
                             <th>Remarks</th>
                         </tr>
                     </thead>
                     <tbody class="custom-size">
-                        @if (MfgQuoteVMs?.MfgQuoteSubVM != null && MfgQuoteVMs.MfgQuoteSubVM.Any())
+                        @if (MfgDcVMs?.MfgDcSubVMs != null && MfgDcVMs.MfgDcSubVMs.Any())
                         {
-                            @foreach (var item in MfgQuoteVMs.MfgQuoteSubVM)
+                            @foreach (var item in MfgDcVMs.MfgDcSubVMs)
                             {
                                 <tr>
-                                    <td class="text-center">@item.SlNo</td>
+                                    <td>@item.SlNo</td>
                                     <td>@(item.ItemCode ?? "—")</td>
                                     <td>@(item.ItemName ?? "—")</td>
-                                    <td class="text-center">@item.MeasureUnit</td>
-                                    <td class="text-center">@item.HsnCode</td>
-                                    <td class="text-end">@FormatDecimal(item.Qty)</td>
-                                    <td class="text-end">@FormatDecimal(item.UnitPrice)</td>
-                                    <td class="text-end">@FormatDecimal(item.LineDiscountAmount)</td>
-                                    <td class="text-end">@FormatDecimal(item.LineBasicAmount)</td>
-
-                                    @if (CustomerVMs.TaxValidate == false)
-                                    {
-                                        @if (CustomerVMs.BusiType == "Local")
-                                        {
-                                            <td class="text-end">@FormatDecimal(item.LineCGSTAmount)</td>
-                                            <td class="text-end">@FormatDecimal(item.LineSGSTAmount)</td>
-                                        }
-                                        else if (CustomerVMs.BusiType == "InterState")
-                                        {
-                                            <td class="text-end">@FormatDecimal(item.LineIGSTAmount)</td>
-                                        }
-                                    }
-
-                                    <td>@item.Remarks</td>
+                                    <td>@item.MeasureUnit</td>
+                                    <td>@item.HSNCode</td>
+                                    <td>@FormatDecimal(item.Qty)</td>
+                                    <td>@FormatDecimal(item.UnitPrice)</td>
+                                    <td>@FormatDecimal(item.Qty * item.UnitPrice)</td>
+                                    <td>@item.Remark</td>
                                 </tr>
                             }
                         }
@@ -236,111 +194,12 @@ else
             </div>
         </div>
 
-        <!-- Due Date & Tax Totals Section -->
-        <div class="row g-3 mb-4">
-            <!-- Due Date & Terms and Conditions -->
-            <div class="col-md-6">
-                <div class="card border-1 shadow-sm rounded-3 h-100">
-                    <div class="card-header bg-warning-subtle text-warning-emphasis fw-semibold p-2 small">
-                        Due Date & Terms and Conditions
-                    </div>
-                    <div class="card-body p-2 small">
-                        <p class="mb-1"><strong>Due Date:</strong> @(MfgQuoteVMs?.DueDate.ToString("dd/MM/yyyy") ?? "N/A")</p>
-                        <p class="mb-0"><strong>Terms And Conditions:</strong></p>
-                        <p>@(string.IsNullOrWhiteSpace(MfgQuoteVMs?.Details) ? "" : MfgQuoteVMs.Details)</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Tax Totals -->
-            <div class="col-md-6">
-                <div class="card border-1 shadow-sm rounded-3 h-100">
-                    <div class="card-header bg-success-subtle text-success-emphasis fw-semibold p-2 small">
-                        Totals & Taxes
-                    </div>
-                    <div class="card-body p-2 small">
-                        <table class="table table-sm table-borderless mb-0">
-                            <tbody>
-                                <tr><td class="text-secondary">Total Gross Amount</td><td class="text-end">@FormatDecimal(MfgQuoteVMs.TotalLineGross)</td></tr>
-                                <tr><td class="text-secondary">Total Discount</td><td class="text-end">@FormatDecimal(MfgQuoteVMs.DiscountAmount)</td></tr>
-                                <tr><td class="text-secondary">Total Basic Amount</td><td class="text-end">@FormatDecimal(MfgQuoteVMs.TotalLineBasicAmount)</td></tr>
-                                <tr><td class="text-secondary">Freight Charges</td><td class="text-end">@FormatDecimal(MfgQuoteVMs.FreightCharges)</td></tr>
-                                <tr><td class="text-secondary">Packing Charges</td><td class="text-end">@FormatDecimal(MfgQuoteVMs.PackingCharges)</td></tr>
-                                <tr><td class="text-secondary">Insurance Charges</td><td class="text-end">@FormatDecimal(MfgQuoteVMs.InsuranceCharges)</td></tr>
-                                <tr><td class="text-secondary">Total Taxable</td><td class="text-end">@FormatDecimal(MfgQuoteVMs.TotalTaxable)</td></tr>
-                                @if (CustomerVMs.TaxValidate == false)
-                                {
-                                    @if (CustomerVMs.BusiType == "Local")
-                                    {
-                                        <tr><td class="text-secondary">Total CGST</td><td class="text-end">@FormatDecimal(MfgQuoteVMs.TotalCGSTAmount)</td></tr>
-                                        <tr><td class="text-secondary">Total SGST</td><td class="text-end">@FormatDecimal(MfgQuoteVMs.TotalSGSTAmount)</td></tr>
-                                    }
-                                    else if (CustomerVMs.BusiType == "InterState")
-                                    {
-                                        <tr><td class="text-secondary">Total IGST</td><td class="text-end">@FormatDecimal(MfgQuoteVMs.TotalIGSTAmount)</td></tr>
-                                    }
-                                }
-                                <tr><td class="text-secondary">TCS</td><td class="text-end">@FormatDecimal(MfgQuoteVMs.TCSAmount)</td></tr>
-                                <tr><td class="text-secondary">Other Charges</td><td class="text-end">@FormatDecimal(MfgQuoteVMs.OtherCharges)</td></tr>
-                                <tr><td class="text-secondary">Round Off</td><td class="text-end">@FormatDecimal(MfgQuoteVMs.RoundOff)</td></tr>
-                                <tr class="fw-bold fs-6 text-primary">
-                                    <td>Grand Total</td>
-                                    <td class="text-end">@FormatDecimal(MfgQuoteVMs.GrandTotal)</td>
-                                </tr>
-
-                                @if (MfgQuoteVMs.CurrId > 1)
-                                {
-                                    <tr>
-                                        <td colspan="2" class="text-end">
-                                            <small class="text-muted d-block">
-                                                Today's value: @MfgQuoteVMs.TodayVal
-                                            </small>
-                                            <small class="fw-bold text-success d-block">
-                                                Converted Value in Rs: @((MfgQuoteVMs.GrandTotal * MfgQuoteVMs.TodayVal).ToString("0.00"))
-                                            </small>
-                                        </td>
-                                    </tr>
-                                }
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="row g-3 mb-4">
-            <!-- Due Date & Terms and Conditions -->
-            <div class="col-md-12">
-                <div class="card border-1 shadow-sm rounded-3 h-100">
-                    <div class="card-header bg-warning-subtle text-warning-emphasis fw-semibold p-2 small">
-                        Total Amount in Words
-                    </div>
-                    <div class="card-body p-2 small">
-                        <p class="mb-0">
-                            @if (MfgQuoteVMs.CurrId > 1 && MfgQuoteVMs.TodayVal > 0)
-                            {
-                                <small class="fw-bold text-success d-block">
-                                    Converted Value in Rs:
-                                    @NumberToWordsHelper.ConvertNumberToWords(MfgQuoteVMs.GrandTotal * MfgQuoteVMs.TodayVal)
-                                </small>
-                            }
-                            else
-                            {
-                                <strong>@NumberToWordsHelper.ConvertNumberToWords(MfgQuoteVMs.GrandTotal)</strong>
-                            }
-                        </p>
-                    </div>
-
-                </div>
-            </div>
-        </div>
-
         <!-- Actions -->
         <div class="d-flex gap-2 justify-content-end">
-            <a href="/mfgQuoteList" class="btn btn-outline-secondary">
+            <a href="/mfgDcList" class="btn btn-outline-secondary">
                 <i class="bi bi-arrow-left-circle"></i> Back To List
             </a>
-            <a href="@($"/mfgQuoteList/update/{DcId}")" class="btn btn-outline-primary">
+            <a href="@($"/mfgDc/update/{DcId}")" class="btn btn-outline-primary">
                 <i class="bi bi-pencil-square"></i> Modify
             </a>
             <button class="btn btn-outline-success" onclick="window.print()">
@@ -355,13 +214,13 @@ else
     public int DcId { get; set; }
 
     private bool isProcessing { get; set; } = true;
-    private MfgQuoteVM MfgQuoteVMs { get; set; } = new MfgQuoteVM();
+    private MfgDcVM MfgDcVMs { get; set; } = new MfgDcVM();
     private CustomerVM CustomerVMs { get; set; } = new CustomerVM();
 
     private Companydetails company { get; set; } = new Companydetails();
-    private List<MfgQuoteSubVM> refEnquiries = new();
-    private string refEnqNosDisplay = "N/A";
-    private string refEnqDatesDisplay = "N/A";
+    private List<MfgDcSubVM> refPos = new();
+    private string refPoNosDisplay = "N/A";
+    private string refPoDatesDisplay = "N/A";
     private int Decimalplaces { get; set; } = 2;
 
     private string FormatDecimal(decimal? value)
@@ -373,31 +232,31 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        company = await _quoteService.GetCompanyDetailsAsync();
-        await LoadQuotation();
+        company = await _mfgDcService.GetCompanyDetailsAsync();
+        await LoadDcDetails();
         isProcessing = false;
     }
 
-    private async Task LoadQuotation()
+    private async Task LoadDcDetails()
     {
         if (DcId > 0)
         {
-            var quote = await _quoteService.GetQuotationByQuoteIdAsync(DcId);
-            if (quote != null)
+            var dc = await _mfgDcService.GetMfgDcByDcIdAsync(DcId);
+            if (dc != null)
             {
-                MfgQuoteVMs = quote;
+                MfgDcVMs = dc;
             }
 
-            Decimalplaces = await _quoteService.GetDecimalPlacesAsync();
-            CustomerVMs = await _quoteService.GetCustomerByIdAsync(MfgQuoteVMs.CustId);
-            refEnquiries = await _quoteService.GetDistinctRefEnquiriesByQuoteIdAsync(MfgQuoteVMs.QuoteId);
+            Decimalplaces = await _mfgDcService.GetDecimalPlacesAsync();
+            CustomerVMs = await _mfgDcService.GetCustomerByIdAsync(MfgDcVMs.CustId.Value);
+            refPos = await _mfgDcService.GetDistinctRefPoByDcIdAsync(MfgDcVMs.DcId);
 
-            if (refEnquiries.Any())
+            if (refPos.Any())
             {
                 // Only join the existing items, no extra commas
-                refEnqNosDisplay = string.Join(", ", refEnquiries.Select(e => e.RefEnqNo).Where(n => !string.IsNullOrEmpty(n)));
-                refEnqDatesDisplay = string.Join(", ", refEnquiries
-                    .Select(e => e.RefEnqDate.HasValue ? e.RefEnqDate.Value.ToString("dd/MM/yyyy") : null)
+                refPoNosDisplay = string.Join(", ", refPos.Select(e => e.RefPoNo).Where(n => !string.IsNullOrEmpty(n)));
+                refPoDatesDisplay = string.Join(", ", refPos
+                    .Select(e => e.RefPoDate.HasValue ? e.RefPoDate.Value.ToString("dd/MM/yyyy") : null)
                     .Where(d => !string.IsNullOrEmpty(d)));
             }
         }

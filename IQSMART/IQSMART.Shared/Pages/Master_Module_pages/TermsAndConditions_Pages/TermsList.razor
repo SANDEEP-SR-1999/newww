@@ -221,6 +221,14 @@ else
     {
         try
         {
+             var (canDelete, message) = await termsService.CanDeleteTermsAsync(id);
+
+            if (!canDelete)
+            {
+                await _JS.ToastrWarning(message);
+                return;
+            }
+
             deleteTermId = id;
             await _JS.InvokeVoidAsync("ShowConfirmationModal");
         }
@@ -239,10 +247,10 @@ else
 
             if (isConfirmed && deleteTermId != 0)
             {
+
+
                 isProcessing = true;
-
                 bool success = await termsService.DeleteAsync(deleteTermId);
-
                 if (success)
                 {
                     await _JS.ToastrSuccess("Term deleted successfully.");

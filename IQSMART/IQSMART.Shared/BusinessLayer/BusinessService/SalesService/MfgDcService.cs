@@ -89,6 +89,20 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
 
         // 🔹 Dc operations
 
+        public async Task<List<MfgDcSubVM>> GetDistinctRefPoByDcIdAsync(int dcId)
+        {
+            return await _unitOfWork.MfgDcSubs
+                .GetQueryable()
+                .Where(s => s.DcId == dcId)
+                .GroupBy(s => new { s.RefPoNo, s.RefPoDate })
+                .Select(g => new MfgDcSubVM
+                {
+                    RefPoNo = g.Key.RefPoNo,
+                    RefPoDate = g.Key.RefPoDate
+                })
+                .ToListAsync();
+        }
+
         public async Task<(int StoreId, string StoreName)> GetMappedStoreForFormAsync(string formName)
         {
             var storeMap = await _unitOfWork.StoreMaps
@@ -421,36 +435,47 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
             {
                 if (!refPoSubId.HasValue || refPoSubId == 0) return;
 
-                var poSub = await _unitOfWork.MfgPoSubs.GetAsync(refPoSubId.Value);
-                if (poSub == null) return;
+                var isOpenPo = await _unitOfWork.MfgPoSubs
+                                .GetQueryable()
+                                .Where(s => s.PoSubId == refPoSubId)
+                                .Join(_unitOfWork.MfgPos.GetQueryable(),
+                                        sub => sub.PoId,
+                                        po => po.PoId,
+                                        (sub, po) => po.IsOpenPO)
+                                .FirstOrDefaultAsync();
 
-                // Rollback old qty first
-                if (oldQty > 0)
-                    poSub.BalQty += oldQty;
-
-                // Apply new qty
-                if (newQty > poSub.BalQty)
-                    throw new InvalidOperationException($"{context}: Qty cannot exceed Quote BalQty.");
-
-                if (newQty > 0)
-                    poSub.BalQty -= newQty;
-
-                await _unitOfWork.MfgPoSubs.UpdateAsync(poSub);
-                await _unitOfWork.SaveAsync();
-
-                // ✅ Now check total BalQty for the parent PO
-                var totalBalQty = await _unitOfWork.MfgPoSubs
-                    .GetQueryable()
-                    .Where(e => e.PoId == poSub.PoId)
-                    .SumAsync(e => e.BalQty);
-
-                var po = await _unitOfWork.MfgPos.GetAsync(poSub.PoId);
-                if (po != null)
+                if(!isOpenPo)
                 {
-                    po.PoTally = (totalBalQty == 0);
-                    await _unitOfWork.MfgPos.UpdateAsync(po);
+                    var poSub = await _unitOfWork.MfgPoSubs.GetAsync(refPoSubId.Value);
+                    if (poSub == null) return;
+
+                    if (oldQty > 0)
+                        poSub.BalQty += oldQty;
+
+                    if (newQty > poSub.BalQty)
+                        throw new InvalidOperationException($"{context}: Qty cannot exceed Quote BalQty.");
+
+                    if (newQty > 0)
+                        poSub.BalQty -= newQty;
+
+                    await _unitOfWork.MfgPoSubs.UpdateAsync(poSub);
                     await _unitOfWork.SaveAsync();
+
+                    // ✅ Calculate total BalQty for the parent PO
+                    var totalBalQty = await _unitOfWork.MfgPoSubs
+                        .GetQueryable()
+                        .Where(e => e.PoId == poSub.PoId)
+                        .SumAsync(e => e.BalQty);
+
+                    var po = await _unitOfWork.MfgPos.GetAsync(poSub.PoId);
+                    if (po != null)
+                    {
+                        po.PoTally = (totalBalQty == 0); // Tally only if all BalQty consumed
+                        await _unitOfWork.MfgPos.UpdateAsync(po);
+                        await _unitOfWork.SaveAsync();
+                    }
                 }
+
             }
             catch (InvalidOperationException ex)
             {
@@ -573,10 +598,10 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                                     where p.CustId == custId
                                           && !p.PoTally
                                           && !p.PoCancl
-                                          && ps.BalQty > 0
                                     select new
                                     {
                                         ps.PoSubId,
+                                        p.IsOpenPO,
                                         p.PONo,
                                         p.Suffix,
                                         p.PODate,
@@ -599,6 +624,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                 {
                     ["Selected"] = false,
                     ["PoSubId"] = r.PoSubId,
+                    ["IsOpenPo"] = r.IsOpenPO ? "Yes" : "No",
                     ["PoNo"] = r.PONo,
                     ["Suffix"] = r.Suffix,
                     ["PoDate"] = r.PODate,
@@ -677,8 +703,21 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                 throw new InvalidOperationException("Failed to fetch last unit prices. Please try again.");
             }
         }
-       
-        
+
+
+        public async Task<bool> IsOpenPoAsync(int poSubId)
+        {
+            return await _unitOfWork.MfgPoSubs
+                .GetQueryable()
+                .Where(s => s.PoSubId == poSubId)
+                .Join(_unitOfWork.MfgPos.GetQueryable(),
+                      sub => sub.PoId,
+                      po => po.PoId,
+                      (sub, po) => po.IsOpenPO)
+                .FirstOrDefaultAsync();
+        }
+
+
 
     }
 

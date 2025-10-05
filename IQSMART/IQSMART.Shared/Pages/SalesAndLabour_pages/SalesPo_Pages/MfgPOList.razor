@@ -422,7 +422,7 @@ else
     private List<PageHeader.BreadcrumbItem> PoBreadcrumbs { get; set; } = new()
     {
         new PageHeader.BreadcrumbItem { Text = "Sales" },
-        new PageHeader.BreadcrumbItem { Text = "SalesOrder(Incoming)", IsLast = true }
+        new PageHeader.BreadcrumbItem { Text = "SalesOrder-Incoming", IsLast = true }
     };
 
     private IEnumerable<MfgPoVM> filteredPo =>
@@ -638,6 +638,15 @@ else
     {
         try
         {
+
+            var (canDelete, message) = await _mfgPoService.CanDeletePurchaseOrderAsync(poId);
+
+            if (!canDelete)
+            {
+                await _js.ToastrWarning(message);
+                return;
+            }
+
             DeletePOId = poId;
             await _js.InvokeVoidAsync("ShowConfirmationModal");
         }

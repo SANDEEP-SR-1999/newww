@@ -34,6 +34,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ISalesSe
 
 
         // 🔹 DC-specific logic
+        Task<List<MfgDcSubVM>> GetDistinctRefPoByDcIdAsync(int dcId);
         Task<(int StoreId, string StoreName)> GetMappedStoreForFormAsync(string formName);
         Task<IEnumerable<MfgDcVM>> GetAllDcDetailsAsync();
         Task<bool> DeleteMfgDcByDcIdAsync(int dcId);
@@ -47,6 +48,6 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ISalesSe
         Task DeleteAndResequenceAsync(MfgDcSubVM subitem, MfgDcVM dcVM);
         Task<List<Dictionary<string, object>>> GetPoDetailsByCustId(int custId);
         Task<Dictionary<int, decimal>> GetBulkLastUnitPricesAsync(List<int> itemIds, int custId);
-
+        Task<bool> IsOpenPoAsync(int poSubId);
     }
 }

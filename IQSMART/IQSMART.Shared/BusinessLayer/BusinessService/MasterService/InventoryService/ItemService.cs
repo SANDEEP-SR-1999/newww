@@ -33,6 +33,18 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.MasterService.InventorySe
                 if (hasEnquirySub)
                     return (false, "Cannot delete. Item is referenced in Enquiry Sales.");
 
+                //MfgPO
+                bool hasMfgPoSub = await _unitOfWork.MfgPoSubs
+                    .AnyAsync(ps => ps.ItemId == itemId);
+                if (hasMfgPoSub)
+                    return (false, "Cannot delete. Item is referenced in Mfg PO.");
+
+                //SalesDC
+                bool hasSalesDCSub = await _unitOfWork.MfgDcSubs
+                    .AnyAsync(ds => ds.ItemId == itemId);
+                if (hasSalesDCSub)
+                    return (false, "Cannot delete. Item is referenced in Sales DC.");
+
 
                 return (true, "Item can be safely deleted.");
             }

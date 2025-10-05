@@ -23,19 +23,24 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.MasterService.AccountsSer
         {
             try
             {
+
                 // Enquiry
                 bool hasEnquiry = await _unitOfWork.EnquirySalesSubs
                     .AnyAsync(es => es.CostCenterId == CostId);
-
                 if (hasEnquiry)
                     return (false, "Can't delete. Project No. is referenced in Enquiry.");
 
                 // Quotation
                 bool hasQuote = await _unitOfWork.MfgQuoteSubs
                     .AnyAsync(q => q.CostId == CostId);
-
                 if (hasQuote)
                     return (false, "Can't delete. Project No. is referenced in Quotation.");
+
+                // Sales Order
+                bool hasSalesOrder = await _unitOfWork.MfgPoSubs
+                    .AnyAsync(so => so.CostId == CostId);
+                if (hasSalesOrder)
+                    return (false, "Can't delete. Project No. is referenced in Sales Order.");
 
 
                 return (true, "Customer can be safely deleted.");

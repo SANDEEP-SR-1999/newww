@@ -78,6 +78,29 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.MasterService
             }
         }
 
+        public async Task<(bool CanDelete, string Message)> CanDeleteTermsAsync(int id)
+        {
+            try
+            {
+                // Quotation
+                bool hasQuote = await _unitOfWork.MfgQuotes
+                    .AnyAsync(e => e.TermsId == id);
+                if (hasQuote)
+                    return (false, "Cannot delete. Terms is referenced in Manufacturing Quotation.");
+
+
+
+
+
+
+                return (true, "Terms And Conditions can be safely deleted.");
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Error checking customer delete eligibility", ex);
+            }
+        }
+
         public async Task<bool> DeleteAsync(int id)
         {
             try

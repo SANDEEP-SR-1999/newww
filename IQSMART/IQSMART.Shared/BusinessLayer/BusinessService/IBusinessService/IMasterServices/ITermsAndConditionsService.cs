@@ -14,5 +14,6 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IMasterS
         Task<TermsAndConditions> CreateAsync(TermsAndConditions model);
         Task<TermsAndConditions> UpdateAsync(TermsAndConditions model);
         Task<bool> DeleteAsync(int id);
+        Task<(bool CanDelete, string Message)> CanDeleteTermsAsync(int id);
     }
 }
