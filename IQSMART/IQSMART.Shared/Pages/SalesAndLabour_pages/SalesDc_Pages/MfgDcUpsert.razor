@@ -1145,6 +1145,14 @@ else
 
             MfgDcVMs.Suffix = FinancialYearHelper.GetFinancialYearSuffix(DateTime.Now);
 
+            var MapStoreForDc = await mfgDcService.GetMappedStoreForFormAsync("SalesDCForm");
+
+            if (MapStoreForDc.StoreId > 0)
+            {
+                MfgDcVMs.IssueStoreId = MapStoreForDc.StoreId;
+                MfgDcVMs.StoreName = MapStoreForDc.StoreName;
+            }
+
         }
         catch (Exception ex)
         {
@@ -1218,13 +1226,7 @@ else
             consineeAddress = await mfgDcService.GetConsigneeAddressesAsync(customer.CustId);
             stores = (await mfgDcService.GetAllActiveStoresAsync()).ToList();
 
-            var MapStoreForDc = await mfgDcService.GetMappedStoreForFormAsync("SalesDCForm");
 
-            if (MapStoreForDc.StoreId > 0)
-            {
-                MfgDcVMs.IssueStoreId = MapStoreForDc.StoreId;
-                MfgDcVMs.StoreName = MapStoreForDc.StoreName;
-            }
 
             MfgDcVMs.KindofAttention = contactPersons.Count == 1 ? contactPersons.First().ContactPersonName : string.Empty;
 

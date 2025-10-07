@@ -1,0 +1,40 @@
+﻿using AutoMapper;
+using IQSMART.Shared.Data.Inventory_Stock_.StoreTransferNote;
+using IQSMART.Shared.ViewModels.InventoryViewModel.SCNGenViewModel;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace IQSMART.Shared.Mappings.Inventory_Stock.SCNGenProfile
+{
+    public class SCNGenProfile : Profile
+    {
+        public SCNGenProfile()
+        {
+            // ===================== Entity → ViewModel =====================
+            CreateMap<SCNGen, SCNGenVM>()
+                // Store
+                .ForMember(dest => dest.StoreName, opt => opt.MapFrom(src => src.Store != null ? src.Store.StoreName : string.Empty))
+
+                // Assembly (Main Item)
+                .ForMember(dest => dest.AssyItemCode, opt => opt.MapFrom(src => src.Item != null ? src.Item.ItemCode : string.Empty))
+                .ForMember(dest => dest.AssyItemName, opt => opt.MapFrom(src => src.Item != null ? src.Item.ItemName : string.Empty))
+
+                // Sub Assembly
+                .ForMember(dest => dest.SubAssyItemCode, opt => opt.MapFrom(src => src.SubAssyId != null && src.Item != null ? src.Item.ItemCode : string.Empty))
+                .ForMember(dest => dest.SubAssyItemName, opt => opt.MapFrom(src => src.SubAssyId != null && src.Item != null ? src.Item.ItemName : string.Empty))
+
+                // Child Collection
+                .ForMember(dest => dest.SCNGenSubVMs, opt => opt.MapFrom(src => src.SCNGenSubs));
+
+            // ===================== ViewModel → Entity =====================
+            CreateMap<SCNGenVM, SCNGen>()
+                .ForMember(dest => dest.Store, opt => opt.Ignore())
+                .ForMember(dest => dest.Item, opt => opt.Ignore())
+                .ForMember(dest => dest.SCNGenSubs, opt => opt.Ignore());
+        }
+
+    }
+}

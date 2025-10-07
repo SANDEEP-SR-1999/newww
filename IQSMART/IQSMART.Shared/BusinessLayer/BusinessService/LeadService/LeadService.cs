@@ -7,6 +7,7 @@ using IQSMART.Shared.Data.SalesAndLabour.Leads;
 using IQSMART.Shared.Repository.IRepository;
 using IQSMART.Shared.Services;
 using IQSMART.Shared.ViewModels;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -29,6 +30,22 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.LeadService
             _currentUserService = currentUserService;
             _commonService = commonService;
         }
+
+
+        public async Task<List<User>> GetUsersBySelectedStateId(int stateId)
+        {
+            string stateStr = stateId.ToString();
+
+            return await _unitOfWork.Users.GetQueryable()
+                .Where(u =>
+                    EF.Functions.Like(u.StateCodesCsv, $"{stateStr}") ||
+                    EF.Functions.Like(u.StateCodesCsv, $"{stateStr},%") ||
+                    EF.Functions.Like(u.StateCodesCsv, $"%,{stateStr},%") ||
+                    EF.Functions.Like(u.StateCodesCsv, $"%,{stateStr}")
+                )
+                .ToListAsync();
+        }
+
         public async Task<Leads?> GetLeadsAsync(int LeadId)
         {
             try

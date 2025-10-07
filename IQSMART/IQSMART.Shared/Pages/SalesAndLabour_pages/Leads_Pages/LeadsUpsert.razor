@@ -936,12 +936,15 @@ else
             if (existing != null)
                 state = existing.ToList();
 
-            var allUsers = await LeadService.GetAllUsersAsync();
+            
 
-            if (allUsers?.Any() == true)
-            {
-                Users = allUsers.ToList();
-            }
+
+            // var allUsers = await LeadService.GetAllUsersAsync();
+
+            // if (allUsers?.Any() == true)
+            // {
+            //     Users = allUsers.ToList();
+            // }
         }
         catch (Exception ex)
         {
@@ -979,6 +982,11 @@ else
 
                     var customer = await LeadService.GetCustomerByNameAsync(Leads.LeadName);
                     IsCustomer = customer != null;
+
+                    if (Leads.LeadId > 0 && Leads.StateId > 0)
+                    {
+                        Users = await LeadService.GetUsersBySelectedStateId(Leads.StateId);
+                    }
                 }
             }
             else

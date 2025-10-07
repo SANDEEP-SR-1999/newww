@@ -261,6 +261,128 @@ namespace IQSMART.Shared.Migrations
                         });
                 });
 
+            modelBuilder.Entity("IQSMART.Shared.Data.Inventory_Stock_.StoreTransferNote.SCNGen", b =>
+                {
+                    b.Property<int>("SCNGenId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SCNGenId"));
+
+                    b.Property<int?>("AssyId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsWithBom")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("MainRemark")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("ReqQty")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<DateTime>("SCNGenDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("SCNGenNo")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("StoreId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SubAssyId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Suffix")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.HasKey("SCNGenId");
+
+                    b.HasIndex("AssyId");
+
+                    b.HasIndex("StoreId");
+
+                    b.ToTable("SCNGen");
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.Inventory_Stock_.StoreTransferNote.SCNGenSub", b =>
+                {
+                    b.Property<int>("SCNGenSubId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SCNGenSubId"));
+
+                    b.Property<decimal>("BalQty")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<string>("BatchNo")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int?>("CostId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ItemId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Make")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<decimal>("Qty")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<string>("RackNo")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Remark")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("SCNGenId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SlNo")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("SCNGenSubId");
+
+                    b.HasIndex("CostId");
+
+                    b.HasIndex("ItemId");
+
+                    b.HasIndex("SCNGenId");
+
+                    b.ToTable("SCNGenSub");
+                });
+
             modelBuilder.Entity("IQSMART.Shared.Data.Master.Accounts.Currency", b =>
                 {
                     b.Property<int>("CurrId")
@@ -1399,6 +1521,17 @@ namespace IQSMART.Shared.Migrations
                             IsHide = false,
                             ScreenCode = 45,
                             UserId = 1
+                        },
+                        new
+                        {
+                            Id = 46,
+                            CanCreate = true,
+                            CanDelete = true,
+                            CanEdit = true,
+                            CanView = true,
+                            IsHide = false,
+                            ScreenCode = 46,
+                            UserId = 1
                         });
                 });
 
@@ -1782,7 +1915,7 @@ namespace IQSMART.Shared.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
-                    b.Property<int>("CustId")
+                    b.Property<int?>("CustId")
                         .HasColumnType("int");
 
                     b.Property<string>("Designation")
@@ -4907,6 +5040,12 @@ namespace IQSMART.Shared.Migrations
                             Id = 45,
                             ScreenCode = 45,
                             ScreenName = "PerformaInvoice"
+                        },
+                        new
+                        {
+                            Id = 46,
+                            ScreenCode = 46,
+                            ScreenName = "Stock-Add"
                         });
                 });
 
@@ -6477,6 +6616,50 @@ namespace IQSMART.Shared.Migrations
                     b.Navigation("Store");
                 });
 
+            modelBuilder.Entity("IQSMART.Shared.Data.Inventory_Stock_.StoreTransferNote.SCNGen", b =>
+                {
+                    b.HasOne("IQSMART.Shared.Data.Master.Inventory.Item", "Item")
+                        .WithMany()
+                        .HasForeignKey("AssyId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("IQSMART.Shared.Data.Master.Inventory.Store", "Store")
+                        .WithMany()
+                        .HasForeignKey("StoreId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Item");
+
+                    b.Navigation("Store");
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.Inventory_Stock_.StoreTransferNote.SCNGenSub", b =>
+                {
+                    b.HasOne("IQSMART.Shared.Data.Master.Accounts_Module.CostCenter", "CostCenter")
+                        .WithMany()
+                        .HasForeignKey("CostId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("IQSMART.Shared.Data.Master.Inventory.Item", "Item")
+                        .WithMany()
+                        .HasForeignKey("ItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("IQSMART.Shared.Data.Inventory_Stock_.StoreTransferNote.SCNGen", "SCNGen")
+                        .WithMany("SCNGenSubs")
+                        .HasForeignKey("SCNGenId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CostCenter");
+
+                    b.Navigation("Item");
+
+                    b.Navigation("SCNGen");
+                });
+
             modelBuilder.Entity("IQSMART.Shared.Data.Master.Accounts_Module.CostCenter", b =>
                 {
                     b.HasOne("IQSMART.Shared.Data.Master.General.Customer", "Customer")
@@ -6568,8 +6751,7 @@ namespace IQSMART.Shared.Migrations
                     b.HasOne("IQSMART.Shared.Data.Master.General.Customer", "Customer")
                         .WithMany("ContactPersons")
                         .HasForeignKey("CustId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("IQSMART.Shared.Data.SalesAndLabour.Leads.Leads", "Lead")
                         .WithMany()
@@ -7215,6 +7397,11 @@ namespace IQSMART.Shared.Migrations
                     b.Navigation("Item");
 
                     b.Navigation("MfgQuote");
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.Inventory_Stock_.StoreTransferNote.SCNGen", b =>
+                {
+                    b.Navigation("SCNGenSubs");
                 });
 
             modelBuilder.Entity("IQSMART.Shared.Data.Master.Accounts.Currency", b =>

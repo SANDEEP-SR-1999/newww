@@ -1,4 +1,5 @@
 ﻿using IQSMART.Shared.Data.Planning;
+using IQSMART.Shared.Repository.IRepository.IInventory_Stock_Repository.IStockAddRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccounts;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccountsRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAdminRepository;
@@ -84,23 +85,23 @@ namespace IQSMART.Shared.Repository.IRepository
         IProjectTypeMasterRepository ProjectTypeMasters { get; }
         ICostCenterRepository CostCenters { get; }
 
+
         //Human Resource
-
         IStaffRepository Staffs { get; }
-
         IStaffEducationRepository StaffEducations { get; }
         IStaffEmergencyRepository StaffEmergencys { get; }
         IStaffFamilyDetailRepository StaffFamilyDetails { get; }
         IHolidayListRepository HolidayLists { get; }
-
         ILeaveTypeRepository LeaveTypes { get; }
         IEmployeeLeaveBalanceRepository EmployeeLeaveBalances { get; }
         ILeaveApplicationRepository LeaveApplications { get; }
         IDailyLeaveRecordRepository DailyLeaveRecords { get; }
         IShiftAllocationRepository ShiftAllocations { get; }
 
+
         //Company
         ICompanyRepository Companies { get; }
+
 
         //Sales and labour
         ILeadsRepository Leads { get; }
@@ -108,17 +109,19 @@ namespace IQSMART.Shared.Repository.IRepository
         IEnquirySalesSubRepository EnquirySalesSubs { get; }
         IMfgQuoteRepository MfgQuotes { get; }
         IMfgQuoteSubRepository MfgQuoteSubs { get; }
-
         IMfgPoTypeRepository PoTypes { get; }
         IMfgPoRepository MfgPos { get; }
         IMfgPoSubRepository MfgPoSubs { get; }
-
         IPerformaInvRepository PerformaInvs { get; }
         IPerformaInvSubRepository PerformaInvSubs { get; }
-
-
         IMfgDcRepository MfgDcs { get; }
         IMfgDcSubRepository MfgDcSubs { get; }
+
+
+        //Inventory-Stock
+        ISCNGenRepository SCNGens { get; }
+        ISCNGenSubRepository SCNGenSubs { get; }
+
 
         //Planning
         IApprovalHistoryRepository ApprovalHistories { get; }

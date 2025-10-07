@@ -3,7 +3,9 @@ using IQSMART.Shared.Data.GeneralSettingsMaster;
 using IQSMART.Shared.Data.Master.Admin;
 using IQSMART.Shared.Data.Planning;
 using IQSMART.Shared.Data.Utilities;
+using IQSMART.Shared.Repository.Inventory_Stock_Repository.StockAddRepository;
 using IQSMART.Shared.Repository.IRepository;
+using IQSMART.Shared.Repository.IRepository.IInventory_Stock_Repository.IStockAddRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccounts;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccountsRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAdminRepository;
@@ -151,6 +153,12 @@ namespace IQSMART.Shared.Repository
         public IMfgDcRepository MfgDcs { get; private set; }
         public IMfgDcSubRepository MfgDcSubs { get; private set; }
 
+
+        //Inventory - Stock 
+        public ISCNGenRepository SCNGens { get; private set; }
+        public ISCNGenSubRepository SCNGenSubs { get; private set; }
+
+
         //Planning 
         public IApprovalHistoryRepository ApprovalHistories { get; private set; }
 
@@ -236,9 +244,14 @@ namespace IQSMART.Shared.Repository
             PerformaInvs = new PerformaInvRepository(_db, loggingService, currentUserService);
             PerformaInvSubs = new PerformaInvSubRepository(_db, loggingService, currentUserService);
 
-
             MfgDcs = new MfgDcRepository(_db, loggingService, currentUserService);
             MfgDcSubs = new MfgDcSubRepository(_db, loggingService, currentUserService);
+
+
+            //Inventory - Stock
+            SCNGens = new SCNGenRepository(_db, loggingService);
+            SCNGenSubs = new SCNGenSubRepository(_db, loggingService);
+
 
             //Planning
             ApprovalHistories = new ApprovalHistoryRepository(_db, loggingService, currentUserService);

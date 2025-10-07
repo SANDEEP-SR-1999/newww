@@ -13,6 +13,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ILeadser
 {
     public interface ILeadService
     {
+        Task<List<User>> GetUsersBySelectedStateId(int stateId);
         Task<Leads?> GetLeadsAsync(int LeadId);
         Task<bool> IsDuplicateLeadsNameAsync(string LeadName, int? LeadId = null);
         Task<Leads> CreateleadsAsync(Leads leads);

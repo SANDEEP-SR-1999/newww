@@ -83,6 +83,8 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
 
         public async Task<IEnumerable<Store>> GetAllActiveStoresAsync()
             => await _commonService.GetAllActiveStoresAsync();
+        public async Task<(int StoreId, string StoreName)> GetMappedStoreForFormAsync(string formName)
+           => await _commonService.GetMappedStoreForFormAsync(formName);
 
 
 
@@ -101,20 +103,6 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
                     RefPoDate = g.Key.RefPoDate
                 })
                 .ToListAsync();
-        }
-
-        public async Task<(int StoreId, string StoreName)> GetMappedStoreForFormAsync(string formName)
-        {
-            var storeMap = await _unitOfWork.StoreMaps
-                .GetQueryable()
-                .FirstOrDefaultAsync(sm => sm.FormName == formName);
-
-            if (storeMap == null)
-                return (0, string.Empty);
-
-            var store = await _unitOfWork.Stores.GetAsync(storeMap.StoreId.Value);
-
-            return (storeMap.StoreId.Value, store?.StoreName ?? string.Empty);
         }
 
         public async Task<IEnumerable<MfgDcVM>> GetAllDcDetailsAsync()

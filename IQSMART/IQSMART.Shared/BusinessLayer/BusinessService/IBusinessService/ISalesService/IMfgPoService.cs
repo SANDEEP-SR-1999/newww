@@ -18,6 +18,9 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ISalesSe
     public interface IMfgPoService
     {
         // 🔹 Customer + Item data reused from Common Service
+        Task<int> GetDecimalPlacesAsync();
+
+
 
         Task<bool> GetLineIdByCustomerAsync(int custId);
         Task<List<CustomerVM>> GetCustomersAsync(int? custId = null);
@@ -32,7 +35,6 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ISalesSe
         Task<Currency?> GetCurrencyByIdAsync(int currId);
 
         Task<decimal?> GetLatestCurrencyValueAsync(int currId);
-        Task<int> GetDecimalPlacesAsync();
 
         Task<List<ContactPerson>> GetContactPersonsAsync(int custId);
         Task<List<CustomerIndirect>> GetConsigneeAddressesAsync(int custId);

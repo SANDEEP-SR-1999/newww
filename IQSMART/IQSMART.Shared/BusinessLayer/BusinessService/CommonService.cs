@@ -18,6 +18,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using static MudBlazor.Icons;
 
 namespace IQSMART.Shared.BusinessLayer.BusinessService
 {
@@ -462,6 +463,33 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
                 return new List<CostCenterVM>();
             }
         }
+
+        public async Task<List<CostCenterVM>> GetAllCostCenterDetails()
+        {
+            try
+            {
+                var result = await _unitOfWork.CostCenters
+                    .GetQueryable()
+                    .AsNoTracking()
+                    .Where(cc => !cc.IsClosed && !cc.IsDispatch)
+                    .Select(cc => new CostCenterVM
+                    {
+                        CostCentreId = cc.Id,
+                        ProjectNo = cc.ProjectNo,
+                        CostcenterName = cc.CostCenterName,
+                    })
+                    .ToListAsync();
+
+                return result ?? new List<CostCenterVM>();
+            }
+            catch (Exception ex)
+            {
+                await _loggingService.LogDeveloperError(ex, $"Error in {nameof(GetAllCostCenterDetails)}()");
+                return new List<CostCenterVM>();
+            }
+        }
+
+
         #endregion
 
         #region Correspondence & Attachments
@@ -510,6 +538,20 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
             }
         }
 
+        public async Task<(int StoreId, string StoreName)> GetMappedStoreForFormAsync(string formName)
+        {
+            var storeMap = await _unitOfWork.StoreMaps
+                .GetQueryable()
+                .FirstOrDefaultAsync(sm => sm.FormName == formName);
+
+            if (storeMap == null)
+                return (0, string.Empty);
+
+            var store = await _unitOfWork.Stores.GetAsync(storeMap.StoreId.Value);
+
+            return (storeMap.StoreId.Value, store?.StoreName ?? string.Empty);
+        }
+
         #endregion
 
         #region Banks
@@ -525,6 +567,58 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
 
         #endregion
 
+
+        #region Assembly defaults
+
+        public async Task<List<ItemVM>> GetAllAssembliesAsync()
+        {
+            return await _unitOfWork.AssmblyDefs
+                .GetQueryable()
+                .Where(a => a.AssemblyItem != null
+                            && !a.AssemblyItem.Hide
+                            && a.AssemblyItem.CategoryCode == 3)
+                .Select(a => new
+                {
+                    a.AssemblyItem.ItemId,
+                    a.AssemblyItem.ItemCode,
+                    a.AssemblyItem.ItemName
+                })
+                .Distinct()
+                .Select(x => new ItemVM
+                {
+                    ItemId = x.ItemId,
+                    ItemCode = x.ItemCode,
+                    ItemName = x.ItemName
+                })
+                .ToListAsync();
+        }
+
+        public async Task<List<ItemVM>> GetAllSubAssembliesAsync()
+        {
+            return await _unitOfWork.AssmblyDefs
+                .GetQueryable()
+                .Where(a => a.AssemblyItem != null
+                            && !a.AssemblyItem.Hide
+                            && a.AssemblyItem.CategoryCode == 7)
+                .Select(a => new
+                {
+                    a.AssemblyItem.ItemId,
+                    a.AssemblyItem.ItemCode,
+                    a.AssemblyItem.ItemName
+                })
+                .Distinct()
+                .Select(x => new ItemVM
+                {
+                    ItemId = x.ItemId,
+                    ItemCode = x.ItemCode,
+                    ItemName = x.ItemName
+                })
+                .ToListAsync();
+        }
+
+
+
+        #endregion
 
     }
 }

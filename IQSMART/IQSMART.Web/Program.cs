@@ -2,6 +2,7 @@ using DocumentFormat.OpenXml.Office2016.Drawing.ChartDrawing;
 using IQSMART.Shared.Authentication;
 using IQSMART.Shared.BusinessLayer.BusinessService;
 using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService;
+using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IInventoryService;
 using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ILeadservice;
 using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IMasterServices;
 using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IMasterServices.IAccountsService;
@@ -11,6 +12,7 @@ using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IMasterServi
 using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IPlanningService;
 using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ISalesService;
 using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ISettingsService;
+using IQSMART.Shared.BusinessLayer.BusinessService.InventoryService;
 using IQSMART.Shared.BusinessLayer.BusinessService.LeadService;
 using IQSMART.Shared.BusinessLayer.BusinessService.MasterService;
 using IQSMART.Shared.BusinessLayer.BusinessService.MasterService.AccountsService;
@@ -246,9 +248,10 @@ builder.Services.AddScoped<IEnquirySalesService, EnquirySalesService>();
 builder.Services.AddScoped<IMfgQuotationService, MfgQuotationService>();
 builder.Services.AddScoped<IMfgPoService, MfgPoService>();
 builder.Services.AddScoped<IPerformaInvService, PerformaInvService>();
-
 builder.Services.AddScoped<IMfgDcService, MfgDcService>();
 
+//Inventory -Stock Service
+builder.Services.AddScoped<ISCNGenService, SCNGenService>();
 
 builder.Services.AddScoped<IApprovalService, ApprovalService>();
 

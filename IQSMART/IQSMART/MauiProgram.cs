@@ -3,6 +3,7 @@ using IQSMART.Services;
 using IQSMART.Shared.Authentication;
 using IQSMART.Shared.BusinessLayer.BusinessService;
 using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService;
+using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IInventoryService;
 using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ILeadservice;
 using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IMasterServices;
 using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IMasterServices.IAccountsService;
@@ -12,6 +13,7 @@ using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IMasterServi
 using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IPlanningService;
 using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ISalesService;
 using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ISettingsService;
+using IQSMART.Shared.BusinessLayer.BusinessService.InventoryService;
 using IQSMART.Shared.BusinessLayer.BusinessService.LeadService;
 using IQSMART.Shared.BusinessLayer.BusinessService.MasterService;
 using IQSMART.Shared.BusinessLayer.BusinessService.MasterService.AccountsService;
@@ -236,6 +238,9 @@ namespace IQSMART
             // Services
             // =========================
 
+            builder.Services.AddScoped<ICustomerService, CustomerService>();
+            builder.Services.AddScoped<IItemService, ItemService>();
+            builder.Services.AddScoped<ICostCenterService, CostCenterService>();
 
             builder.Services.AddScoped<ICommonService, CommonService>();
             builder.Services.AddScoped<ICalculationService, CalculationService>();
@@ -252,11 +257,12 @@ namespace IQSMART
             builder.Services.AddScoped<IPerformaInvService, PerformaInvService>();
             builder.Services.AddScoped<IMfgDcService, MfgDcService>();
 
+            //Inventory -Stock Service
+            builder.Services.AddScoped<ISCNGenService, SCNGenService>();
 
+            //Planning -Service
             builder.Services.AddScoped<IApprovalService, ApprovalService>();
-            builder.Services.AddScoped<ICustomerService, CustomerService>();
-            builder.Services.AddScoped<IItemService, ItemService>();
-            builder.Services.AddScoped<ICostCenterService, CostCenterService>();
+
 
             //Settings service
             builder.Services.AddScoped<IStoreMappingService, StoreMapService>();

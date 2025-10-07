@@ -26,146 +26,145 @@ else
     {
         <div class="container-fluid px-2 px-md-5 mt-4">
             <div class="card shadow-sm border-1">
-
                 <PageHeader TitleText="@UserRightsTitle"
                             TitleIcon="bi bi-person-fill-lock"
                             Breadcrumbs="@userRightsBreadcrumbs" />
 
                 <div class="card-body">
-                    <!-- User Selector -->
-                    <div class="mb-4">
-                        <label for="userSelect" class="form-label fw-semibold">Select User:</label>
-                        <select id="userSelect" class="form-select" @onchange="OnUserChanged">
-                            <option value="0" disabled selected>Select a user</option>
-                            @foreach (var user in users)
-                            {
-                                <option value="@user.UserId">@user.UserName</option>
-                            }
-                        </select>
-                    </div>
+                    <EditForm Model="userRights" OnValidSubmit="UpsertUserRights">
+                        <DataAnnotationsValidator />
+                        <ValidationSummary />
 
-                    @if (selectedUserId > 0)
-                    {
-                        <div class="table-responsive">
-                            <table class="table table-bordered align-middle text-center">
-                                <thead class="custom-blue">
-                                    <tr>
-                                        <th>Screen Name</th>
-                                        <th>Can View</th>
-                                        <th>Can Create</th>
-                                        <th>Can Edit</th>
-                                        <th>Can Delete</th>
-                                        <th>Is Hidden</th>
-                                        <th>All</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach (var screen in screens)
-                                    {
-                                        var right = userRights.FirstOrDefault(r => r.ScreenCode == screen.Id);
-                                        if (right == null) continue;
+                        <!-- User Selector -->
+                        <div class="mb-4">
+                            <label for="userSelect" class="form-label fw-semibold">Select User:</label>
+                            <select id="userSelect" class="form-select"
+                                    value="@selectedUserId"
+                                    @onchange="OnUserChanged">
+                                <option value="0" disabled selected>Select a user</option>
+                                @foreach (var user in users)
+                                {
+                                    <option value="@user.UserId">@user.UserName</option>
+                                }
+                            </select>
+                        </div>
 
+                        @if (selectedUserId > 0)
+                        {
+                            <div class="table-responsive">
+                                <table class="table table-bordered align-middle text-center">
+                                    <thead class="custom-blue">
                                         <tr>
-                                            <td class="text-start">@screen.ScreenName</td>
+                                            <th>Screen Name</th>
+                                            <th>Can View</th>
+                                            <th>Can Create</th>
+                                            <th>Can Edit</th>
+                                            <th>Can Delete</th>
+                                            <th>Is Hidden</th>
+                                            <th>All</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var screen in screens)
+                                        {
+                                            var right = userRights.FirstOrDefault(r => r.ScreenCode == screen.Id);
+                                            if (right == null)
+                                                continue;
 
-                                            @if (right.CanEdit || right.CanCreate || right.CanDelete)
-                                            {
+                                            <tr>
+                                                <td class="text-start">@screen.ScreenName</td>
+
+                                                <!-- Can View -->
                                                 <td>
                                                     <div class="form-check form-switch d-flex justify-content-center">
-                                                        <input type="checkbox"
-                                                               class="form-check-input"
-                                                               checked="@(right.CanView || right.CanCreate || right.CanEdit || right.CanDelete || right.IsHide)"
-                                                               disabled />
-                                                    </div>
-                                                </td>
-                                            }
-                                            else
-                                            {
-                                                <td>
-                                                    <div class="form-check form-switch d-flex justify-content-center">
-                                                        <input type="checkbox"
-                                                               class="form-check-input"
+                                                        <input type="checkbox" class="form-check-input"
                                                                @bind="right.CanView"
-                                                               disabled="@( !IsAdminWithEditRights || selectedUserId == 1 )" />
+                                                               disabled="@(!IsAdminWithEditRights || selectedUserId == 1 || isUserReadOnly)" />
                                                     </div>
                                                 </td>
-                                            }
 
-                                            <td>
-                                                <div class="form-check form-switch d-flex justify-content-center">
-                                                    <input type="checkbox" class="form-check-input"
-                                                           checked="@right.CanCreate"
-                                                           @onchange="e => { right.CanCreate = (bool)e.Value!; EnsureCanView(right); }"
-                                                           disabled="@( !IsAdminWithEditRights || selectedUserId == 1 || isUserReadOnly )" />
+                                                <!-- Can Create -->
+                                                <td>
+                                                    <div class="form-check form-switch d-flex justify-content-center">
+                                                        <input type="checkbox" class="form-check-input"
+                                                               checked="@right.CanCreate"
+                                                               @onchange="e => { right.CanCreate = (bool)e.Value!; EnsureCanView(right); }"
+                                                               disabled="@(!IsAdminWithEditRights || selectedUserId == 1 || isUserReadOnly)" />
+                                                    </div>
+                                                </td>
 
-                                                </div>
-                                            </td>
+                                                <!-- Can Edit -->
+                                                <td>
+                                                    <div class="form-check form-switch d-flex justify-content-center">
+                                                        <input type="checkbox" class="form-check-input"
+                                                               checked="@right.CanEdit"
+                                                               @onchange="e => { right.CanEdit = (bool)e.Value!; EnsureCanView(right); }"
+                                                               disabled="@(!IsAdminWithEditRights || selectedUserId == 1 || isUserReadOnly)" />
+                                                    </div>
+                                                </td>
 
-                                            <td>
-                                                <div class="form-check form-switch d-flex justify-content-center">
-                                                    <input type="checkbox" class="form-check-input"
-                                                           checked="@right.CanEdit"
-                                                           @onchange="e => { right.CanEdit = (bool)e.Value!; EnsureCanView(right); }"
-                                                           disabled="@( !IsAdminWithEditRights || selectedUserId == 1 || isUserReadOnly )" />
-                                                </div>
-                                            </td>
+                                                <!-- Can Delete -->
+                                                <td>
+                                                    <div class="form-check form-switch d-flex justify-content-center">
+                                                        <input type="checkbox" class="form-check-input"
+                                                               checked="@right.CanDelete"
+                                                               @onchange="e => { right.CanDelete = (bool)e.Value!; EnsureCanView(right); }"
+                                                               disabled="@(!IsAdminWithEditRights || selectedUserId == 1 || isUserReadOnly)" />
+                                                    </div>
+                                                </td>
 
-                                            <td>
-                                                <div class="form-check form-switch d-flex justify-content-center">
-                                                    <input type="checkbox" class="form-check-input"
-                                                           checked="@right.CanDelete"
-                                                           @onchange="e => { right.CanDelete = (bool)e.Value!; EnsureCanView(right); }"
-                                                           disabled="@( !IsAdminWithEditRights || selectedUserId == 1 || isUserReadOnly )" />
-                                                </div>
-                                            </td>
+                                                <!-- Is Hidden -->
+                                                <td>
+                                                    <div class="form-check form-switch d-flex justify-content-center">
+                                                        <input type="checkbox" class="form-check-input"
+                                                               checked="@right.IsHide"
+                                                               @onchange="e => { right.IsHide = (bool)e.Value!; EnsureCanView(right); }"
+                                                               disabled="@(!IsAdminWithEditRights || selectedUserId == 1 || isUserReadOnly)" />
+                                                    </div>
+                                                </td>
 
+                                                <!-- All -->
+                                                <td>
+                                                    <div class="form-check form-switch d-flex justify-content-center">
+                                                        <input type="checkbox" class="form-check-input"
+                                                               checked="@(right.CanView && right.CanCreate && right.CanEdit && right.CanDelete)"
+                                                               @onchange="e => ToggleRowAll(right, (bool)e.Value!)"
+                                                               disabled="@(!IsAdminWithEditRights || selectedUserId == 1 || isUserReadOnly)" />
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        }
 
-                                            <td>
-                                                <div class="form-check form-switch d-flex justify-content-center">
-                                                    <input type="checkbox" class="form-check-input"
-                                                     checked="@right.IsHide"
-                                                           @onchange="e => { right.IsHide = (bool)e.Value!; EnsureCanView(right); }"
-                                                           disabled="@( !IsAdminWithEditRights || selectedUserId == 1 || isUserReadOnly)" />
-                                                </div>
-                                            </td>
-
-                                            <td>
-                                                <div class="form-check form-switch d-flex justify-content-center">
-                                                    <input type="checkbox" class="form-check-input"
-                                                           @onchange="e => ToggleRowAll(right, (bool)e.Value!)"
-                                                           checked="@(right.CanView && right.CanCreate && right.CanEdit && right.CanDelete)"
-                                                           disabled="@( !IsAdminWithEditRights || selectedUserId == 1 || isUserReadOnly )" />
+                                        <!-- Select All -->
+                                        <tr class="table-light">
+                                            <td class="fw-bold text-start">Select All</td>
+                                            <td colspan="6">
+                                                <div class="d-flex align-items-center justify-content-start">
+                                                    <div class="form-check form-switch mb-0 me-2">
+                                                        <input type="checkbox" class="form-check-input"
+                                                               @bind="SelectAll"
+                                                               disabled="@(!IsAdminWithEditRights || selectedUserId == 1 || isUserReadOnly)" />
+                                                    </div>
+                                                    <label class="form-check-label fw-semibold">Toggle All Permissions</label>
                                                 </div>
                                             </td>
                                         </tr>
-                                    }
-
-                                    <tr class="table-light">
-                                        <td class="fw-bold text-start">Select All</td>
-                                        <td colspan="6">
-                                            <div class="d-flex align-items-center justify-content-start">
-                                                <div class="form-check form-switch mb-0 me-2">
-                                                    <input type="checkbox" class="form-check-input"
-                                                           @bind="SelectAll"
-                                                           disabled="@( !IsAdminWithEditRights || selectedUserId == 1 || isUserReadOnly)" />
-                                                </div>
-                                                <label class="form-check-label fw-semibold">Toggle All Permissions</label>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-
-                        @if (IsAdminWithEditRights && selectedUserId != 1)
-                        {
-                            <div class="text-center mt-4">
-                                <button class="btn btn-success px-4 py-2" @onclick="SaveRights">
-                                    <i class="bi bi-save me-2"></i> Save
-                                </button>
+                                    </tbody>
+                                </table>
                             </div>
+
+                            @if (IsAdminWithEditRights && selectedUserId != 1)
+                            {
+
+                                <div class="col-md-3">
+                                    <button type="submit" class="btn btn-primary w-100" disabled="@isProcessing">
+                                        <i class="bi bi-floppy2-fill me-1"></i> Save UserRights
+                                    </button>
+                                </div>
+
+                            }
                         }
-                    }
+                    </EditForm>
                 </div>
             </div>
         </div>
@@ -219,6 +218,8 @@ else
 
             await loadUsers();
             await loadScreens();
+
+
             isProcessing = false;
         }
         catch (Exception ex)
@@ -261,7 +262,7 @@ else
         {
             // Get selected user details including IsViewOnly
             var User = (await _unitOfWork.Users.FindAsync(u => u.UserId == selectedUserId)).FirstOrDefault();
-            if(User!= null)
+            if (User != null)
             {
                 isUserReadOnly = User.IsViewOnly;
             }
@@ -318,7 +319,7 @@ else
                 selectAll = false;
                 await loadUserRights();
                 StateHasChanged();
-                await LoggingService.LogUserAction(UserName: currentUserName, Machine: _userService.MachineName, IP_Address: _userService.IpAddress, 
+                await LoggingService.LogUserAction(UserName: currentUserName, Machine: _userService.MachineName, IP_Address: _userService.IpAddress,
                     screen: "UserRights", action: $"UserRights OnUserChanged to {SelectedUser.UserName}",
                 additionalInfo: $"UserName: {SelectedUser.UserName}");
             }
@@ -372,8 +373,9 @@ else
         }
     }
 
-    private async Task SaveRights()
+    private async Task UpsertUserRights()
     {
+        isProcessing = true;
         try
         {
             var SelectedUser = await _unitOfWork.Users.GetUsernameByIdAsync(selectedUserId);
@@ -389,7 +391,11 @@ else
                 return;
             }
 
-            var allRightsFromDb = (await _unitOfWork.UserRights.FindAsync(r => r.UserId == selectedUserId)).ToList();
+            var allRightsFromDb = await _unitOfWork.UserRights
+                .GetQueryable()
+                .Where(r => r.UserId == selectedUserId)
+                .ToListAsync();
+
 
             foreach (var right in userRights)
             {
@@ -412,6 +418,7 @@ else
                     existing.UpdatedDate = DateTime.Now;
 
                     await _unitOfWork.UserRights.UpdateAsync(existing);
+
                     await LoggingService.LogUserAction(
                      UserName: currentUserName,
                      Machine: _userService.MachineName,
@@ -442,11 +449,13 @@ else
             await _unitOfWork.SaveAsync();
             await _JS.ToastrSuccess("UserRights saved successfully!");
 
+            isProcessing = false;
+
         }
         catch (Exception ex)
         {
-
             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the UserRights SaveRights() Method");
+            isProcessing = false;
         }
     }
 }

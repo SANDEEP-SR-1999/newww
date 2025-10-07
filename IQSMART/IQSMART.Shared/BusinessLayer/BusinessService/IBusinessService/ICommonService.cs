@@ -82,7 +82,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService
         #region Cost Center
 
         Task<List<CostCenterVM>> GetCostCenterDetailsByCustId(int custId, HashSet<int> usedCostCenterIds);
-
+        Task<List<CostCenterVM>> GetAllCostCenterDetails();
         #endregion
 
         #region Correspondence & Attachments
@@ -95,13 +95,20 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService
 
         Task<IEnumerable<Store>> GetAllActiveStoresAsync();
         Task<IEnumerable<Store>> GetAllIssueStoresAsync();
-
+        Task<(int StoreId, string StoreName)> GetMappedStoreForFormAsync(string formName);
         #endregion
 
         #region Banks
         Task<List<Banks>> GetAllActiveBanksDetailaAsync();
-        
-        
+
+
         #endregion
+
+        #region Assembly Definition
+        Task<List<ItemVM>> GetAllAssembliesAsync();
+
+        Task<List<ItemVM>> GetAllSubAssembliesAsync();
+        #endregion
+
     }
 }
