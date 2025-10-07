@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using DocumentFormat.OpenXml.Vml.Office;
 using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService;
 using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IInventoryService;
 using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ISalesService;
@@ -18,6 +19,7 @@ using IQSMART.Shared.ViewModels.MfgAndlabourViewModel.QuotationVM;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -157,7 +159,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.InventoryService
             try
             {
                 var entity = await _unitOfWork.SCNGens.GetQueryable()
-                    .Include(q => q.SCNGenSubs).ThenInclude(s => s.Item)
+                    .Include(q => q.Item)
                     .Include(q => q.Store)
                     .Include(q => q.SCNGenSubs).ThenInclude(s => s.Item)
                     .Include(q => q.SCNGenSubs).ThenInclude(s => s.CostCenter)
@@ -242,6 +244,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.InventoryService
                 throw new InvalidOperationException("Failed to fetch last unit prices. Please try again.");
             }
         }
+
         public async Task<SCNGenSubVM?> GetSCNGenSubItemDetailBySCNGenSubIdAsync(int scnGenSubId)
         {
             try
@@ -262,6 +265,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.InventoryService
                 throw new InvalidOperationException("Failed to retrieve SCNGen sub-item details.");
             }
         }
+
         public async Task DeleteAndResequenceAsync(SCNGenSubVM subitem, SCNGenVM scnGenVM)
         {
             using var transaction = await _unitOfWork.BeginTransactionAsync();
@@ -318,6 +322,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.InventoryService
                 throw;
             }
         }
+
         public async Task<List<SCNGenSubVM>> GetSCNSubBySCNGenIdAsync(int scnGenId)
         {
             try
@@ -338,6 +343,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.InventoryService
                 throw new InvalidOperationException("Failed to retrieveSCNGen sub-items. Please try again.");
             }
         }
+
         public async Task<SCNGenVM> UpsertSCNAsync(SCNGenVM scnGenVM)
         {
             if (scnGenVM == null)
@@ -362,6 +368,14 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.InventoryService
 
                     await _unitOfWork.SCNGens.CreateAsync(entity);
                     await _unitOfWork.SaveAsync();
+
+                    foreach (var subVM in entity.SCNGenSubs)
+                    {
+                        await SaveStoreAddAsync(subVM.ItemId.Value, entity.StoreId, subVM.Qty,
+                            subVM.UnitPrice, subVM.BatchNo,"Stock-Add", subVM.SCNGenSubId, entity.SCNGenNo,entity.SCNGenDate);
+                    }
+
+
 
                     changes.AppendLine("SCN General Created.");
                 }
@@ -429,12 +443,20 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.InventoryService
                     await _unitOfWork.SaveAsync();
 
                     changes.AppendLine($"Child Added - ItemCode: {subVM.ItemCode}, Qty: {subVM.Qty}");
+
+                    await SaveStoreAddAsync(subVM.ItemId.Value, existingScn.StoreId, subVM.Qty.GetValueOrDefault(),
+                            subVM.UnitPrice.GetValueOrDefault(), subVM.BatchNo, "Stock-Add", subVM.SCNGenSubId, existingScn.SCNGenNo, existingScn.SCNGenDate);
+
                 }
                 else
                 {
                     var existingSub = existingScn.SCNGenSubs.FirstOrDefault(s => s.SCNGenSubId == subVM.SCNGenSubId);
                     if (existingSub != null)
                     {
+
+                        await SaveStoreAddAsync(subVM.ItemId.Value, existingScn.StoreId, subVM.Qty.GetValueOrDefault(),
+                           subVM.UnitPrice.GetValueOrDefault(), subVM.BatchNo, "Stock-Add", subVM.SCNGenSubId, existingScn.SCNGenNo, existingScn.SCNGenDate);
+
                         var subChanges = GetPropertyChanges(existingSub, subVM);
                         if (!string.IsNullOrEmpty(subChanges))
                             changes.AppendLine($"Child Updated - ItemCode {subVM.ItemCode}:\n{subChanges}");
@@ -471,7 +493,173 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.InventoryService
                 .ToList();
         }
 
-        
+        public async Task SaveStoreAddAsync(int ItemId, int StoreId, decimal Qty,
+                                    decimal UnitPrice, string BatchNo,
+                                    string ScreenName, int SCNGenSubId,
+                                    string SCNGenNo, DateTime SCNGenDate)
+        {
+            try
+            {
+                // 1️⃣ Get Screen Code
+                var screen = await _unitOfWork.Screens.GetAsync(s => s.ScreenName == ScreenName);
+                if (screen == null)
+                    throw new Exception($"Screen '{ScreenName}' not found.");
+
+                // 2️⃣ Check for existing record (Tracked)
+                var existing = await _unitOfWork.StoreAdds
+                    .GetQueryable()
+                    .FirstOrDefaultAsync(sa =>
+                        sa.ItemId == ItemId &&
+                        sa.StoreId == StoreId &&
+                        sa.SubItemRefID == SCNGenSubId &&
+                        sa.ScreenCode == screen.ScreenCode);
+
+                if (existing != null)
+                {
+                    // 3️⃣ Update existing fields (Tracked entity will auto-save)
+                    existing.Qty = Qty;
+                    existing.Rate = UnitPrice;
+                    existing.BatchNo = BatchNo;
+                    existing.RefNo = SCNGenNo;
+                    existing.RefDate = SCNGenDate;
+                    existing.AddDate = DateTime.Now;
+
+                    // No need to call UpdateAsync() since EF is already tracking it
+                    await _unitOfWork.StoreAdds.UpdateAsync(existing);
+                }
+                else
+                {
+                    // 4️⃣ Create new entity
+                    var storeAdd = new StoreAdd
+                    {
+                        AddDate = DateTime.Now,
+                        ItemId = ItemId,
+                        StoreId = StoreId,
+                        Qty = Qty,
+                        Rate = UnitPrice,
+                        BatchNo = BatchNo,
+                        ScreenCode = screen.ScreenCode,
+                        SubItemRefID = SCNGenSubId,
+                        RefNo = SCNGenNo,
+                        RefDate = SCNGenDate
+                    };
+
+                    await _unitOfWork.StoreAdds.CreateAsync(storeAdd);
+                }
+
+                // 5️⃣ Save
+                await _unitOfWork.SaveAsync();
+            }
+            catch (Exception ex)
+            {
+                await _logs.LogDeveloperError(ex, "Error in SaveStoreAddAsync");
+                throw;
+            }
+        }
+
+
+
+
+        public async Task<IEnumerable<SCNGenVM>> GetAllSCNGenDetailsAsync()
+        {
+            try
+            {
+                var entities = await _unitOfWork.SCNGens.GetAllWithIncludeAsync(q => true,
+                    q => q.Store,
+                    q => q.Item,
+                    q => q.SCNGenSubs );
+                return _mapper.Map<IEnumerable<SCNGenVM>>(entities);
+            }
+            catch (Exception ex)
+            {
+                await _logs.LogDeveloperError(ex, "GetAllSCNGenDetailsAsync");
+                return Enumerable.Empty<SCNGenVM>();
+            }
+        }
+
+        public async Task<(bool CanDelete, string Message)> CanDeleteSCNGenAsync(int scnGenId)
+        {
+            try
+            {
+                var scnGenSubIds = await _unitOfWork.SCNGenSubs
+                    .GetQueryable()
+                    .Where(s => s.SCNGenId == scnGenId)
+                    .Select(s => s.SCNGenSubId)
+                    .ToListAsync();
+
+                if (!scnGenSubIds.Any())
+                    return (true, "Store Transfer Note can be safely deleted.");
+
+
+                //// Check Performa Invoice
+                //bool hasPerformaInv = await _unitOfWork.PerformaInvSubs
+                //    .GetQueryable()
+                //    .AnyAsync(qs => qs.RefPoSubId.HasValue && poSubIds.Contains(qs.RefPoSubId.Value));
+                //if (hasPerformaInv)
+                //    return (false, "Cannot delete this Purchase Order as a Performa Invoice transaction exists.");
+
+
+                //// Check Sales DC
+                //bool hasDcTrans = await _unitOfWork.MfgDcSubs
+                //    .GetQueryable()
+                //    .AnyAsync(qs => qs.RefPoSubId.HasValue && poSubIds.Contains(qs.RefPoSubId.Value));
+                //if (hasDcTrans)
+                //    return (false, "Cannot delete this Purchase Order as a Sales DC transaction exists.");
+
+
+                return (true, "Store Transfer Note can be safely deleted.");
+            }
+            catch (Exception ex)
+            {
+                await _logs.LogDeveloperError(ex, $"Error in CanDeleteSCNGenAsync for SCNGenId: {scnGenId}");
+                throw new Exception("Error checking Store credit Note delete eligibility", ex);
+            }
+        }
+
+        public async Task<bool> DeleteSCNGenBySCNGenIdAsync(int scnGenId)
+        {
+            using var transaction = await _unitOfWork.BeginTransactionAsync();
+            try
+            {
+                var scnGen = await _unitOfWork.SCNGens
+                    .GetQueryable()
+                    .Include(e => e.SCNGenSubs)
+                    .FirstOrDefaultAsync(e => e.SCNGenId == scnGenId);
+
+                if (scnGen == null)
+                    return false;
+
+                var changes = new StringBuilder();
+
+                var deleted = await _unitOfWork.SCNGens.DeleteAsync(scnGenId);
+                if (!deleted) return false;
+
+                await _unitOfWork.SaveAsync();
+                await transaction.CommitAsync();
+
+                await _logs.LogUserAction(
+                    UserName: await _currentUserService.GetUsernameAsync(),
+                    Machine: _currentUserService.MachineName,
+                    IP_Address: _currentUserService.IpAddress,
+                    screen: "Store Transfer Note (Addition)",
+                    action: $"Deleted SCNGen no: {scnGen.SCNGenNo}",
+                    additionalInfo: $"SCNGen Id: {scnGen.SCNGenId}\n{changes}"
+                );
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                await _logs.LogDeveloperError(ex, $"Failed to delete SCNGen: {scnGenId}");
+                throw;
+            }
+        }
+
+
+
+
+
 
 
 
@@ -572,106 +760,13 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.InventoryService
         }
 
 
-        public async Task<IEnumerable<MfgPoVM>> GetAllPODetailsAsync()
-        {
-            try
-            {
-                var entities = await _unitOfWork.MfgPos.GetAllWithIncludeAsync(q => true,
-                    q => q.Customer,
-                    q => q.Currency,
-                    q => q.PoType,
-                    q => q.Consinee,
-                    q => q.MfgPoSubs);
-                return _mapper.Map<IEnumerable<MfgPoVM>>(entities);
-            }
-            catch (Exception ex)
-            {
-                await _logs.LogDeveloperError(ex, "GetAllPODetailsAsync");
-                return Enumerable.Empty<MfgPoVM>();
-            }
-        }
+        
 
-        public async Task<(bool CanDelete, string Message)> CanDeletePurchaseOrderAsync(int poId)
-        {
-            try
-            {
-                // Check if any Performa Invoice transaction exists for this PO
-                var poSubIds = await _unitOfWork.MfgPoSubs
-                    .GetQueryable()
-                    .Where(s => s.PoId == poId)
-                    .Select(s => s.PoSubId)
-                    .ToListAsync();
-
-                if (!poSubIds.Any())
-                    return (true, "Purchase Order can be safely deleted.");
-
-
-                // Check Performa Invoice
-                bool hasPerformaInv = await _unitOfWork.PerformaInvSubs
-                    .GetQueryable()
-                    .AnyAsync(qs => qs.RefPoSubId.HasValue && poSubIds.Contains(qs.RefPoSubId.Value));
-                if (hasPerformaInv)
-                    return (false, "Cannot delete this Purchase Order as a Performa Invoice transaction exists.");
-
-
-                // Check Sales DC
-                bool hasDcTrans = await _unitOfWork.MfgDcSubs
-                    .GetQueryable()
-                    .AnyAsync(qs => qs.RefPoSubId.HasValue && poSubIds.Contains(qs.RefPoSubId.Value));
-                if (hasDcTrans)
-                    return (false, "Cannot delete this Purchase Order as a Sales DC transaction exists.");
-
-
-                return (true, "Purchase Order can be safely deleted.");
-            }
-            catch (Exception ex)
-            {
-                await _logs.LogDeveloperError(ex, $"Error in CanDeletePurchaseOrderAsync for PoId: {poId}");
-                throw new Exception("Error checking Purchase Order delete eligibility", ex);
-            }
-        }
+       
 
 
 
-        public async Task<bool> DeletePOByPOIdAsync(int poId)
-        {
-            using var transaction = await _unitOfWork.BeginTransactionAsync();
-            try
-            {
-                var po = await _unitOfWork.MfgPos
-                    .GetQueryable()
-                    .Include(e => e.MfgPoSubs)
-                    .FirstOrDefaultAsync(e => e.PoId == poId);
-
-                if (po == null)
-                    return false;
-
-                var changes = new StringBuilder();
-
-                var deleted = await _unitOfWork.MfgPos.DeleteAsync(poId);
-                if (!deleted) return false;
-
-                await _unitOfWork.SaveAsync();
-                await transaction.CommitAsync();
-
-                await _logs.LogUserAction(
-                    UserName: await _currentUserService.GetUsernameAsync(),
-                    Machine: _currentUserService.MachineName,
-                    IP_Address: _currentUserService.IpAddress,
-                    screen: "Sales-Order List",
-                    action: $"Deleted Po: {po.PONo}",
-                    additionalInfo: $"Po Id: {po.PoId}\n{changes}"
-                );
-
-                return true;
-            }
-            catch (Exception ex)
-            {
-                await transaction.RollbackAsync();
-                await _logs.LogDeveloperError(ex, $"Failed to delete PO: {poId}");
-                throw;
-            }
-        }
+        
         
         public async Task<MfgPo?> GetLastPoAsync(int custId)
         {

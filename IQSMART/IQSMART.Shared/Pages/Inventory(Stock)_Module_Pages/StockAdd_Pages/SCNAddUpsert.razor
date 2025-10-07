@@ -208,59 +208,86 @@ else
                                     <!-- Conditional BOM Section -->
                                     @if (SCNGenVMs.IsWithBom)
                                     {
-                                        <!-- Assembly Code -->
+                                        <!-- Assembly -->
                                         <div class="row mb-2">
                                             <label class="col-12 col-sm-3 col-form-label text-dark">
                                                 <small>Assembly Name</small>
                                             </label>
+
                                             <div class="col-12 col-sm-9">
-                                                <select class="form-select form-select-sm"
-                                                        value="@SCNGenVMs.AssyId"
-                                                        @onchange="OnAssemblyChange">
-                                                    <option value="">-- Select --</option>
-                                                    @foreach (var asm in AssemblyList)
-                                                    {
-                                                        <option value="@asm.ItemId">@asm.ItemCode</option>
-                                                    }
-                                                </select>
-                                                <ValidationMessage For="@(() => SCNGenVMs.AssyId)" />
+                                                @if (SCNGenVMs.SCNGenId > 0)
+                                                {
+                                                    <!-- View Mode (Non-editable) -->
+                                                    <input type="text" class="form-control form-control-sm"
+                                                           value="@SCNGenVMs.AssyItemCode"
+                                                           readonly />
+                                                }
+                                                else
+                                                {
+                                                    <!-- Edit Mode -->
+                                                    <select class="form-select form-select-sm"
+                                                            value="@SCNGenVMs.AssyId"
+                                                            @onchange="OnAssemblyChange">
+                                                        <option value="">-- Select --</option>
+                                                        @foreach (var asm in AssemblyList)
+                                                        {
+                                                            <option value="@asm.ItemId">@asm.ItemCode</option>
+                                                        }
+                                                    </select>
+                                                    <ValidationMessage For="@(() => SCNGenVMs.AssyId)" />
+                                                }
                                             </div>
                                         </div>
 
-                                        @if (SCNGenVMs!= null && SCNGenVMs.AssyId > 0)
+                                        @if (SCNGenVMs != null && SCNGenVMs.AssyId > 0)
                                         {
-                                            <!-- Sub-Assembly Code -->
+                                            <!-- Sub-Assembly -->
                                             <div class="row mb-2">
                                                 <label class="col-12 col-sm-3 col-form-label text-dark">
                                                     <small>Sub-Assembly Name</small>
                                                 </label>
+
                                                 <div class="col-12 col-sm-9">
-                                                    <select class="form-select form-select-sm"
-                                                            value="@SCNGenVMs.SubAssyId"
-                                                            @onchange="OnSubAssemblyChange">
-                                                        <option value="">-- Select --</option>
-                                                        @foreach (var subAsm in SubAssyList)
-                                                        {
-                                                            <option value="@subAsm.ItemId">@subAsm.ItemCode</option>
-                                                        }
-                                                    </select>
-                                                    <ValidationMessage For="@(() => SCNGenVMs.SubAssyId)" />
+                                                    @if (SCNGenVMs.SCNGenId > 0)
+                                                    {
+                                                        <!-- View Mode (Non-editable) -->
+                                                        <input type="text" class="form-control form-control-sm"
+                                                               value="@SCNGenVMs.SubAssyItemCode"
+                                                               readonly />
+                                                    }
+                                                    else
+                                                    {
+                                                        <!-- Edit Mode -->
+                                                        <select class="form-select form-select-sm"
+                                                                value="@SCNGenVMs.SubAssyId"
+                                                                @onchange="OnSubAssemblyChange">
+                                                            <option value="">-- Select --</option>
+                                                            @foreach (var subAsm in SubAssyList)
+                                                            {
+                                                                <option value="@subAsm.ItemId">@subAsm.ItemCode</option>
+                                                            }
+                                                        </select>
+                                                        <ValidationMessage For="@(() => SCNGenVMs.SubAssyId)" />
+                                                    }
                                                 </div>
                                             </div>
-                                            
                                         }
-
+                                    
                                         <!-- Required Quantity -->
                                         <div class="row mb-2">
                                             <label class="col-12 col-sm-3 col-form-label text-dark">
                                                 <small>Required Qty</small>
                                             </label>
                                             <div class="col-12 col-sm-9">
+
                                                 <input type="number"
-                                                       class="form-control form-control-sm"
-                                                       placeholder="Required Quantity"
+                                                        class="form-control form-control-sm"
+                                                        placeholder="Qty"
+                                                        title="Enter Quantity"
+                                                       step="any"
                                                        @bind="SCNGenVMs.ReqQty"
-                                                       @oninput="OnReqQtyChanged" />
+                                                       @bind:event="oninput"
+                                                       @onchange="@(async e => await OnReqQtyChanged(e))" />
                                                 <ValidationMessage For="@(() => SCNGenVMs.ReqQty)" />
                                             </div>
                                         </div>
@@ -565,7 +592,7 @@ else
                             }
 
                             <div class="col-6 col-md-3 mt-3">
-                                <a href="/mfgPOList" class="btn btn-secondary w-100 rounded-3" disabled="@isProcessing">
+                                <a href="/scnGenList" class="btn btn-secondary w-100 rounded-3" disabled="@isProcessing">
                                     <i class="bi bi-arrow-bar-left me-1"></i> Back To List
                                 </a>
                             </div>
@@ -677,12 +704,13 @@ else
                 return;
             }
 
-
             foreach (var scnGenSub in SCNGenVMs.SCNGenSubVMs.Where(q => q.ItemId > 0))
             {
                 attachmentCounts[scnGenSub.ItemId.Value] =
                     await _scnGenService.GetCorrespondenceAttachmentsCountAsync(scnGenSub.ItemId.Value, "Item");
             }
+
+
 
             //Check Transaction Completed flag
             IsSomeItemsTransMade = CheckIsTransMade();
@@ -1000,72 +1028,94 @@ else
 
     #region Quantity Handlers
 
-    private async Task OnQtyChange(ChangeEventArgs e, SCNGenSubVM SubVM)
+    private async Task UpdateSubItemQtyAsync(SCNGenSubVM subItem, decimal newQty)
+    {
+        // Common validation
+        if (newQty <= 0)
+        {
+            subItem.Qty = 0;
+            subItem.BalQty = 0;
+            await _JS.ToastrWarning("Qty must be a positive number.");
+            return;
+        }
+
+        // NEW line
+        if (subItem.SCNGenSubId == 0)
+        {
+            subItem.Qty = newQty;
+            subItem.BalQty = newQty;
+            return;
+        }
+
+        // EXISTING line
+        var original = await _scnGenService.GetSCNGenSubItemDetailBySCNGenSubIdAsync(subItem.SCNGenSubId);
+        if (original == null) return;
+
+        var alreadyTransacted = original.Qty - original.BalQty;
+
+        if (newQty < alreadyTransacted)
+        {
+            subItem.Qty = alreadyTransacted;
+            subItem.BalQty = 0;
+            await _JS.ToastrWarning($"Qty cannot be less than {alreadyTransacted} (already transacted).");
+        }
+        else
+        {
+            subItem.Qty = newQty;
+            subItem.BalQty = newQty - alreadyTransacted;
+        }
+    }
+
+    private async Task OnQtyChange(ChangeEventArgs e, SCNGenSubVM subItem)
     {
         try
         {
-            // Common validation: Qty must be positive
-            if (!decimal.TryParse(e.Value?.ToString(), out var newQty) || newQty <= 0)
-            {
-                SubVM.Qty = 0;
-                SubVM.BalQty = 0;
-                await _JS.ToastrWarning("Qty must be a positive number.");
-                return;
-            }
-
-            // NEW SCN line
-            if (SubVM.SCNGenSubId == 0)
-            {
-                SubVM.Qty = newQty;
-                SubVM.BalQty = newQty;
-            }
-
-            // EXISTING SCN line
-            else
-            {
-                var original = await _scnGenService.GetSCNGenSubItemDetailBySCNGenSubIdAsync(SubVM.SCNGenSubId);
-                if (original == null) return;
-
-                var alreadyTransacted = original.Qty - original.BalQty;
-
-                // Cannot decrease below transacted quantity
-                if (newQty < alreadyTransacted)
-                {
-                    SubVM.Qty = alreadyTransacted;
-                    SubVM.BalQty = 0;
-                    await _JS.ToastrWarning($"Qty cannot be less than {alreadyTransacted} (already transacted).");
-                    return;
-                }
-                else
-                {
-                    SubVM.Qty = newQty;
-                    SubVM.BalQty = newQty - alreadyTransacted;
-                }
-            }
+            if (!decimal.TryParse(e.Value?.ToString(), out var newQty)) return;
+            await UpdateSubItemQtyAsync(subItem, newQty);
+            RecalculateReqQty();
         }
         catch (Exception ex)
         {
-            await LoggingService.LogDeveloperError(ex, $"OnQtyChange failed for SCNGenSubId: {SubVM?.SCNGenSubId}");
+            await LoggingService.LogDeveloperError(ex, $"OnQtyChange failed for SCNGenSubId: {subItem?.SCNGenSubId}");
             await _JS.ToastrError("Failed to update quantity. Please try again.");
         }
     }
 
-    private void OnReqQtyChanged(ChangeEventArgs e)
+    private async Task OnReqQtyChanged(ChangeEventArgs e)
     {
-        if (decimal.TryParse(e.Value?.ToString(), out decimal newReqQty))
-        {
-            SCNGenVMs.ReqQty = newReqQty;
+        if (!decimal.TryParse(e.Value?.ToString(), out var newReqQty)) return;
 
-            // Loop through all sub items and recalculate UtilQty
-            if (SCNGenVMs.SCNGenSubVMs != null && SCNGenVMs.SCNGenSubVMs.Any())
+        SCNGenVMs.ReqQty = newReqQty;
+
+        if (SCNGenVMs.SCNGenSubVMs == null || !SCNGenVMs.SCNGenSubVMs.Any()) return;
+
+        foreach (var subItem in SCNGenVMs.SCNGenSubVMs)
+        {
+            var intendedQty = subItem.UtlQty * newReqQty;
+            await UpdateSubItemQtyAsync(subItem, intendedQty.GetValueOrDefault());
+        }
+
+        RecalculateReqQty(); // Optional: recalc average ReqQty
+    }
+
+    private void RecalculateReqQty()
+    {
+        if (SCNGenVMs.SCNGenSubVMs == null || !SCNGenVMs.SCNGenSubVMs.Any()) return;
+
+        decimal totalReqQty = 0;
+        int count = 0;
+
+        foreach (var sub in SCNGenVMs.SCNGenSubVMs)
+        {
+            if (sub.UtlQty.GetValueOrDefault() > 0)
             {
-                foreach (var subItem in SCNGenVMs.SCNGenSubVMs)
-                {
-                    subItem.Qty = subItem.UtlQty * SCNGenVMs.ReqQty;
-                    subItem.BalQty = subItem.Qty ;
-                }
+                totalReqQty += sub.Qty.GetValueOrDefault() / sub.UtlQty.GetValueOrDefault();
+                count++;
             }
         }
+
+        if (count > 0)
+            SCNGenVMs.ReqQty = totalReqQty / count;
     }
 
     #endregion

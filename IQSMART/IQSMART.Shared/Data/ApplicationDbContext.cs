@@ -122,7 +122,8 @@ namespace IQSMART.Shared.Data
         //Inventory(Stock)
         public DbSet<SCNGen> SCNGen { get; set; }
         public DbSet<SCNGenSub> SCNGenSub { get; set; }
-            
+        public DbSet<StoreAdd> StoreAdd { get; set; }
+
 
         //Planning
         public DbSet<ApprovalHistory> ApprovalHistory { get; set; }

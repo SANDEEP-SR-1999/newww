@@ -28,6 +28,8 @@ namespace IQSMART.Shared.ViewModels.InventoryViewModel.SCNGenViewModel
         public int? StoreId { get; set; }
         public string? StoreName { get; set; }
 
+        public int NoOfItems => SCNGenSubVMs?.Count ?? 0;
+
         public bool IsWithBom { get; set; } = false;
 
         public int? AssyId { get; set; }
@@ -38,8 +40,6 @@ namespace IQSMART.Shared.ViewModels.InventoryViewModel.SCNGenViewModel
         public string? SubAssyItemCode { get; set; }
         public string? SubAssyItemName { get; set; }
 
-        [Required(ErrorMessage = "Required Quantity is required.")]
-        [Range(0.001, double.MaxValue, ErrorMessage = "Required Quantity must be greater than zero.")]
         public decimal ReqQty { get; set; }
 
         [StringLength(500, ErrorMessage = "Main Remark cannot exceed 500 characters.")]

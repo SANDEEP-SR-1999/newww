@@ -1,4 +1,6 @@
 ﻿@page "/scnGenList"
+@using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IInventoryService
+@using IQSMART.Shared.ViewModels.InventoryViewModel.SCNGenViewModel
 @using IQSMART.Shared.ViewModels.MfgAndlabourViewModel.ManufacturingPoVM
 @using IQSMART.Shared.ViewModels.MfgAndlabourViewModel.QuotationVM
 
@@ -10,7 +12,7 @@
 @inject IJSRuntime _js
 @inject IColumnPreferenceService _preferenceService
 @inject NavigationManager _navigation
-@inject IMfgPoService _mfgPoService
+@inject ISCNGenService _scnGenService
 
 
 <BsModal OnModalConfirmation="ConfirmDelete_Click"
@@ -34,16 +36,16 @@ else
 {
     <div class="container-fluid px-2 px-md-5 mt-4">
         <div class="card shadow-sm border-1">
-            <PageHeader TitleText="SalesOrder List"
+            <PageHeader TitleText="SCN General List"
                         TitleIcon="bi bi-list-check"
-                        Breadcrumbs="@PoBreadcrumbs" />
+                        Breadcrumbs="@SCNGenBreadcrumbs" />
 
             <div class="card-body p-4">
                 <div class="row g-3 align-items-center mb-3">
 
                     <div class="col-12 col-lg-3">
                         <ColumnMenu Columns="Columns"
-                                    ScreenName="MfgPOList"
+                                    ScreenName="SCNGenList"
                                     UserId="@UserName"
                                     MaxVisible="int.MaxValue"
                                     OnChanged="HandleColumnChange" />
@@ -87,18 +89,18 @@ else
                     {
                         <div class="col-12 col-lg-2 ms-md-auto text-end">
                             <button type="button" class="btn btn-success btn-sm shadow-sm d-block d-md-inline-block w-100 w-md-auto"
-                                    @onclick="AddNewPO">
-                                <i class="bi bi-plus-square me-1"></i> Add New PO
+                                    @onclick="AddNewSCN">
+                                <i class="bi bi-plus-square me-1"></i> Add New
                             </button>
                         </div>
                     }
 
                 </div>
 
-                @if (filteredPo.Any())
+                @if (filteredSCNGen.Any())
                 {
                     <div class="table-responsive">
-                        <QuickGrid Items="filteredPo.AsQueryable()"
+                        <QuickGrid Items="filteredSCNGen.AsQueryable()"
                                    Pagination="@pagination"
                                    Class="quickgrid table table-bordered text-wrap">
 
@@ -109,252 +111,114 @@ else
                                     <div>
                                         @switch (col.Field)
                                         {
-                                            case "PoId":
-                                                <PropertyColumn Title="PO ID" Property="@(c => c.PoId)" Sortable="true" />
+                                            // 🔹 Primary Info
+                                            case "SCNGenId":
+                                                <PropertyColumn Title="SCN ID" Property="@(c => c.SCNGenId)" Sortable="true" />
                                                 break;
 
-                                            case "MfgORLab":
-                                                <TemplateColumn Title="Mfg / Lab" Context="c">
-                                                    @if (c.MfgORLab)
-                                                    {
-                                                        <span class="fw-bold text-success">Manufacturing</span>
-                                                    }
-                                                    else
-                                                    {
-                                                        <span class="fw-bold text-primary">Labour</span>
-                                                    }
-                                                </TemplateColumn>
-                                                break;
-
-                                            case "PONo":
-                                                <PropertyColumn Title="PO No" Property="@(c => c.PONo)" Sortable="true" />
+                                            case "SCNGenNo":
+                                                <PropertyColumn Title="SCN No" Property="@(c => c.SCNGenNo)" Sortable="true" />
                                                 break;
 
                                             case "Suffix":
                                                 <PropertyColumn Title="Suffix" Property="@(c => c.Suffix)" />
                                                 break;
 
-                                            case "PODate":
-                                                <PropertyColumn Title="PO Date" Property="@(c => c.PODate)" Format="dd/MM/yyyy" />
+                                            case "SCNGenDate":
+                                                <PropertyColumn Title="SCN Date" Property="@(c => c.SCNGenDate)" Format="dd/MM/yyyy" />
                                                 break;
 
-                                            case "SaleOrderNo":
-                                                <PropertyColumn Title="Sale Order No" Property="@(c => c.SaleOrderNo)" />
+                                            // 🔹 Store Info
+                                            case "StoreId":
+                                                <PropertyColumn Title="Store ID" Property="@(c => c.StoreId)" Sortable="true" />
                                                 break;
 
-                                            case "CustId":
-                                                <PropertyColumn Title="Customer ID" Property="@(c => c.CustId)" Sortable="true" />
+                                            case "StoreName":
+                                                <PropertyColumn Title="Store Name" Property="@(c => c.StoreName)" Sortable="true" />
                                                 break;
 
-                                            case "CustName":
-                                                <PropertyColumn Title="Customer Name" Property="@(c => c.CustName)" Sortable="true" />
-                                                break;
-
-                                            case "CustGst":
-                                                <PropertyColumn Title="Customer GST No." Property="@(c => c.CustGst)" Sortable="true" />
-                                                break;
-
-                                            case "CustAddress":
-                                                <PropertyColumn Title="Customer Address" Property="@(c => c.CustAddress)" />
-                                                break;
-
-                                            case "CustContactNo":
-                                                <PropertyColumn Title="Customer Contact No" Property="@(c => c.CustContactNo)" />
-                                                break;
-
-                                            case "KindAttention":
-                                                <PropertyColumn Title="Kind Attention" Property="@(c => c.KindOfAttention)" />
-                                                break;
-
-                                            case "IsSameAsShipping":
-                                                <TemplateColumn Title="Same As Shipping" Context="c">
-                                                    @if (c.IsSameAsShipping)
+                                            // 🔹 Assembly Info
+                                            case "IsWithBom":
+                                                <TemplateColumn Title="With BOM" Context="c">
+                                                    @if (c.IsWithBom)
                                                     {
                                                         <span class="badge bg-success">Yes</span>
                                                     }
                                                     else
                                                     {
-                                                        <span class="badge bg-danger">No</span>
+                                                        <span class="badge bg-secondary">No</span>
                                                     }
                                                 </TemplateColumn>
                                                 break;
 
-                                            case "ShippingName":
-                                                <PropertyColumn Title="Shipping Name" Property="@(c => c.ShippingName)" />
+                                            case "AssyId":
+                                                <PropertyColumn Title="Assembly ID" Property="@(c => c.AssyId)" />
                                                 break;
 
-                                            case "ShippingAddress":
-                                                <PropertyColumn Title="Shipping Address" Property="@(c => c.ShippingAddress)" />
+                                            case "AssyItemCode":
+                                                <PropertyColumn Title="Assembly Item" Property="@(c => c.AssyItemCode)" />
                                                 break;
 
-                                            case "ShippingGst":
-                                                <PropertyColumn Title="Shipping GST" Property="@(c => c.ShippingGstin)" />
+                                            case "SubAssyId":
+                                                <PropertyColumn Title="Sub Assembly ID" Property="@(c => c.SubAssyId)" />
                                                 break;
 
-                                            case "ShippingContactNo":
-                                                <PropertyColumn Title="Shipping Contact No" Property="@(c => c.ShippingContactNo)" />
+                                            case "SubAssyItemCode":
+                                                <PropertyColumn Title="Sub Assembly Item" Property="@(c => c.SubAssyItemCode)" />
                                                 break;
 
-                                            case "CurrName":
-                                                <PropertyColumn Title="Currency" Property="@(c => c.CurrName)" />
+                                            // 🔹 Quantities
+                                            case "ReqQty":
+                                                <PropertyColumn Title="Required Qty" Property="@(c => Math.Round(c.ReqQty, 3))" />
                                                 break;
 
-                                            case "TodayVal":
-                                                <PropertyColumn Title="Today Value" Property="@(c => c.TodayVal)" />
-                                                break;
-
-                                            case "NoOfItems":
-                                                <PropertyColumn Title="No. of Items" Property="@(c => c.NoOfItems)" />
-                                                break;
-
-                                            case "PoTally":
-                                                <TemplateColumn Title="PO Status" Context="c">
-                                                    @if (c.PoCancl)
-                                                    {
-                                                        <span class="badge bg-danger">Cancelled</span>
-                                                    }
-                                                    else if (c.PoTally)
-                                                    {
-                                                        <span class="badge bg-success">Completed</span>
-                                                    }
-                                                    else
-                                                    {
-                                                        <span class="badge bg-warning">Pending</span>
-                                                    }
-                                                </TemplateColumn>
-                                                break;
-
+                                            // 🔹 Remarks
                                             case "MainRemark":
                                                 <PropertyColumn Title="Remarks" Property="@(c => c.MainRemark)" />
                                                 break;
 
-                                            case "PayTerm":
-                                                <PropertyColumn Title="Payment Terms" Property="@(c => c.PayTerms)" />
+                                            // 🔹 Audit Info
+                                            case "CreatedBy":
+                                                <PropertyColumn Title="Created By" Property="@(c => c.CreatedBy)" />
                                                 break;
 
-                                            case "DelTerm":
-                                                <PropertyColumn Title="Delivery Terms" Property="@(c => c.DeliveryTerms)" />
+                                            case "CreatedDate":
+                                                <PropertyColumn Title="Created Date" Property="@(c => c.CreatedDate)" Format="dd/MM/yyyy" />
                                                 break;
 
-                                            case "TotalGrossAmount":
-                                                <PropertyColumn Title="Total Gross Amount" Property="@(c => Math.Round(c.TotalGrossAmount, DecimalPlaces))" />
+                                            case "ModifiedBy":
+                                                <PropertyColumn Title="Modified By" Property="@(c => c.ModifiedBy)" />
                                                 break;
 
-                                            case "DiscountPercent":
-                                                <PropertyColumn Title="Discount Percent" Property="@(c => Math.Round(c.DiscountPercent, DecimalPlaces))" />
+                                            case "ModifiedDate":
+                                                <PropertyColumn Title="Modified Date" Property="@(c => c.ModifiedDate)" Format="dd/MM/yyyy" />
                                                 break;
 
-                                            case "DiscountAmount":
-                                                <PropertyColumn Title="Discount Amount" Property="@(c => Math.Round(c.DiscountAmount, DecimalPlaces))" />
-                                                break;
-
-                                            case "TotalBasicAmount":
-                                                <PropertyColumn Title="Total Basic Amount" Property="@(c => Math.Round(c.TotalBasicAmount, DecimalPlaces))" />
-                                                break;
-
-                                            case "FreightCharges":
-                                                <PropertyColumn Title="Freight Charges" Property="@(c => Math.Round(c.FreightCharges, DecimalPlaces))" />
-                                                break;
-
-                                            case "PackingPercent":
-                                                <PropertyColumn Title="Packing Percent" Property="@(c => Math.Round(c.PackingPercent, DecimalPlaces))" />
-                                                break;
-
-                                            case "PackingCharges":
-                                                <PropertyColumn Title="Packing Charges" Property="@(c => Math.Round(c.PackingCharges, DecimalPlaces))" />
-                                                break;
-
-                                            case "InsurancePercent":
-                                                <PropertyColumn Title="Insurance Percent" Property="@(c => Math.Round(c.InsurancePercent, DecimalPlaces))" />
-                                                break;
-
-                                            case "InsuranceCharges":
-                                                <PropertyColumn Title="Insurance Charges" Property="@(c => Math.Round(c.InsuranceCharges, DecimalPlaces))" />
-                                                break;
-
-                                            case "TotalTaxable":
-                                                <PropertyColumn Title="Total Taxable" Property="@(c => Math.Round(c.TotalTaxable, DecimalPlaces))" />
-                                                break;
-
-                                            case "CGstRate":
-                                                <PropertyColumn Title="CGST Rate" Property="@(c => Math.Round(c.CGstRate, DecimalPlaces))" />
-                                                break;
-
-                                            case "SGstRate":
-                                                <PropertyColumn Title="SGST Rate" Property="@(c => Math.Round(c.SGstRate, DecimalPlaces))" />
-                                                break;
-
-                                            case "IGstRate":
-                                                <PropertyColumn Title="IGST Rate" Property="@(c => Math.Round(c.IGstRate, DecimalPlaces))" />
-                                                break;
-
-                                            case "TotalCGSTAmount":
-                                                <PropertyColumn Title="Total CGST Amount" Property="@(c => Math.Round(c.TotalCGSTAmount, DecimalPlaces))" />
-                                                break;
-
-                                            case "TotalSGSTAmount":
-                                                <PropertyColumn Title="Total SGST Amount" Property="@(c => Math.Round(c.TotalSGSTAmount, DecimalPlaces))" />
-                                                break;
-
-                                            case "TotalIGSTAmount":
-                                                <PropertyColumn Title="Total IGST Amount" Property="@(c => Math.Round(c.TotalIGSTAmount, DecimalPlaces))" />
-                                                break;
-
-                                            case "OtherCharges":
-                                                <PropertyColumn Title="Other Charges" Property="@(c => Math.Round(c.OtherCharges, DecimalPlaces))" />
-                                                break;
-
-                                            case "TCSPercent":
-                                                <PropertyColumn Title="TCS Percent" Property="@(c => Math.Round(c.TCSPercent, DecimalPlaces))" />
-                                                break;
-
-                                            case "TCSAmount":
-                                                <PropertyColumn Title="TCS Amount" Property="@(c => Math.Round(c.TCSAmount, DecimalPlaces))" />
-                                                break;
-
-                                            case "GrandTotal":
-                                                <PropertyColumn Title="Grand Total" Property="@(c => c.GrandTotal.ToString($"N{DecimalPlaces}"))" />
-
+                                            case "SCNGenSubs.Count":
+                                                <PropertyColumn Title="No. of Items" Property="@(c => c.NoOfItems)" />
                                                 break;
                                         }
-
                                     </div>
                                 }
                             }
                             else
                             {
-                                <!-- Default minimal PO grid -->
-                                <TemplateColumn Title="Mfg / Lab" Context="c">
-                                    @if (c.MfgORLab)
+                                <!-- Default minimal SCN grid -->
+                                <PropertyColumn Title="SCN No" Property="@(c => c.SCNGenNo)" Sortable="true" />
+                                <PropertyColumn Title="SCN Date" Property="@(c => c.SCNGenDate)" Format="dd/MM/yyyy" />
+                                <PropertyColumn Title="Store Name" Property="@(c => c.StoreName)" Sortable="true" />
+                                <TemplateColumn Title="With BOM" Context="c">
+                                    @if (c.IsWithBom)
                                     {
-                                        <span class="fw-bold text-success">Manufacturing</span>
+                                        <span class="badge bg-success">Yes</span>
                                     }
                                     else
                                     {
-                                        <span class="fw-bold text-primary">Labour</span>
+                                        <span class="badge bg-secondary">No</span>
                                     }
                                 </TemplateColumn>
-                                <PropertyColumn Title="PO No" Property="@(c => c.PONo)" Sortable="true" />
-                                <PropertyColumn Title="PO Date" Property="@(c => c.PODate)" Format="dd/MM/yyyy" />
-                                <PropertyColumn Title="Customer Name" Property="@(c => c.CustName)" Sortable="true" />
-                                <PropertyColumn Title="Customer GST No." Property="@(c => c.CustGst)" Sortable="true" />
-                                <PropertyColumn Title="No. of Items" Property="@(c => c.NoOfItems)" />
-
-                                <TemplateColumn Title="PO Status" Context="c">
-                                    @if (c.PoCancl)
-                                    {
-                                        <span class="badge bg-danger">Cancelled</span>
-                                    }
-                                    else if (c.PoTally)
-                                    {
-                                        <span class="badge bg-success">Completed</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="badge bg-warning">Pending</span>
-                                    }
-                                </TemplateColumn>
-
+                                <PropertyColumn Title="Assembly Item" Property="@(c => c.AssyItemCode)" />
+                                <PropertyColumn Title="Required Qty" Property="@(c => Math.Round(c.ReqQty, 3))" />
                                 <PropertyColumn Title="Remarks" Property="@(c => c.MainRemark)" />
                                 <PropertyColumn Title="Created By" Property="@(c => c.CreatedBy)" />
                                 <PropertyColumn Title="Created Date" Property="@(c => c.CreatedDate)" Format="dd/MM/yyyy" />
@@ -365,7 +229,7 @@ else
                                 <div class="d-flex gap-2">
                                     @if (CanEdit)
                                     {
-                                        <a href="@($"MfgPo/update/{c.PoId}")"
+                                        <a href="@($"scnGen/update/{c.SCNGenId}")"
                                            class="btn btn-sm btn-outline-primary"
                                            title="Edit PO">
                                            <i class="bi bi-pencil-square"></i>
@@ -373,7 +237,7 @@ else
                                     }
                                     @if (CanView)
                                     {
-                                        <a href="@($"MfgPo/details/{c.PoId}")"
+                                        <a href="@($"scnGen/details/{c.SCNGenId}")"
                                            class="btn btn-sm btn-outline-info"
                                            title="View PO">
                                            <i class="bi bi-eye"></i>
@@ -383,7 +247,7 @@ else
                                     {
                                         <button class="btn btn-sm btn-outline-danger"
                                                 title="Delete PO"
-                                                @onclick="() => HandleDelete(c.PoId)">
+                                                @onclick="() => HandleDelete(c.SCNGenId)">
                                             <i class="bi bi-trash3"></i>
                                         </button>
                                     }
@@ -407,39 +271,33 @@ else
 }
 
 @code {
-    protected override string ScreenName => "Mfg-PurchaseOrder";
+    protected override string ScreenName => "Stock-Add";
 
     private bool isProcessing = true;
     private string? searchText { get; set; } = string.Empty;
     private string? UserName;
-    private int DeletePOId = 0;
+    private int DeleteSCNGenId = 0;
     private PaginationState pagination = new() { ItemsPerPage = 10 };
     public List<GridColumn> Columns { get; set; } = new();
-    private IEnumerable<MfgPoVM> MfgPoVMs = new List<MfgPoVM>();
+
+    private IEnumerable<SCNGenVM> SCNGenVMs = new List<SCNGenVM>();
     private string selectedStatus = string.Empty;
     private int DecimalPlaces { get; set; } = 2;
 
-    private List<PageHeader.BreadcrumbItem> PoBreadcrumbs { get; set; } = new()
+    private List<PageHeader.BreadcrumbItem> SCNGenBreadcrumbs { get; set; } = new()
     {
-        new PageHeader.BreadcrumbItem { Text = "Sales" },
-        new PageHeader.BreadcrumbItem { Text = "SalesOrder-Incoming", IsLast = true }
+        new PageHeader.BreadcrumbItem { Text = "Inventory(Stock)" },
+        new PageHeader.BreadcrumbItem { Text = "Store Transfer Note(Addition)", IsLast = true }
     };
 
-    private IEnumerable<MfgPoVM> filteredPo =>
-        MfgPoVMs?.Where(c =>
+    private IEnumerable<SCNGenVM> filteredSCNGen =>
+        SCNGenVMs?.Where(c =>
             (string.IsNullOrWhiteSpace(searchText) ||
-                (!string.IsNullOrWhiteSpace(c.PONo) && c.PONo.Contains(searchText, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrWhiteSpace(c.CustName) && c.CustName.Contains(searchText, StringComparison.OrdinalIgnoreCase)) ||
+                (!string.IsNullOrWhiteSpace(c.SCNGenNo) && c.SCNGenNo.Contains(searchText, StringComparison.OrdinalIgnoreCase)) ||
                 (!string.IsNullOrWhiteSpace(c.CreatedBy) && c.CreatedBy.Contains(searchText, StringComparison.OrdinalIgnoreCase)) ||
                 (!string.IsNullOrWhiteSpace(c.ModifiedBy) && c.ModifiedBy.Contains(searchText, StringComparison.OrdinalIgnoreCase))
             )
-            &&
-            (string.IsNullOrWhiteSpace(selectedStatus) ||
-                (selectedStatus == "Cancelled" && c.PoCancl) ||
-                (selectedStatus == "Completed" && c.PoTally) ||
-                (selectedStatus == "Pending" && !c.PoCancl && !c.PoTally)
-            )
-        ) ?? Enumerable.Empty<MfgPoVM>();
+        ) ?? Enumerable.Empty<SCNGenVM>();
 
     protected override async Task OnInitializedAsync()
     {
@@ -452,17 +310,14 @@ else
                 _navigation.NavigateTo("/access-denied");
                 return;
             }
-
-            // 'IsHidden' must be provided by the component or base class.
-            // If not present, change this call to InitializeColumns(false) or as appropriate.
             await InitializeColumns(IsHidden);
 
-            DecimalPlaces = await _mfgPoService.GetDecimalPlacesAsync();
+            DecimalPlaces = await _scnGenService.GetDecimalPlacesAsync();
             UserName = await _userService.GetUsernameAsync();
 
-            await LoadAllPODetailsAsync();
+            await LoadAllSCNGenDetailsAsync();
 
-            var savedPreferences = await _preferenceService.LoadPreferencesAsync("MfgPOList", UserName);
+            var savedPreferences = await _preferenceService.LoadPreferencesAsync("SCNGenList", UserName);
             if (savedPreferences?.Any() == true)
             {
                 foreach (var col in Columns)
@@ -483,18 +338,18 @@ else
         }
     }
 
-    private async Task LoadAllPODetailsAsync()
+    private async Task LoadAllSCNGenDetailsAsync()
     {
         isProcessing = true;
         try
         {
-            MfgPoVMs = await _mfgPoService.GetAllPODetailsAsync() ?? Enumerable.Empty<MfgPoVM>();
+            SCNGenVMs = await _scnGenService.GetAllSCNGenDetailsAsync() ?? Enumerable.Empty<SCNGenVM>();
         }
         catch (Exception ex)
         {
-            await _logs.LogDeveloperError(ex, "LoadAllPODetailsAsync");
-            await _js.ToastrError("Failed to load quotation data.");
-            MfgPoVMs = Enumerable.Empty<MfgPoVM>();
+            await _logs.LogDeveloperError(ex, "LoadAllSCNGenDetailsAsync");
+            await _js.ToastrError("Failed to LoadAll SCNGenDetails Data");
+            SCNGenVMs = Enumerable.Empty<SCNGenVM>();
         }
         finally
         {
@@ -502,98 +357,52 @@ else
         }
     }
 
-    public async Task InitializeColumns(bool hidden)
+   public async Task InitializeColumns(bool hidden)
     {
         try
         {
             Columns = new List<GridColumn>
             {
-                // 🔹 Keys & Main Info
-                new() { Title = "PO ID", Field = "PoId", IsVisible = false },
-                new() { Title = "Mfg or Labour", Field = "MfgORLab", IsVisible = false },
-                new() { Title = "PO No", Field = "PONo", IsVisible = false },
-                new() { Title = "Suffix", Field = "Suffix", IsVisible = false },
-                new() { Title = "PO Date", Field = "PODate", IsVisible = false },
-                new() { Title = "Sale Order No", Field = "SaleOrderNo", IsVisible = false },
+                // 🔹 Primary Info
+                new() { Title = "SCN ID", Field = "SCNGenId", IsVisible = false },
+                new() { Title = "SCN No", Field = "SCNGenNo", IsVisible = true },
+                new() { Title = "Suffix", Field = "Suffix", IsVisible = true },
+                new() { Title = "SCN Date", Field = "SCNGenDate", IsVisible = true },
 
-                // 🔹 Customer
-                new() { Title = "Customer ID", Field = "CustId", IsVisible = false },
-                new() { Title = "Customer Name", Field = "CustName", IsVisible = false },
-                new() { Title = "Customer Address", Field = "CustAddress", IsVisible = false },
-                new() { Title = "Customer GST No", Field = "CustGst", IsVisible = false },
-                new() { Title = "Customer Contact No", Field = "CustContactNo", IsVisible = false },
-                new() { Title = "Kind Attention", Field = "KindAttention", IsVisible = false },
+                // 🔹 Store
+                new() { Title = "Store ID", Field = "StoreId", IsVisible = false },
+                new() { Title = "Store Name", Field = "StoreName", IsVisible = true },
 
-                // 🔹 Shipping
-                new() { Title = "Same As Shipping", Field = "IsSameAsShipping", IsVisible = false },
-                new() { Title = "Shipping Name", Field = "ShippingName", IsVisible = false },
-                new() { Title = "Shipping Address", Field = "ShippingAddress", IsVisible = false },
-                new() { Title = "Shipping GST", Field = "ShippingGst", IsVisible = false },
-                new() { Title = "Shipping Contact No", Field = "ShippingContactNo", IsVisible = false },
+                // 🔹 Assembly / Item Info
+                new() { Title = "With BOM", Field = "IsWithBom", IsVisible = true },
+                new() { Title = "Assembly ID", Field = "AssyId", IsVisible = false },
+                new() { Title = "Assembly Item", Field = "AssyItemCode", IsVisible = true },
+                new() { Title = "Sub Assembly ID", Field = "SubAssyId", IsVisible = false },
+                new() { Title = "Sub Assembly", Field = "SubAssyItemCode", IsVisible = true },
 
-                // 🔹 Currency & PO Summary
-                new() { Title = "Currency", Field = "CurrName", IsVisible = false },
-                new() { Title = "Today Value", Field = "TodayVal", IsVisible = false },
-                new() { Title = "No of Items", Field = "NoOfItems", IsVisible = false },
-                new() { Title = "PO Tally", Field = "PoTally", IsVisible = false },
-                new() { Title = "PO Cancelled", Field = "PoCancl", IsVisible = false },
-                new() { Title = "Remarks", Field = "MainRemark", IsVisible = false },
-                new() { Title = "Payment Terms", Field = "PayTerm", IsVisible = false },
-                new() { Title = "Delivery Terms", Field = "DelTerm", IsVisible = false },
+                new() { Title = "No. of Items", Field = "NoOfItems", IsVisible = true },
+                // 🔹 Remarks
+                new() { Title = "Remarks", Field = "MainRemark", IsVisible = true },
+
+                // 🔹 Audit Info
+                new() { Title = "Created By", Field = "CreatedBy", IsVisible = !hidden },
+                new() { Title = "Created Date", Field = "CreatedDate", IsVisible = !hidden },
+                new() { Title = "Modified By", Field = "ModifiedBy", IsVisible = !hidden },
+                new() { Title = "Modified Date", Field = "ModifiedDate", IsVisible = !hidden }
             };
 
             if (!hidden)
             {
                 Columns.AddRange(new[]
                 {
-                    // 🔹 Amounts & Charges
-                    new GridColumn { Title = "Total Gross Amount", Field = "TotalGrossAmount", IsVisible = false },
-                    new GridColumn { Title = "Discount Percent", Field = "DiscountPercent", IsVisible = false },
-                    new GridColumn { Title = "Discount Amount", Field = "DiscountAmount", IsVisible = false },
-                    new GridColumn { Title = "Total Basic Amount", Field = "TotalBasicAmount", IsVisible = false },
-                    new GridColumn { Title = "Freight Charges", Field = "FreightCharges", IsVisible = false },
-
-                    new GridColumn { Title = "Packing Percent", Field = "PackingPercent", IsVisible = false },
-                    new GridColumn { Title = "Packing Charges", Field = "PackingCharges", IsVisible = false },
-
-                    new GridColumn { Title = "Insurance Percent", Field = "InsurancePercent", IsVisible = false },
-                    new GridColumn { Title = "Insurance Charges", Field = "InsuranceCharges", IsVisible = false },
-
-                    new GridColumn { Title = "Total Taxable", Field = "TotalTaxable", IsVisible = false },
-
-                    // 🔹 GST / Taxes
-                    new GridColumn { Title = "CGST Rate", Field = "CGstRate", IsVisible = false },
-                    new GridColumn { Title = "SGST Rate", Field = "SGstRate", IsVisible = false },
-                    new GridColumn { Title = "IGST Rate", Field = "IGstRate", IsVisible = false },
-
-                    new GridColumn { Title = "Total CGST Amount", Field = "TotalCGSTAmount", IsVisible = false },
-                    new GridColumn { Title = "Total SGST Amount", Field = "TotalSGSTAmount", IsVisible = false },
-                    new GridColumn { Title = "Total IGST Amount", Field = "TotalIGSTAmount", IsVisible = false },
-
-                    new GridColumn { Title = "Other Charges", Field = "OtherCharges", IsVisible = false },
-                    new GridColumn { Title = "TCS Percent", Field = "TCSPercent", IsVisible = false },
-                    new GridColumn { Title = "TCS Amount", Field = "TCSAmount", IsVisible = false },
-
-                    new GridColumn { Title = "Round Off", Field = "RoundOff", IsVisible = false },
-                    new GridColumn { Title = "Grand Total", Field = "GrandTotal", IsVisible = false },
-
-                    // 🔹 OA & Terms
-                    new GridColumn { Title = "Order Acceptance No", Field = "OANo", IsVisible = false },
-                    new GridColumn { Title = "Order Acceptance Date", Field = "OADate", IsVisible = false },
-                    new GridColumn { Title = "OA Terms", Field = "OATerms", IsVisible = false },
-
-                    // 🔹 Audit
-                    new GridColumn { Title = "Created By", Field = "CreatedBy", IsVisible = false },
-                    new GridColumn { Title = "Created Date", Field = "CreateDate", IsVisible = false },
-                    new GridColumn { Title = "Modified By", Field = "ModifiedBy", IsVisible = false },
-                    new GridColumn { Title = "Modified Date", Field = "ModifiedDate", IsVisible = false },
+                    new GridColumn { Title = "No. of Items", Field = "SCNGenSubs.Count", IsVisible = true },
                 });
             }
         }
         catch (Exception ex)
         {
             await _logs.LogDeveloperError(ex, "InitializeColumns");
-            await _js.ToastrError("Failed to initialize grid columns.");
+            await _js.ToastrError("Failed to initialize SCNGen grid columns.");
         }
     }
 
@@ -628,17 +437,17 @@ else
         }
     }
 
-    private void AddNewPO()
+    private void AddNewSCN()
     {
         _navigation.NavigateTo($"/scnGen/create");
     }
 
-    private async Task HandleDelete(int poId)
+    private async Task HandleDelete(int scnGenId)
     {
         try
         {
 
-            var (canDelete, message) = await _mfgPoService.CanDeletePurchaseOrderAsync(poId);
+            var (canDelete, message) = await _scnGenService.CanDeleteSCNGenAsync(scnGenId);
 
             if (!canDelete)
             {
@@ -646,12 +455,12 @@ else
                 return;
             }
 
-            DeletePOId = poId;
+            DeleteSCNGenId = scnGenId;
             await _js.InvokeVoidAsync("ShowConfirmationModal");
         }
         catch (Exception ex)
         {
-            await _logs.LogDeveloperError(ex, $"Error initiating delete for POId: {poId}");
+            await _logs.LogDeveloperError(ex, $"Error initiating delete for SCNGenId: {scnGenId}");
             await _js.ToastrError("Failed to initiate delete operation.");
         }
     }
@@ -664,26 +473,26 @@ else
 
             if (!isConfirmed) return;
 
-            var deleted = await _mfgPoService.DeletePOByPOIdAsync(DeletePOId);
+            var deleted = await _scnGenService.DeleteSCNGenBySCNGenIdAsync(DeleteSCNGenId);
             if (deleted)
             {
                 await _js.ToastrSuccess("PO deleted successfully.");
-                await LoadAllPODetailsAsync();
+                await LoadAllSCNGenDetailsAsync();
                 await InvokeAsync(StateHasChanged);
             }
             else
             {
-                await _js.ToastrWarning("PO could not be deleted. It may not exist or has dependencies.");
+                await _js.ToastrWarning("SCN Genenral could not be deleted. It may not exist or has dependencies.");
             }
         }
         catch (Exception ex)
         {
-            await _logs.LogDeveloperError(ex, $"Error deleting POId: {DeletePOId}");
+            await _logs.LogDeveloperError(ex, $"Error deleting SCNGenId: {DeleteSCNGenId}");
             await _js.ToastrError("Failed to delete PO.");
         }
         finally
         {
-            DeletePOId = 0;
+            DeleteSCNGenId = 0;
         }
     }
 }

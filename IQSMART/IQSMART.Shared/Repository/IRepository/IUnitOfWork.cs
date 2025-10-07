@@ -1,4 +1,5 @@
 ﻿using IQSMART.Shared.Data.Planning;
+using IQSMART.Shared.Repository.IRepository.IInventory_Stock_Repository;
 using IQSMART.Shared.Repository.IRepository.IInventory_Stock_Repository.IStockAddRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccounts;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccountsRepository;
@@ -121,7 +122,7 @@ namespace IQSMART.Shared.Repository.IRepository
         //Inventory-Stock
         ISCNGenRepository SCNGens { get; }
         ISCNGenSubRepository SCNGenSubs { get; }
-
+        IStoreAddRepository StoreAdds { get; }
 
         //Planning
         IApprovalHistoryRepository ApprovalHistories { get; }

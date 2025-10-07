@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 namespace IQSMART.Shared.Data.Inventory_Stock_.StoreTransferNote
 {
     using IQSMART.Shared.Data.SalesAndLabour.SalesDC;
+    using IQSMART.Shared.ViewModels.InventoryViewModel.SCNGenViewModel;
     using System;
     using System.ComponentModel.DataAnnotations;
     using System.ComponentModel.DataAnnotations.Schema;
@@ -50,6 +51,10 @@ namespace IQSMART.Shared.Data.Inventory_Stock_.StoreTransferNote
 
         [StringLength(500, ErrorMessage = "Main Remark cannot exceed 500 characters.")]
         public string? MainRemark { get; set; }
+
+        [Required]
+        public int NoOfItems { get; set; }
+
 
         [Required]
         public string CreatedBy { get; set; } = string.Empty;

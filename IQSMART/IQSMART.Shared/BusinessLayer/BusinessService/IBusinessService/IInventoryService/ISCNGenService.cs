@@ -67,20 +67,20 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IInvento
         Task<List<SCNGenSubVM>> GetSCNSubBySCNGenIdAsync(int scnGenId);
         Task<SCNGenVM> UpsertSCNAsync(SCNGenVM scnGenVM);
         Task<List<SCNGenSubVM>> GetAssemblyRelatedItemsAsync(int assyId, decimal ReqQty);
+        Task<IEnumerable<SCNGenVM>> GetAllSCNGenDetailsAsync();
+        Task<(bool CanDelete, string Message)> CanDeleteSCNGenAsync(int scnGenId);
+        Task<bool> DeleteSCNGenBySCNGenIdAsync(int scnGenId);
 
 
 
 
 
-        Task<(bool CanDelete, string Message)> CanDeletePurchaseOrderAsync(int poId);
 
         Task<int> GetPendingQuoteCountAsync(int custId);
         Task<bool> IsDuplicatePoAsync(string poNo, string suffix, int? currentPoId = null, int? custId = null);
         Task<bool> GetAutoGenerateSalesOrderFlagAsync();
         Task<string> GenerateNextWoNoAsync(IEnumerable<MfgPoSubVM> existingSubItems);
         Task<List<PoType>> GetAllPoTypesAsync();
-        Task<IEnumerable<MfgPoVM>> GetAllPODetailsAsync();
-        Task<bool> DeletePOByPOIdAsync(int poId);
         Task<MfgPo?> GetLastPoAsync(int custId);
         Task<decimal> GetQuoteItemBalQtyFromQuoteSubId(int quoteSubId);
         Task<MfgPoSubVM?> GetPoSubItemDetailByPoSubIdAsync(int PoSubId);
