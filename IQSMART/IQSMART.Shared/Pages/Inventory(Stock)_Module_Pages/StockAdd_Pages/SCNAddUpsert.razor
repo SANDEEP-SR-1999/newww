@@ -13,7 +13,7 @@
 @inject ILoggingService LoggingService
 
 @inject NavigationManager _navigationManager
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 
 
 <BsModal OnModalConfirmation="@HandleModalConfirmation"
@@ -700,7 +700,7 @@ else
             SCNGenVMs = await _scnGenService.GetSCNBySCNGenIdAsync(scnGenId);
             if (SCNGenVMs == null)
             {
-                await _JS.ToastrWarning("SCN not found.");
+                await _js.ToastrWarning("SCN not found.");
                 return;
             }
 
@@ -717,7 +717,7 @@ else
         }
         catch (Exception ex)
         {
-            await _JS.ToastrError("Failed to load existing SCN.");
+            await _js.ToastrError("Failed to load existing SCN.");
             await LoggingService.LogDeveloperError(ex, $"LoadExistingSCN failed for SCNGenId: {scnGenId}");
         }
     }
@@ -762,7 +762,7 @@ else
         }
         catch (Exception ex)
         {
-            await _JS.ToastrError("Failed to initialize new SCN Gen.");
+            await _js.ToastrError("Failed to initialize new SCN Gen.");
             await LoggingService.LogDeveloperError(ex, $"InitializeNewSCN failed!.. ");
         }
     }
@@ -792,12 +792,12 @@ else
                 AssemblyList = await _scnGenService.GetAllAssembliesAsync();
 
                 if (AssemblyList == null || AssemblyList.Count == 0)
-                    await _JS.ToastrInfo("No assemblies found.");
+                    await _js.ToastrInfo("No assemblies found.");
             }
         }
         catch (Exception ex)
         {
-            await _JS.ToastrError("Failed to process With BOM toggle.");
+            await _js.ToastrError("Failed to process With BOM toggle.");
             await LoggingService.LogDeveloperError(ex, "OnWithBomToggle failed!");
         }
         finally
@@ -830,7 +830,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, $"SearchItems failed for value: {value}");
-            await _JS.ToastrError("Failed to search items. Please try again.");
+            await _js.ToastrError("Failed to search items. Please try again.");
             return Enumerable.Empty<ItemVM>();
         }
     }
@@ -881,7 +881,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, $"OnItemChanged failed for ItemId: {item?.ItemId}");
-            await _JS.ToastrError("Failed to apply item selection. Please try again.");
+            await _js.ToastrError("Failed to apply item selection. Please try again.");
         }
     }
 
@@ -931,7 +931,7 @@ else
                     SCNGenVMs.AssyId = null;
                     SubAssyList.Clear();
                     SCNGenVMs.SCNGenSubVMs.Clear();
-                    await _JS.ToastrInfo("No sub assemblies found for the selected assembly.");
+                    await _js.ToastrInfo("No sub assemblies found for the selected assembly.");
                 }
 
                 // Refresh Sub Assembly dropdown list
@@ -947,7 +947,7 @@ else
         }
         catch (Exception ex)
         {
-            await _JS.ToastrError("Failed to load assembly details.");
+            await _js.ToastrError("Failed to load assembly details.");
             await LoggingService.LogDeveloperError(ex, "OnAssemblyChange failed");
         }
         finally
@@ -1002,7 +1002,7 @@ else
                     SCNGenVMs.SubAssyId = 0;
                     SubAssyList.Clear();
                     SCNGenVMs.SCNGenSubVMs.Clear();
-                    await _JS.ToastrInfo("No sub assemblies / items found for the selected Sub-Assembly.");
+                    await _js.ToastrInfo("No sub assemblies / items found for the selected Sub-Assembly.");
                 }
             }
             else
@@ -1013,7 +1013,7 @@ else
         }
         catch (Exception ex)
         {
-            await _JS.ToastrError("Failed to load assembly details.");
+            await _js.ToastrError("Failed to load assembly details.");
             await LoggingService.LogDeveloperError(ex, "OnSubAssemblyChange failed");
         }
         finally
@@ -1035,7 +1035,7 @@ else
         {
             subItem.Qty = 0;
             subItem.BalQty = 0;
-            await _JS.ToastrWarning("Qty must be a positive number.");
+            await _js.ToastrWarning("Qty must be a positive number.");
             return;
         }
 
@@ -1057,7 +1057,7 @@ else
         {
             subItem.Qty = alreadyTransacted;
             subItem.BalQty = 0;
-            await _JS.ToastrWarning($"Qty cannot be less than {alreadyTransacted} (already transacted).");
+            await _js.ToastrWarning($"Qty cannot be less than {alreadyTransacted} (already transacted).");
         }
         else
         {
@@ -1077,7 +1077,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, $"OnQtyChange failed for SCNGenSubId: {subItem?.SCNGenSubId}");
-            await _JS.ToastrError("Failed to update quantity. Please try again.");
+            await _js.ToastrError("Failed to update quantity. Please try again.");
         }
     }
 
@@ -1141,7 +1141,7 @@ else
             if (errors.Any())
             {
                 var message = string.Join("<br>", errors);
-                await _JS.ToastrInfo(message);
+                await _js.ToastrInfo(message);
                 return false;
             }
 
@@ -1149,7 +1149,7 @@ else
         }
         catch (Exception ex)
         {
-            await _JS.ToastrError("Error validating row.");
+            await _js.ToastrError("Error validating row.");
             await LoggingService.LogDeveloperError(ex, "ValidateRowAsync failed.");
             return false;
         }
@@ -1169,7 +1169,7 @@ else
         }
         catch (Exception ex)
         {
-            await _JS.ToastrError("Error validating last row.");
+            await _js.ToastrError("Error validating last row.");
             await LoggingService.LogDeveloperError(ex, "ValidateLastRowAsync failed.");
             return false;
         }
@@ -1192,7 +1192,7 @@ else
         }
         catch (Exception ex)
         {
-            await _JS.ToastrError("Error adding new row.");
+            await _js.ToastrError("Error adding new row.");
             await LoggingService.LogDeveloperError(ex, "AddRow failed.");
         }
     }
@@ -1224,7 +1224,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, $"SaveRow failed for SCNGenSubId: {item?.SCNGenSubId}");
-            await _JS.ToastrError("Failed to save the row. Please try again.");
+            await _js.ToastrError("Failed to save the row. Please try again.");
         }
     }
 
@@ -1242,7 +1242,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, $"EditRowAsync failed for SCNGenSubId: {item?.SCNGenSubId}");
-            await _JS.ToastrError("Failed to edit the row. Please try again.");
+            await _js.ToastrError("Failed to edit the row. Please try again.");
         }
     }
 
@@ -1271,7 +1271,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, $"CancelEdit failed for SCNGenSubIs: {item?.SCNGenSubId}");
-            await _JS.ToastrError("Failed to cancel edit. Please try again.");
+            await _js.ToastrError("Failed to cancel edit. Please try again.");
         }
     }
 
@@ -1281,20 +1281,20 @@ else
         {
             if (SCNGenVMs.SCNGenSubVMs.Count == 1 && item.SCNGenSubId > 0)
             {
-                await _JS.ToastrWarning("At least 1 row item is required.");
+                await _js.ToastrWarning("At least 1 row item is required.");
                 return;
             }
 
             if ((item.Qty ?? 0) != (item.BalQty ?? 0))
             {
-                await _JS.ToastrWarning("This row cannot be deleted because some transactions are done.");
+                await _js.ToastrWarning("This row cannot be deleted because some transactions are done.");
                 return;
             }
 
             if (item.ItemId == 0)
             {
                 SCNGenVMs.SCNGenSubVMs.Remove(item);
-                await _JS.ToastrSuccess("New item row removed successfully.");
+                await _js.ToastrSuccess("New item row removed successfully.");
 
                 if (!SCNGenVMs.SCNGenSubVMs.Any())
                     SCNGenVMs.SCNGenSubVMs = new List<SCNGenSubVM>();
@@ -1309,12 +1309,12 @@ else
             btnColor = "btn-danger";
             btnText = "Yes! Delete";
             confirmation = "confirmDeleteRow_Click";
-            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+            await _js.InvokeVoidAsync("ShowConfirmationModal");
         }
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, $"RemoveRow failed for SCnGenSubId: {item?.SCNGenSubId}");
-            await _JS.ToastrError("Failed to remove the row. Please try again.");
+            await _js.ToastrError("Failed to remove the row. Please try again.");
         }
     }
 
@@ -1334,7 +1334,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "ResetSlno failed.");
-            await _JS.ToastrError("Failed to reset row serial numbers.");
+            await _js.ToastrError("Failed to reset row serial numbers.");
         }
     }
 
@@ -1360,7 +1360,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, $"OpenModal failed for type: {type}");
-            await _JS.ToastrError("Failed to open modal. Please try again.");
+            await _js.ToastrError("Failed to open modal. Please try again.");
         }
     }
 
@@ -1374,7 +1374,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, $"CloseModal failed for type: {ActiveModal}");
-            await _JS.ToastrError("Failed to close modal. Please try again.");
+            await _js.ToastrError("Failed to close modal. Please try again.");
         }
     }
 
@@ -1382,7 +1382,7 @@ else
     {
         try
         {
-            await _JS.InvokeVoidAsync("HideConfirmationModal");
+            await _js.InvokeVoidAsync("HideConfirmationModal");
 
             if (!isConfirmed)
                 return;
@@ -1399,14 +1399,14 @@ else
                     break;
 
                 default:
-                    await _JS.ToastrWarning("Unknown confirmation action.");
+                    await _js.ToastrWarning("Unknown confirmation action.");
                     break;
             }
         }
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, $"HandleModalConfirmation failed for action: {confirmation}");
-            await _JS.ToastrError("An error occurred while processing your action. Please try again.");
+            await _js.ToastrError("An error occurred while processing your action. Please try again.");
         }
     }
 
@@ -1414,11 +1414,11 @@ else
     {
         try
         {
-            await _JS.InvokeVoidAsync("HideConfirmationModal");
+            await _js.InvokeVoidAsync("HideConfirmationModal");
 
             if (!isConfirmed || rowToDelete == null)
             {
-                await _JS.ToastrInfo("Action was not confirmed.");
+                await _js.ToastrInfo("Action was not confirmed.");
                 return;
             }
 
@@ -1451,12 +1451,12 @@ else
                 }
             }
 
-            await _JS.ToastrSuccess($"{deletedItemCode} deleted successfully.");
+            await _js.ToastrSuccess($"{deletedItemCode} deleted successfully.");
         }
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, $"Error confirming deletion for SCNGenId: {SCNGenVMs.SCNGenId}");
-            await _JS.ToastrError("An error occurred during deletion. Please try again.");
+            await _js.ToastrError("An error occurred during deletion. Please try again.");
         }
         finally
         {
@@ -1471,13 +1471,13 @@ else
         {
             if (ItemId == 0)
             {
-                await _JS.ToastrWarning("Please select an ItemCode/Part No.!");
+                await _js.ToastrWarning("Please select an ItemCode/Part No.!");
                 return;
             }
 
             if (count == 0)
             {
-                await _JS.ToastrWarning("There are no attachments for this ItemCode/Part No.!");
+                await _js.ToastrWarning("There are no attachments for this ItemCode/Part No.!");
                 return;
             }
 
@@ -1488,12 +1488,12 @@ else
             btnText = "Yes! Open";
             confirmation = "OpenFiles";
 
-            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+            await _js.InvokeVoidAsync("ShowConfirmationModal");
         }
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, $"OpenAttachmentButton failed for ItemId: {ItemId}");
-            await _JS.ToastrError("Error while opening attachments.");
+            await _js.ToastrError("Error while opening attachments.");
         }
         finally
         {
@@ -1544,7 +1544,7 @@ else
 
             if (! SCNGenVMs.SCNGenSubVMs.Any())
             {
-                await _JS.ToastrError("Cannot save a SCNGen without valid items.");
+                await _js.ToastrError("Cannot save a SCNGen without valid items.");
                 return;
             }
 
@@ -1564,21 +1564,21 @@ else
             }
             catch (Exception ex)
             {
-                await _JS.ToastrError(ex.Message);
+                await _js.ToastrError(ex.Message);
                 return;
             }
 
             if (isNewSCN)
-                await _JS.ToastrSuccess("Store Transfer Note saved successfully.");
+                await _js.ToastrSuccess("Store Transfer Note saved successfully.");
             else
-                await _JS.ToastrSuccess("Store Transfer Note updated successfully.");
+                await _js.ToastrSuccess("Store Transfer Note updated successfully.");
 
             _navigationManager.NavigateTo("/scnGenList");
         }
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "UpsertSCNGen failed.");
-            await _JS.ToastrError("Error saving Store Transfer Note.");
+            await _js.ToastrError("Error saving Store Transfer Note.");
         }
         finally
         {
@@ -1592,20 +1592,20 @@ else
         {
             if (!line.ItemId.HasValue)
             {
-                await _JS.ToastrError("One or more items are missing Item selection.");
+                await _js.ToastrError("One or more items are missing Item selection.");
                 return false;
             }
 
             
             if (!line.Qty.HasValue || line.Qty <= 0)
             {
-                await _JS.ToastrError($"Item {line.ItemCode}: Quantity must be greater than 0.");
+                await _js.ToastrError($"Item {line.ItemCode}: Quantity must be greater than 0.");
                 return false;
             }
 
             if (!line.UnitPrice.HasValue || line.UnitPrice <= 0)
             {
-                await _JS.ToastrError($"Item {line.ItemCode}: Unit Price must be greater than 0.");
+                await _js.ToastrError($"Item {line.ItemCode}: Unit Price must be greater than 0.");
                 return false;
             }
 
@@ -1614,7 +1614,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "ValidatePOLineAsync failed.");
-            await _JS.ToastrError("Error Validate Manufacturing-PO line.");
+            await _js.ToastrError("Error Validate Manufacturing-PO line.");
             return false;
         }
     }

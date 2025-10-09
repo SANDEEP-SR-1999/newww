@@ -8,7 +8,7 @@
 @inject ILoggingService LoggingService
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 @inject AuthenticationStateProvider AuthenticationStateProvider
 
 <BsModal OnModalConfirmation="UpsertGrouping"
@@ -210,7 +210,7 @@ else
 
             if ((sub.Factors != null && sub.Factors > 0) && totalWithFactor <= 1)
             {
-                await _JS.ToastrError("Cannot remove. At least one entry with a Factor must remain.");
+                await _js.ToastrError("Cannot remove. At least one entry with a Factor must remain.");
                 await LoggingService.LogUserAction(UserName: await currentUserService.GetUsernameAsync(), Machine: currentUserService.MachineName, IP_Address: currentUserService.IpAddress, 
                 screen: "Grouping", action: $"User tried remove At least one entry with a Factor must remain.",
                 additionalInfo: $"");
@@ -243,11 +243,11 @@ else
         {
             if (groupingSubs.Count > 0)
             {
-                await _JS.InvokeVoidAsync("ShowConfirmationModal");
+                await _js.InvokeVoidAsync("ShowConfirmationModal");
             }
             else
             {
-                await _JS.ToastrError("Please allocate the process to the respected factor.");
+                await _js.ToastrError("Please allocate the process to the respected factor.");
             }
         }
         catch (Exception ex)
@@ -338,7 +338,7 @@ else
 
     private async Task UpsertGrouping()
     {
-        await _JS.InvokeVoidAsync("HideConfirmationModal");
+        await _js.InvokeVoidAsync("HideConfirmationModal");
         isProcessing = true;
 
         try
@@ -353,7 +353,7 @@ else
 
             if (isDuplicate)
             {
-                await _JS.ToastrError("An entry already exists with the same FRC No. Try another.");
+                await _js.ToastrError("An entry already exists with the same FRC No. Try another.");
                 await LoggingService.LogUserAction(
                     UserName: await currentUserService.GetUsernameAsync(),
                     Machine: currentUserService.MachineName,
@@ -420,7 +420,7 @@ else
             var invalidFactors = factorIds.Except(existingFactorIds).ToList();
             if (invalidFactors.Any())
             {
-                await _JS.ToastrError("One or more selected Factors are invalid. Please check and try again.");
+                await _js.ToastrError("One or more selected Factors are invalid. Please check and try again.");
                 return;
             }
 
@@ -437,13 +437,13 @@ else
 
             await _unitOfWork.SaveAsync();
 
-            await _JS.ToastrSuccess($"Record {(grouping.ID == 0 ? "Created" : "Updated")} Successfully.");
+            await _js.ToastrSuccess($"Record {(grouping.ID == 0 ? "Created" : "Updated")} Successfully.");
             _navigationManager.NavigateTo("/groupingList");
         }
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the UpsertGrouping() method for Grouping");
-            await _JS.ToastrError("Error while saving the record.");
+            await _js.ToastrError("Error while saving the record.");
         }
         finally
         {
@@ -463,13 +463,13 @@ else
             // First entry must have both Factor and Process
             if (isFirstEntry && (currentSub.Factors == 0 || currentSub.Factors is null))
             {
-                await _JS.ToastrInfo("Please select both Factor and Process for the first entry.");
+                await _js.ToastrInfo("Please select both Factor and Process for the first entry.");
                 return;
             }
 
             if ((currentSub.Processid == 0 || currentSub.Processid is null) && (currentSub.Factors == 0 || currentSub.Factors is null))
             {
-                await _JS.ToastrInfo("Please select a process.");
+                await _js.ToastrInfo("Please select a process.");
                 return;
             }
 
@@ -478,12 +478,12 @@ else
                 bool factorExists = groupingSubs.Any(sub => sub.Factors == currentSub.Factors);
                 if (factorExists)
                 {
-                    await _JS.ToastrInfo("This Factor is already added.");
+                    await _js.ToastrInfo("This Factor is already added.");
                     return;
                 }
                 else if (currentSub.Processid == 0 || currentSub.Processid is null)
                 {
-                    await _JS.ToastrInfo("Please select a process.");
+                    await _js.ToastrInfo("Please select a process.");
                     return;
                 }
             }
@@ -494,7 +494,7 @@ else
                 bool processExists = groupingSubs.Any(sub => sub.Processid == currentSub.Processid);
                 if (processExists)
                 {
-                    await _JS.ToastrInfo("This Process is already added.");
+                    await _js.ToastrInfo("This Process is already added.");
                     return;
                 }
             }

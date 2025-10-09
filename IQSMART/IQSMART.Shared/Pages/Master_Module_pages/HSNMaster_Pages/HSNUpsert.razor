@@ -9,7 +9,7 @@
 @inject ILoggingService LoggingService
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 @inject AuthenticationStateProvider AuthenticationStateProvider
 
 @if (isProcessing)
@@ -219,7 +219,7 @@ else
             bool isDuplicate = await _unitOfWork.HSNMasters.ExistsByNameAsync("HSNcode", HSNMaster.HSNcode?.Trim(), "Slno", HSNMaster.Slno == 0 ? null : HSNMaster.Slno);
             if (isDuplicate)
             {
-                await _JS.ToastrError("HSN Code already exists.");
+                await _js.ToastrError("HSN Code already exists.");
                 await LoggingService.LogUserAction(UserName: await currentUserService.GetUsernameAsync(), Machine: currentUserService.MachineName, IP_Address: currentUserService.IpAddress, 
                 screen: "HSNUpsert", action: $"User tried to create duplicate HSN Code {HSNMaster.HSNcode} ",
                 additionalInfo: $"User tried to create duplicate HSN Code");
@@ -231,7 +231,7 @@ else
             {
                 await _unitOfWork.HSNMasters.CreateAsync(HSNMaster);
                 await _unitOfWork.SaveAsync();
-                await _JS.ToastrSuccess("HSN Code Created Successfully");
+                await _js.ToastrSuccess("HSN Code Created Successfully");
 
                 await LoggingService.LogUserAction(UserName: await currentUserService.GetUsernameAsync(), Machine: currentUserService.MachineName, IP_Address: currentUserService.IpAddress, 
                 screen: "HSNUpsert", action: $"User  created New HSN Code {HSNMaster.HSNcode}",
@@ -241,7 +241,7 @@ else
             {
                 await _unitOfWork.HSNMasters.UpdateAsync(HSNMaster);
                 await _unitOfWork.SaveAsync();
-                await _JS.ToastrSuccess("HSN Code Updated Successfully");
+                await _js.ToastrSuccess("HSN Code Updated Successfully");
                 await LoggingService.LogUserAction(UserName: await currentUserService.GetUsernameAsync(), Machine: currentUserService.MachineName, IP_Address: currentUserService.IpAddress, 
                 screen: "HSNUpsert", action: $"User  Modified HSN Code {HSNMaster.HSNcode} ",
                 additionalInfo: $"User  Modified HSN Code");
@@ -268,7 +268,7 @@ else
         if (file == null)
         {
             fileValidationError = "No file selected.";
-            await _JS.ToastrError(fileValidationError);
+            await _js.ToastrError(fileValidationError);
             return;
         }
 
@@ -276,7 +276,7 @@ else
         if (file.Size > maxFileSize)
         {
             fileValidationError = "File size exceeds 10MB.";
-            await _JS.ToastrError(fileValidationError);
+            await _js.ToastrError(fileValidationError);
             return;
         }
 
@@ -310,7 +310,7 @@ else
             if (uploadedHSNMasters.Any())
             {
                 isFileSelected = true;
-                await _JS.ToastrSuccess("File uploaded and parsed successfully.");
+                await _js.ToastrSuccess("File uploaded and parsed successfully.");
                 await LoggingService.LogUserAction(UserName: await currentUserService.GetUsernameAsync(), Machine: currentUserService.MachineName, IP_Address: currentUserService.IpAddress, screen: "HSNUpsert", action: $"User File uploaded and parsed successfully",
                 additionalInfo: $"");
             }
@@ -319,13 +319,13 @@ else
                 fileValidationError = "No valid records found.";
                 await LoggingService.LogUserAction(UserName: await currentUserService.GetUsernameAsync(), Machine: currentUserService.MachineName, IP_Address: currentUserService.IpAddress, screen: "HSNUpsert", action: $"User tried to Upload file but  No valid records found.",
                 additionalInfo: $"");
-                await _JS.ToastrWarning(fileValidationError);
+                await _js.ToastrWarning(fileValidationError);
             }
         }
         catch (Exception ex)
         {
             fileValidationError = "Error processing file.";
-            await _JS.ToastrError(fileValidationError);
+            await _js.ToastrError(fileValidationError);
             Console.WriteLine("CSV Upload Error: " + ex.Message);
             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the OnFileChange() event for HSNUpsert");
         }
@@ -357,7 +357,7 @@ else
                 {
                     _unitOfWork.HSNMasters.AddRange(newHSNs);
                     await _unitOfWork.SaveAsync();
-                    await _JS.ToastrSuccess($"{newHSNs.Count} new record(s) saved.");
+                    await _js.ToastrSuccess($"{newHSNs.Count} new record(s) saved.");
                     await LoggingService.LogUserAction(UserName: await currentUserService.GetUsernameAsync(), Machine: currentUserService.MachineName, IP_Address: currentUserService.IpAddress, 
                     screen: "HSNUpsert", action: $"User Created a new HSNCODE.{HSNMaster.HSNcode}",
                     additionalInfo: $"HSNCODE: {HSNMaster.HSNcode}");
@@ -365,7 +365,7 @@ else
                 else
                 {
 
-                    await _JS.ToastrInfo("All records already exist. Nothing saved.");
+                    await _js.ToastrInfo("All records already exist. Nothing saved.");
 
                     await LoggingService.LogUserAction(UserName: await currentUserService.GetUsernameAsync(), Machine: currentUserService.MachineName, IP_Address: currentUserService.IpAddress,
                     screen: "HSNUpsert", action: $"User Created a new HSNCODE.{HSNMaster.HSNcode}",

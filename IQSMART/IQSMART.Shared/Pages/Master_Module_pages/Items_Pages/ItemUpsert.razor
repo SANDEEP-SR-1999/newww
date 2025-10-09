@@ -9,7 +9,7 @@
 @inject CurrentUserService _userService
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 
 
 <BsModal OnModalConfirmation="@HandleModalConfirmation"
@@ -1933,7 +1933,7 @@ else
                 catch (Exception ex)
                 {
                     await _logger.LogDeveloperError(ex, "Error during initial loading of More Details tab data.");
-                    await _JS.ToastrError("Failed to load all data for More Details tab. Please refresh.");
+                    await _js.ToastrError("Failed to load all data for More Details tab. Please refresh.");
                 }
                 finally
                 {
@@ -1985,7 +1985,7 @@ else
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error in LoadCategories in Item Upsert");
-            await _JS.ToastrError("Error while loading Categories");
+            await _js.ToastrError("Error while loading Categories");
         }
     }
 
@@ -1999,7 +1999,7 @@ else
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error in LoadGroupingAndSub in Item Upsert");
-            await _JS.ToastrError("Error while loading Groupings and Sub Groupings");
+            await _js.ToastrError("Error while loading Groupings and Sub Groupings");
         }
     }
 
@@ -2020,7 +2020,7 @@ else
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error in LoadItemSub in Item Upsert");
-            await _JS.ToastrError("Error while loading Item Sub details");
+            await _js.ToastrError("Error while loading Item Sub details");
         }
     }
 
@@ -2033,7 +2033,7 @@ else
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error in LoadRm in Item Upsert");
-            await _JS.ToastrError("Error while loading Raw Materials");
+            await _js.ToastrError("Error while loading Raw Materials");
         }
     }
 
@@ -2046,7 +2046,7 @@ else
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error in LoadMachines in Item Upsert");
-            await _JS.ToastrError("Error while loading Machines");
+            await _js.ToastrError("Error while loading Machines");
         }
     }
 
@@ -2059,7 +2059,7 @@ else
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error in LoadUOM in Item Upsert");
-            await _JS.ToastrError("Error while loading Units of Measure");
+            await _js.ToastrError("Error while loading Units of Measure");
         }
     }
 
@@ -2072,7 +2072,7 @@ else
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error in LoaHSN in Item Upsert");
-            await _JS.ToastrError("Error while loading HSN Codes");
+            await _js.ToastrError("Error while loading HSN Codes");
         }
     }
 
@@ -2085,7 +2085,7 @@ else
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error in LoadCustomers in Item Upsert");
-            await _JS.ToastrError("Error while loading Customers");
+            await _js.ToastrError("Error while loading Customers");
         }
     }
 
@@ -2099,7 +2099,7 @@ else
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error in LoadVendors in Item Upsert");
-            await _JS.ToastrError("Error while loading Vendors");
+            await _js.ToastrError("Error while loading Vendors");
         }
     }
 
@@ -2112,7 +2112,7 @@ else
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error in LoadProcesss in Item Upsert");
-            await _JS.ToastrError("Error while loading Processes");
+            await _js.ToastrError("Error while loading Processes");
         }
     }
 
@@ -2132,7 +2132,7 @@ else
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error in LoadItems in Item Upsert");
-            await _JS.ToastrError("Error while loading Item details");
+            await _js.ToastrError("Error while loading Item details");
         }
     }
 
@@ -2152,7 +2152,7 @@ else
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error in LoadFactors in Item Upsert");
-            await _JS.ToastrError("Error while loading Item Factors");
+            await _js.ToastrError("Error while loading Item Factors");
         }
     }
 
@@ -2181,7 +2181,7 @@ else
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error in LoadProcessFlowChart in Item Upsert");
-            await _JS.ToastrError("Error while loading Process Flow Chart.");
+            await _js.ToastrError("Error while loading Process Flow Chart.");
         }
     }
 
@@ -2229,7 +2229,7 @@ else
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error in LoadCompMaster in Item Upsert");
-            await _JS.ToastrError("Error while loading Component Master.");
+            await _js.ToastrError("Error while loading Component Master.");
         }
     }
 
@@ -2258,7 +2258,7 @@ else
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error in LoadItemCodeAndId in Item Upsert");
-            await _JS.ToastrError("Error while loading Item Code List");
+            await _js.ToastrError("Error while loading Item Code List");
         }
     }
 
@@ -2347,7 +2347,7 @@ else
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error in OnRawMaterialChanged in Item Upsert");
-            await _JS.ToastrError("Error occurred while selecting raw material.");
+            await _js.ToastrError("Error occurred while selecting raw material.");
         }
     }
 
@@ -2442,7 +2442,7 @@ else
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error in CalculateWeightAsync in Item Upsert");
-            await _JS.ToastrError("Weight calculation failed.");
+            await _js.ToastrError("Weight calculation failed.");
         }
     }
 
@@ -2538,7 +2538,7 @@ else
                 await _unitOfWork.ItemRepositories.CreateAsync(Items);
                 await _unitOfWork.SaveAsync();
 
-                await _JS.ToastrSuccess("Item Created Successfully");
+                await _js.ToastrSuccess("Item Created Successfully");
 
                 await _logger.LogUserAction(
                     username,
@@ -2557,7 +2557,7 @@ else
                 await _unitOfWork.ItemRepositories.UpdateAsync(Items);
                 await _unitOfWork.SaveAsync();
 
-                await _JS.ToastrSuccess("Item Updated Successfully");
+                await _js.ToastrSuccess("Item Updated Successfully");
 
                 await _logger.LogUserAction(
                     username,
@@ -2582,7 +2582,7 @@ else
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error in UpsertItem method in Item Upsert");
-            await _JS.ToastrError("An error occurred while saving the item. Please check logs.");
+            await _js.ToastrError("An error occurred while saving the item. Please check logs.");
         }
         finally
         {
@@ -2601,7 +2601,7 @@ else
 
             if (codeExists)
             {
-                await _JS.ToastrError("Item-Code already exists.");
+                await _js.ToastrError("Item-Code already exists.");
                 return false;
             }
 
@@ -2613,7 +2613,7 @@ else
             {
                 if (Items.Weight == null || Items.Weight == 0)
                 {
-                    await _JS.ToastrError("Material Weight is required for Component items.");
+                    await _js.ToastrError("Material Weight is required for Component items.");
                     return false;
                 }
             }
@@ -2623,7 +2623,7 @@ else
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error in ValidateItemAsync in Item Upsert");
-            await _JS.ToastrError("Validation failed due to unexpected error.");
+            await _js.ToastrError("Validation failed due to unexpected error.");
             return false;
         }
     }
@@ -2643,7 +2643,7 @@ else
             if (!Validator.TryValidateObject(assign, context, validationResults, true))
             {
                 foreach (var error in validationResults)
-                    await _JS.ToastrError(error.ErrorMessage ?? "Invalid data.");
+                    await _js.ToastrError(error.ErrorMessage ?? "Invalid data.");
                 return;
             }
 
@@ -2651,7 +2651,7 @@ else
             if (duplicate)
             {
                 var custName = _customers.FirstOrDefault(c => c.CustId == assign.CustId)?.CustName ?? "This customer";
-                await _JS.ToastrError($"{custName} is already selected in another row.");
+                await _js.ToastrError($"{custName} is already selected in another row.");
                 return;
             }
 
@@ -2660,7 +2660,7 @@ else
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error in ValidateAndSaveRow in Item Upsert");
-            await _JS.ToastrError("An unexpected error occurred while validating the row.");
+            await _js.ToastrError("An unexpected error occurred while validating the row.");
         }
     }
 
@@ -2671,7 +2671,7 @@ else
         {
             if (itemProductAssign.Any(assign => assign.IsEditable))
             {
-                await _JS.ToastrError("Please save or cancel the current row before adding a new one.");
+                await _js.ToastrError("Please save or cancel the current row before adding a new one.");
                 return;
             }
 
@@ -2684,7 +2684,7 @@ else
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error in AssignProduct in Item Upsert");
-            await _JS.ToastrError("An unexpected error occurred while assigning the product.");
+            await _js.ToastrError("An unexpected error occurred while assigning the product.");
         }
     }
 
@@ -2698,7 +2698,7 @@ else
         catch (Exception ex)
         {
             _ = _logger.LogDeveloperError(ex, "Error in EditRow in Item Upsert");
-            _ = _JS.ToastrError("An error occurred while editing the row.");
+            _ = _js.ToastrError("An error occurred while editing the row.");
         }
     }
 
@@ -2710,7 +2710,7 @@ else
             {
                 await _unitOfWork.ItemProductAssigns.DeleteAsync(assign.Id);
                 await _unitOfWork.SaveAsync();
-                await _JS.ToastrSuccess("Product Assign Deleted Successfully");
+                await _js.ToastrSuccess("Product Assign Deleted Successfully");
 
                 var userName = await _userService.GetUsernameAsync();
                 var machine =  _userService.MachineName; 
@@ -2733,7 +2733,7 @@ else
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error in DeleteRow in Item Upsert");
-            await _JS.ToastrError("An error occurred while deleting the product assignment.");
+            await _js.ToastrError("An error occurred while deleting the product assignment.");
         }
     }
 
@@ -2752,7 +2752,7 @@ else
                 if (!Validator.TryValidateObject(assign, context, validationResults, true))
                 {
                     foreach (var result in validationResults)
-                        await _JS.ToastrError(result.ErrorMessage ?? "Validation error.");
+                        await _js.ToastrError(result.ErrorMessage ?? "Validation error.");
                     return;
                 }
 
@@ -2760,7 +2760,7 @@ else
                 if (duplicate)
                 {
                     var custName = _customers.FirstOrDefault(c => c.CustId == assign.CustId)?.CustName ?? "This customer";
-                    await _JS.ToastrError($"{custName} is already selected in another row.");
+                    await _js.ToastrError($"{custName} is already selected in another row.");
                     return;
                 }
             }
@@ -2779,7 +2779,7 @@ else
             }
 
             await _unitOfWork.SaveAsync();
-            await _JS.ToastrSuccess("All Assign Products Saved Successfully");
+            await _js.ToastrSuccess("All Assign Products Saved Successfully");
 
             var userName = await _userService.GetUsernameAsync();
             var machine = _userService.MachineName; 
@@ -2797,7 +2797,7 @@ else
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error in AssignProductSave in Item Upsert");
-            await _JS.ToastrError("An error occurred while saving product assignments.");
+            await _js.ToastrError("An error occurred while saving product assignments.");
         }
         finally
         {
@@ -2838,20 +2838,20 @@ else
         {
             if (sub.ClassId == 0 || (sub.ClassId == 1 && sub.CustomerId == null) || (sub.ClassId == 2 && sub.VendorId == null))
             {
-                await _JS.ToastrError("Please select a valid Category and Customer/Vendor.");
+                await _js.ToastrError("Please select a valid Category and Customer/Vendor.");
                 return;
             }
 
             if (sub.Rate <= 0)
             {
-                await _JS.ToastrError("Rate must be greater than zero.");
+                await _js.ToastrError("Rate must be greater than zero.");
                 return;
             }
 
             if (IsDuplicate(sub))
             {
                 string name = GetEntityName(sub);
-                await _JS.ToastrError($"{name} is already selected in another row.");
+                await _js.ToastrError($"{name} is already selected in another row.");
                 return;
             }
 
@@ -2860,7 +2860,7 @@ else
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error in ValidateAndSaveRow in Item Upsert");
-            await _JS.ToastrError("An error occurred while saving the sub item.");
+            await _js.ToastrError("An error occurred while saving the sub item.");
         }
     }
 
@@ -2886,7 +2886,7 @@ else
             {
                 await _unitOfWork.ItemSubs.DeleteAsync(sub.Id);
                 await _unitOfWork.SaveAsync();
-                await _JS.ToastrSuccess("Assigned Rate deleted successfully.");
+                await _js.ToastrSuccess("Assigned Rate deleted successfully.");
 
                 await _logger.LogUserAction(
                     await _userService.GetUsernameAsync(),
@@ -2903,7 +2903,7 @@ else
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error in DeleteRow in Item Upsert");
-            await _JS.ToastrError("An error occurred while deleting the assigned rate.");
+            await _js.ToastrError("An error occurred while deleting the assigned rate.");
         }
     }
 
@@ -2914,7 +2914,7 @@ else
         {
             if (_itemSub.Any(assign => assign.IsEditable))
             {
-                await _JS.ToastrError("Please save or cancel the current row before adding a new one.");
+                await _js.ToastrError("Please save or cancel the current row before adding a new one.");
                 return;
             }
 
@@ -2938,7 +2938,7 @@ else
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error in AssignTo method in Item Upsert");
-            await _JS.ToastrError("An error occurred while assigning a new row.");
+            await _js.ToastrError("An error occurred while assigning a new row.");
         }
     }
 
@@ -2957,7 +2957,7 @@ else
                 if (!Validator.TryValidateObject(sub, context, validationResults, true))
                 {
                     foreach (var result in validationResults)
-                        await _JS.ToastrError(result.ErrorMessage ?? "Validation error in one or more fields.");
+                        await _js.ToastrError(result.ErrorMessage ?? "Validation error in one or more fields.");
                     isProcessing = false;
                     return;
                 }
@@ -2965,7 +2965,7 @@ else
                 if (IsDuplicate(sub))
                 {
                     string name = GetEntityName(sub);
-                    await _JS.ToastrError($"{name} is already selected in another row.");
+                    await _js.ToastrError($"{name} is already selected in another row.");
                     isProcessing = false;
                     return;
                 }
@@ -2983,7 +2983,7 @@ else
             }
 
             await _unitOfWork.SaveAsync();
-            await _JS.ToastrSuccess("All rates assigned successfully.");
+            await _js.ToastrSuccess("All rates assigned successfully.");
 
             await _logger.LogUserAction(
                 await _userService.GetUsernameAsync(),
@@ -2997,7 +2997,7 @@ else
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error in AssignToRateSave in Item Upsert");
-            await _JS.ToastrError("An error occurred while saving the assigned rates.");
+            await _js.ToastrError("An error occurred while saving the assigned rates.");
         }
         finally
         {
@@ -3141,7 +3141,7 @@ else
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error in OnGroupingChanged");
-            await _JS.ToastrError("Error occurred while toggling grouping.");
+            await _js.ToastrError("Error occurred while toggling grouping.");
         }
     }
 
@@ -3163,7 +3163,7 @@ else
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error in ToggleFactorSelection");
-            await _JS.ToastrError("Error occurred while toggling factor selection.");
+            await _js.ToastrError("Error occurred while toggling factor selection.");
         }
     }
 
@@ -3213,7 +3213,7 @@ else
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error in OnFactorChanged");
-            await _JS.ToastrError("Error occurred while changing factor.");
+            await _js.ToastrError("Error occurred while changing factor.");
         }
     }
 
@@ -3252,7 +3252,7 @@ else
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error in OnFrcNoChanged");
-            await _JS.ToastrError("Error occurred while changing FRC No.");
+            await _js.ToastrError("Error occurred while changing FRC No.");
         }
     }
 
@@ -3288,7 +3288,7 @@ else
             if (await IsDuplicateProcessAsync(processFlow))
             {
                 var processName = await GetProcessNameAsync(processFlow.ProcId);
-                await _JS.ToastrError($"{processName} is already selected in another row.");
+                await _js.ToastrError($"{processName} is already selected in another row.");
                 await _logger.LogDeveloperInfo("Duplicate process detected on ValidateAndSaveRow",
                     $"ProcId: {processFlow.ProcId}, ProcessName: {processName}");
                 return;
@@ -3301,7 +3301,7 @@ else
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error in ValidateAndSaveRow");
-            await _JS.ToastrError("An error occurred while validating the process flow.");
+            await _js.ToastrError("An error occurred while validating the process flow.");
         }
     }
 
@@ -3325,7 +3325,7 @@ else
             {
                 await _unitOfWork.ProcessFlowCharts.DeleteAsync(processFlow.Id);
                 await _unitOfWork.SaveAsync();
-                await _JS.ToastrSuccess("Allocated Process Deleted Successfully");
+                await _js.ToastrSuccess("Allocated Process Deleted Successfully");
 
                 var username = await _userService.GetUsernameAsync();
 
@@ -3345,7 +3345,7 @@ else
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error in DeleteRow in ProcessFlowChart");
-            await _JS.ToastrError("An error occurred while deleting the process.");
+            await _js.ToastrError("An error occurred while deleting the process.");
         }
     }
 
@@ -3356,13 +3356,13 @@ else
         {
             if (ProcessFlowCharts.Any(p => p.IsEditable))
             {
-                await _JS.ToastrError("Please save or cancel the current row before adding a new one.");
+                await _js.ToastrError("Please save or cancel the current row before adding a new one.");
                 return;
             }
 
             if (compMaster == null || compMaster.RMId == 0)
             {
-                await _JS.ToastrError("Please assign the Raw Material before adding a row.");
+                await _js.ToastrError("Please assign the Raw Material before adding a row.");
                 return;
             }
 
@@ -3382,7 +3382,7 @@ else
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error in ProcessFlowAdd in Process Flow Chart");
-            await _JS.ToastrError("An error occurred while adding the row. Please check logs.");
+            await _js.ToastrError("An error occurred while adding the row. Please check logs.");
         }
     }
 
@@ -3391,7 +3391,7 @@ else
     {
         if (compMaster.RMId == null || compMaster.RMId <= 0)
         {
-            await _JS.ToastrError("Please select a valid Raw Material.");
+            await _js.ToastrError("Please select a valid Raw Material.");
             return;
         }
 
@@ -3405,7 +3405,7 @@ else
             if (ProcessFlowCharts.Count(f => f.ProcId == flow.ProcId) > 1)
             {
                 var processName = await GetProcessNameAsync(flow.ProcId);
-                await _JS.ToastrError($"{processName} is already selected in another row.");
+                await _js.ToastrError($"{processName} is already selected in another row.");
                 return;
             }
         }
@@ -3473,7 +3473,7 @@ else
             currentIndex = compMasterList.FindIndex(x => x.CompId == compMaster.CompId);
 
             var message = isNewCompMaster ? "saved successfully." : "updated successfully.";
-            await _JS.ToastrSuccess($"More Details {message}");
+            await _js.ToastrSuccess($"More Details {message}");
 
             await _logger.LogUserAction(
                 await _userService.GetUsernameAsync(),
@@ -3490,7 +3490,7 @@ else
         {
             await transaction.RollbackAsync();
             await _logger.LogDeveloperError(ex, "Error while saving Process Flow and CompMaster.");
-            await _JS.ToastrError("An error occurred while saving. Please try again.");
+            await _js.ToastrError("An error occurred while saving. Please try again.");
         }
         finally
         {
@@ -3519,7 +3519,7 @@ else
             {
                 foreach (var error in results)
                 {
-                    await _JS.ToastrError(error.ErrorMessage ?? "Validation error in process step.");
+                    await _js.ToastrError(error.ErrorMessage ?? "Validation error in process step.");
                 }
             }
 
@@ -3528,7 +3528,7 @@ else
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error during IsValidProcessFlow validation");
-            await _JS.ToastrError("An unexpected error occurred during validation. Please try again.");
+            await _js.ToastrError("An unexpected error occurred during validation. Please try again.");
             return false;
         }
     }
@@ -3597,7 +3597,7 @@ else
         catch (Exception ex)
         {
             _ = _logger.LogDeveloperError(ex, "Error in OnMachineChanged");
-            _ = _JS.ToastrError("An error occurred while selecting the machine.");
+            _ = _js.ToastrError("An error occurred while selecting the machine.");
         }
     }
 
@@ -3620,7 +3620,7 @@ else
         catch (Exception ex)
         {
             _ = _logger.LogDeveloperError(ex, "Error in OnVendorChanged");
-            _ = _JS.ToastrError("An error occurred while selecting the vendor.");
+            _ = _js.ToastrError("An error occurred while selecting the vendor.");
         }
     }
 
@@ -3659,7 +3659,7 @@ else
         catch (Exception ex)
         {
             _ = _logger.LogDeveloperError(ex, "Error in OnProcessChanged");
-            _ = _JS.ToastrError("An error occurred while changing the process.");
+            _ = _js.ToastrError("An error occurred while changing the process.");
         }
     }
 
@@ -3717,7 +3717,7 @@ else
         catch (Exception ex)
         {
             _ = _logger.LogDeveloperError(ex, "Error in OnCompRawMaterialChanged");
-            await _JS.ToastrError("An error occurred while selecting raw material.");
+            await _js.ToastrError("An error occurred while selecting raw material.");
         }
     }
 
@@ -3733,23 +3733,23 @@ else
                 buttontext = "Yes! Delete";
                 confirmation = "DeleteProcessFlow";
 
-                await _JS.InvokeVoidAsync("ShowConfirmationModal");
+                await _js.InvokeVoidAsync("ShowConfirmationModal");
             }
             else
             {
-                await _JS.ToastrError("Please allocate the process to the respected factor before attempting delete.");
+                await _js.ToastrError("Please allocate the process to the respected factor before attempting delete.");
             }
         }
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error while preparing delete confirmation modal.");
-            await _JS.ToastrError("Something went wrong while preparing the delete action.");
+            await _js.ToastrError("Something went wrong while preparing the delete action.");
         }
     }
 
     private async Task HandleModalConfirmation()
     {
-        await _JS.InvokeVoidAsync("HideConfirmationModal");
+        await _js.InvokeVoidAsync("HideConfirmationModal");
 
         if (confirmation == "DeleteProcessFlow")
         {
@@ -3772,7 +3772,7 @@ else
     {
         if (compMaster == null || compMaster.CompId <= 0)
         {
-            await _JS.ToastrError("No valid record to delete.");
+            await _js.ToastrError("No valid record to delete.");
             return;
         }
 
@@ -3797,14 +3797,14 @@ else
                     action: $"Tried to Delete ProcessFlow",
                     additionalInfo: $" ");
 
-            await _JS.ToastrSuccess("Process Flow and Raw Material deleted successfully.");
+            await _js.ToastrSuccess("Process Flow and Raw Material deleted successfully.");
 
             _navigationManager.NavigateTo("/itemList");
         }
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error while deleting CompMaster and ProcessFlowCharts.");
-            await _JS.ToastrError("An error occurred while deleting. Please try again.");
+            await _js.ToastrError("An error occurred while deleting. Please try again.");
         }
         finally
         {
@@ -3833,7 +3833,7 @@ else
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error in OnLabWORMChanged method.");
-            await _JS.ToastrError("An error occurred while updating Lab WORM selection.");
+            await _js.ToastrError("An error occurred while updating Lab WORM selection.");
         }
     }
 
@@ -3852,7 +3852,7 @@ else
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error in MoreSettingsNew method.");
-            await _JS.ToastrError("An error occurred while initializing new settings.");
+            await _js.ToastrError("An error occurred while initializing new settings.");
         }
     }
 
@@ -3892,7 +3892,7 @@ else
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error in LoadRawMaterialAndUnit method.");
-            await _JS.ToastrError("An error occurred while loading raw material and unit.");
+            await _js.ToastrError("An error occurred while loading raw material and unit.");
         }
     }
 
@@ -3920,7 +3920,7 @@ else
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error in OnPrevious method.");
-            await _JS.ToastrError("An error occurred while navigating to the previous entry.");
+            await _js.ToastrError("An error occurred while navigating to the previous entry.");
         }
     }
 
@@ -3942,7 +3942,7 @@ else
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error in OnNext method.");
-            await _JS.ToastrError("An error occurred while navigating to the next entry.");
+            await _js.ToastrError("An error occurred while navigating to the next entry.");
         }
     }
 
@@ -3987,7 +3987,7 @@ else
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error loading selected CompMaster and its process flow.");
-            await _JS.ToastrError("An error occurred while loading the selected component details.");
+            await _js.ToastrError("An error occurred while loading the selected component details.");
             ProcessFlowCharts = new List<ProcessFlowChart>();
             _originalProcessFlowCharts = new List<ProcessFlowChart>();
             compMaster = new CompMaster();
@@ -4010,12 +4010,12 @@ else
             buttontext = "Yes";
             confirmation = "AddRevision";
 
-            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+            await _js.InvokeVoidAsync("ShowConfirmationModal");
         }
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error while preparing delete confirmation modal.");
-            await _JS.ToastrError("Something went wrong while preparing the delete action.");
+            await _js.ToastrError("Something went wrong while preparing the delete action.");
         }
     }
 
@@ -4025,14 +4025,14 @@ else
         {
             if (ItemId == 0)
             {
-                await _JS.ToastrError("Please save the item before adding a revision.");
+                await _js.ToastrError("Please save the item before adding a revision.");
                 return;
             }
 
             var existingItem = await _unitOfWork.ItemRepositories.FirstOrDefaultAsync(x => x.ItemId == ItemId);
             if (existingItem == null)
             {
-                await _JS.ToastrError("Item not found.");
+                await _js.ToastrError("Item not found.");
                 return;
             }
 
@@ -4116,12 +4116,12 @@ else
                     action: $"Item Changes to Revision ",
                     additionalInfo: $" Revision {newItem.ItemCode} generated.");
 
-            await _JS.ToastrInfo($"Revision {newRev} generated. Please review and save manually.");
+            await _js.ToastrInfo($"Revision {newRev} generated. Please review and save manually.");
         }
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error while generating revision for the item.");
-            await _JS.ToastrError("An error occurred while generating the item revision. Please try again.");
+            await _js.ToastrError("An error occurred while generating the item revision. Please try again.");
         }
     }
 
@@ -4140,12 +4140,12 @@ else
             buttontext = "Yes";
             confirmation = "CopyItem";
 
-            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+            await _js.InvokeVoidAsync("ShowConfirmationModal");
         }
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error while preparing delete confirmation modal.");
-            await _JS.ToastrError("Something went wrong while preparing the delete action.");
+            await _js.ToastrError("Something went wrong while preparing the delete action.");
         }
     }
 
@@ -4155,14 +4155,14 @@ else
         {
             if (ItemId == 0)
             {
-                await _JS.ToastrError("Please save the item before copy.");
+                await _js.ToastrError("Please save the item before copy.");
                 return;
             }
 
             var existingItem = await _unitOfWork.ItemRepositories.FirstOrDefaultAsync(x => x.ItemId == ItemId);
             if (existingItem == null)
             {
-                await _JS.ToastrError("Item not found.");
+                await _js.ToastrError("Item not found.");
                 return;
             }
 
@@ -4236,7 +4236,7 @@ else
 
             StateHasChanged();
 
-            await _JS.ToastrInfo("Item Copied Successfully. Please review and save manually.");
+            await _js.ToastrInfo("Item Copied Successfully. Please review and save manually.");
             await _logger.LogUserAction(
                     UserName: await _userService.GetUsernameAsync(),
                     Machine: _userService.MachineName,
@@ -4249,7 +4249,7 @@ else
         catch (Exception ex)
         {
             await _logger.LogDeveloperError(ex, "Error while copying item.");
-            await _JS.ToastrError("An error occurred while copying the item. Please try again.");
+            await _js.ToastrError("An error occurred while copying the item. Please try again.");
         }
     }
 

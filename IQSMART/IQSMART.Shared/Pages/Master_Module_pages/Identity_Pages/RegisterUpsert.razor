@@ -11,7 +11,7 @@
 @inject ILoggingService LoggingService
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 @inject AuthenticationStateProvider AuthenticationStateProvider
 
 @if (isProcessing)
@@ -656,12 +656,12 @@ else
 
             await _unitOfWork.Users.UpdateFromRegisterModelAsync(RegisterModel);
             await _unitOfWork.SaveAsync();
-            await _JS.ToastrSuccess($"User Level Authorization {(newValue ? "enabled" : "disabled")}. This change will be saved on form submission.");
+            await _js.ToastrSuccess($"User Level Authorization {(newValue ? "enabled" : "disabled")}. This change will be saved on form submission.");
         }
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "An error occurred while handling OnLevelAuthorizationChanged.");
-            await _JS.ToastrError("Failed to update level authorization. Please try again.");
+            await _js.ToastrError("Failed to update level authorization. Please try again.");
         }
     }
 
@@ -709,7 +709,7 @@ else
                 var existing = await _unitOfWork.Users.GetUserByUserNameAsync(RegisterModel.UserName);
                 if (existing != null)
                 {
-                    await _JS.ToastrError("User already exists with this username.");
+                    await _js.ToastrError("User already exists with this username.");
                     await LoggingService.LogUserAction(
                         UserName: await currentUserService.GetUsernameAsync(),
                         Machine: currentUserService.MachineName,
@@ -733,14 +733,14 @@ else
                     additionalInfo: $"UserName: {RegisterModel.UserName}"
                 );
 
-                await _JS.ToastrSuccess("User registered successfully.");
+                await _js.ToastrSuccess("User registered successfully.");
             }
             else
             {
                 var existingUser = await _unitOfWork.Users.GetAsync(RegisterModel.UserId);
                 if (existingUser == null)
                 {
-                    await _JS.ToastrError("User not found for update.");
+                    await _js.ToastrError("User not found for update.");
                     isProcessing = false;
                     return;
                 }
@@ -762,7 +762,7 @@ else
                     additionalInfo: $"UserName: {RegisterModel.UserName}"
                 );
 
-                await _JS.ToastrSuccess("User updated successfully.");
+                await _js.ToastrSuccess("User updated successfully.");
             }
 
             await _unitOfWork.SaveAsync();
@@ -772,7 +772,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the UpsertUser() Method for User");
-            await _JS.ToastrError("An error occurred during user operation.");
+            await _js.ToastrError("An error occurred during user operation.");
             isProcessing = false;
         }
     }

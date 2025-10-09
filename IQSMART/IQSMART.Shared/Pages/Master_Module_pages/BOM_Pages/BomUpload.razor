@@ -6,7 +6,7 @@
 @inject NavigationManager _navigationManager
 
 @inject IJSRuntime JS
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 @inject IUnitOfWork _unitOfWork
 @inject CurrentUserService _userService
 
@@ -572,12 +572,12 @@ else
 
         try
         {
-            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+            await _js.InvokeVoidAsync("ShowConfirmationModal");
         }
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "Error preparing saving in BOM List");
-            await _JS.ToastrError("Error preparing saving.");
+            await _js.ToastrError("Error preparing saving.");
         }
 
     }
@@ -637,7 +637,7 @@ else
 
         try
         {
-            await _JS.InvokeVoidAsync("HideConfirmationModal");
+            await _js.InvokeVoidAsync("HideConfirmationModal");
 
             if (isConfirmed)
             {

@@ -7,7 +7,7 @@
 @inject IEnquirySalesService enquiryService
 @inject ILoggingService LoggingService
 @inject NavigationManager _navigationManager
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 @inject CurrentUserService CurrentUserService
 
 <style>
@@ -724,7 +724,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "OnInitializedAsync");
-            await _JS.ToastrError("Failed to load EnquirySales screen.");
+            await _js.ToastrError("Failed to load EnquirySales screen.");
         }
         finally
         {
@@ -756,7 +756,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "LoadExistingEnquiry");
-            await _JS.ToastrError("Failed to load existing Enquiry details.");
+            await _js.ToastrError("Failed to load existing Enquiry details.");
         }
     }
 
@@ -774,7 +774,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "LoadNewEnquiry");
-            await _JS.ToastrError("Failed to initialize new Enquiry.");
+            await _js.ToastrError("Failed to initialize new Enquiry.");
         }
     }
 
@@ -819,7 +819,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "ApplyCustomerSelectionAsync");
-            await _JS.ToastrError("Failed to apply customer selection.");
+            await _js.ToastrError("Failed to apply customer selection.");
         }
     }
 
@@ -851,7 +851,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "OnCustomerChanged");
-            await _JS.ToastrError("Error while selecting customer.");
+            await _js.ToastrError("Error while selecting customer.");
         }
     }
 
@@ -884,7 +884,7 @@ else
 
         if (errors.Any())
         {
-            await _JS.ToastrInfo(string.Join("<br>", errors));
+            await _js.ToastrInfo(string.Join("<br>", errors));
             return false;
         }
 
@@ -952,13 +952,13 @@ else
         {
             if (EnquirySalesVM.EnquirySalesSubVM.Count == 1)
             {
-                await _JS.ToastrWarning("At least 1 row item is required.");
+                await _js.ToastrWarning("At least 1 row item is required.");
                 return;
             }
 
             if (item.Qty != item.BalQty)
             {
-                await _JS.ToastrWarning("This row cannot be deleted because some transactions are done.");
+                await _js.ToastrWarning("This row cannot be deleted because some transactions are done.");
                 return;
             }
 
@@ -974,12 +974,12 @@ else
             btnColor = "btn-danger";
             buttonText = "Yes! Delete";
             confirmation = "Remove";
-            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+            await _js.InvokeVoidAsync("ShowConfirmationModal");
         }
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "RemoveRow");
-            await _JS.ToastrError("Error while removing row.");
+            await _js.ToastrError("Error while removing row.");
         }
     }
 
@@ -998,13 +998,13 @@ else
         {
             if (ItemId == 0)
             {
-                await _JS.ToastrWarning("Please select an ItemCode/Part No.!");
+                await _js.ToastrWarning("Please select an ItemCode/Part No.!");
                 return;
             }
 
             if (count == 0)
             {
-                await _JS.ToastrWarning("There are no attachments for this ItemCode/Part No.!");
+                await _js.ToastrWarning("There are no attachments for this ItemCode/Part No.!");
                 return;
             }
 
@@ -1015,12 +1015,12 @@ else
             buttonText = "Yes! Open";
             confirmation = "Open Files";
 
-            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+            await _js.InvokeVoidAsync("ShowConfirmationModal");
         }
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "OpenAttachmentButton");
-            await _JS.ToastrError("Error while opening attachments.");
+            await _js.ToastrError("Error while opening attachments.");
         }
         finally
         {
@@ -1071,7 +1071,7 @@ else
             {
                 enq.Qty = alreadyTransacted;
                 enq.BalQty = 0;
-                await _JS.ToastrWarning($"Qty cannot be less than {alreadyTransacted} as it is already transacted.");
+                await _js.ToastrWarning($"Qty cannot be less than {alreadyTransacted} as it is already transacted.");
             }
             else
             {
@@ -1118,11 +1118,11 @@ else
     {
         try
         {
-            await _JS.InvokeVoidAsync("HideConfirmationModal");
+            await _js.InvokeVoidAsync("HideConfirmationModal");
 
             if (!isConfirmed || rowToDelete == null)
             {
-                await _JS.ToastrInfo("Action was not confirmed.");
+                await _js.ToastrInfo("Action was not confirmed.");
                 return;
             }
 
@@ -1155,12 +1155,12 @@ else
                 }
             }
 
-            await _JS.ToastrSuccess("Row deleted successfully.");
+            await _js.ToastrSuccess("Row deleted successfully.");
         }
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "Error confirming quote item deletion");
-            await _JS.ToastrError("An error occurred during deletion. Please try again.");
+            await _js.ToastrError("An error occurred during deletion. Please try again.");
         }
         finally
         {
@@ -1176,7 +1176,7 @@ else
 
             if (IsSomeItemsTransMade)
             {
-                await _JS.ToastrError("Some Transactions Made !.. You Can't cancel the Complete Enquiry");
+                await _js.ToastrError("Some Transactions Made !.. You Can't cancel the Complete Enquiry");
                 return;
             }
 
@@ -1195,11 +1195,11 @@ else
                 confirmation = "Revert";
             }
 
-            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+            await _js.InvokeVoidAsync("ShowConfirmationModal");
         }
         catch (Exception ex)
         {
-            await _JS.ToastrError("An error occurred while processing the EnquirySales.Cancel method");
+            await _js.ToastrError("An error occurred while processing the EnquirySales.Cancel method");
             await LoggingService.LogDeveloperError(ex, "Error in Enquiry Sales Cancel() method");
         }
         finally
@@ -1210,7 +1210,7 @@ else
 
     private async Task HandleModalConfirmation(bool isConfirmed)
     {
-        await _JS.InvokeVoidAsync("HideConfirmationModal");
+        await _js.InvokeVoidAsync("HideConfirmationModal");
         if (isConfirmed)
         {
             if (confirmation == "Open Files" && AttachItemSelected != null)
@@ -1246,7 +1246,7 @@ else
                     additionalInfo: $"Enquiry Id: {EnquirySalesVM.EnquiryId}"
                 );
 
-                await _JS.ToastrSuccess("Enquiry Sales cancelled successfully.");
+                await _js.ToastrSuccess("Enquiry Sales cancelled successfully.");
             }
             else
             {
@@ -1262,14 +1262,14 @@ else
                     additionalInfo: $"Enquiry Id: {EnquirySalesVM.EnquiryId}"
                 );
 
-                await _JS.ToastrSuccess("Cancelled enquiry has been reverted successfully.");
+                await _js.ToastrSuccess("Cancelled enquiry has been reverted successfully.");
             }
 
             StateHasChanged();
         }
         catch (Exception ex)
         {
-            await _JS.ToastrError("An error occurred while processing EnquirySales in CancelEnquiry method");
+            await _js.ToastrError("An error occurred while processing EnquirySales in CancelEnquiry method");
             await LoggingService.LogDeveloperError(ex, "Error while processing EnquirySales in CancelEnquiry()");
         }
         finally
@@ -1284,7 +1284,7 @@ else
         btnColor = "btn-danger";
         buttonText = "Yes! Delete";
         confirmation = "Remove";
-        await _JS.InvokeVoidAsync("ShowConfirmationModal");
+        await _js.InvokeVoidAsync("ShowConfirmationModal");
     }
     #endregion
 
@@ -1338,7 +1338,7 @@ else
                     bool isDuplicate = await enquiryService.IsDuplicateEnquiryAsync(EnquirySalesVM.EnquiryNo, EnquirySalesVM.Suffix, EnquirySalesVM.EnquiryId, EnquirySalesVM.CustId);
                     if (isDuplicate)
                     {
-                        await _JS.ToastrError($"Enquiry No '{EnquirySalesVM.EnquiryNo}' with Customer '{EnquirySalesVM.CustomerName}' already exists.");
+                        await _js.ToastrError($"Enquiry No '{EnquirySalesVM.EnquiryNo}' with Customer '{EnquirySalesVM.CustomerName}' already exists.");
                         return;
                     }
                 }
@@ -1346,9 +1346,9 @@ else
                 await enquiryService.UpsertEnquirySalesAsync(EnquirySalesVM);
 
                 if (isNewEnquiry)
-                    await _JS.ToastrSuccess("Enquiry saved successfully.");
+                    await _js.ToastrSuccess("Enquiry saved successfully.");
                 else
-                    await _JS.ToastrSuccess("Enquiry updated successfully.");
+                    await _js.ToastrSuccess("Enquiry updated successfully.");
 
                 _navigationManager.NavigateTo("/enquirySales");
             }
@@ -1356,7 +1356,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "UpsertEnquirySales");
-            await _JS.ToastrError("Error saving enquiry.");
+            await _js.ToastrError("Error saving enquiry.");
         }
         finally
         {
@@ -1370,22 +1370,22 @@ else
 
         if (EnquirySalesVM.MfgORLab == null)
         {
-            await _JS.ToastrWarning("Please select Manufacturing Or Labour");
+            await _js.ToastrWarning("Please select Manufacturing Or Labour");
             valid = false;
         }
         else if (string.IsNullOrEmpty(EnquirySalesVM.EnquiryNo))
         {
-            await _JS.ToastrWarning("Please enter Enquiry No.");
+            await _js.ToastrWarning("Please enter Enquiry No.");
             valid = false;
         }
         else if (EnquirySalesVM.CustId == 0)
         {
-            await _JS.ToastrWarning("Please select Customer.");
+            await _js.ToastrWarning("Please select Customer.");
             valid = false;
         }
         else if (!EnquirySalesVM.EnquirySalesSubVM.Any())
         {
-            await _JS.ToastrWarning("At least one row item is required.");
+            await _js.ToastrWarning("At least one row item is required.");
             valid = false;
         }
         else
@@ -1394,13 +1394,13 @@ else
             {
                 if (line.ItemId.GetValueOrDefault() == 0)
                 {
-                    await _JS.ToastrWarning("Please select Item for all rows.");
+                    await _js.ToastrWarning("Please select Item for all rows.");
                     valid = false;
                     break;
                 }
                 if (line.Qty <= 0)
                 {
-                    await _JS.ToastrWarning("Quantity must be greater than 0 for all rows.");
+                    await _js.ToastrWarning("Quantity must be greater than 0 for all rows.");
                     valid = false;
                     break;
                 }

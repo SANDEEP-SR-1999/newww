@@ -7,7 +7,7 @@
 @inject ILoggingService LoggingService
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 
 
 @if (isProcessing)
@@ -743,7 +743,7 @@ else
                     await _unitOfWork.SaveAsync();
                     await LoggingService.LogUserAction(UserName: Uname, Machine: _userService.MachineName, IP_Address: _userService.IpAddress, screen: "CostCenter", action: $"CostCenter Created to {CostCenter.CostCenterName}",
                     additionalInfo: $"CostCentername: {CostCenter.CostCenterName}");
-                    await _JS.ToastrSuccess("CostCenter Created Successfully");
+                    await _js.ToastrSuccess("CostCenter Created Successfully");
                 }
                 else
                 {
@@ -757,7 +757,7 @@ else
                     await _unitOfWork.SaveAsync();
                     await LoggingService.LogUserAction(UserName: Uname, Machine: _userService.MachineName, IP_Address: _userService.IpAddress, screen: "CostCenter", action: $"CostCenter Modified to {CostCenter.CostCenterName}",
                     additionalInfo: $"CostCentername: {CostCenter.CostCenterName}");
-                    await _JS.ToastrSuccess("CostCenter Modified Successfully");
+                    await _js.ToastrSuccess("CostCenter Modified Successfully");
 
 
                 }
@@ -766,7 +766,7 @@ else
         }
         catch (Exception ex)
         {
-            await _JS.ToastrError("An error occurred while saving the Costcenter.");
+            await _js.ToastrError("An error occurred while saving the Costcenter.");
             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the Costcenter UpsertCustomer() Method");
         }
         finally
@@ -782,26 +782,26 @@ else
             bool isDuplicate = await _unitOfWork.CostCenters.ExistsByNameAsync("CostCenterName", CostCenter.CostCenterName?.Trim(), "Id", CostCenter.Id == 0 ? null : CostCenter.Id);
             if (isDuplicate)
             {
-                await _JS.ToastrError("CostCenter name already exists.");
+                await _js.ToastrError("CostCenter name already exists.");
                 isProcessing = false;
                 isValid = false;
             }
             if (CostCenter.CustId == 0)
             {
-                await _JS.ToastrError("Please select customer name first?.");
+                await _js.ToastrError("Please select customer name first?.");
                 isProcessing = false;
                 isValid = false;
             }
             if (string.IsNullOrWhiteSpace(CostCenter.ProjectNo))
             {
-                await _JS.ToastrError("Please select project no first.");
+                await _js.ToastrError("Please select project no first.");
                 isProcessing = false;
                 isValid = false;
             }
             var matchedUser = User.FirstOrDefault(s => s.UserId == SelectedUserId);
             if (CostCenter.ProjectManager == "" || matchedUser == null)
             {
-                await _JS.ToastrError("Please select a valid User.");
+                await _js.ToastrError("Please select a valid User.");
                 isProcessing = false;
                 isValid = false;
             }
@@ -814,7 +814,7 @@ else
             var matchedCustomer = Customer.FirstOrDefault(s => s.CustId == CostCenter.CustId);
             if (CostCenter.CustId == 0 || matchedCustomer == null)
             {
-                await _JS.ToastrError("Please select a valid Customer.");
+                await _js.ToastrError("Please select a valid Customer.");
                 isProcessing = false;
                 isValid = false;
             }
@@ -829,7 +829,7 @@ else
                 {
                     if (isDispatch == false)
                     {
-                        await _JS.ToastrWarning("Please dispatch the project before closing.");
+                        await _js.ToastrWarning("Please dispatch the project before closing.");
                         isValid = false;
                     }
                 }
@@ -983,7 +983,7 @@ else
 
             if (total > CostCenter.AllocatedBudget)
             {
-                await _JS.ToastrError("Total budget exceeds allocated budget!");
+                await _js.ToastrError("Total budget exceeds allocated budget!");
                 isProcessing = false;
                 isValid = false;
             }
@@ -1086,7 +1086,7 @@ else
         }
         else
         {
-            await _JS.ToastrError("projectType is null in GenerateNextProjectNo");
+            await _js.ToastrError("projectType is null in GenerateNextProjectNo");
             return string.Empty;
         }
     }

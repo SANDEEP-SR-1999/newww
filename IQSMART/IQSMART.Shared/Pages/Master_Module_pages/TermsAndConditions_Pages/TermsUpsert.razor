@@ -9,7 +9,7 @@
 
 @inject ITermsAndConditionsService termsService
 @inject NavigationManager _navigationManager
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 
 @if (isProcessing)
 {
@@ -145,7 +145,7 @@ else
         }
         catch (Exception)
         {
-            await _JS.ToastrError("Error loading Terms & Conditions.");
+            await _js.ToastrError("Error loading Terms & Conditions.");
         }
     }
 
@@ -160,7 +160,7 @@ else
             else
                 await termsService.UpdateAsync(Terms);
 
-            await _JS.ToastrSuccess($"Terms & Conditions {(Terms.Id == 0 ? "created" : "updated")} successfully.");
+            await _js.ToastrSuccess($"Terms & Conditions {(Terms.Id == 0 ? "created" : "updated")} successfully.");
 
             if (!isModelVisible)
             {
@@ -174,11 +174,11 @@ else
         }
         catch (InvalidOperationException ex)
         {
-            await _JS.ToastrWarning(ex.Message);
+            await _js.ToastrWarning(ex.Message);
         }
         catch (Exception)
         {
-            await _JS.ToastrError("An error occurred while saving Terms & Conditions.");
+            await _js.ToastrError("An error occurred while saving Terms & Conditions.");
         }
         finally
         {

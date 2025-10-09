@@ -8,7 +8,7 @@
 @inject CurrentUserService CurrentUserService
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject NavigationManager _navigation
 
@@ -239,7 +239,7 @@ else
         {
             if (typeList.Any(assign => assign.IsEditable))
             {
-                await _JS.ToastrError("Please fill the data in current row before adding a new one.");
+                await _js.ToastrError("Please fill the data in current row before adding a new one.");
                 return;
             }
 
@@ -289,10 +289,10 @@ else
 
             if (exist != null)
             {
-                await _JS.ToastrError("Type of Project Master already exists in Cost Center, so you can't delete it.");
+                await _js.ToastrError("Type of Project Master already exists in Cost Center, so you can't delete it.");
                 return;
             }
-            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+            await _js.InvokeVoidAsync("ShowConfirmationModal");
         }
         catch (Exception ex)
         {
@@ -324,7 +324,7 @@ else
 
             if (exists)
             {
-                await _JS.ToastrWarning("You cannot Modify this Record because Serie's Number Already used!...");
+                await _js.ToastrWarning("You cannot Modify this Record because Serie's Number Already used!...");
                 return;
             }
 
@@ -341,12 +341,12 @@ else
         {
             if (string.IsNullOrWhiteSpace(list.TypeOfProject))
             {
-                await _JS.ToastrError("Type of Project Master Name is required.");
+                await _js.ToastrError("Type of Project Master Name is required.");
                 return;
             }
             else if (string.IsNullOrWhiteSpace(list.StartSeries))
             {
-                await _JS.ToastrError("Start series is required.");
+                await _js.ToastrError("Start series is required.");
                 return;
             }
 
@@ -356,7 +356,7 @@ else
                 && x.Id != list.Id);
             if (duplicate)
             {
-                await _JS.ToastrWarning("Type Project Master Name Already Exists!..");
+                await _js.ToastrWarning("Type Project Master Name Already Exists!..");
                 return;
             }
 
@@ -386,19 +386,19 @@ else
                     : $"Updated Project Type : {list.TypeOfProject}"
             );
             await _unitOfWork.SaveAsync();
-            await _JS.ToastrSuccess("Saved successfully.");
+            await _js.ToastrSuccess("Saved successfully.");
         }
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "Error in ValidateAndSaveRow()");
-            await _JS.ToastrError("Save failed.");
+            await _js.ToastrError("Save failed.");
         }
     }
     private async Task confirmDelete_Click(bool isConfirmed)
     {
         try
         {
-            await _JS.InvokeVoidAsync("HideConfirmationModal");
+            await _js.InvokeVoidAsync("HideConfirmationModal");
 
             if (!isConfirmed || _itemToDelete == null)
                 return;
@@ -416,7 +416,7 @@ else
                     action: $"Deleted Type of project List: {_itemToDelete.TypeOfProject}"
                 );
 
-                await _JS.ToastrSuccess("Deleted successfully.");
+                await _js.ToastrSuccess("Deleted successfully.");
             }
 
             typeList.Remove(_itemToDelete);
@@ -425,7 +425,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "Error in confirmDelete_Click()");
-            await _JS.ToastrError("Delete failed.");
+            await _js.ToastrError("Delete failed.");
         }
     }
 }

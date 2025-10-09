@@ -8,7 +8,7 @@
 @using IQSMART.Shared.Data.Master.General
 @using IQSMART.Shared.ViewModels
 @inject IUnitOfWork _unitOfWork
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 @inject IColumnPreferenceService PreferenceService
 @inject NavigationManager _navigation
 @inject IItemService _itemService
@@ -512,12 +512,12 @@ else
 
             if (!canDelete)
             {
-                await _JS.ToastrWarning(message);
+                await _js.ToastrWarning(message);
                 return;
             }
 
             DeleteItemId = id;
-            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+            await _js.InvokeVoidAsync("ShowConfirmationModal");
         }
         catch (Exception ex)
         {
@@ -531,7 +531,7 @@ else
     {
         try
         {
-            await _JS.InvokeVoidAsync("HideConfirmationModal");
+            await _js.InvokeVoidAsync("HideConfirmationModal");
 
             if (isConfirmed && DeleteItemId != 0)
             {
@@ -551,11 +551,11 @@ else
                         action: "Deleted Item",
                         additionalInfo: $"Item: {itemToDelete?.ItemName ?? "Unknown"}"
                     );
-                    await _JS.ToastrSuccess("Item deleted successfully.");
+                    await _js.ToastrSuccess("Item deleted successfully.");
                 }
                 else
                 {
-                    await _JS.ToastrError("Error encountered while deleting Item.");
+                    await _js.ToastrError("Error encountered while deleting Item.");
                 }
 
                 await loadAllItems();

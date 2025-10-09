@@ -5,7 +5,7 @@
 @inject ILoggingService LoggingService
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 @inject CurrentUserService _userService
 
 @if (isProcessing)
@@ -214,7 +214,7 @@ else
 
             if (!FilteredEmployees.Any())
             {
-                await _JS.ToastrWarning("All employees already have records for this Year and Leave Type.");
+                await _js.ToastrWarning("All employees already have records for this Year and Leave Type.");
             }
         }
         else
@@ -239,7 +239,7 @@ else
 
             if (EmployeeLeaveBalance.EmployeeID == 0 || SelectedYear == 0 || SelectedLeaveTypeId == 0)
             {
-                await _JS.ToastrError("Please select Year, Leave Type, and Employee.");
+                await _js.ToastrError("Please select Year, Leave Type, and Employee.");
                 isProcessing = false;
                 return;
             }
@@ -264,7 +264,7 @@ else
                     additionalInfo: $"LeaveBalanceID={EmployeeLeaveBalance.LeaveBalanceID}, EmployeeID={EmployeeLeaveBalance.EmployeeID}"
                 );
 
-                await _JS.ToastrSuccess("Employee Leave Balance Updated Successfully");
+                await _js.ToastrSuccess("Employee Leave Balance Updated Successfully");
             }
             else
             {
@@ -284,7 +284,7 @@ else
                     additionalInfo: $"EmployeeID={EmployeeLeaveBalance.EmployeeID}, Year={EmployeeLeaveBalance.Year}"
                 );
 
-                await _JS.ToastrSuccess("Employee Leave Balance Created Successfully");
+                await _js.ToastrSuccess("Employee Leave Balance Created Successfully");
             }
 
             _navigationManager.NavigateTo("/employeeLeaveBalance");
@@ -292,7 +292,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "EmployeeLeaveBalance - SaveEmployeeLeaveBalance");
-            await _JS.ToastrError("An error occurred while saving. Please try again.");
+            await _js.ToastrError("An error occurred while saving. Please try again.");
         }
         finally
         {

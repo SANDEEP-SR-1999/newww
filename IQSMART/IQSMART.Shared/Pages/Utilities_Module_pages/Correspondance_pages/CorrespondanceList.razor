@@ -6,7 +6,7 @@
 @inject CurrentUserService CurrentUserService
 @inject ILoggingService LoggingService
 @inject IUnitOfWork _unitOfWork
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 @inject NavigationManager _navigation
 @inject IFileOpener fileOpener
 @inject IFileUploadService fileUpload
@@ -201,7 +201,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "Error in loadCorrespondances()");
-            await _JS.ToastrError("Failed to load correspondences.");
+            await _js.ToastrError("Failed to load correspondences.");
         }
     }
 
@@ -224,7 +224,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "Error in OnSearchChanged()");
-            await _JS.ToastrError("Search failed.");
+            await _js.ToastrError("Search failed.");
         }
     }
 
@@ -242,12 +242,12 @@ else
         try
         {
             CorresId = id;
-            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+            await _js.InvokeVoidAsync("ShowConfirmationModal");
         }
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "Error in HandleDelete()");
-            await _JS.ToastrError("Error preparing to delete correspondence.");
+            await _js.ToastrError("Error preparing to delete correspondence.");
         }
     }
 
@@ -255,7 +255,7 @@ else
     {
         try
         {
-            await _JS.InvokeVoidAsync("HideConfirmationModal");
+            await _js.InvokeVoidAsync("HideConfirmationModal");
 
             if (!isConfirmed || CorresId == 0)
             {
@@ -269,7 +269,7 @@ else
 
             if (corres == null)
             {
-                await _JS.ToastrError("Correspondence not found.");
+                await _js.ToastrError("Correspondence not found.");
                 isProcessing = false;
                 CorresId = 0;
                 return;
@@ -296,11 +296,11 @@ else
                     action: $"Deleted correspondence: {fileName}",
                     additionalInfo: $"Filename: {fileName}");
 
-                await _JS.ToastrSuccess($"'{fileName}' has been deleted successfully.");
+                await _js.ToastrSuccess($"'{fileName}' has been deleted successfully.");
             }
             else
             {
-                await _JS.ToastrError($"Unable to delete '{fileName}'. Please try again.");
+                await _js.ToastrError($"Unable to delete '{fileName}'. Please try again.");
             }
 
             await loadCorrespondances();
@@ -308,7 +308,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "Error in confirmDelete_Click()");
-            await _JS.ToastrError("An error occurred while deleting the correspondence.");
+            await _js.ToastrError("An error occurred while deleting the correspondence.");
         }
         finally
         {
@@ -325,9 +325,9 @@ else
         if (_isRendered) // only allow JSInterop after render
         {
             if (success)
-                await _JS.ToastrSuccess("File opened successfully");
+                await _js.ToastrSuccess("File opened successfully");
             else
-                await _JS.ToastrError("Failed to open file");
+                await _js.ToastrError("Failed to open file");
         }
     }
 

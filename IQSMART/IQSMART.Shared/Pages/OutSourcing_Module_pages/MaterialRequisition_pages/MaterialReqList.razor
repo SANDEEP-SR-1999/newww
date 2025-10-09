@@ -1,0 +1,673 @@
+﻿@page "/materialRequisitionList"
+
+@using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IOutSourcingService.IMaterialRequisitionService
+@using IQSMART.Shared.ViewModels.OutSourcingViewModel.MaterialRequisitionViewModel
+
+
+@inherits BaseUserRightsComponent
+
+@inject ILoggingService _logs
+@inject CurrentUserService _userService
+@inject IJSRuntime _js
+@inject IColumnPreferenceService _preferenceService
+@inject NavigationManager _navigation
+@inject IMaterialReqService _mreqService
+
+
+<BsModal OnModalConfirmation="ConfirmDelete_Click"
+         ButtonBootstrapStyle="btn-danger"
+         ButtonText="Delete"
+         Title="Are you sure you want to delete this Material Requisition?">
+</BsModal>
+
+@if (isProcessing)
+{
+    <div class="position-absolute w-75 h-75 d-flex flex-column align-items-center bg-white justify-content-center">
+        <img src="/_content/IQSMART.Shared/images/loading.gif" alt="loading.." />
+    </div>
+}
+else if (!CanView)
+{
+    <RedirectToLogin />
+    return;
+}
+else
+{
+    <div class="container-fluid px-2 px-md-5 mt-4">
+        <div class="card shadow-sm border-1">
+            <PageHeader TitleText="Material Requisition List"
+                        TitleIcon="bi bi-list-check"
+                        Breadcrumbs="@MaterialReqBreadcrumbs" />
+
+            <div class="card-body p-4">
+                <div class="row g-3 align-items-center mb-3">
+
+                    <div class="col-12 col-lg-3">
+                        <ColumnMenu Columns="Columns"
+                                    ScreenName="MaterialReqList"
+                                    UserId="@UserName"
+                                    MaxVisible="int.MaxValue"
+                                    OnChanged="HandleColumnChange" />
+                    </div>
+
+                    <div class="col-12 col-lg-3">
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text bg-white border-end-0">
+                                <i class="bi bi-search text-muted"></i>
+                            </span>
+                            <InputText @bind-Value="searchText"
+                                       @bind-Value:event="oninput"
+                                       class="form-control border-start-0"
+                                       placeholder="Search data here"
+                                       title="Filter data by Customer, Material Req NO, CreatedBy, etc." />
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-lg-2">
+                        <select class="form-select form-select-sm shadow-sm"
+                                @onchange="OnPageSizeChanged"
+                                title="Select number of records per page">
+                            <option value="10" selected>10 per page</option>
+                            <option value="20">20 per page</option>
+                            <option value="50">50 per page</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12 col-lg-2">
+                        <select class="form-select form-select-sm shadow-sm"
+                                @bind="selectedStatus"
+                                title="Select status of records">
+                            <option value="">-- Select Status --</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                    </div>
+
+                    @if (CanCreate)
+                    {
+                        <div class="col-12 col-lg-2 ms-md-auto text-end">
+                            <button type="button" class="btn btn-success btn-sm shadow-sm d-block d-md-inline-block w-100 w-md-auto"
+                                    @onclick="AddNewMaterialReq">
+                                <i class="bi bi-plus-square me-1"></i> Add New PR
+                            </button>
+                        </div>
+                    }
+
+                </div>
+
+                @if (filteredMaterialReq.Any())
+                {
+                    <div class="table-responsive">
+                        <QuickGrid Items="filteredMaterialReq.AsQueryable()"
+                                   Pagination="@pagination"
+                                   Class="quickgrid table table-bordered text-wrap">
+
+                            @if (Columns.Count(c => c.IsVisible) >= 1)
+                            {
+                                @foreach (var col in Columns.Where(c => c.IsVisible))
+                                {
+                                    <div>
+                                        @switch (col.Field)
+                                        {
+                                            // 🔹 Core Info
+                                            case "MreqId":
+                                                <PropertyColumn Title="Material Request ID" Property="@(c => c.MreqId)" Sortable="true" />
+                                                break;
+
+                                            case "MreqNo":
+                                                <PropertyColumn Title="Material Request No." Property="@(c => c.MreqNo)" Sortable="true" />
+                                                break;
+
+                                            case "Suffix":
+                                                <PropertyColumn Title="Suffix" Property="@(c => c.Suffix)" />
+                                                break;
+
+                                            case "MreqDate":
+                                                <PropertyColumn Title="Request Date" Property="@(c => c.MreqDate)" Format="dd/MM/yyyy" />
+                                                break;
+
+                                            case "MreqDateNow":
+                                                <PropertyColumn Title="System Date" Property="@(c => c.MreqDateNow)" Format="dd/MM/yyyy" />
+                                                break;
+
+                                            // 🔹 Request Type
+                                            case "IsPurchOrSubCon":
+                                                <TemplateColumn Title="Request Type" Context="c">
+                                                    @if (c.IsPurchOrSubCon)
+                                                    {
+                                                        <span class="badge bg-success">Purchase</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-primary">Subcontract</span>
+                                                    }
+                                                </TemplateColumn>
+                                                break;
+
+                                            case "IsGeneral":
+                                                <TemplateColumn Title="Manual Request" Context="c">
+                                                    @if (c.IsManual)
+                                                    {
+                                                        <span class="badge bg-info">Manual</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-secondary">Auto</span>
+                                                    }
+                                                </TemplateColumn>
+                                                break;
+
+                                            // 🔹 Customer Info
+                                            case "CustId":
+                                                <PropertyColumn Title="Customer ID" Property="@(c => c.CustId)" />
+                                                break;
+
+                                            case "CustomerName":
+                                                <PropertyColumn Title="Customer Name" Property="@(c => c.CustomerName)" />
+                                                break;
+
+                                            // 🔹 Department & Store
+                                            case "Department":
+                                                <PropertyColumn Title="Department" Property="@(c => c.Department)" />
+                                                break;
+
+                                            case "StoreName":
+                                                <PropertyColumn Title="Store Name" Property="@(c => c.StoreName ?? "All")" />
+                                                break;
+
+                                            // 🔹 Assembly
+                                            case "AssemblyName":
+                                                <PropertyColumn Title="Assembly" Property="@(c => c.AssemblyName)" />
+                                                break;
+
+                                            case "SubAssemblyName":
+                                                <PropertyColumn Title="Sub Assembly" Property="@(c => c.SubAssemblyName)" />
+                                                break;
+
+                                            // 🔹 Item Info
+                                            case "NoOfItems":
+                                                <PropertyColumn Title="No. of Items" Property="@(c => c.NoOfItems)" />
+                                                break;
+
+                                            // 🔹 Approval Levels
+                                            case "IsLevel1":
+                                                <TemplateColumn Title="L1 Approved" Context="c">
+                                                    @if (c.IsLevel1)
+                                                    {
+                                                        <span class="badge bg-success">Yes</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-danger">No</span>
+                                                    }
+                                                </TemplateColumn>
+                                                break;
+
+                                            case "Level1Sign":
+                                                <PropertyColumn Title="L1 Approved By" Property="@(c => c.Level1Sign)" />
+                                                break;
+
+                                            case "IsLevel2":
+                                                <TemplateColumn Title="L2 Approved" Context="c">
+                                                    @if (c.IsLevel2)
+                                                    {
+                                                        <span class="badge bg-success">Yes</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-danger">No</span>
+                                                    }
+                                                </TemplateColumn>
+                                                break;
+
+                                            case "Level2Sign":
+                                                <PropertyColumn Title="L2 Approved By" Property="@(c => c.Level2Sign)" />
+                                                break;
+
+                                            case "IsLevel3":
+                                                <TemplateColumn Title="L3 Approved" Context="c">
+                                                    @if (c.IsLevel3)
+                                                    {
+                                                        <span class="badge bg-success">Yes</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-danger">No</span>
+                                                    }
+                                                </TemplateColumn>
+                                                break;
+
+                                            case "Level3Sign":
+                                                <PropertyColumn Title="L3 Approved By" Property="@(c => c.Level3Sign)" />
+                                                break;
+
+                                            case "IsLevel4":
+                                                <TemplateColumn Title="L4 Approved" Context="c">
+                                                    @if (c.IsLevel4)
+                                                    {
+                                                        <span class="badge bg-success">Yes</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-danger">No</span>
+                                                    }
+                                                </TemplateColumn>
+                                                break;
+
+                                            case "Level4Sign":
+                                                <PropertyColumn Title="L4 Approved By" Property="@(c => c.Level4Sign)" />
+                                                break;
+
+                                            case "KindAttn":
+                                                <PropertyColumn Title="Kind Attention" Property="@(c => c.KindAttn)" />
+                                                break;
+
+                                            // 🔹 Approval Details
+                                            case "LastApproved":
+                                                <PropertyColumn Title="Last Approved By" Property="@(c => c.LastApproved)" />
+                                                break;
+
+                                            case "ApprovedDate":
+                                                <PropertyColumn Title="Approved Date" Property="@(c => c.ApprovedDate)" Format="dd/MM/yyyy" />
+                                                break;
+
+                                            // 🔹 Remarks & Status
+                                            case "MainRemark":
+                                                <PropertyColumn Title="Remarks" Property="@(c => c.MainRemark)" />
+                                                break;
+
+                                            case "PRTally":
+                                                <TemplateColumn Title="Purchase Tally" Context="c">
+                                                    @if (c.PRTally)
+                                                    {
+                                                        <span class="badge bg-success">Completed</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-warning">Pending</span>
+                                                    }
+                                                </TemplateColumn>
+                                                break;
+
+                                            case "MreqCancel":
+                                                <TemplateColumn Title="Cancelled" Context="c">
+                                                    @if (c.MreqCancel)
+                                                    {
+                                                        <span class="badge bg-danger">Yes</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-success">No</span>
+                                                    }
+                                                </TemplateColumn>
+                                                break;
+
+                                            // 🔹 Audit Info
+                                            case "CreatedBy":
+                                                <PropertyColumn Title="Created By" Property="@(c => c.CreatedBy)" />
+                                                break;
+
+                                            case "CreatedDate":
+                                                <PropertyColumn Title="Created Date" Property="@(c => c.CreatedDate)" Format="dd/MM/yyyy" />
+                                                break;
+
+                                            case "ModifiedBy":
+                                                <PropertyColumn Title="Modified By" Property="@(c => c.ModifiedBy)" />
+                                                break;
+
+                                            case "ModifiedDate":
+                                                <PropertyColumn Title="Modified Date" Property="@(c => c.ModifiedDate)" Format="dd/MM/yyyy" />
+                                                break;
+                                        }
+                                    </div>
+                                }
+                            }
+                            else
+                            {
+                                <!-- Default Minimal Material Request Grid -->
+                                <PropertyColumn Title="Material Request No." Property="@(c => c.MreqNo)" Sortable="true" />
+                                <PropertyColumn Title="Request Date" Property="@(c => c.MreqDate)" Format="dd/MM/yyyy" />
+                                <PropertyColumn Title="Customer" Property="@(c => c.CustomerName)" />
+                                <PropertyColumn Title="Department" Property="@(c => c.Department)" />
+                                <PropertyColumn Title="Store" Property="@(c => c.StoreName)" />
+                                <PropertyColumn Title="No. of Items" Property="@(c => c.NoOfItems)" />
+
+                                <TemplateColumn Title="Status" Context="c">
+                                    @if (c.MreqCancel)
+                                    {
+                                        <span class="badge bg-danger">Cancelled</span>
+                                    }
+                                    else if (c.PRTally)
+                                    {
+                                        <span class="badge bg-success">Completed</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning">Pending</span>
+                                    }
+                                </TemplateColumn>
+
+                                <PropertyColumn Title="Remarks" Property="@(c => c.MainRemark)" />
+                                <PropertyColumn Title="Created By" Property="@(c => c.CreatedBy)" />
+                                <PropertyColumn Title="Created Date" Property="@(c => c.CreatedDate)" Format="dd/MM/yyyy" />
+                            }
+
+
+                            <!-- Actions -->
+                            <TemplateColumn Title="Actions" Context="c">
+                                <div class="d-flex gap-2">
+                                    @if (CanEdit)
+                                    {
+                                        <a href="@($"materialRequisition/update/{c.MreqId}")"
+                                           class="btn btn-sm btn-outline-primary"
+                                           title="Edit Material Requisition">
+                                           <i class="bi bi-pencil-square"></i>
+                                        </a>
+                                    }
+                                    @if (CanView)
+                                    {
+                                        <a href="@($"materialRequisition/details/{c.MreqId}")"
+                                           class="btn btn-sm btn-outline-info"
+                                           title="View Material Requisition">
+                                           <i class="bi bi-eye"></i>
+                                        </a>
+                                    }
+                                    @if (CanDelete)
+                                    {
+                                        <button class="btn btn-sm btn-outline-danger"
+                                                title="Delete Material Requisition"
+                                                @onclick="() => HandleDelete(c.MreqId)">
+                                            <i class="bi bi-trash3"></i>
+                                        </button>
+                                    }
+                                </div>
+                            </TemplateColumn>
+
+                        </QuickGrid>
+
+                    </div>
+                    <div class="col-12 card-footer bg-white border-0 mt-3">
+                        <Paginator State="pagination" />
+                    </div>
+                }
+                else
+                {
+                    <p class="text-center">No Material Requisition found.</p>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+
+
+@code {
+    protected override string ScreenName => "MaterialRequisition";
+
+    private bool isProcessing = true;
+    private string? searchText { get; set; } = string.Empty;
+    private string? UserName;
+    private int DeleteMaterialReId = 0;
+    private PaginationState pagination = new() { ItemsPerPage = 10 };
+    public List<GridColumn> Columns { get; set; } = new();
+    private IEnumerable<MaterialReqVM> MaterialReqVMs = new List<MaterialReqVM>();
+    private string selectedStatus = string.Empty;
+    private int DecimalPlaces { get; set; } = 2;
+
+    private List<PageHeader.BreadcrumbItem> MaterialReqBreadcrumbs { get; set; } = new()
+    {
+        new PageHeader.BreadcrumbItem { Text = "Outsourcing" },
+        new PageHeader.BreadcrumbItem { Text = "Material-Requisition", IsLast = true }
+    };
+
+    private IEnumerable<MaterialReqVM> filteredMaterialReq =>
+        MaterialReqVMs?.Where(c =>
+            (string.IsNullOrWhiteSpace(searchText) ||
+                (!string.IsNullOrWhiteSpace(c.MreqNo) && c.MreqNo.Contains(searchText, StringComparison.OrdinalIgnoreCase)) ||
+                (!string.IsNullOrWhiteSpace(c.CustomerName) && c.CustomerName.Contains(searchText, StringComparison.OrdinalIgnoreCase)) ||
+                (!string.IsNullOrWhiteSpace(c.CreatedBy) && c.CreatedBy.Contains(searchText, StringComparison.OrdinalIgnoreCase)) ||
+                (!string.IsNullOrWhiteSpace(c.ModifiedBy) && c.ModifiedBy.Contains(searchText, StringComparison.OrdinalIgnoreCase))
+            )
+            &&
+            (string.IsNullOrWhiteSpace(selectedStatus) ||
+                (selectedStatus == "Cancelled" && c.MreqCancel) ||
+                (selectedStatus == "Completed" && c.PRTally) ||
+                (selectedStatus == "Pending" && !c.MreqCancel && !c.PRTally)
+            )
+        ) ?? Enumerable.Empty<MaterialReqVM>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        isProcessing = true;
+        try
+        {
+            await LoadRightsAsync();
+            if (!CanView)
+            {
+                _navigation.NavigateTo("/access-denied");
+                return;
+            }
+
+            // 'IsHidden' must be provided by the component or base class.
+            // If not present, change this call to InitializeColumns(false) or as appropriate.
+            await InitializeColumns(IsHidden);
+
+            DecimalPlaces = await _mreqService.GetDecimalPlacesAsync();
+            UserName = await _userService.GetUsernameAsync();
+
+            await LoadAllMreqDetailsAsync();
+
+            var savedPreferences = await _preferenceService.LoadPreferencesAsync("MaterialReqList", UserName);
+            if (savedPreferences?.Any() == true)
+            {
+                foreach (var col in Columns)
+                {
+                    var match = savedPreferences.FirstOrDefault(s => s.Field == col.Field);
+                    if (match != null) col.IsVisible = match.IsVisible;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            await _logs.LogDeveloperError(ex, "OnInitializedAsync");
+            await _js.ToastrError("Error initializing the Material Requisition page.");
+        }
+        finally
+        {
+            isProcessing = false;
+        }
+    }
+
+    private async Task LoadAllMreqDetailsAsync()
+    {
+        isProcessing = true;
+        try
+        {
+            MaterialReqVMs = await _mreqService.GetAllMreqDetailsAsync() ?? Enumerable.Empty<MaterialReqVM>();
+        }
+        catch (Exception ex)
+        {
+            await _logs.LogDeveloperError(ex, "LoadAllMreqDetailsAsync");
+            await _js.ToastrError("Failed to load Material Requisition data.");
+            MaterialReqVMs = Enumerable.Empty<MaterialReqVM>();
+        }
+        finally
+        {
+            isProcessing = false;
+        }
+    }
+
+    public async Task InitializeColumns(bool hidden)
+    {
+        try
+        {
+            Columns = new List<GridColumn>
+            {
+                // 🔹 Keys & Core Info
+                new() { Title = "Material Request ID", Field = "MreqId", IsVisible = false },
+                new() { Title = "Material Request No.", Field = "MreqNo", IsVisible = false },
+                new() { Title = "Suffix", Field = "Suffix", IsVisible = false },
+                new() { Title = "Request Date", Field = "MreqDate", IsVisible = false },
+                new() { Title = "System Date", Field = "MreqDateNow", IsVisible = false },
+
+                // 🔹 Request Type
+                new() { Title = "Request Type", Field = "IsPurchOrSubCon", IsVisible = false },
+                new() { Title = "General Request", Field = "IsGeneral", IsVisible = false },
+
+                // 🔹 Customer Info
+                new() { Title = "Customer ID", Field = "CustId", IsVisible = false },
+                new() { Title = "Customer Name", Field = "CustomerName", IsVisible = false },
+
+                // 🔹 Department & Store
+                new() { Title = "Department", Field = "Department", IsVisible = false },
+                new() { Title = "Store Name", Field = "StoreName", IsVisible = false },
+
+                // 🔹 Assembly Info
+                new() { Title = "Assembly Name", Field = "AssemblyName", IsVisible = false },
+                new() { Title = "Sub Assembly Name", Field = "SubAssemblyName", IsVisible = false },
+
+                // 🔹 Item Info
+                new() { Title = "No. of Items", Field = "NoOfItems", IsVisible = false },
+
+                // 🔹 Approval Status
+                new() { Title = "Level 1 Approved", Field = "IsLevel1", IsVisible = false },
+                new() { Title = "Level 2 Approved", Field = "IsLevel2", IsVisible = false },
+                new() { Title = "Level 3 Approved", Field = "IsLevel3", IsVisible = false },
+                new() { Title = "Level 4 Approved", Field = "IsLevel4", IsVisible = false },
+
+                new() { Title = "Level 1 Approved By", Field = "Level1Sign", IsVisible = false },
+                new() { Title = "Level 2 Approved By", Field = "Level2Sign", IsVisible = false },
+                new() { Title = "Level 3 Approved By", Field = "Level3Sign", IsVisible = false },
+                new() { Title = "Level 4 Approved By", Field = "Level4Sign", IsVisible = false },
+
+                // 🔹 Approval Details
+                new() { Title = "Last Approved By", Field = "LastApproved", IsVisible = false },
+                new() { Title = "Approved Date", Field = "ApprovedDate", IsVisible = false },
+
+                // 🔹 Additional Info
+                new() { Title = "Kind Attention", Field = "KindAttn", IsVisible = false },
+                new() { Title = "Main Remark", Field = "MainRemark", IsVisible = false },
+                new() { Title = "Purchase Tally", Field = "PRTally", IsVisible = false },
+                new() { Title = "Cancelled", Field = "MreqCancel", IsVisible = false },
+
+                // 🔹 Audit Info
+                new() { Title = "Created By", Field = "CreatedBy", IsVisible = false },
+                new() { Title = "Created Date", Field = "CreatedDate", IsVisible = false },
+                new() { Title = "Modified By", Field = "ModifiedBy", IsVisible = false },
+                new() { Title = "Modified Date", Field = "ModifiedDate", IsVisible = false },
+            };
+
+            // If hidden = false, show extra system-level columns (for Admin view)
+            if (!hidden)
+            {
+                // Columns.AddRange(new[]
+                // {
+                //     new GridColumn { Title = "Request Type", Field = "IsPurchOrSubCon", IsVisible = true },
+                //     new GridColumn { Title = "General Request", Field = "IsGeneral", IsVisible = true },
+                //     new GridColumn { Title = "Department", Field = "Department", IsVisible = true },
+                //     new GridColumn { Title = "Store Name", Field = "StoreName", IsVisible = true },
+                //     new GridColumn { Title = "Assembly", Field = "AssemblyName", IsVisible = true },
+                //     new GridColumn { Title = "Sub Assembly", Field = "SubAssemblyName", IsVisible = true },
+                //     new GridColumn { Title = "Remarks", Field = "MainRemark", IsVisible = true },
+                // });
+            }
+        }
+        catch (Exception ex)
+        {
+            await _logs.LogDeveloperError(ex, "InitializeColumns");
+            await _js.ToastrError("Failed to initialize Material Request grid columns.");
+        }
+    }
+
+    private async Task HandleColumnChange(List<GridColumn> updated)
+    {
+        try
+        {
+            Columns = updated ?? new List<GridColumn>();
+            await InvokeAsync(StateHasChanged);
+        }
+        catch (Exception ex)
+        {
+            await _logs.LogDeveloperError(ex, "HandleColumnChange");
+            await _js.ToastrError("Failed to update column preferences.");
+        }
+    }
+
+    private async Task OnPageSizeChanged(ChangeEventArgs e)
+    {
+        try
+        {
+            if (e?.Value is not null && int.TryParse(e.Value.ToString(), out int pageSize))
+            {
+                pagination.ItemsPerPage = pageSize;
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (Exception ex)
+        {
+            await _logs.LogDeveloperError(ex, "OnPageSizeChanged");
+            await _js.ToastrError("Failed to update page size.");
+        }
+    }
+
+    private void AddNewMaterialReq()
+    {
+        var returnUrl = Uri.EscapeDataString("materialRequisition/create/{id}");
+        _navigation.NavigateTo($"/Customer/Select?ReturnUrl={returnUrl}");
+    }
+
+    private async Task HandleDelete(int mreqId)
+    {
+        try
+        {
+
+            var (canDelete, message) = await _mreqService.CanDeleteMaterialReqAsync(mreqId);
+
+            if (!canDelete)
+            {
+                await _js.ToastrWarning(message);
+                return;
+            }
+
+            DeleteMaterialReId = mreqId;
+            await _js.InvokeVoidAsync("ShowConfirmationModal");
+        }
+        catch (Exception ex)
+        {
+            await _logs.LogDeveloperError(ex, $"Error initiating delete for MreqId: {mreqId}");
+            await _js.ToastrError("Failed to initiate delete operation.");
+        }
+    }
+
+    private async Task ConfirmDelete_Click(bool isConfirmed)
+    {
+        try
+        {
+            await _js.InvokeVoidAsync("HideConfirmationModal");
+
+            if (!isConfirmed) return;
+
+            var deleted = await _mreqService.DeleteMreqByMreqIdAsync(DeleteMaterialReId);
+            if (deleted)
+            {
+                await _js.ToastrSuccess("Material-Requisition deleted successfully.");
+                await LoadAllMreqDetailsAsync();
+                await InvokeAsync(StateHasChanged);
+            }
+            else
+            {
+                await _js.ToastrWarning("Material requisition could not be deleted. It may not exist or has dependencies.");
+            }
+        }
+        catch (Exception ex)
+        {
+            await _logs.LogDeveloperError(ex, $"Error deleting MreqId: {DeleteMaterialReId}");
+            await _js.ToastrError("Failed to delete Material Requisition.");
+        }
+        finally
+        {
+            DeleteMaterialReId = 0;
+        }
+    }
+}

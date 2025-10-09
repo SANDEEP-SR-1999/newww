@@ -5,7 +5,7 @@
 @inject ILoggingService LoggingService
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 @inject AuthenticationStateProvider AuthenticationStateProvider
 
 @if (isProcessing)
@@ -234,7 +234,7 @@ else
         {
             currentUser = "";
             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the GetCurrentUser() Method for LeaveTypes");
-            await _JS.ToastrError("Error On Getting Current user");
+            await _js.ToastrError("Error On Getting Current user");
         }
     }
 
@@ -255,7 +255,7 @@ else
         {
 
             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the loadLeavetypes() Method for LeaveTypes");
-            await _JS.ToastrError("Error On Leave type load");
+            await _js.ToastrError("Error On Leave type load");
 
         }
     }
@@ -269,7 +269,7 @@ else
             bool isDuplicate = await _unitOfWork.LeaveTypes.ExistsByNameAsync("LeaveName", LeaveType.LeaveName?.Trim(), "LeaveTypeId", LeaveType.LeaveTypeId == 0 ? null : LeaveType.LeaveTypeId);
             if (isDuplicate)
             {
-                await _JS.ToastrError("LeaveType name already exists.");
+                await _js.ToastrError("LeaveType name already exists.");
                 await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress,
                 screen: "Leave Types", action: $"User tried to create an existing  LeaveTypes. {LeaveType.LeaveName}",
                 additionalInfo: $"LeaveName: {LeaveType.LeaveName}");
@@ -291,7 +291,7 @@ else
                 await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress,
                 screen: "Leave Types", action: $"User Created a new record for LeaveTypes. {LeaveType.LeaveName}",
                 additionalInfo: $"LeaveName: {LeaveType.LeaveName}");
-                await _JS.ToastrSuccess("LeaveType Created Successfully");
+                await _js.ToastrSuccess("LeaveType Created Successfully");
             }
             else
             {
@@ -303,7 +303,7 @@ else
                 await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress,
                 screen: "Leave Types", action: $"User Modified a record for LeaveTypes. {LeaveType.LeaveName}",
                 additionalInfo: $"LeaveName: {LeaveType.LeaveName}");
-                await _JS.ToastrSuccess("LeaveType Updated Successfully");
+                await _js.ToastrSuccess("LeaveType Updated Successfully");
             }
 
             isProcessing = false;
@@ -312,7 +312,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the UpsertLeavetype() Method for LeaveTypes");
-            await _JS.ToastrError("Error While Save record!..");
+            await _js.ToastrError("Error While Save record!..");
 
             isProcessing = false;
         }

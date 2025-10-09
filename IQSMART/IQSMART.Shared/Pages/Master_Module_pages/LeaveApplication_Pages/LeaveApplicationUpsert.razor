@@ -6,7 +6,7 @@
 @inherits BaseUserRightsComponent
 @inject ILeaveApplicationService _leaveApplicationService
 @inject NavigationManager _navigationManager
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 s
 @* <BsModal OnModalConfirmation="@HandleModalConfirmation"
          ButtonBootstrapStyle="@BtnColour"
@@ -303,7 +303,7 @@ else
         catch (Exception ex)
         {
             // It's good practice to re-throw or log the exception if the service doesn't handle logging.
-            // await _JS.ToastrError("Failed to load data. An error occurred.");
+            // await _js.ToastrError("Failed to load data. An error occurred.");
             // Service handles logging, so no need to log here again.
         }
         finally
@@ -409,12 +409,12 @@ else
 
         if (message.Contains("Successfully"))
         {
-            await _JS.ToastrSuccess(message);
+            await _js.ToastrSuccess(message);
             _navigationManager.NavigateTo("/leaveApplication");
         }
         else
         {
-            await _JS.ToastrError(message);
+            await _js.ToastrError(message);
         }
         isProcessing = false;
     }

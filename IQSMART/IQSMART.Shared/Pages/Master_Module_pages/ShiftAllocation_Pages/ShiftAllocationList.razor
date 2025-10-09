@@ -5,7 +5,7 @@
 
 @inject ILoggingService LoggingService
 @inject IUnitOfWork _unitOfWork
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 @inject NavigationManager _navigation
 @inject CurrentUserService _userService
 
@@ -217,14 +217,14 @@ else
     private async Task HandleDelete(int id)
     {
         ShiftId = id;
-        await _JS.InvokeVoidAsync("ShowConfirmationModal");
+        await _js.InvokeVoidAsync("ShowConfirmationModal");
     }
 
     private async Task confirmDelete_Click(bool isConfirmed)
     {
         try
         {
-            await _JS.InvokeVoidAsync("HideConfirmationModal");
+            await _js.InvokeVoidAsync("HideConfirmationModal");
 
             if (isConfirmed && ShiftId != 0)
             {
@@ -240,11 +240,11 @@ else
                     var username = await _userService.GetUsernameAsync();
                     await LoggingService.LogUserAction(UserName: username, Machine: _userService.MachineName, IP_Address: _userService.IpAddress, screen: "ShiftAllocation", action: $"User deleted an existing ShiftAllocation: {shifts.ShiftName}",
                         additionalInfo: $"ShiftName: {shifts.ShiftName}");
-                    await _JS.ToastrSuccess("ShiftAllocation deleted successfully.");
+                    await _js.ToastrSuccess("ShiftAllocation deleted successfully.");
                 }
                 else
                 {
-                    await _JS.ToastrError("Error encountered while deleting ShiftAllocation.");
+                    await _js.ToastrError("Error encountered while deleting ShiftAllocation.");
                 }
 
                 await LoadShiftAllocationAsync();

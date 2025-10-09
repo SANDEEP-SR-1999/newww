@@ -9,7 +9,7 @@
 @inject CurrentUserService CurrentUserService
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 
 
 <BsModal OnModalConfirmation="@HandleModalConfirmation"
@@ -326,7 +326,7 @@ else
 
     private async Task SelectAll(int rowId)
     {
-        await _JS.InvokeVoidAsync("selectInputText", $"ReqQty-{rowId}");
+        await _js.InvokeVoidAsync("selectInputText", $"ReqQty-{rowId}");
     }
 
     protected override async Task OnInitializedAsync()
@@ -354,7 +354,7 @@ else
                 if (assmblyDef == null)
                 {
                     assmblyDef = new AssmblyDef();
-                    await _JS.ToastrError("Assembly not found!");
+                    await _js.ToastrError("Assembly not found!");
                 }
 
                 SelectedAssembly = assemblyItems.FirstOrDefault(x => x.ItemId == AssmblyID);
@@ -439,7 +439,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "Error on OnAssemblyChanged");
-            await _JS.ToastrError("Error Occur While Selecting assembly");
+            await _js.ToastrError("Error Occur While Selecting assembly");
         }
        
     }
@@ -479,7 +479,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "Error on OnComponentItemChanged");
-            await _JS.ToastrError("Error Occur While Selecting Component");
+            await _js.ToastrError("Error Occur While Selecting Component");
         }
        
     }
@@ -494,7 +494,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "Error on OnComponentItemChanged");
-            await _JS.ToastrError("Error Occur While Add new Row");
+            await _js.ToastrError("Error Occur While Add new Row");
         }
     }
 
@@ -503,7 +503,7 @@ else
         if (row.ItemId == 0 && row.PartItem == null)
         {
             bomRows.Remove(row);
-            await _JS.ToastrSuccess("New item row removed successfully.");
+            await _js.ToastrSuccess("New item row removed successfully.");
             if (!bomRows.Any())
             {
                 assmblyDef = null;
@@ -518,14 +518,14 @@ else
         buttontext = "Yes! Delete";
         confirmation = "confirmDeleteRow_Click";
 
-        await _JS.InvokeVoidAsync("ShowConfirmationModal");
+        await _js.InvokeVoidAsync("ShowConfirmationModal");
     }
 
     private async Task confirmDeleteRow_Click(bool isConfirmed)
     {
         try
         {
-            await _JS.InvokeVoidAsync("HideConfirmationModal");
+            await _js.InvokeVoidAsync("HideConfirmationModal");
 
             if (isConfirmed && assmblyDef != null)
             {
@@ -543,23 +543,23 @@ else
                         $"Child Part Of This Assembly: {assmblyDef?.AssemblyNameDisply}"
                     );
 
-                    await _JS.ToastrSuccess("Assembly deleted successfully.");
+                    await _js.ToastrSuccess("Assembly deleted successfully.");
                 }
                 else
                 {
                     bomRows.Remove(assmblyDef);
-                    await _JS.ToastrSuccess("New item row removed successfully.");
+                    await _js.ToastrSuccess("New item row removed successfully.");
                 }
             }
             else
             {
-                await _JS.ToastrInfo("Action was not confirmed.");
+                await _js.ToastrInfo("Action was not confirmed.");
             }
         }
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "Error confirming BOM item deletion");
-            await _JS.ToastrError("An error occurred during deletion. Please try again.");
+            await _js.ToastrError("An error occurred during deletion. Please try again.");
         }
         finally
         {
@@ -588,7 +588,7 @@ else
         {
             if (row.ItemId == 0 || row.UtilQty <= 0)
             {
-                await _JS.ToastrWarning("Please select a valid item and utility quantity greater than zero for the current row.");
+                await _js.ToastrWarning("Please select a valid item and utility quantity greater than zero for the current row.");
                 return;
             }
 
@@ -610,13 +610,13 @@ else
 
             if (SelectedAssemblyId == 0)
             {
-                await _JS.ToastrError("Please select an Assembly Name before saving.");
+                await _js.ToastrError("Please select an Assembly Name before saving.");
                 return;
             }
 
             if (bomRows.Any(r => r.ItemId == 0 || r.UtilQty <= 0 || r.IsEditable))
             {
-                await _JS.ToastrError("Please ensure all component items have been selected, have a valid quantity (greater than zero), and are finalized (not in edit mode) before saving.");
+                await _js.ToastrError("Please ensure all component items have been selected, have a valid quantity (greater than zero), and are finalized (not in edit mode) before saving.");
                 return;
             }
 
@@ -633,7 +633,7 @@ else
 
                 if (row.ItemId == 0)
                 {
-                    await _JS.ToastrError($"A row has missing or invalid Item. Cannot continue.");
+                    await _js.ToastrError($"A row has missing or invalid Item. Cannot continue.");
                     return;
                 }
 
@@ -680,13 +680,13 @@ else
                 );
 
 
-            await _JS.ToastrSuccess("BOM saved successfully!");
+            await _js.ToastrSuccess("BOM saved successfully!");
             _navigationManager.NavigateTo("/bomList");
         }
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "Error saving BOM");
-            await _JS.ToastrError("An unexpected error occurred while saving. Please try again.");
+            await _js.ToastrError("An unexpected error occurred while saving. Please try again.");
         }
         finally
         {
@@ -697,7 +697,7 @@ else
 
     private async Task HandleModalConfirmation(bool isConfirmed)
     {
-        await _JS.InvokeVoidAsync("HideConfirmationModal");
+        await _js.InvokeVoidAsync("HideConfirmationModal");
 
         if (confirmation == "confirmCancle_Click")
         {
@@ -725,11 +725,11 @@ else
             btnColour = "btn-primary";
             buttontext = "Yes! View";
             confirmation = "confirmDisplay_Click";
-            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+            await _js.InvokeVoidAsync("ShowConfirmationModal");
         }
         else
         {
-            await _JS.ToastrWarning("The selected component is not an Assembly / Sub-Assembly");
+            await _js.ToastrWarning("The selected component is not an Assembly / Sub-Assembly");
         }
     }
 
@@ -737,12 +737,12 @@ else
     {
         try
         {
-            await _JS.InvokeVoidAsync("HideConfirmationModal");
+            await _js.InvokeVoidAsync("HideConfirmationModal");
             if (isConfirmed && SelectedAssembly != null)
             {
                 isProcessing = true;
                 await OnAssemblyChanged(SelectedAssembly);
-                await _JS.ToastrSuccess($"Assembly '{SelectedAssembly.ItemCode}' selected as primary.");
+                await _js.ToastrSuccess($"Assembly '{SelectedAssembly.ItemCode}' selected as primary.");
                 isProcessing = false;
             }
         }
@@ -750,7 +750,7 @@ else
         {
             isProcessing = false;
             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the Sub-Assembly double-click");
-            await _JS.ToastrError($"An error occurred while displaying Sub-Assembly '{SelectedAssembly.ItemCode}'..");
+            await _js.ToastrError($"An error occurred while displaying Sub-Assembly '{SelectedAssembly.ItemCode}'..");
         }
     }
 
@@ -765,7 +765,7 @@ else
 
                 if (newUtilQty < transcQty)
                 {
-                    await _JS.ToastrError($"Some transactions are done. Quantity cannot be less than {transcQty}.");
+                    await _js.ToastrError($"Some transactions are done. Quantity cannot be less than {transcQty}.");
                     row.UtilQty = transcQty;
                     row.BalQty = 0;
                 }
@@ -777,7 +777,7 @@ else
             }
             else
             {
-                await _JS.ToastrWarning("Please enter a valid number for Utility Quantity.");
+                await _js.ToastrWarning("Please enter a valid number for Utility Quantity.");
                 row.UtilQty = 0;
                 row.BalQty = 0;
             }
@@ -787,7 +787,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the OnUtilQtyChanged");
-            await _JS.ToastrError($"An error occurred while Utility Qty changed");
+            await _js.ToastrError($"An error occurred while Utility Qty changed");
         }
         
     }
@@ -801,7 +801,7 @@ else
                 row.ReqQty = 0;
                 if (newReqQty > row.BalQty)
                 {
-                    await _JS.ToastrError($"Required Qty cannot be more than Balance Qty ({row.BalQty}).");
+                    await _js.ToastrError($"Required Qty cannot be more than Balance Qty ({row.BalQty}).");
                     row.ReqQty = row.BalQty;
                     StateHasChanged();
                 }
@@ -815,7 +815,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the OnReqQtyChanged");
-            await _JS.ToastrError($"An error occurred while Required Qty changed");
+            await _js.ToastrError($"An error occurred while Required Qty changed");
         }
         
     }
@@ -844,12 +844,12 @@ else
         }
 
         confirmation = "confirmCancle_Click";
-        await _JS.InvokeVoidAsync("ShowConfirmationModal");
+        await _js.InvokeVoidAsync("ShowConfirmationModal");
     }
 
       private async Task confirmCancle_Click(bool isConfirmed)
     {
-        await _JS.InvokeVoidAsync("HideConfirmationModal");
+        await _js.InvokeVoidAsync("HideConfirmationModal");
 
         try
         {
@@ -866,18 +866,18 @@ else
 
                     if (tempAssmblyDef.Cancel)
                     {
-                        await _JS.ToastrSuccess($"Item '{tempAssmblyDef.PartItem?.ItemCode}' has been successfully canceled.");
+                        await _js.ToastrSuccess($"Item '{tempAssmblyDef.PartItem?.ItemCode}' has been successfully canceled.");
                     }
                     else
                     {
-                        await _JS.ToastrSuccess($"Item '{tempAssmblyDef.PartItem?.ItemCode}' has been successfully un-canceled.");
+                        await _js.ToastrSuccess($"Item '{tempAssmblyDef.PartItem?.ItemCode}' has been successfully un-canceled.");
                     }
                 }
                 // Case 2: New row
                 else
                 {
                     bomRows.Remove(tempAssmblyDef);
-                    await _JS.ToastrSuccess("New item row removed successfully.");
+                    await _js.ToastrSuccess("New item row removed successfully.");
                 }
             }
             else
@@ -886,7 +886,7 @@ else
                 {
                     tempAssmblyDef.Cancel = !tempAssmblyDef.Cancel; 
                 }
-                await _JS.ToastrInfo("Action was not confirmed. The item's status remains unchanged.");
+                await _js.ToastrInfo("Action was not confirmed. The item's status remains unchanged.");
             }
         }
         catch (Exception ex)
@@ -897,7 +897,7 @@ else
             }
 
             await LoggingService.LogDeveloperError(ex, "Error confirming BOM item cancellation");
-            await _JS.ToastrError("An error occurred during the update. The item's status has been reverted.");
+            await _js.ToastrError("An error occurred during the update. The item's status has been reverted.");
         }
         finally
         {

@@ -46,7 +46,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ISalesSe
 
 
 
-        // 🔹 Quotation-specific logic
+        // 🔹 PO-specific logic
 
         Task<(bool CanDelete, string Message)> CanDeletePurchaseOrderAsync(int poId);
 

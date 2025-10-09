@@ -8,7 +8,7 @@
 @inject CurrentUserService _userService
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 
 @if (isProcessing)
 {
@@ -253,7 +253,7 @@ else
 
             if (isDuplicate)
             {
-                await _JS.ToastrError("Machine name already exists.");
+                await _js.ToastrError("Machine name already exists.");
                 await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress,
                 screen: "Machine", action: $"User tried to create duplicate Machine. {Machine.MachineName}",
                 additionalInfo: $"MachineName: {Machine.MachineName}");
@@ -267,7 +267,7 @@ else
                 Machine.CreatedDate = DateTime.Now;
                 await _unitOfWork.Machines.CreateAsync(Machine);
                 await _unitOfWork.SaveAsync();
-                await _JS.ToastrSuccess("Machine Created Successfully");
+                await _js.ToastrSuccess("Machine Created Successfully");
                 await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress,
                 screen: "Machine", action: $"User created new Machine. {Machine.MachineName}",
                 additionalInfo: $"MachineName: {Machine.MachineName}");
@@ -279,7 +279,7 @@ else
 
                 await _unitOfWork.Machines.UpdateAsync(Machine);
                 await _unitOfWork.SaveAsync();
-                await _JS.ToastrSuccess("Machine Updated Successfully");
+                await _js.ToastrSuccess("Machine Updated Successfully");
                 await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress,
                 screen: "Machine", action: $"User Modified an existing Machine. {Machine.MachineName}",
                 additionalInfo: $"MachineName: {Machine.MachineName}");

@@ -3,7 +3,7 @@
 @inherits BaseUserRightsComponent
 @inject CurrentUserService _userService
 @inject IUnitOfWork _unitOfWork
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 @inject NavigationManager _navigation
 
 @if (isProcessing)
@@ -152,7 +152,7 @@ else
     {
         if (!IsAdminWithEditRights)
         {
-            await _JS.ToastrError("You do not have permission to perform this action.");
+            await _js.ToastrError("You do not have permission to perform this action.");
             return;
         }
 
@@ -162,6 +162,6 @@ else
         }
 
         await _unitOfWork.SaveAsync();
-        await _JS.ToastrSuccess("Screen settings saved successfully!");
+        await _js.ToastrSuccess("Screen settings saved successfully!");
     }
 }

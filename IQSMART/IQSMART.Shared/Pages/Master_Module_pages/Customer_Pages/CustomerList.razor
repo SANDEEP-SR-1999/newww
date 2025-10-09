@@ -8,7 +8,7 @@
 @using IQSMART.Shared.Data.Master.General
 @using IQSMART.Shared.ViewModels
 @inject IUnitOfWork _unitOfWork
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 @inject IColumnPreferenceService PreferenceService
 @inject NavigationManager _navigation
 @inject ICustomerService _customerService
@@ -483,12 +483,12 @@ else
 
             if (!canDelete)
             {
-                await _JS.ToastrWarning(message);
+                await _js.ToastrWarning(message);
                 return;
             }
 
             DeleteCustID = id;
-            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+            await _js.InvokeVoidAsync("ShowConfirmationModal");
         }
         catch (Exception ex)
         {
@@ -500,7 +500,7 @@ else
   {
       try
       {
-          await _JS.InvokeVoidAsync("HideConfirmationModal");
+          await _js.InvokeVoidAsync("HideConfirmationModal");
 
           if (isConfirmed && DeleteCustID != 0)
           {
@@ -520,11 +520,11 @@ else
                       action: "Deleted Customer",
                       additionalInfo: $"Customer: {customerToDelete?.CustName ?? "Unknown"}"
                   );
-                  await _JS.ToastrSuccess("Customer deleted successfully.");
+                  await _js.ToastrSuccess("Customer deleted successfully.");
               }
               else
               {
-                  await _JS.ToastrError("Error encountered while deleting Customer.");
+                  await _js.ToastrError("Error encountered while deleting Customer.");
               }
 
               await loadAllCustomers();

@@ -7,7 +7,7 @@
 @inject CurrentUserService currentUserService
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 
 @if (isProcessing)
 {
@@ -197,7 +197,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "Error initializing UserLevelAuthorization page.");
-            await _JS.ToastrError("An error occurred while loading the page.");
+            await _js.ToastrError("An error occurred while loading the page.");
         }
         finally
         {
@@ -215,7 +215,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, $"LoadUsers failed. {ex.Message}");
-            await _JS.ToastrError("An error occurred while loading the users.");
+            await _js.ToastrError("An error occurred while loading the users.");
         }
     }
 
@@ -246,7 +246,7 @@ else
         {
             UserAuthority = new UserAuthority();
             await LoggingService.LogDeveloperError(ex, $"LoadUserAuthority failed. {ex.Message}");
-            await _JS.ToastrError("An error occurred while loading the user authority.");
+            await _js.ToastrError("An error occurred while loading the user authority.");
         }
     }
 
@@ -268,7 +268,7 @@ else
                     if (existingAuthority != null)
                     {
                         UserAuthority = existingAuthority;
-                        await _JS.ToastrSuccess($"Loaded authorization for user: {existingAuthority.UserName}");
+                        await _js.ToastrSuccess($"Loaded authorization for user: {existingAuthority.UserName}");
                     }
                     else
                     {
@@ -276,7 +276,7 @@ else
                         {
                             UserName = selectedUser.UserName
                         };
-                        await _JS.ToastrWarning("No existing authorization found. You can create a new one.");
+                        await _js.ToastrWarning("No existing authorization found. You can create a new one.");
                     }
                 }
                 else
@@ -295,7 +295,7 @@ else
         {
             UserAuthority = new UserAuthority();
             await LoggingService.LogDeveloperError(ex, "OnUserChanged failed.");
-            await _JS.ToastrError("An error occurred while selecting the user.");
+            await _js.ToastrError("An error occurred while selecting the user.");
         }
         finally
         {
@@ -328,7 +328,7 @@ else
                 await _unitOfWork.UserAuthorities.CreateAsync(UserAuthority);
                 await _unitOfWork.SaveAsync();
 
-                await _JS.ToastrSuccess("User Level Authorization created successfully.");
+                await _js.ToastrSuccess("User Level Authorization created successfully.");
 
                 await LoggingService.LogUserAction(
                     UserName: currentUserName,
@@ -346,7 +346,7 @@ else
                 await _unitOfWork.UserAuthorities.UpdateAsync(UserAuthority);
                 await _unitOfWork.SaveAsync();
 
-                await _JS.ToastrSuccess("User Level Authorization updated successfully.");
+                await _js.ToastrSuccess("User Level Authorization updated successfully.");
 
                 await LoggingService.LogUserAction(
                     UserName: currentUserName,
@@ -361,7 +361,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "User Authority upsert failed.");
-            await _JS.ToastrError("Error saving User Authority");
+            await _js.ToastrError("Error saving User Authority");
         }
         finally
         {
@@ -373,14 +373,14 @@ else
     {
         if (selectedUserId == 0)
         {
-            await _JS.ToastrError("Please select a user.");
+            await _js.ToastrError("Please select a user.");
             return false;
         }
 
         // Manufacturing Quotation
         if (UserAuthority.IsMfgQuote && string.IsNullOrWhiteSpace(UserAuthority.IsMfgQuoteLevel))
         {
-            await _JS.ToastrError("Please select Manufacturing Quotation Level.");
+            await _js.ToastrError("Please select Manufacturing Quotation Level.");
             return false;
         }
         else if (!UserAuthority.IsMfgQuote)
@@ -391,7 +391,7 @@ else
         // Purchase Requisition
         if (UserAuthority.IsPR && string.IsNullOrWhiteSpace(UserAuthority.IsPRLevel))
         {
-            await _JS.ToastrError("Please select Purchase Requisition Level.");
+            await _js.ToastrError("Please select Purchase Requisition Level.");
             return false;
         }
         else if (!UserAuthority.IsPR)
@@ -402,7 +402,7 @@ else
         // Purchase Order
         if (UserAuthority.IsPO && string.IsNullOrWhiteSpace(UserAuthority.IsPOLevel))
         {
-            await _JS.ToastrError("Please select Purchase Order Level.");
+            await _js.ToastrError("Please select Purchase Order Level.");
             return false;
         }
         else if (!UserAuthority.IsPO)
@@ -413,7 +413,7 @@ else
         // Purchase SCN
         if (UserAuthority.IsPurchSCN && string.IsNullOrWhiteSpace(UserAuthority.IsPurchSCNLevel))
         {
-            await _JS.ToastrError("Please select Purchase SCN Level.");
+            await _js.ToastrError("Please select Purchase SCN Level.");
             return false;
         }
         else if (!UserAuthority.IsPurchSCN)
@@ -424,7 +424,7 @@ else
         // Sub-Contract SCN
         if (UserAuthority.IsSubConSCN && string.IsNullOrWhiteSpace(UserAuthority.IsSubConSCNLevel))
         {
-            await _JS.ToastrError("Please select Sub-Contract SCN Level.");
+            await _js.ToastrError("Please select Sub-Contract SCN Level.");
             return false;
         }
         else if (!UserAuthority.IsSubConSCN)
@@ -435,7 +435,7 @@ else
         // Production Assembly SCN
         if (UserAuthority.IsProdAssySCN && string.IsNullOrWhiteSpace(UserAuthority.IsProdAssySCNLevel))
         {
-            await _JS.ToastrError("Please select Production Assembly SCN Level.");
+            await _js.ToastrError("Please select Production Assembly SCN Level.");
             return false;
         }
         else if (!UserAuthority.IsProdAssySCN)
@@ -446,7 +446,7 @@ else
         // Production Component SCN
         if (UserAuthority.IsProdCompSCN && string.IsNullOrWhiteSpace(UserAuthority.IsProdCompSCNLevel))
         {
-            await _JS.ToastrError("Please select Production Component SCN Level.");
+            await _js.ToastrError("Please select Production Component SCN Level.");
             return false;
         }
         else if (!UserAuthority.IsProdCompSCN)
@@ -457,7 +457,7 @@ else
         // Labour SCN
         if (UserAuthority.IsLabourSCN && string.IsNullOrWhiteSpace(UserAuthority.IsLabourSCNLevel))
         {
-            await _JS.ToastrError("Please select Labour-Work SCN Level.");
+            await _js.ToastrError("Please select Labour-Work SCN Level.");
             return false;
         }
         else if (!UserAuthority.IsLabourSCN)
@@ -468,7 +468,7 @@ else
         // Route-Card
         if (UserAuthority.IsRc && string.IsNullOrWhiteSpace(UserAuthority.IsRcLevel))
         {
-            await _JS.ToastrError("Please select Route-Card Level.");
+            await _js.ToastrError("Please select Route-Card Level.");
             return false;
         }
         else if (!UserAuthority.IsRc)
@@ -479,7 +479,7 @@ else
         // Leave Authorization
         if (UserAuthority.IsLeave && string.IsNullOrWhiteSpace(UserAuthority.IsLeaveLevel))
         {
-            await _JS.ToastrError("Please select Leave Level.");
+            await _js.ToastrError("Please select Leave Level.");
             return false;
         }
         else if (!UserAuthority.IsLeave)

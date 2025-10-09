@@ -9,7 +9,7 @@
 @inject CurrentUserService _userService
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 @inject AuthenticationStateProvider AuthenticationStateProvider
 
 @if (isProcessing)
@@ -177,7 +177,7 @@ else
             bool isDuplicate = await _unitOfWork.Processes.ExistsByNameAsync("ProcessName", Process.ProcessName?.Trim(), "ProcessId", Process.ProcessId == 0 ? null : Process.ProcessId);
             if (isDuplicate)
             {
-                await _JS.ToastrError("Process name already exists.");
+                await _js.ToastrError("Process name already exists.");
                 isProcessing = false;
                 return;
             }
@@ -196,7 +196,7 @@ else
                 await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress,
                 screen: "Process", action: $"User tried to create duplicate Process. {Process.ProcessName}",
                 additionalInfo: $"ProcessName: {Process.ProcessName}");
-                await _JS.ToastrSuccess("Process Created Successfully");
+                await _js.ToastrSuccess("Process Created Successfully");
             }
             else
             {
@@ -205,7 +205,7 @@ else
 
                 await _unitOfWork.Processes.UpdateAsync(Process);
                 await _unitOfWork.SaveAsync();
-                await _JS.ToastrSuccess("Process Updated Successfully");
+                await _js.ToastrSuccess("Process Updated Successfully");
                 await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress,
                 screen: "Process", action: $"User created new Process. {Process.ProcessName}",
                 additionalInfo: $"ProcessName: {Process.ProcessName}");

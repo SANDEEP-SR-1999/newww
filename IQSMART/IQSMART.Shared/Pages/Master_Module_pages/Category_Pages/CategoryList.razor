@@ -6,7 +6,7 @@
 @inject ICategoryService categoryService
 
 @inject ILoggingService LoggingService
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 @inject NavigationManager _navigation
 
 <BsModal OnModalConfirmation="confirmDelete_Click"
@@ -179,7 +179,7 @@ else
         }
         catch (Exception ex)
         {
-            await _JS.ToastrError("Error loading categories.");
+            await _js.ToastrError("Error loading categories.");
             await LoggingService.LogDeveloperError(ex, "Error in loadCategories()");
         }
     }
@@ -217,17 +217,17 @@ else
 
             if (categoryToDelete != null && categoryToDelete.IsSystemDefined)
             {
-                await _JS.ToastrWarning("You cannot delete a system-defined category.");
+                await _js.ToastrWarning("You cannot delete a system-defined category.");
                 DeleteCategoryID = 0;
                 return;
             }
 
-            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+            await _js.InvokeVoidAsync("ShowConfirmationModal");
         }
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "Error in HandleDelete()");
-            await _JS.ToastrError("Delete action failed.");
+            await _js.ToastrError("Delete action failed.");
         }
     }
 
@@ -235,7 +235,7 @@ else
     {
         try
         {
-            await _JS.InvokeVoidAsync("HideConfirmationModal");
+            await _js.InvokeVoidAsync("HideConfirmationModal");
 
             if (isConfirmed && DeleteCategoryID != 0)
             {
@@ -245,11 +245,11 @@ else
 
                 if (success)
                 {
-                    await _JS.ToastrSuccess("Category deleted successfully.");
+                    await _js.ToastrSuccess("Category deleted successfully.");
                 }
                 else
                 {
-                    await _JS.ToastrError("Error deleting category.");
+                    await _js.ToastrError("Error deleting category.");
                 }
 
                 await loadCategories();
@@ -263,7 +263,7 @@ else
         {
             isProcessing = false;
             await LoggingService.LogDeveloperError(ex, "Error in confirmDelete_Click()");
-            await _JS.ToastrError("Error confirming delete.");
+            await _js.ToastrError("Error confirming delete.");
         }
     }
 

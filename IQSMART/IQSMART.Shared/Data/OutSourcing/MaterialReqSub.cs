@@ -1,0 +1,70 @@
+﻿using IQSMART.Shared.Data.Master.Accounts_Module;
+using IQSMART.Shared.Data.Master.General;
+using IQSMART.Shared.Data.Master.Inventory;
+using IQSMART.Shared.Data.SalesAndLabour.SalesPo;
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace IQSMART.Shared.Data.OutSourcing
+{
+    public class MaterialReqSub
+    {
+        [Key]
+        public int MreqSubId { get; set; }
+
+        [Required]
+        public int MreqId { get; set; }
+        [ForeignKey(nameof(MreqId))]
+        public virtual MaterialReq? MaterialReq { get; set; }
+
+        [Required]
+        public int SlNo { get; set; }
+
+        [Required]
+        public int? ItemId { get; set; }
+        [ForeignKey(nameof(ItemId))]
+        public virtual Item? Item { get; set; }
+
+        [Precision(18, 3)]
+        public decimal QtyReq { get; set; }
+
+        [Precision(18, 3)]
+        public decimal PurchQty { get; set; }
+
+        [Precision(18, 3)]
+        public decimal BalQty { get; set; }
+
+        [Precision(18, 4)]
+        public decimal UnitPrice { get; set; }
+
+        [Required]
+        public DateTime? DueDate { get; set; } = DateTime.Now;
+        public bool ItemCancel { get; set; } = false;
+
+        public int? VendorCode { get; set; }
+        [ForeignKey(nameof(VendorCode))]
+        public virtual Vendor? Vendor { get; set; }
+
+        public int? CostId { get; set; }
+        [ForeignKey(nameof(CostId))]
+        public virtual CostCenter? CostCenter { get; set; }
+
+        public int? RefPoSubId { get; set; }
+        [ForeignKey(nameof(RefPoSubId))]
+        public virtual MfgPoSub? MfgPoSub { get; set; }
+
+
+        [Precision(18, 4)]
+        public decimal TotalGross { get; set; }
+
+        [MaxLength(500)]
+        public string? Remark { get; set; }
+
+    }
+}

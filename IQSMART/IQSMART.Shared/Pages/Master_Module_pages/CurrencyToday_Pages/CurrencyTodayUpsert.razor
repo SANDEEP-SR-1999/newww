@@ -9,7 +9,7 @@
 @inject ILoggingService LoggingService
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 
 <BsModal OnModalConfirmation="@HandleModalConfirmation"
          ButtonBootstrapStyle="@btnColour"
@@ -273,14 +273,14 @@ else
     {
         if (selectedId < 0)
         {
-            await _JS.ToastrError("Please select a currency.");
+            await _js.ToastrError("Please select a currency.");
             isProcessing = false;
             return;
         }
 
         if (PreviousRate == CurrencyToday.CurrValueInRs)
         {
-            await _JS.ToastrError("No need to save this record, since the previous rate and today's rate are the same.");
+            await _js.ToastrError("No need to save this record, since the previous rate and today's rate are the same.");
             isProcessing = false;
             return;
         }
@@ -298,13 +298,13 @@ else
         buttontext = "Yes";
         confirmation = "confirmUpsert_Click";
 
-        await _JS.InvokeVoidAsync("ShowConfirmationModal");
+        await _js.InvokeVoidAsync("ShowConfirmationModal");
     }
 
 
     private async Task HandleModalConfirmation()
     {
-        await _JS.InvokeVoidAsync("HideConfirmationModal");
+        await _js.InvokeVoidAsync("HideConfirmationModal");
 
         if (confirmation == "confirmUpsert_Click")
         {
@@ -322,7 +322,7 @@ else
         try
         {
             isProcessing = true;
-            await _JS.InvokeVoidAsync("HideConfirmationModal");
+            await _js.InvokeVoidAsync("HideConfirmationModal");
 
             if (isConfirmed)
             {
@@ -350,7 +350,7 @@ else
                             additionalInfo: $"{CurrencyToday.Id}"
                         );
                         await LoadCurrencyToday();
-                        await _JS.ToastrSuccess("CurrencyToday Updated Successfully");
+                        await _js.ToastrSuccess("CurrencyToday Updated Successfully");
 
                     }
                     else
@@ -394,7 +394,7 @@ else
             await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress,
             screen: "Currency Today", action: $"Currency Today Created ",
             additionalInfo: $"{CurrencyToday.Id}");
-            await _JS.ToastrSuccess("CurrecyToday Created Successfully");
+            await _js.ToastrSuccess("CurrecyToday Created Successfully");
             await LoadCurrencyToday();
         }
         catch (Exception ex)
@@ -410,7 +410,7 @@ else
         {
             if (string.IsNullOrWhiteSpace(e.Value?.ToString()))
             {
-                await _JS.ToastrError("Please select a valid currency");
+                await _js.ToastrError("Please select a valid currency");
                 isProcessing = false;
                 return;
             }
@@ -505,7 +505,7 @@ else
     {
         try
         {
-            await _JS.InvokeVoidAsync("HideConfirmationModal");
+            await _js.InvokeVoidAsync("HideConfirmationModal");
             if (CurrencyToday.Id != 0)
             {
                 var currency = await _unitOfWork.CurrencyTodays.GetAsync(CurrencyToday.Id);
@@ -524,7 +524,7 @@ else
                         additionalInfo: ""
                     );
 
-                    await _JS.ToastrSuccess("CurrencyToday deleted successfully.");
+                    await _js.ToastrSuccess("CurrencyToday deleted successfully.");
 
                     CurrencyToday = new CurrencyToday
                     {
@@ -538,7 +538,7 @@ else
                 }
                 else
                 {
-                    await _JS.ToastrError("Error encountered while deleting CurrencyToday.");
+                    await _js.ToastrError("Error encountered while deleting CurrencyToday.");
                 }
             }
         }
@@ -559,14 +559,14 @@ else
             buttontext = "Yes! Delete";
             confirmation = "Confirm_Delete";
 
-            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+            await _js.InvokeVoidAsync("ShowConfirmationModal");
 
         }
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "An error occurred in HandleDelete() for CurrencyToday");
 
-            await _JS.ToastrError("An unexpected error occurred during deletion.");
+            await _js.ToastrError("An unexpected error occurred during deletion.");
         }
         finally
         {

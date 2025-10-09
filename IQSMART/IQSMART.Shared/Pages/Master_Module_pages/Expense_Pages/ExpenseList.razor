@@ -3,7 +3,7 @@
 
 @inherits BaseUserRightsComponent
 @inject IUnitOfWork _unitOfWork
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 @inject NavigationManager _navigation
 @inject CurrentUserService CurrentUserService
 @inject ILoggingService LoggingService
@@ -181,7 +181,7 @@ else
             await LoggingService.LogUserAction(UserName: await CurrentUserService.GetUsernameAsync(), Machine: CurrentUserService.MachineName, IP_Address: CurrentUserService.IpAddress,
             screen: "ExpenseList", action: $"Expense Deleted successfully. {(await _unitOfWork.Expenses.GetAsync(DeleteExpenseId))?.ExpenseName ?? "Unknown"}",
             additionalInfo: $"Expense:{(await _unitOfWork.Expenses.GetAsync(DeleteExpenseId))?.ExpenseName ?? "Unknown"}");
-            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+            await _js.InvokeVoidAsync("ShowConfirmationModal");
 
         }
         catch (Exception ex)
@@ -196,7 +196,7 @@ else
     {
         try
         {
-            await _JS.InvokeVoidAsync("HideConfirmationModal");
+            await _js.InvokeVoidAsync("HideConfirmationModal");
 
             if (isConfirmed && DeleteExpenseId != 0)
             {
@@ -209,11 +209,11 @@ else
                       screen: "ExpenseList", action: $"Expense Deleted successfully. {(await _unitOfWork.Expenses.GetAsync(DeleteExpenseId))?.ExpenseName ?? "Unknown"}",
                       additionalInfo: $"Expense:{(await _unitOfWork.Expenses.GetAsync(DeleteExpenseId))?.ExpenseName ?? "Unknown"}");
                     await _unitOfWork.SaveAsync();
-                    await _JS.ToastrSuccess("Expense deleted successfully.");
+                    await _js.ToastrSuccess("Expense deleted successfully.");
                 }
                 else
                 {
-                    await _JS.ToastrError("Error encountered while deleting Expense.");
+                    await _js.ToastrError("Error encountered while deleting Expense.");
                 }
 
                 await LoadExpenses();

@@ -6,7 +6,7 @@
 @inject CurrentUserService CurrentUserService
 @inject ILoggingService LoggingService
 @inject IUnitOfWork _unitOfWork
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 @inject NavigationManager _navigation
 
 <BsModal OnModalConfirmation="confirmDelete_Click"
@@ -192,7 +192,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "Error in BOM List - LoadAssembliesAsync");
-            await _JS.ToastrError("Error while loading assemblies.");
+            await _js.ToastrError("Error while loading assemblies.");
         }
     }
 
@@ -233,17 +233,17 @@ else
 
             if (AssemblyToDelete != null)
             {
-                await _JS.InvokeVoidAsync("ShowConfirmationModal");
+                await _js.InvokeVoidAsync("ShowConfirmationModal");
             }
             else
             {
-                await _JS.ToastrError("Assembly not found.");
+                await _js.ToastrError("Assembly not found.");
             }
         }
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "Error preparing deletion in BOM List");
-            await _JS.ToastrError("Error preparing deletion.");
+            await _js.ToastrError("Error preparing deletion.");
         }
     }
 
@@ -251,7 +251,7 @@ else
     {
         try
         {
-            await _JS.InvokeVoidAsync("HideConfirmationModal");
+            await _js.InvokeVoidAsync("HideConfirmationModal");
 
             if (isConfirmed && DeleteAssmblyID != 0)
             {
@@ -278,11 +278,11 @@ else
                         $"AssemblyID: {DeleteAssmblyID}"
                     );
 
-                    await _JS.ToastrSuccess("Assembly deleted successfully.");
+                    await _js.ToastrSuccess("Assembly deleted successfully.");
                 }
                 else
                 {
-                    await _JS.ToastrError("No records found for deletion.");
+                    await _js.ToastrError("No records found for deletion.");
                 }
 
                 await LoadAssembliesAsync();
@@ -291,7 +291,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "Error confirming deletion in BOM List");
-            await _JS.ToastrError("Error occurred during deletion.");
+            await _js.ToastrError("Error occurred during deletion.");
         }
         finally
         {

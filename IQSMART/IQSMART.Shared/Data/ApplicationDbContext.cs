@@ -15,6 +15,7 @@ using IQSMART.Shared.Data.Master.Inventory;
 using IQSMART.Shared.Data.Master.Inventory_module;
 using IQSMART.Shared.Data.Master.MasterScreeenManagement;
 using IQSMART.Shared.Data.Master.MasterScreeenManagement_Module;
+using IQSMART.Shared.Data.OutSourcing;
 using IQSMART.Shared.Data.Planning;
 using IQSMART.Shared.Data.SalesAndLabour.Leads;
 using IQSMART.Shared.Data.SalesAndLabour.PerformaInvoice;
@@ -123,6 +124,13 @@ namespace IQSMART.Shared.Data
         public DbSet<SCNGen> SCNGen { get; set; }
         public DbSet<SCNGenSub> SCNGenSub { get; set; }
         public DbSet<StoreAdd> StoreAdd { get; set; }
+
+
+        //OutSourcing
+        public DbSet<MaterialReq> MaterialReq { get; set; }
+        public DbSet<MaterialReqSub> MaterialReqSub { get; set; }
+
+
 
 
         //Planning
@@ -255,7 +263,9 @@ namespace IQSMART.Shared.Data
                 new Screens { Id = 43, ScreenCode = 43, ScreenName = "General Settings" },
                 new Screens { Id = 44, ScreenCode = 44, ScreenName = "Store Map" },
                 new Screens { Id = 45, ScreenCode = 45, ScreenName = "PerformaInvoice" },
-                new Screens { Id = 46, ScreenCode = 46, ScreenName = "Stock-Add" }
+                new Screens { Id = 46, ScreenCode = 46, ScreenName = "Stock-Add" },
+                new Screens { Id = 47, ScreenCode = 47, ScreenName = "MaterialRequisition" }
+
 
             );
 
@@ -305,7 +315,8 @@ namespace IQSMART.Shared.Data
                 new UserRight { Id = 43, UserId = 1, ScreenCode = 43, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
                 new UserRight { Id = 44, UserId = 1, ScreenCode = 44, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
                 new UserRight { Id = 45, UserId = 1, ScreenCode = 45, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
-                new UserRight { Id = 46, UserId = 1, ScreenCode = 46, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true }
+                new UserRight { Id = 46, UserId = 1, ScreenCode = 46, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true },
+                new UserRight { Id = 47, UserId = 1, ScreenCode = 47, CanView = true, CanCreate = true, CanEdit = true, CanDelete = true }
 
             );
 

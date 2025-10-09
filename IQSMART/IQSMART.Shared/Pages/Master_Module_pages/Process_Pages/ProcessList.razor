@@ -6,7 +6,7 @@
 @inject CurrentUserService currentUserService
 @inject ILoggingService LoggingService
 @inject IUnitOfWork _unitOfWork
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 @inject NavigationManager _navigation
 
 <BsModal OnModalConfirmation="confirmDelete_Click"
@@ -240,14 +240,14 @@ else
 
         var factor = await _unitOfWork.Processes.GetAsync(DeleteProcessID);
        
-        await _JS.InvokeVoidAsync("ShowConfirmationModal");
+        await _js.InvokeVoidAsync("ShowConfirmationModal");
     }
 
     private async Task confirmDelete_Click(bool isConfirmed)
     {
         try
         {
-            await _JS.InvokeVoidAsync("HideConfirmationModal");
+            await _js.InvokeVoidAsync("HideConfirmationModal");
 
             if (isConfirmed && DeleteProcessID != 0)
             {
@@ -259,14 +259,14 @@ else
                 if (deleted)
                 {
                     await _unitOfWork.SaveAsync();
-                    await _JS.ToastrSuccess("Process deleted successfully.");
+                    await _js.ToastrSuccess("Process deleted successfully.");
                     await LoggingService.LogUserAction(UserName: await currentUserService.GetUsernameAsync(), Machine: currentUserService.MachineName, IP_Address: currentUserService.IpAddress, 
                     screen: "ProcessList", action: $" User Deleted a Process. {proc.ProcessName}",
                     additionalInfo: $"ProcessName: {proc.ProcessName}");
                 }
                 else
                 {
-                    await _JS.ToastrError("Error encountered while deleting Process.");
+                    await _js.ToastrError("Error encountered while deleting Process.");
                 }
 
                 await loadProcess();

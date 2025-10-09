@@ -10,6 +10,7 @@ namespace IQSMART.Shared.ViewModels
         [Required(ErrorMessage = "Please select the ItemCode")]
         public string ItemCode { get; set; }
         public string ItemName { get; set; }
+        public string Category { get; set; }
         public decimal Rate { get; set; }
         [Required(ErrorMessage ="Please Select The UOM")]
         public string?  measureUnit { get; set; }

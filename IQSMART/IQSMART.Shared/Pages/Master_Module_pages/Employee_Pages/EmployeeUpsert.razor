@@ -8,7 +8,7 @@
 @inject ILoggingService loggingService
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 
 <BsModal OnModalConfirmation="confirmDelete_Click"
          Title="@ModalTitle"
@@ -941,7 +941,7 @@
                 );
 
                 await _unitOfWork.SaveAsync();
-                await _JS.ToastrSuccess("Employee status updated successfully.");
+                await _js.ToastrSuccess("Employee status updated successfully.");
                 _navigationManager.NavigateTo("/Staff");
             }
         }
@@ -967,7 +967,7 @@
                 ModalTitle = message;
                 ModalButtonText =  Employee.Status == "Active" ? "Quit" : "Revoke";
                 ModalButtonStyle = "btn-danger";
-                await _JS.InvokeVoidAsync("ShowConfirmationModal");
+                await _js.InvokeVoidAsync("ShowConfirmationModal");
 
             }
 
@@ -1082,7 +1082,7 @@
             ModalTitle = "Are you sure you want to Remove?";
             ModalButtonText = "Remove";
             ModalButtonStyle = "btn-danger";
-            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+            await _js.InvokeVoidAsync("ShowConfirmationModal");
         }
         catch (Exception ex)
         {
@@ -1096,7 +1096,7 @@
         try
 
         {
-            await _JS.InvokeVoidAsync("HideConfirmationModal");
+            await _js.InvokeVoidAsync("HideConfirmationModal");
 
             if (isConfirmed && !string.IsNullOrWhiteSpace(DeleteType))
             {
@@ -1138,7 +1138,7 @@
                 
                 if (DeleteType != "IsInActive"  && !string.IsNullOrWhiteSpace(DeleteType))
                 {
-                    await _JS.ToastrSuccess("Row Removed successfully.");
+                    await _js.ToastrSuccess("Row Removed successfully.");
                 }
                 PendingDeleteItem = null;
                 DeleteType = null;
@@ -1164,7 +1164,7 @@
 
         if (lastItem != null && string.IsNullOrWhiteSpace(lastItem.Degree))
         {
-            await _JS.ToastrError("Please fill education details before adding a new one.");
+            await _js.ToastrError("Please fill education details before adding a new one.");
             return;
         }
         EducationHistory.Add(new StaffEducation());
@@ -1179,7 +1179,7 @@
 
         if (lastItem != null && string.IsNullOrWhiteSpace(lastItem.Name))
         {
-            await _JS.ToastrError("Please fill Emergency Contacts details before adding a new one.");
+            await _js.ToastrError("Please fill Emergency Contacts details before adding a new one.");
             return;
         }
         EmergencyContacts.Add(new StaffEmergency());
@@ -1191,7 +1191,7 @@
 
         if (lastItem != null && string.IsNullOrWhiteSpace(lastItem.Name))
         {
-            await _JS.ToastrError("Please fill  FamilyMembers details before adding a new one.");
+            await _js.ToastrError("Please fill  FamilyMembers details before adding a new one.");
             return;
         }
         FamilyMembers.Add(new StaffFamilyDetails());
@@ -1270,7 +1270,7 @@
 
             if (isDuplicate)
             {
-                await _JS.ToastrError("Employee RefId/ Bio-Metric name already exists.");
+                await _js.ToastrError("Employee RefId/ Bio-Metric name already exists.");
                 isProcessing = false;
                 await transaction.RollbackAsync();
                 return;
@@ -1349,7 +1349,7 @@
                         screen: "Employee Education History", action: "Added Education History",
                         additionalInfo: $"{EducationHistory.Count} records for StaffID: {Employee.StaffID}");
 
-                await _JS.ToastrSuccess("Employee Created Successfully");
+                await _js.ToastrSuccess("Employee Created Successfully");
             }
             else
             {
@@ -1408,7 +1408,7 @@
                         screen: "Employee Education History", action: "Updated Education History",
                         additionalInfo: $"{EducationHistory.Count} records for StaffID: {Employee.StaffID}");
 
-                await _JS.ToastrSuccess("Employee Updated Successfully");
+                await _js.ToastrSuccess("Employee Updated Successfully");
             }
 
             await transaction.CommitAsync();
@@ -1418,7 +1418,7 @@
         {
             await transaction.RollbackAsync();
             await loggingService.LogDeveloperError(ex, "An error occurred in HandleSubmit() for Employee");
-            await _JS.ToastrError("Error occurred while saving employee.");
+            await _js.ToastrError("Error occurred while saving employee.");
         }
         finally
         {

@@ -5,7 +5,7 @@
 @inject ILoggingService LoggingService
 @inject CurrentUserService CurrentUserService
 @inject IUnitOfWork _unitOfWork
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 @inject IColumnPreferenceService PreferenceService
 @inject NavigationManager _navigation
 
@@ -567,7 +567,7 @@ else
     {
         try
         {
-            await _JS.InvokeVoidAsync("HideConfirmationModal");
+            await _js.InvokeVoidAsync("HideConfirmationModal");
 
             if (isConfirmed && DeleteVendorCode != 0)
             {
@@ -580,11 +580,11 @@ else
                     await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: CurrentUserService.MachineName, IP_Address: CurrentUserService.IpAddress,
                         screen: "Vendor List", action: "Deleted Vendor/Supplier",
                         additionalInfo: $"Vendor/Supplier:{(await _unitOfWork.Customers.GetAsync(DeleteVendorCode))?.CustName ?? "Unknown"}");
-                    await _JS.ToastrSuccess("Vendor/Supplier deleted successfully.");
+                    await _js.ToastrSuccess("Vendor/Supplier deleted successfully.");
                 }
                 else
                 {
-                    await _JS.ToastrError("Error encountered while deleting Vendor.");
+                    await _js.ToastrError("Error encountered while deleting Vendor.");
                 }
 
                 await loadVendors_Suppliers();
@@ -662,6 +662,6 @@ else
     private void HandleDelete(int id)
     {
         DeleteVendorCode = id;
-        _JS.InvokeVoidAsync("ShowConfirmationModal");
+        _js.InvokeVoidAsync("ShowConfirmationModal");
     }
 }

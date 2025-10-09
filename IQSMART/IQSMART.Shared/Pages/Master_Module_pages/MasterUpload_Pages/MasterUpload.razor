@@ -14,7 +14,7 @@
 @inject ILoggingService _loggingService
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 
 <BsModal OnModalConfirmation="confirmUpsert_Click"
          ButtonBootstrapStyle="btn-success"
@@ -349,7 +349,7 @@ else
 
             if (!uploadType.StartsWith(SelectedSheet, StringComparison.OrdinalIgnoreCase))
             {
-                await _JS.ToastrError("Upload type and selected sheet name mismatched");
+                await _js.ToastrError("Upload type and selected sheet name mismatched");
                 return;
             }
 
@@ -401,7 +401,7 @@ else
         catch (Exception ex)
         {
             await _loggingService.LogDeveloperError(ex, "Error in MasterUpload HandleFileSelected");
-            await _JS.ToastrError("An unexpected error occurred while uploading the file.");
+            await _js.ToastrError("An unexpected error occurred while uploading the file.");
         }
     }
     private string GetValue(string header, List<string> row, Dictionary<string, int> columnIndex)
@@ -426,7 +426,7 @@ else
     {
         try
         {
-            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+            await _js.InvokeVoidAsync("ShowConfirmationModal");
 
         }
         catch (Exception ex)
@@ -441,7 +441,7 @@ else
         {
 
             isProcessing = true;
-            await _JS.InvokeVoidAsync("HideConfirmationModal");
+            await _js.InvokeVoidAsync("HideConfirmationModal");
 
             if (isConfirmed)
             {
@@ -451,21 +451,21 @@ else
                         await _unitOfWork.SaveAsync();
                         await _loggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress, screen: "Master Upload", action: $"Customer Master Uploaded",
                         additionalInfo: $"Customer Master Uploaded");
-                        await _JS.ToastrSuccess("Customer records saved successfully");
+                        await _js.ToastrSuccess("Customer records saved successfully");
                         _navigationManager.NavigateTo("/customer");
                         break;
                     case "Item":
                         await _unitOfWork.SaveAsync();
                         await _loggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress, screen: "Master Upload", action: $"Item Master Uploaded",
                         additionalInfo: $"Item Master Uploaded");
-                        await _JS.ToastrSuccess("Item records saved successfully");
+                        await _js.ToastrSuccess("Item records saved successfully");
                         _navigationManager.NavigateTo("/itemList");
                         break;
                     case "Vendor":
                         await _unitOfWork.SaveAsync();
                         await _loggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress, screen: "Master Upload", action: $"Vendor Master Uploaded",
                         additionalInfo: $"Vendor Master Uploaded");
-                        await _JS.ToastrSuccess("Vendor records saved successfully");
+                        await _js.ToastrSuccess("Vendor records saved successfully");
                         _navigationManager.NavigateTo("/vendor");
                         break;
                 }
@@ -571,7 +571,7 @@ else
 
                 if (string.IsNullOrEmpty(SelectedSheet))
                 {
-                    await _JS.ToastrError("No matching sheet found for selected upload type.");
+                    await _js.ToastrError("No matching sheet found for selected upload type.");
                     return;
                 }
 
@@ -591,7 +591,7 @@ else
 
                 if (missingHeaders.Any())
                 {
-                    await _JS.ToastrError($"Missing {uploadType} headers: {string.Join(", ", missingHeaders)}");
+                    await _js.ToastrError($"Missing {uploadType} headers: {string.Join(", ", missingHeaders)}");
                     return;
                 }
 
@@ -958,7 +958,7 @@ else
                         }
                         rowIndex++;
                     }
-                    await _JS.ToastrSuccess($"{uploadType} data uploaded successfully.");
+                    await _js.ToastrSuccess($"{uploadType} data uploaded successfully.");
                     await _loggingService.LogUserAction(UserName: await _currentUserService.GetUsernameAsync(),
                             Machine: _userService.MachineName,
                             IP_Address: _userService.IpAddress,

@@ -7,7 +7,7 @@
 @inject CurrentUserService CurrentUserService
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 @inject ILoggingService loggingService
 
 @if (isProcessing)
@@ -208,7 +208,7 @@ else
             bool isDuplicate = await _unitOfWork.Expenses.ExistsByNameAsync("ExpenseName", Expense.ExpenseName?.Trim(), "ExpenseCode", Expense.ExpenseCode == 0 ? null : Expense.ExpenseCode);
             if (isDuplicate)
             {
-                await _JS.ToastrError("Expense name already exists.");
+                await _js.ToastrError("Expense name already exists.");
                 isProcessing = false;
                 return;
             }
@@ -221,7 +221,7 @@ else
                 await _unitOfWork.SaveAsync();
                 await loggingService.LogUserAction(UserName: await CurrentUserService.GetUsernameAsync(), Machine: CurrentUserService.MachineName, IP_Address: CurrentUserService.IpAddress, screen: "Expense", action: $"Expense Created Successfully {Expense.ExpenseName}",
                 additionalInfo: $"ExpenseName: {Expense.ExpenseName}");
-                await _JS.ToastrSuccess("Expense created successfully.");
+                await _js.ToastrSuccess("Expense created successfully.");
             }
             else
             {
@@ -231,7 +231,7 @@ else
                 await _unitOfWork.SaveAsync();
                 await loggingService.LogUserAction(UserName: await CurrentUserService.GetUsernameAsync(), Machine: CurrentUserService.MachineName, IP_Address: CurrentUserService.IpAddress, screen: "Expense", action: $"Expense Updated Successfully {Expense.ExpenseName}",
                 additionalInfo: $"ExpenseName: {Expense.ExpenseName}");
-                await _JS.ToastrSuccess("Expense updated successfully.");
+                await _js.ToastrSuccess("Expense updated successfully.");
             }
 
             isProcessing = false;

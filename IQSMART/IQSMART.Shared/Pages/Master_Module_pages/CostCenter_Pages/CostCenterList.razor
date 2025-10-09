@@ -9,7 +9,7 @@
 @inject CurrentUserService CurrentUserService
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject IColumnPreferenceService PreferenceService
 @inject NavigationManager _navigation
@@ -389,12 +389,12 @@ else
 
             if (!canDelete)
             {
-                await _JS.ToastrWarning(message);
+                await _js.ToastrWarning(message);
                 return;
             }
 
             ID = id;
-            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+            await _js.InvokeVoidAsync("ShowConfirmationModal");
         }
         catch (Exception ex)
         {
@@ -408,7 +408,7 @@ else
 
         try
         {
-            await _JS.InvokeVoidAsync("HideConfirmationModal");
+            await _js.InvokeVoidAsync("HideConfirmationModal");
             if (isConfirmed)
             {
                 isProcessing = true;
@@ -420,11 +420,11 @@ else
                     await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: CurrentUserService.MachineName,IP_Address: CurrentUserService.IpAddress,
                         screen: "CostCenter List",action: "Deleted Customer",
                         additionalInfo: $"CostCenter:{(await _unitOfWork.CostCenters.GetAsync(ID))?.CostCenterName ?? "Unknown"}");
-                    await _JS.ToastrSuccess("CostCenter deleted successfully.");
+                    await _js.ToastrSuccess("CostCenter deleted successfully.");
                 }
                 else
                 {
-                    await _JS.ToastrError("Error encountered while deleting CostCenter.");
+                    await _js.ToastrError("Error encountered while deleting CostCenter.");
                 }
 
                 await loadCostcenters();

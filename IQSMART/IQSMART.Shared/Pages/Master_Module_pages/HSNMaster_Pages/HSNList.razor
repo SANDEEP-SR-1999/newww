@@ -6,7 +6,7 @@
 @inject CurrentUserService currentUserService
 @inject ILoggingService LoggingService
 @inject IUnitOfWork _unitOfWork
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 @inject NavigationManager _navigation
 
 <BsModal OnModalConfirmation="confirmDelete_Click"
@@ -188,7 +188,7 @@ else
             hSN.Required = !hSN.Required;
         await _unitOfWork.HSNMasters.UpdateAsync(hSN); // Corrected line
         await _unitOfWork.SaveAsync();
-        await _JS.ToastrSuccess("Updated Required status.");
+        await _js.ToastrSuccess("Updated Required status.");
 
         }
         catch (Exception ex)
@@ -272,14 +272,14 @@ else
     private async Task HandleDelete(int Id)
     {
         SlNo = Id;
-        await _JS.InvokeVoidAsync("ShowConfirmationModal");
+        await _js.InvokeVoidAsync("ShowConfirmationModal");
     }
 
     private async Task confirmDelete_Click(bool isConfirmed)
     {
        try
        {
-            await _JS.InvokeVoidAsync("HideConfirmationModal");
+            await _js.InvokeVoidAsync("HideConfirmationModal");
 
             if (isConfirmed && SlNo !=0)
             {
@@ -293,11 +293,11 @@ else
                     await LoggingService.LogUserAction(UserName: await currentUserService.GetUsernameAsync(), Machine: currentUserService.MachineName, IP_Address: currentUserService.IpAddress, 
                     screen: "HSNList", action: $"User Deleted a HSNCODE. {hsn.HSNcode}",
                     additionalInfo: $"HSNCODE: {hsn.HSNcode}");
-                    await _JS.ToastrSuccess("HSN deleted successfully.");
+                    await _js.ToastrSuccess("HSN deleted successfully.");
                 }
                 else
                 {
-                    await _JS.ToastrError("Error encountered while deleting HSN.");
+                    await _js.ToastrError("Error encountered while deleting HSN.");
                 }
 
                 await LoadHSN();

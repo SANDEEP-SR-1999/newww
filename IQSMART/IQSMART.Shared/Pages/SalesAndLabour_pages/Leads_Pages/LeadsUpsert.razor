@@ -7,7 +7,7 @@
 @inject ILoggingService LoggingService
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 @using System.Collections.Generic;
 @using System.Linq;
 @using IQSMART.Shared.Data.SalesAndLabour.Leads
@@ -1028,7 +1028,7 @@ else
                 
                 if (isDuplicate)
                 {
-                    await _JS.ToastrError("Leads name already exists.");
+                    await _js.ToastrError("Leads name already exists.");
 
                     isProcessing = false;
                     return;
@@ -1044,7 +1044,7 @@ else
             {
                 foreach (var err in errors)
                 {
-                    await _JS.ToastrError(err);
+                    await _js.ToastrError(err);
                 }
 
                 isProcessing = false;
@@ -1054,11 +1054,11 @@ else
             await LeadService.CreateOrUpdateContactsAsync(Leads.LeadId, Leads.LeadName, Contacts);
             if (Leads.LeadId == 0)
             {
-                await _JS.ToastrSuccess("Leads Created Successfully");
+                await _js.ToastrSuccess("Leads Created Successfully");
             }
             else
             {
-                await _JS.ToastrSuccess("Leads Updated Successfully");
+                await _js.ToastrSuccess("Leads Updated Successfully");
 
             }
             _navigationManager.NavigateTo("/Leads");
@@ -1066,7 +1066,7 @@ else
         }
         catch (Exception ex)
         {
-            await _JS.ToastrError("An error occurred while saving the Leads.");
+            await _js.ToastrError("An error occurred while saving the Leads.");
             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the Leads UpsertLeads() Method");
         }
         finally
@@ -1084,7 +1084,7 @@ else
             ModalTitle = "Are you sure you want to Remove?";
             ModalButtonText = "Remove";
             ModalButtonStyle = "btn-danger";
-            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+            await _js.InvokeVoidAsync("ShowConfirmationModal");
         }
         catch (Exception ex)
         {
@@ -1096,7 +1096,7 @@ else
     {
         try
         {
-            await _JS.InvokeVoidAsync("HideConfirmationModal");
+            await _js.InvokeVoidAsync("HideConfirmationModal");
 
             if (isConfirmed && !string.IsNullOrWhiteSpace(DeleteType))
             {
@@ -1123,11 +1123,11 @@ else
 
                 if(DeleteType !="MasterConvert")
                 {
-                    await _JS.ToastrSuccess("Row Removed successfully.");
+                    await _js.ToastrSuccess("Row Removed successfully.");
                 }
                 else
                 {
-                    await _JS.ToastrSuccess("Customer Master Created successfully.");
+                    await _js.ToastrSuccess("Customer Master Created successfully.");
 
                 }
                 PendingDeleteItem = null;
@@ -1162,7 +1162,7 @@ else
             }
             else
             {
-                await _JS.ToastrError("Currency name already exists.");
+                await _js.ToastrError("Currency name already exists.");
                 return;
 
             }
@@ -1205,7 +1205,7 @@ else
 
     private async Task OpenCurrencyModal()
     {
-        await _JS.InvokeVoidAsync("openModal", "Currency");
+        await _js.InvokeVoidAsync("openModal", "Currency");
     }
 
   
@@ -1257,7 +1257,7 @@ else
 
             if (lastItem != null && string.IsNullOrWhiteSpace(lastItem.ContactPersonName))
             {
-                await _JS.ToastrError("Please fill ContactPersonName details before adding a new one.");
+                await _js.ToastrError("Please fill ContactPersonName details before adding a new one.");
                 return;
             }
             Contacts.Add(new ContactPerson());
@@ -1432,7 +1432,7 @@ else
             {
                 foreach (var err in errors)
                 {
-                    await _JS.ToastrError(err);
+                    await _js.ToastrError(err);
                 }
 
                 isProcessing = false;
@@ -1444,7 +1444,7 @@ else
             ModalTitle = "Are you sure you want to Master Customer Create?";
             ModalButtonText = "Create";
             ModalButtonStyle = "btn-danger";
-            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+            await _js.InvokeVoidAsync("ShowConfirmationModal");
         }
         catch (Exception ex)
         {

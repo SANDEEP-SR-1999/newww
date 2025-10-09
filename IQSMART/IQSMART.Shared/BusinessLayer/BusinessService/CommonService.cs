@@ -2,6 +2,7 @@
 using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService;
 using IQSMART.Shared.Data.Master.Accounts;
 using IQSMART.Shared.Data.Master.Accounts_Module;
+using IQSMART.Shared.Data.Master.Admin;
 using IQSMART.Shared.Data.Master.Admin_Module;
 using IQSMART.Shared.Data.Master.Company_Module;
 using IQSMART.Shared.Data.Master.General;
@@ -40,6 +41,20 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
             _userService = userService;
             _loggingService = loggingService;
         }
+
+        #region Users
+        public async Task<List<string>> GetAllActiveUserNamesAsync()
+        {
+            var userNames = await _unitOfWork.Users
+                .GetQueryable()
+                .Where(u => u.IsActive)
+                .Select(u => u.UserName)
+                .ToListAsync();
+
+            return userNames;
+        }
+
+        #endregion
 
         #region Decimal Places
         public async Task<int> GetDecimalPlacesAsync()
@@ -537,6 +552,21 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
                 return Enumerable.Empty<Store>();
             }
         }
+
+
+        public async Task<List<(int StoreId, string StoreName)>> GetAllStoreNameAndIdAsync()
+        {
+            var data = await _unitOfWork.Stores.GetQueryable()
+                                              .OrderBy(s => s.StoreName)
+                                              .Select(s => new { s.StoreId, s.StoreName })
+                                              .ToListAsync();
+
+            return data.Select(x => (x.StoreId, x.StoreName)).ToList();
+        }
+
+
+
+
 
         public async Task<(int StoreId, string StoreName)> GetMappedStoreForFormAsync(string formName)
         {

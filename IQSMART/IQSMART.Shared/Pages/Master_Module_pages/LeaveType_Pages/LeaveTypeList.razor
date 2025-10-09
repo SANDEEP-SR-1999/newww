@@ -4,7 +4,7 @@
 
 @inject ILoggingService LoggingService
 @inject IUnitOfWork _unitofwork
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 @inject NavigationManager _navigation
 
 <BsModal OnModalConfirmation="confirmDelete_Click"
@@ -240,14 +240,14 @@ else
     private async Task HandleDelete(int id)
     {
         LeaveTypeId = id;
-        await _JS.InvokeVoidAsync("ShowConfirmationModal");
+        await _js.InvokeVoidAsync("ShowConfirmationModal");
     }
 
     private async Task confirmDelete_Click(bool isConfirmed)
     {
         try
         {
-            await _JS.InvokeVoidAsync("HideConfirmationModal");
+            await _js.InvokeVoidAsync("HideConfirmationModal");
 
             if (isConfirmed && LeaveTypeId != 0)
             {
@@ -260,11 +260,11 @@ else
                     await _unitOfWork.SaveAsync();
                     await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress, screen: "LeaveType", action: $"User deleted an existing LeaveType. {leaves.LeaveName}",
                     additionalInfo: $"LeaveName: {leaves.LeaveName}");
-                    await _JS.ToastrSuccess("LeaveType deleted successfully.");
+                    await _js.ToastrSuccess("LeaveType deleted successfully.");
                 }
                 else
                 {
-                    await _JS.ToastrError("Error encountered while deleting LeaveType.");
+                    await _js.ToastrError("Error encountered while deleting LeaveType.");
                 }
 
                 await loadLeavetypes();

@@ -16,6 +16,11 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService
 {
     public interface ICommonService
     {
+        #region Users
+        Task<List<string>> GetAllActiveUserNamesAsync();
+        #endregion
+
+
         #region General / Configuration
 
         Task<int> GetDecimalPlacesAsync();
@@ -93,6 +98,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService
 
         #region Stores
 
+        Task<List<(int StoreId, string StoreName)>> GetAllStoreNameAndIdAsync();
         Task<IEnumerable<Store>> GetAllActiveStoresAsync();
         Task<IEnumerable<Store>> GetAllIssueStoresAsync();
         Task<(int StoreId, string StoreName)> GetMappedStoreForFormAsync(string formName);

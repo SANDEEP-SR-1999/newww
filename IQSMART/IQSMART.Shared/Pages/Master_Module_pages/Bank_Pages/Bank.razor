@@ -6,7 +6,7 @@
 @inject IBankService bankService
 
 @inject IUnitOfWork _unitOfWork
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 @inject CurrentUserService _userService
 @inject NavigationManager _navigationManager
 @inject HttpClient Http
@@ -377,7 +377,7 @@ else
         catch (Exception ex)
         {
             await loggingService.LogDeveloperError(ex, "Error in Bank OnInitializedAsync.");
-            await _JS.ToastrError("An error occurred while loading the page.");
+            await _js.ToastrError("An error occurred while loading the page.");
             isProcessing = false;
         }
     }
@@ -391,7 +391,7 @@ else
         catch (Exception ex)
         {
             await loggingService.LogDeveloperError(ex, "Error loading bank list.");
-            await _JS.ToastrError("Error loading bank list.");
+            await _js.ToastrError("Error loading bank list.");
         }
     }
 
@@ -402,7 +402,7 @@ else
             Banks = await bankService.GetBankAsync(BankId.Value);
             if (Banks == null)
             {
-                await _JS.ToastrWarning("Bank not found.");
+                await _js.ToastrWarning("Bank not found.");
                 _navigationManager.NavigateTo("/bank");
             }
         }
@@ -424,18 +424,18 @@ else
         {
             isProcessing = true;
             await bankService.UpsertBankAsync(Banks);
-            await _JS.ToastrSuccess($"Bank {(Banks.BankId == 0 ? "created" : "updated")} successfully.");
+            await _js.ToastrSuccess($"Bank {(Banks.BankId == 0 ? "created" : "updated")} successfully.");
             BackToList();
             await LoadBanks();
         }
         catch (InvalidOperationException ex)
         {
-            await _JS.ToastrError(ex.Message);
+            await _js.ToastrError(ex.Message);
         }
         catch (Exception ex)
         {
             await loggingService.LogDeveloperError(ex, "Error saving bank.");
-            await _JS.ToastrError("An error occurred while saving the bank.");
+            await _js.ToastrError("An error occurred while saving the bank.");
         }
         finally
         {
@@ -446,23 +446,23 @@ else
     private async Task HandleDelete(int id)
     {
         deleteBankId = id;
-        await _JS.InvokeVoidAsync("ShowConfirmationModal");
+        await _js.InvokeVoidAsync("ShowConfirmationModal");
     }
 
     private async Task confirmDelete_Click(bool isConfirmed)
     {
-        await _JS.InvokeVoidAsync("HideConfirmationModal");
+        await _js.InvokeVoidAsync("HideConfirmationModal");
         if (isConfirmed && deleteBankId != 0)
         {
             isProcessing = true;
             if (await bankService.DeleteBankAsync(deleteBankId))
             {
-                await _JS.ToastrSuccess("Bank deleted successfully.");
+                await _js.ToastrSuccess("Bank deleted successfully.");
                 await LoadBanks();
             }
             else
             {
-                await _JS.ToastrError("Error deleting bank.");
+                await _js.ToastrError("Error deleting bank.");
             }
             isProcessing = false;
         }

@@ -4,7 +4,7 @@
 
 @inject ILoggingService LoggingService
 @inject CurrentUserService CurrentUserService
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 @inject IColumnPreferenceService PreferenceService
 @inject NavigationManager _navigation
 @inject IEnquirySalesService enquiryService
@@ -405,7 +405,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "Error in LoadAllEnquirySalesAsync()");
-            await _JS.ToastrError("Failed to load Enquiry Sales data.");
+            await _js.ToastrError("Failed to load Enquiry Sales data.");
         }
     }
 
@@ -444,7 +444,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "Error in InitializeColumns()");
-            await _JS.ToastrError("Failed to initialize grid columns.");
+            await _js.ToastrError("Failed to initialize grid columns.");
         }
     }
 
@@ -458,7 +458,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "Error in HandleColumnChange()");
-            await _JS.ToastrError("Failed to update column preferences.");
+            await _js.ToastrError("Failed to update column preferences.");
         }
     }
 
@@ -475,7 +475,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "Error in OnPageSizeChanged()");
-            await _JS.ToastrError("Failed to update page size.");
+            await _js.ToastrError("Failed to update page size.");
         }
     }
 
@@ -491,17 +491,17 @@ else
             bool hasQuotation = await enquiryService.HasAnyQuotationTransactionMadeAsync(enquiryId);
             if (hasQuotation)
             {
-                await _JS.ToastrWarning("Cannot delete this enquiry as a quotation transaction exists.");
+                await _js.ToastrWarning("Cannot delete this enquiry as a quotation transaction exists.");
                 return;
             }
 
             DeleteEnqID = enquiryId;
-            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+            await _js.InvokeVoidAsync("ShowConfirmationModal");
         }
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, $"Error initiating delete for EnquiryId: {enquiryId}");
-            await _JS.ToastrError("Failed to initiate delete operation.");
+            await _js.ToastrError("Failed to initiate delete operation.");
         }
     }
 
@@ -509,26 +509,26 @@ else
     {
         try
         {
-            await _JS.InvokeVoidAsync("HideConfirmationModal");
+            await _js.InvokeVoidAsync("HideConfirmationModal");
 
             if (!isConfirmed) return;
 
             bool deleted = await enquiryService.DeleteEnquiryAsync(DeleteEnqID);
             if (deleted)
             {
-                await _JS.ToastrSuccess("Enquiry deleted successfully.");
+                await _js.ToastrSuccess("Enquiry deleted successfully.");
                 await LoadAllEnquirySalesAsync();
                 await InvokeAsync(StateHasChanged);
             }
             else
             {
-                await _JS.ToastrWarning("Enquiry could not be deleted. It may have dependencies.");
+                await _js.ToastrWarning("Enquiry could not be deleted. It may have dependencies.");
             }
         }
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, $"Error deleting EnquiryId: {DeleteEnqID}");
-            await _JS.ToastrError("Failed to delete enquiry.");
+            await _js.ToastrError("Failed to delete enquiry.");
         }
         finally
         {

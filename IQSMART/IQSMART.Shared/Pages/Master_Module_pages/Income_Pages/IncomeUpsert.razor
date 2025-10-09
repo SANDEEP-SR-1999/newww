@@ -6,7 +6,7 @@
 @inject CurrentUserService CurrentUserService
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 @inject ILoggingService LoggingService
 
 @if (isProcessing)
@@ -212,7 +212,7 @@ else
 
             if (isDuplicate)
             {
-                await _JS.ToastrError("Income name already exists.");
+                await _js.ToastrError("Income name already exists.");
                 isProcessing = false;
                 return;
             }
@@ -225,7 +225,7 @@ else
                 await _unitOfWork.SaveAsync();
                 await LoggingService.LogUserAction(UserName: await CurrentUserService.GetUsernameAsync(), Machine: CurrentUserService.MachineName, IP_Address: CurrentUserService.IpAddress, screen: "Income", action: $"Income Created Successfully {Income.IncomeName}",
                 additionalInfo: $"IncomeName: {Income.IncomeName}");
-                await _JS.ToastrSuccess("Income created successfully.");
+                await _js.ToastrSuccess("Income created successfully.");
             }
             else
             {
@@ -236,7 +236,7 @@ else
                 await _unitOfWork.SaveAsync();
                 await LoggingService.LogUserAction(UserName: await CurrentUserService.GetUsernameAsync(), Machine: CurrentUserService.MachineName, IP_Address: CurrentUserService.IpAddress, screen: "Income", action: $"Income Updated Successfully {Income.IncomeName}",
                additionalInfo: $"IncomeName: {Income.IncomeName}");
-                await _JS.ToastrSuccess("Income updated successfully.");
+                await _js.ToastrSuccess("Income updated successfully.");
             }
 
             isProcessing = false;

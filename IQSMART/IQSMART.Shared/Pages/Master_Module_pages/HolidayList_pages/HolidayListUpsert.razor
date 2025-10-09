@@ -6,7 +6,7 @@
 @inject CurrentUserService _userService
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 
 <BsModal OnModalConfirmation="ConfirmDelete_Click"
          ButtonBootstrapStyle="btn-danger"
@@ -249,7 +249,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "Error in LoadHolidayList()");
-            await _JS.ToastrError("An error occurred while loading the holiday list.");
+            await _js.ToastrError("An error occurred while loading the holiday list.");
         }
     }
 
@@ -279,13 +279,13 @@ else
     {
         if (holidayList.Any(x => x.IsEditable))
         {
-            await _JS.ToastrWarning("Please save or cancel the current row before adding a new one.");
+            await _js.ToastrWarning("Please save or cancel the current row before adding a new one.");
             return;
         }
 
         if (holidayList.Any(x => string.IsNullOrWhiteSpace(x.HolidayName)))
         {
-            await _JS.ToastrWarning("Holiday Name is required for all existing rows.");
+            await _js.ToastrWarning("Holiday Name is required for all existing rows.");
             return;
         }
 
@@ -312,7 +312,7 @@ else
         {
             if (string.IsNullOrWhiteSpace(list.HolidayName))
             {
-                await _JS.ToastrError("Holiday Name is required.");
+                await _js.ToastrError("Holiday Name is required.");
                 return;
             }
 
@@ -322,7 +322,7 @@ else
                 && x.Id != list.Id);
             if (duplicate)
             {
-                await _JS.ToastrWarning("Holiday Name Already Exists!..");
+                await _js.ToastrWarning("Holiday Name Already Exists!..");
                 return;
             }
 
@@ -349,24 +349,24 @@ else
                   ? $"Created Holiday List: {list.HolidayName}"
                   : $"Updated Holiday List: {list.HolidayName}"
           );
-            await _JS.ToastrSuccess("Saved successfully.");
+            await _js.ToastrSuccess("Saved successfully.");
         }
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "Error in ValidateAndSaveRow()");
-            await _JS.ToastrError("Save failed.");
+            await _js.ToastrError("Save failed.");
         }
     }
 
     private async Task DeleteRow(HolidayList list)
     {
         _itemToDelete = list;
-        await _JS.InvokeVoidAsync("ShowConfirmationModal");
+        await _js.InvokeVoidAsync("ShowConfirmationModal");
     }
 
     private async Task ConfirmDelete_Click(bool isConfirmed)
     {
-        await _JS.InvokeVoidAsync("HideConfirmationModal");
+        await _js.InvokeVoidAsync("HideConfirmationModal");
 
         if (!isConfirmed || _itemToDelete == null)
             return;
@@ -386,7 +386,7 @@ else
                     action: $"Deleted Holiday List: {_itemToDelete.HolidayName}"
                 );
 
-                await _JS.ToastrSuccess("Deleted successfully.");
+                await _js.ToastrSuccess("Deleted successfully.");
             }
 
             holidayList.Remove(_itemToDelete);
@@ -395,7 +395,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "Error in ConfirmDelete_Click()");
-            await _JS.ToastrError("Delete failed.");
+            await _js.ToastrError("Delete failed.");
         }
         finally
         {

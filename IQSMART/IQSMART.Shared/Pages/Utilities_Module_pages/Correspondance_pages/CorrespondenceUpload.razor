@@ -8,7 +8,7 @@
 @inject CurrentUserService CurrentUserService
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 @inject IFileUploadService corresFile
 
 @if (isProcessing)
@@ -286,14 +286,14 @@ else
             // Validate file extension
             if (!AllowedExtensions.Contains(extension))
             {
-                await _JS.ToastrError($"File type '{extension}' is not allowed.");
+                await _js.ToastrError($"File type '{extension}' is not allowed.");
                 return;
             }
 
             // Validate file size
             if (file.Size > MaxAllowedSizeInBytes)
             {
-                await _JS.ToastrError("File size exceeds the 5 MB limit.");
+                await _js.ToastrError("File size exceeds the 5 MB limit.");
                 return;
             }
 
@@ -318,7 +318,7 @@ else
         catch (Exception ex)
         {
             Console.WriteLine($"Upload failed: {ex.Message}");
-            await _JS.ToastrError("File upload failed due to an error.");
+            await _js.ToastrError("File upload failed due to an error.");
         }
     }
 
@@ -332,7 +332,7 @@ else
             bool isDuplicate = await _unitOfWork.Correspondances.ExistsByNameAsync("FileName", Correspondence.FileName?.Trim(), "Id", Correspondence.Id == 0 ? null : Correspondence.Id);
             if (isDuplicate)
             {
-                await _JS.ToastrError("File name already exists.");
+                await _js.ToastrError("File name already exists.");
                 isProcessing = false;
                 return;
             }
@@ -351,7 +351,7 @@ else
             }
 
             await _unitOfWork.SaveAsync();
-            await _JS.ToastrSuccess("Correspondence saved successfully.");
+            await _js.ToastrSuccess("Correspondence saved successfully.");
             await LoggingService.LogUserAction(
                 currentUser,
                 _userService.MachineName,
@@ -372,7 +372,7 @@ else
         }
         catch (Exception ex)
         {
-            await _JS.ToastrError("An error occurred while saving the correspondence.");
+            await _js.ToastrError("An error occurred while saving the correspondence.");
             await LoggingService.LogDeveloperError(ex, "Error in UpsertCorrespondence.");
         }
         finally

@@ -5,7 +5,7 @@
 @inject CurrentUserService currentUserService
 @inject ILoggingService LoggingService
 @inject IUnitOfWork _unitOfWork
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 @inject NavigationManager _navigation
 @inject AuthenticationStateProvider AuthenticationStateProvider
 
@@ -280,13 +280,13 @@ else
             var selectedUser = await _unitOfWork.Users.GetUsernameByIdAsync(userId);
             if (selectedUser == null)
             {
-                await _JS.ToastrError("User not found.");
+                await _js.ToastrError("User not found.");
                 return;
             }
 
             if (userId == 1)
             {
-                await _JS.ToastrError("Administrator or ERPAdmin cannot be deleted.");
+                await _js.ToastrError("Administrator or ERPAdmin cannot be deleted.");
                 await LoggingService.LogUserAction(
                     await currentUserService.GetUsernameAsync(),
                     currentUserService.MachineName,
@@ -298,7 +298,7 @@ else
             }
 
             DeleteUserId = userId;
-            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+            await _js.InvokeVoidAsync("ShowConfirmationModal");
         }
         catch (Exception ex)
         {
@@ -308,7 +308,7 @@ else
 
     private async Task confirmDelete_Click(bool isConfirmed)
     {
-        await _JS.InvokeVoidAsync("HideConfirmationModal");
+        await _js.InvokeVoidAsync("HideConfirmationModal");
 
         if (isConfirmed && DeleteUserId != 0)
         {
@@ -318,13 +318,13 @@ else
 
                 if (selectedUser == null)
                 {
-                    await _JS.ToastrError("User not found.");
+                    await _js.ToastrError("User not found.");
                     return;
                 }
 
                 if (currentUserRole != UserRole.Administrator)
                 {
-                    await _JS.ToastrError("Access denied. Only Administrators can delete users.");
+                    await _js.ToastrError("Access denied. Only Administrators can delete users.");
                     await LoggingService.LogUserAction(
                         await currentUserService.GetUsernameAsync(),
                         currentUserService.MachineName,
@@ -349,11 +349,11 @@ else
                         $"UserName: {selectedUser.UserName}");
 
                     await _unitOfWork.SaveAsync();
-                    await _JS.ToastrSuccess("User deleted successfully.");
+                    await _js.ToastrSuccess("User deleted successfully.");
                 }
                 else
                 {
-                    await _JS.ToastrError("Error deleting the user.");
+                    await _js.ToastrError("Error deleting the user.");
                 }
 
                 await LoadUsers();

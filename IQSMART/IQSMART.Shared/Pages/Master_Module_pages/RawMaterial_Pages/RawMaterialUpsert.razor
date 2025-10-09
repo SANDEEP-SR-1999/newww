@@ -7,7 +7,7 @@
 @inject CurrentUserService _userService
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 
 @if (isProcessing)
 {
@@ -210,7 +210,7 @@ else
 
             if (isDuplicate)
             {
-                await _JS.ToastrError("Raw-Material name already exists.");
+                await _js.ToastrError("Raw-Material name already exists.");
                 await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress, 
                 screen: "RawMaterial", action: $"User tried to create duplicate RawMaterial. {rawMaterial.Materials}",
                 additionalInfo: $"RAWMaterialName: {rawMaterial.Materials}");
@@ -223,7 +223,7 @@ else
                 rawMaterial.CreatedDate = DateTime.Now;
                 await _unitOfWork.RawMaterial.CreateAsync(rawMaterial);
                 await _unitOfWork.SaveAsync();
-                await _JS.ToastrSuccess("RawMaterial Created Successfully");
+                await _js.ToastrSuccess("RawMaterial Created Successfully");
                 await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress, 
                 screen: "RawMaterial", action: $"User create a  RawMaterial. {rawMaterial.Materials}",
                 additionalInfo: $"RAWMaterialName: {rawMaterial.Materials}");
@@ -235,7 +235,7 @@ else
 
                 await _unitOfWork.RawMaterial.UpdateAsync(rawMaterial);
                 await _unitOfWork.SaveAsync();
-                await _JS.ToastrSuccess("RawMaterial Updated Successfully");
+                await _js.ToastrSuccess("RawMaterial Updated Successfully");
                 await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress,
                 screen: "RawMaterial", action: $"User Modified and existing RawMaterial. {rawMaterial.Materials}",
                 additionalInfo: $"RAWMaterialName: {rawMaterial.Materials}");

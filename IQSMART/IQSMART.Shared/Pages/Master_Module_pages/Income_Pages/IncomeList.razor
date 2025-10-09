@@ -4,7 +4,7 @@
 
 @inherits BaseUserRightsComponent
 @inject IUnitOfWork _unitOfWork
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 @inject NavigationManager _navigation
 @inject ILoggingService loggingService
 @inject CurrentUserService CurrentUserService
@@ -173,7 +173,7 @@ else
             await loggingService.LogUserAction(UserName: await CurrentUserService.GetUsernameAsync(), Machine: CurrentUserService.MachineName, IP_Address: CurrentUserService.IpAddress,
                    screen: "IncomeList", action: $"Income Deleted successfully. {(await _unitOfWork.Incomes.GetAsync(DeleteIncomeId))?.IncomeName ?? "Unknown"}",
                    additionalInfo: $"Income:{(await _unitOfWork.Incomes.GetAsync(DeleteIncomeId))?.IncomeName ?? "Unknown"}");
-            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+            await _js.InvokeVoidAsync("ShowConfirmationModal");
         }
         catch (Exception ex)
         {
@@ -187,7 +187,7 @@ else
     {
         try
         {
-            await _JS.InvokeVoidAsync("HideConfirmationModal");
+            await _js.InvokeVoidAsync("HideConfirmationModal");
 
             if (isConfirmed && DeleteIncomeId != 0)
             {
@@ -201,12 +201,12 @@ else
                     screen: "IncomeList", action: $"Income Deleted successfully. {(await _unitOfWork.Incomes.GetAsync(DeleteIncomeId))?.IncomeName ?? "Unknown"}",
                     additionalInfo: $"Income:{(await _unitOfWork.Incomes.GetAsync(DeleteIncomeId))?.IncomeName ?? "Unknown"}");
                     await _unitOfWork.SaveAsync();
-                    await _JS.ToastrSuccess("Income deleted successfully.");
+                    await _js.ToastrSuccess("Income deleted successfully.");
 
                 }
                 else
                 {
-                    await _JS.ToastrError("Error encountered while deleting Income.");
+                    await _js.ToastrError("Error encountered while deleting Income.");
 
                 }
 

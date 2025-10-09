@@ -5,7 +5,7 @@
 @inject CurrentUserService CurrentUserService
 @inject ILoggingService LoggingService
 @inject IUnitOfWork _unitOfWork
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 @inject NavigationManager _navigation
 
 <BsModal OnModalConfirmation="confirmDelete_Click"
@@ -371,7 +371,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "Error in OnSearchChanged()");
-            await _JS.ToastrError("Search failed.");
+            await _js.ToastrError("Search failed.");
         }
     }
 
@@ -390,12 +390,12 @@ else
         {
             DeleteUserAuthId = id;
             UserAuthToDelete = await _unitOfWork.UserAuthorities.GetAsync(id);
-            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+            await _js.InvokeVoidAsync("ShowConfirmationModal");
         }
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "Error in HandleDelete()");
-            await _JS.ToastrError("Delete action failed.");
+            await _js.ToastrError("Delete action failed.");
         }
     }
 
@@ -403,7 +403,7 @@ else
     {
         try
         {
-            await _JS.InvokeVoidAsync("HideConfirmationModal");
+            await _js.InvokeVoidAsync("HideConfirmationModal");
 
             if (isConfirmed && DeleteUserAuthId != 0 && UserAuthToDelete != null)
             {
@@ -423,11 +423,11 @@ else
                         additionalInfo: "Authorization deleted successfully."
                     );
 
-                    await _JS.ToastrSuccess("Authorization deleted successfully.");
+                    await _js.ToastrSuccess("Authorization deleted successfully.");
                 }
                 else
                 {
-                    await _JS.ToastrError("Error deleting authorization.");
+                    await _js.ToastrError("Error deleting authorization.");
                 }
 
                 await loadUserAuthorities();
@@ -441,7 +441,7 @@ else
         {
             isProcessing = false;
             await LoggingService.LogDeveloperError(ex, "Error in confirmDelete_Click()");
-            await _JS.ToastrError("Error confirming delete.");
+            await _js.ToastrError("Error confirming delete.");
         }
     }
 

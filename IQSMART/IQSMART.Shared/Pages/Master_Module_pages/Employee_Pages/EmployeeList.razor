@@ -3,7 +3,7 @@
 @using Microsoft.AspNetCore.Components.QuickGrid
 
 @inject IUnitOfWork _unitOfWork
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 @inherits BaseUserRightsComponent
 @inject NavigationManager _navigation
 @inject CurrentUserService CurrentUserService
@@ -571,7 +571,7 @@ else
         try
         {
             DeleteStaffID = id;
-            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+            await _js.InvokeVoidAsync("ShowConfirmationModal");
         }
         catch (Exception ex)
         {
@@ -586,7 +586,7 @@ else
     {
         try
         {
-            await _JS.InvokeVoidAsync("HideConfirmationModal");
+            await _js.InvokeVoidAsync("HideConfirmationModal");
             if (isConfirmed && DeleteStaffID > 0)
             {
                 isProcessing = true;
@@ -625,13 +625,13 @@ else
                     action: $"Employee Deleted successfully. {(await _unitOfWork.Staffs.GetAsync(DeleteStaffID))?.StaffName ?? "Unknown"}",
                     additionalInfo: $"Employee:{(await _unitOfWork.Staffs.GetAsync(DeleteStaffID))?.StaffName ?? "Unknown"}");
                     await _unitOfWork.SaveAsync();
-                    await _JS.ToastrSuccess("Deleted successfully.");
+                    await _js.ToastrSuccess("Deleted successfully.");
 
                     await LoadStaff();
                 }
                 else
                 {
-                    await _JS.ToastrError("Delete failed.");
+                    await _js.ToastrError("Delete failed.");
                 }
                 isProcessing = false;
                 DeleteStaffID = 0;

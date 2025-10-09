@@ -6,7 +6,7 @@
 @inject ILoggingService LoggingService
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 @inject AuthenticationStateProvider AuthenticationStateProvider
 
 @if (isProcessing)
@@ -320,7 +320,7 @@ else
                     $"Created new ShiftAllocation: {ShiftAllocation.ShiftName}",
                     $"ShiftName: {ShiftAllocation.ShiftName}");
 
-                await _JS.ToastrSuccess("Shift Allocation Created Successfully");
+                await _js.ToastrSuccess("Shift Allocation Created Successfully");
             }
             else
             {
@@ -338,7 +338,7 @@ else
                     $"Updated ShiftAllocation: {ShiftAllocation.ShiftName}",
                     $"ShiftName: {ShiftAllocation.ShiftName}");
 
-                await _JS.ToastrSuccess("Shift Allocation Updated Successfully");
+                await _js.ToastrSuccess("Shift Allocation Updated Successfully");
             }
 
             _navigationManager.NavigateTo("/shiftAllocation");

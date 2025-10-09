@@ -6,7 +6,7 @@
 @inject CurrentUserService currentUserService
 @inject ILoggingService LoggingService
 @inject IUnitOfWork _unitOfWork
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 @inject NavigationManager _navigation
 
 <BsModal OnModalConfirmation="confirmDelete_Click"
@@ -253,7 +253,7 @@ else
             var stores = await _unitOfWork.Stores.GetAsync(DeleteStoreID);
             if (stores != null && stores.IsSystemDefined)
             {
-                await _JS.ToastrWarning("You cannot delete a system-defined Store.");
+                await _js.ToastrWarning("You cannot delete a system-defined Store.");
                 await LoggingService.LogUserAction(UserName: await currentUserService.GetUsernameAsync(), Machine: currentUserService.MachineName, IP_Address: currentUserService.IpAddress, 
                 screen: "Stores", action: $"User tried to delete a system-defined Store. {stores.StoreName}",
                 additionalInfo: $"StoreName: {stores.StoreName}");
@@ -261,7 +261,7 @@ else
                 return;
             }
 
-            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+            await _js.InvokeVoidAsync("ShowConfirmationModal");
         }
         catch (Exception ex)
         {
@@ -274,7 +274,7 @@ else
     {
         try
         {
-            await _JS.InvokeVoidAsync("HideConfirmationModal");
+            await _js.InvokeVoidAsync("HideConfirmationModal");
 
             if (isConfirmed && DeleteStoreID != 0)
             {
@@ -288,11 +288,11 @@ else
                     screen: "Stores", action: $"User deleted a store. {store.StoreName}",
                     additionalInfo: $"StoreName: {store.StoreName}");
                     await _unitOfWork.SaveAsync();
-                    await _JS.ToastrSuccess("Store deleted successfully.");
+                    await _js.ToastrSuccess("Store deleted successfully.");
                 }
                 else
                 {
-                    await _JS.ToastrError("Error encountered while deleting store.");
+                    await _js.ToastrError("Error encountered while deleting store.");
                 }
 
                 await loadStores();

@@ -7,7 +7,7 @@
 @inject CurrentUserService CurrentUserService
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject NavigationManager _navigation
 
@@ -254,7 +254,7 @@ else
         {
             if (POTypeList.Any(assign => assign.IsEditable))
             {
-                await _JS.ToastrError("Please fill the data in current row before adding a new one.");
+                await _js.ToastrError("Please fill the data in current row before adding a new one.");
                 return;
             }
 
@@ -305,7 +305,7 @@ else
 
             if (exists)
             {
-                await _JS.ToastrWarning("You cannot Delete this Record because Serie's Number Already used!...");
+                await _js.ToastrWarning("You cannot Delete this Record because Serie's Number Already used!...");
                 return;
             }
 
@@ -322,7 +322,7 @@ else
                     action: $"Deleted PO Type: {_itemToDelete.TypeName}"
                 );
 
-                await _JS.ToastrSuccess("Deleted successfully.");
+                await _js.ToastrSuccess("Deleted successfully.");
             }
 
             POTypeList.Remove(_itemToDelete);
@@ -345,7 +345,7 @@ else
 
             if (exists)
             {
-                await _JS.ToastrWarning("You cannot Modify this Record because Serie's Number Already used!...");
+                await _js.ToastrWarning("You cannot Modify this Record because Serie's Number Already used!...");
                 return;
             }
 
@@ -363,18 +363,18 @@ else
         {
             if (string.IsNullOrWhiteSpace(list.TypeName))
             {
-                await _JS.ToastrError("Po Type Name is required.");
+                await _js.ToastrError("Po Type Name is required.");
                 return;
             }
             else if (string.IsNullOrWhiteSpace(list.SeriesNo))
             {
-                await _JS.ToastrError("Series No. is required.");
+                await _js.ToastrError("Series No. is required.");
                 return;
             }
 
             if (await _unitOfWork.PoTypes.ExistsByNameAsync("TypeName", PoTypes.TypeName, "Id", PoTypes.Id == 0 ? null : PoTypes.Id))
             {
-                await _JS.ToastrError("PoType Name is already exists.");
+                await _js.ToastrError("PoType Name is already exists.");
                 return;
             }
 
@@ -402,12 +402,12 @@ else
                     : $"Updated PO Type : {list.TypeName}"
             );
             await _unitOfWork.SaveAsync();
-            await _JS.ToastrSuccess("Saved successfully.");
+            await _js.ToastrSuccess("Saved successfully.");
         }
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "Error in ValidateAndSaveRow()");
-            await _JS.ToastrError("Save failed.");
+            await _js.ToastrError("Save failed.");
         }
     }
 
@@ -415,7 +415,7 @@ else
     {
         try
         {
-            await _JS.InvokeVoidAsync("HideConfirmationModal");
+            await _js.InvokeVoidAsync("HideConfirmationModal");
 
             if (!isConfirmed || _itemToDelete == null)
                 return;
@@ -425,7 +425,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "Error in confirmDelete_Click()");
-            await _JS.ToastrError("Delete failed.");
+            await _js.ToastrError("Delete failed.");
         }
     }
 }

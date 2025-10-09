@@ -6,7 +6,7 @@
 @using IQSMART.Shared.Data.SalesAndLabour.Leads
 @using Microsoft.AspNetCore.Components.QuickGrid
 
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 @inherits BaseUserRightsComponent
 @inject NavigationManager _navigation
 @inject CurrentUserService CurrentUserService
@@ -510,7 +510,7 @@ else
 
             if (Currentuser != null) 
             {
-                await _JS.ToastrError("Already Customer Created. Don't Delete.");
+                await _js.ToastrError("Already Customer Created. Don't Delete.");
                 return; 
             }
 
@@ -519,7 +519,7 @@ else
             ModalTitle = "Are you sure you want to Delete?";
             ModalButtonText = "Delete";
             ModalButtonStyle = "btn-danger";
-            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+            await _js.InvokeVoidAsync("ShowConfirmationModal");
         }
         catch (Exception ex)
         {
@@ -540,7 +540,7 @@ else
 
             if (currentUser != null)
             {
-                await _JS.ToastrError("Already Customer Created");
+                await _js.ToastrError("Already Customer Created");
                 return;
             }
 
@@ -616,7 +616,7 @@ else
             // Show all errors in one Toastr
             if (errors.Count > 0)
             {
-                await _JS.ToastrError("Please provide: " + string.Join(", ", errors));
+                await _js.ToastrError("Please provide: " + string.Join(", ", errors));
                 isProcessing = false;
                 return;
             }
@@ -628,7 +628,7 @@ else
             ModalButtonStyle = "btn-danger";
 
             DeleteLeadID = id;
-            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+            await _js.InvokeVoidAsync("ShowConfirmationModal");
         }
         catch (Exception ex)
         {
@@ -641,7 +641,7 @@ else
     {
         try
         {
-            await _JS.InvokeVoidAsync("HideConfirmationModal");
+            await _js.InvokeVoidAsync("HideConfirmationModal");
             if (isConfirmed && !string.IsNullOrWhiteSpace(DeleteType))
             {
                 switch (DeleteType)
@@ -655,12 +655,12 @@ else
 
                             if (success)
                             {
-                                await _JS.ToastrSuccess("Leads Deleted successfully.");
+                                await _js.ToastrSuccess("Leads Deleted successfully.");
                                 await LoadStaff();
                             }
                             else
                             {
-                                await _JS.ToastrError("Leads Delete failed.");
+                                await _js.ToastrError("Leads Delete failed.");
                             }
                             isProcessing = false;
                             DeleteLeadID = 0;
@@ -680,7 +680,7 @@ else
                            .ToList();
                           await LeadService.CreateOrUpdateContactsAsync(Leads.LeadId, Leads.LeadName, Contacts);
                           await LeadService.CreateCustomerAsync(Leads);
-                          await _JS.ToastrSuccess("Customer Master Created successfully.");
+                          await _js.ToastrSuccess("Customer Master Created successfully.");
 
                         break;
                 }

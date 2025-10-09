@@ -13,7 +13,7 @@
 @inject ILoggingService LoggingService
 
 @inject NavigationManager _navigationManager
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 
 
 <BsModal OnModalConfirmation="@HandleModalConfirmation"
@@ -1322,7 +1322,7 @@ else
             PerformaInvVMs = await _performaInvService.GetPerformaByInvIdAsync(InvId);
             if (PerformaInvVMs == null)
             {
-                await _JS.ToastrWarning("Performa Invoice not found.");
+                await _js.ToastrWarning("Performa Invoice not found.");
                 return;
             }
 
@@ -1341,7 +1341,7 @@ else
         }
         catch (Exception ex)
         {
-            await _JS.ToastrError("Failed to Load Existing Performa Invoice.");
+            await _js.ToastrError("Failed to Load Existing Performa Invoice.");
             await LoggingService.LogDeveloperError(ex, $"LoadExistingPerforma failed for InvId: {InvId}");
         }
     }
@@ -1361,7 +1361,7 @@ else
         }
         catch (Exception ex)
         {
-            await _JS.ToastrError("Failed to Initialize New PerformaInv.");
+            await _js.ToastrError("Failed to Initialize New PerformaInv.");
             await LoggingService.LogDeveloperError(ex, $"InitializeNewPerformaInv failed for CustId: {custId}");
         }
     }
@@ -1388,7 +1388,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, $"SearchCustomers failed for value: {value}");
-            await _JS.ToastrError("Failed to search customers. Please try again.");
+            await _js.ToastrError("Failed to search customers. Please try again.");
             return Enumerable.Empty<CustomerVM>();
         }
     }
@@ -1403,7 +1403,7 @@ else
         {
             Console.Error.WriteLine($"Error in OnCustomerChanged: {ex}");
             await LoggingService.LogDeveloperError(ex, "Error in OnCustomerChanged");
-            await _JS.ToastrError("Error while selecting");
+            await _js.ToastrError("Error while selecting");
             contactPersons.Clear();
             await ResetQuoteDefaults();
         }
@@ -1466,7 +1466,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, $"ApplyCustomerSelectionAsync failed for CustId: {customer?.CustId}");
-            await _JS.ToastrError("Failed to apply customer selection. Please try again.");
+            await _js.ToastrError("Failed to apply customer selection. Please try again.");
         }
     }
 
@@ -1608,7 +1608,7 @@ else
             if (!decimal.TryParse(e.Value?.ToString(), out var newQty) || newQty <= 0)
             {
                 SubVM.Qty = 0;
-                await _JS.ToastrWarning("Qty must be a positive number.");
+                await _js.ToastrWarning("Qty must be a positive number.");
                 return;
             }
 
@@ -1626,7 +1626,7 @@ else
                     else
                     {
                         SubVM.Qty = poBalQty;
-                        await _JS.ToastrWarning($"Qty can't be greater than Po Balance Qty ({poBalQty}).");
+                        await _js.ToastrWarning($"Qty can't be greater than Po Balance Qty ({poBalQty}).");
                     }
                 }
                 else
@@ -1649,7 +1649,7 @@ else
                     if (newQty > maxAllowedQty)
                     {
                         SubVM.Qty = maxAllowedQty;
-                        await _JS.ToastrWarning($"Qty cannot be greater than {maxAllowedQty}.");
+                        await _js.ToastrWarning($"Qty cannot be greater than {maxAllowedQty}.");
                     }
                     else
                     {
@@ -1668,7 +1668,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, $"OnQtyChange failed for PerformsSubId: {SubVM?.InvSubId}");
-            await _JS.ToastrError("Failed to update quantity. Please try again.");
+            await _js.ToastrError("Failed to update quantity. Please try again.");
         }
     }
 
@@ -1695,7 +1695,7 @@ else
             if (errors.Any())
             {
                 var message = string.Join("<br>", errors);
-                await _JS.ToastrInfo(message);
+                await _js.ToastrInfo(message);
                 return false;
             }
 
@@ -1703,7 +1703,7 @@ else
         }
         catch (Exception ex)
         {
-            await _JS.ToastrError("Error validating row.");
+            await _js.ToastrError("Error validating row.");
             await LoggingService.LogDeveloperError(ex, "ValidateRowAsync failed.");
             return false;
         }
@@ -1723,7 +1723,7 @@ else
         }
         catch (Exception ex)
         {
-            await _JS.ToastrError("Error validating last row.");
+            await _js.ToastrError("Error validating last row.");
             await LoggingService.LogDeveloperError(ex, "ValidateLastRowAsync failed.");
             return false;
         }
@@ -1748,7 +1748,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, $"SaveRow failed for PerformaSubId: {item?.InvSubId}");
-            await _JS.ToastrError("Failed to save the row. Please try again.");
+            await _js.ToastrError("Failed to save the row. Please try again.");
         }
     }
 
@@ -1766,7 +1766,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, $"EditRowAsync failed for PerformaSubId: {item?.InvSubId}");
-            await _JS.ToastrError("Failed to edit the row. Please try again.");
+            await _js.ToastrError("Failed to edit the row. Please try again.");
         }
     }
 
@@ -1795,7 +1795,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, $"CancelEdit failed for PerformaSubId: {item?.InvSubId}");
-            await _JS.ToastrError("Failed to cancel edit. Please try again.");
+            await _js.ToastrError("Failed to cancel edit. Please try again.");
         }
     }
 
@@ -1805,14 +1805,14 @@ else
         {
             if (PerformaInvVMs.PerformaInvSubVMs.Count == 1 && item.InvSubId > 0)
             {
-                await _JS.ToastrWarning("At least 1 row item is required.");
+                await _js.ToastrWarning("At least 1 row item is required.");
                 return;
             }
 
             if (item.ItemId == 0)
             {
                 PerformaInvVMs.PerformaInvSubVMs.Remove(item);
-                await _JS.ToastrSuccess("New item row removed successfully.");
+                await _js.ToastrSuccess("New item row removed successfully.");
 
                 if (!PerformaInvVMs.PerformaInvSubVMs.Any())
                     PerformaInvVMs.PerformaInvSubVMs = new List<PerformaInvSubVM>();
@@ -1828,12 +1828,12 @@ else
             btnColor = "btn-danger";
             btnText = "Yes! Delete";
             confirmation = "confirmDeleteRow_Click";
-            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+            await _js.InvokeVoidAsync("ShowConfirmationModal");
         }
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, $"RemoveRow failed for PerformaSubId: {item?.InvSubId}");
-            await _JS.ToastrError("Failed to remove the row. Please try again.");
+            await _js.ToastrError("Failed to remove the row. Please try again.");
         }
     }
 
@@ -1850,7 +1850,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "ResetSlno failed.");
-            await _JS.ToastrError("Failed to reset row serial numbers.");
+            await _js.ToastrError("Failed to reset row serial numbers.");
         }
     }
 
@@ -1870,7 +1870,7 @@ else
         catch(Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "ResetSlno failed.");
-            await _JS.ToastrError("Failed to Update DueDate.");
+            await _js.ToastrError("Failed to Update DueDate.");
         }
     }
 
@@ -1898,7 +1898,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, $"OpenModal failed for type: {type}");
-            await _JS.ToastrError("Failed to open modal. Please try again.");
+            await _js.ToastrError("Failed to open modal. Please try again.");
         }
     }
 
@@ -1917,7 +1917,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, $"CloseModal failed for type: {ActiveModal}");
-            await _JS.ToastrError("Failed to close modal. Please try again.");
+            await _js.ToastrError("Failed to close modal. Please try again.");
         }
     }
 
@@ -1940,11 +1940,11 @@ else
                 confirmation = "Revert";
             }
 
-            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+            await _js.InvokeVoidAsync("ShowConfirmationModal");
         }
         catch (Exception ex)
         {
-            await _JS.ToastrError("An error occurred while processing the Performa invoice.Cancel method");
+            await _js.ToastrError("An error occurred while processing the Performa invoice.Cancel method");
             await LoggingService.LogDeveloperError(ex, "Error in Performa invoice Cancel() method");
         }
         finally
@@ -1957,7 +1957,7 @@ else
     {
         try
         {
-            await _JS.InvokeVoidAsync("HideConfirmationModal");
+            await _js.InvokeVoidAsync("HideConfirmationModal");
 
             if (!isConfirmed)
                 return;
@@ -1979,14 +1979,14 @@ else
                     break;
 
                 default:
-                    await _JS.ToastrWarning("Unknown confirmation action.");
+                    await _js.ToastrWarning("Unknown confirmation action.");
                     break;
             }
         }
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, $"HandleModalConfirmation failed for action: {confirmation}");
-            await _JS.ToastrError("An error occurred while processing your action. Please try again.");
+            await _js.ToastrError("An error occurred while processing your action. Please try again.");
         }
     }
 
@@ -2014,7 +2014,7 @@ else
                     additionalInfo: $"Inv Id: {PerformaInvVMs.InvId}"
                 );
 
-                await _JS.ToastrSuccess("Performa Invoice cancelled successfully.");
+                await _js.ToastrSuccess("Performa Invoice cancelled successfully.");
             }
             else
             {
@@ -2030,14 +2030,14 @@ else
                     additionalInfo: $"Inv Id: {PerformaInvVMs.InvId}"
                 );
 
-                await _JS.ToastrSuccess("Performa Invoice has been reverted successfully.");
+                await _js.ToastrSuccess("Performa Invoice has been reverted successfully.");
             }
 
             StateHasChanged();
         }
         catch (Exception ex)
         {
-            await _JS.ToastrError("An error occurred while cancelling/reverting the Performa Invoice.");
+            await _js.ToastrError("An error occurred while cancelling/reverting the Performa Invoice.");
             await LoggingService.LogDeveloperError(ex, $"Cancel Performa Invoice failed for InvId: {PerformaInvVMs.InvId}");
         }
         finally
@@ -2050,11 +2050,11 @@ else
     {
         try
         {
-            await _JS.InvokeVoidAsync("HideConfirmationModal");
+            await _js.InvokeVoidAsync("HideConfirmationModal");
 
             if (!isConfirmed || rowToDelete == null)
             {
-                await _JS.ToastrInfo("Action was not confirmed.");
+                await _js.ToastrInfo("Action was not confirmed.");
                 return;
             }
 
@@ -2089,12 +2089,12 @@ else
 
             await _calculationService.UpdateTotalsAsync(PerformaInvVMs);
 
-            await _JS.ToastrSuccess($"{deletedItemCode} deleted successfully.");
+            await _js.ToastrSuccess($"{deletedItemCode} deleted successfully.");
         }
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, $"Error confirming deletion for InvId: {PerformaInvVMs.InvId}");
-            await _JS.ToastrError("An error occurred during deletion. Please try again.");
+            await _js.ToastrError("An error occurred during deletion. Please try again.");
         }
         finally
         {
@@ -2109,13 +2109,13 @@ else
         {
             if (ItemId == 0)
             {
-                await _JS.ToastrWarning("Please select an ItemCode/Part No.!");
+                await _js.ToastrWarning("Please select an ItemCode/Part No.!");
                 return;
             }
 
             if (count == 0)
             {
-                await _JS.ToastrWarning("There are no attachments for this ItemCode/Part No.!");
+                await _js.ToastrWarning("There are no attachments for this ItemCode/Part No.!");
                 return;
             }
 
@@ -2126,12 +2126,12 @@ else
             btnText = "Yes! Open";
             confirmation = "OpenFiles";
 
-            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+            await _js.InvokeVoidAsync("ShowConfirmationModal");
         }
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, $"OpenAttachmentButton failed for ItemId: {ItemId}");
-            await _JS.ToastrError("Error while opening attachments.");
+            await _js.ToastrError("Error while opening attachments.");
         }
         finally
         {
@@ -2261,7 +2261,7 @@ else
 
             if (! PerformaInvVMs.PerformaInvSubVMs.Any())
             {
-                await _JS.ToastrError("Cannot save a Performa-Invoice without valid items.");
+                await _js.ToastrError("Cannot save a Performa-Invoice without valid items.");
                 return;
             }
 
@@ -2280,7 +2280,7 @@ else
                 bool isDuplicate = await _performaInvService.IsDuplicatePoAsync(PerformaInvVMs.InvNo, PerformaInvVMs.Suffix, PerformaInvVMs.InvId, PerformaInvVMs.CustId);
                 if (isDuplicate)
                 {
-                   await _JS.ToastrError($"Performa invoice No '{PerformaInvVMs.InvNo}' with Suffix '{PerformaInvVMs.Suffix}' already exists.");
+                   await _js.ToastrError($"Performa invoice No '{PerformaInvVMs.InvNo}' with Suffix '{PerformaInvVMs.Suffix}' already exists.");
                     return;
                 }
             }
@@ -2291,21 +2291,21 @@ else
             }
             catch (Exception ex)
             {
-                await _JS.ToastrError(ex.Message);
+                await _js.ToastrError(ex.Message);
                 return;
             }
 
             if (isNewPo)
-                await _JS.ToastrSuccess("Performa Invoice saved successfully.");
+                await _js.ToastrSuccess("Performa Invoice saved successfully.");
             else
-                await _JS.ToastrSuccess("Performa Invoice updated successfully.");
+                await _js.ToastrSuccess("Performa Invoice updated successfully.");
 
             _navigationManager.NavigateTo("/PerformaInvList");
         }
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "UpsertPerformainvoice failed.");
-            await _JS.ToastrError("Error saving Performa Invoice.");
+            await _js.ToastrError("Error saving Performa Invoice.");
         }
         finally
         {
@@ -2319,25 +2319,25 @@ else
         {
             if (!line.ItemId.HasValue)
             {
-                await _JS.ToastrError("One or more items are missing Item selection.");
+                await _js.ToastrError("One or more items are missing Item selection.");
                 return false;
             }
 
             if (!line.Qty.HasValue || line.Qty <= 0)
             {
-                await _JS.ToastrError($"Item {line.ItemCode}: Quantity must be greater than 0.");
+                await _js.ToastrError($"Item {line.ItemCode}: Quantity must be greater than 0.");
                 return false;
             }
 
             if (!line.UnitPrice.HasValue || line.UnitPrice <= 0)
             {
-                await _JS.ToastrError($"Item {line.ItemCode}: Unit Price must be greater than 0.");
+                await _js.ToastrError($"Item {line.ItemCode}: Unit Price must be greater than 0.");
                 return false;
             }
 
             if(SelectedCustomer.islineId)
             {
-                await _JS.ToastrError($"Item {line.ItemCode}: Line No is Required");
+                await _js.ToastrError($"Item {line.ItemCode}: Line No is Required");
                 return false;
             }
 
@@ -2348,7 +2348,7 @@ else
                 if (line.Qty > poSubBalQty)
                 {
                     line.Qty = poSubBalQty;
-                    await _JS.ToastrWarning($"Qty cannot exceed PO Balance Qty ({poSubBalQty}).");
+                    await _js.ToastrWarning($"Qty cannot exceed PO Balance Qty ({poSubBalQty}).");
                 }
             }
 
@@ -2357,7 +2357,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "ValidatePOLineAsync failed.");
-            await _JS.ToastrError("Error Validate Manufacturing-PO line.");
+            await _js.ToastrError("Error Validate Manufacturing-PO line.");
             return false;
         }
     }
@@ -2380,7 +2380,7 @@ else
             catch (Exception ex)
             {
                 await LoggingService.LogDeveloperError(ex, "ShowQuotationDetails failed.");
-                await _JS.ToastrError("Error fetching Quotation details.");
+                await _js.ToastrError("Error fetching Quotation details.");
             }
             finally
             {
@@ -2471,7 +2471,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "OnPoSelectedAsync failed.");
-            await _JS.ToastrError("Error processing selected PoSelected items.");
+            await _js.ToastrError("Error processing selected PoSelected items.");
         }
     }
 

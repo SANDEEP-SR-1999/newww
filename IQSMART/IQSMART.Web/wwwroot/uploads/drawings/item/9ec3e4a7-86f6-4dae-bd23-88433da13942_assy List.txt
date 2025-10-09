@@ -7,7 +7,7 @@
 @inject CurrentUserService CurrentUserService
 @inject ILoggingService LoggingService
 @inject IUnitOfWork _unitOfWork
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 @inject NavigationManager _navigation
 
 <BsModal OnModalConfirmation="confirmDelete_Click"
@@ -137,7 +137,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "Error in BOMList OnInitializedAsync()");
-            await _JS.ToastrError("An error occurred while loading BOM list.");
+            await _js.ToastrError("An error occurred while loading BOM list.");
         }
         finally
         {
@@ -167,7 +167,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "Error in BOMList LoadAssemblies()");
-            await _JS.ToastrError("Error loading BOMs.");
+            await _js.ToastrError("Error loading BOMs.");
         }
     }
 
@@ -200,12 +200,12 @@ else
         try
         {
             DeleteID = id;
-            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+            await _js.InvokeVoidAsync("ShowConfirmationModal");
         }
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "Error in BOMList HandleDelete()");
-            await _JS.ToastrError("Error preparing to delete BOM.");
+            await _js.ToastrError("Error preparing to delete BOM.");
         }
     }
 
@@ -213,7 +213,7 @@ else
     {
         try
         {
-            await _JS.InvokeVoidAsync("HideConfirmationModal");
+            await _js.InvokeVoidAsync("HideConfirmationModal");
 
             if (isConfirmed && DeleteID != 0)
             {
@@ -222,7 +222,7 @@ else
                 var bom = await _unitOfWork.AssmblyDefs.GetAsync(DeleteID);
                 if (bom == null)
                 {
-                    await _JS.ToastrError("BOM not found.");
+                    await _js.ToastrError("BOM not found.");
                     return;
                 }
 
@@ -240,11 +240,11 @@ else
                         additionalInfo: $"Assembly: {bom.AssemblyNameDisply}, Item: {bom.ItemCodeDisply}"
                     );
 
-                    await _JS.ToastrSuccess("BOM deleted successfully.");
+                    await _js.ToastrSuccess("BOM deleted successfully.");
                 }
                 else
                 {
-                    await _JS.ToastrError("Error deleting BOM.");
+                    await _js.ToastrError("Error deleting BOM.");
                 }
 
                 await LoadAssemblies();
@@ -257,7 +257,7 @@ else
         {
             isProcessing = false;
             await LoggingService.LogDeveloperError(ex, "Error in BOMList confirmDelete_Click()");
-            await _JS.ToastrError("Error occurred while deleting BOM.");
+            await _js.ToastrError("Error occurred while deleting BOM.");
         }
     }
 

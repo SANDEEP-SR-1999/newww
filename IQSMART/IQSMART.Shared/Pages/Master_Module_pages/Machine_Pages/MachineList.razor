@@ -6,7 +6,7 @@
 @inject CurrentUserService currentUserService
 @inject ILoggingService LoggingService
 @inject IUnitOfWork _unitOfWork
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 @inject NavigationManager _navigation
 
 <BsModal OnModalConfirmation="confirmDelete_Click"
@@ -252,7 +252,7 @@ else
             DeleteMachineID = id;
 
             var machine = await _unitOfWork.Machines.GetAsync(DeleteMachineID);
-            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+            await _js.InvokeVoidAsync("ShowConfirmationModal");
 
         }
         catch (Exception ex)
@@ -266,7 +266,7 @@ else
     {
        try
        {
-            await _JS.InvokeVoidAsync("HideConfirmationModal");
+            await _js.InvokeVoidAsync("HideConfirmationModal");
 
             if (isConfirmed && DeleteMachineID != 0)
             {
@@ -279,11 +279,11 @@ else
                 if (deleted)
                 {
                     await _unitOfWork.SaveAsync();
-                    await _JS.ToastrSuccess("Machine deleted successfully.");
+                    await _js.ToastrSuccess("Machine deleted successfully.");
                 }
                 else
                 {
-                    await _JS.ToastrError("Error encountered while deleting Machine.");
+                    await _js.ToastrError("Error encountered while deleting Machine.");
                 }
 
                 await loadMachines();

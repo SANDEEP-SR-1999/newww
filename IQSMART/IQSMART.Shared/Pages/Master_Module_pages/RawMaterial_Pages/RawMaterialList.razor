@@ -5,7 +5,7 @@
 @inject CurrentUserService currentUserService
 @inject ILoggingService LoggingService
 @inject IUnitOfWork _unitOfWork
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 @inject NavigationManager _navigation
 
 <BsModal OnModalConfirmation="confirmDelete_Click"
@@ -175,7 +175,7 @@ else
             DeleteRMID = id;
 
             var ExistRm = await _unitOfWork.RawMaterial.GetAsync(DeleteRMID);
-            await _JS.InvokeVoidAsync("ShowConfirmationModal");
+            await _js.InvokeVoidAsync("ShowConfirmationModal");
        }
        catch (Exception ex)
        {
@@ -188,7 +188,7 @@ else
 
         try
         {
-            await _JS.InvokeVoidAsync("HideConfirmationModal");
+            await _js.InvokeVoidAsync("HideConfirmationModal");
 
             if (isConfirmed && DeleteRMID != 0)
             {
@@ -199,14 +199,14 @@ else
                 if (deleted)
                 {
                     await _unitOfWork.SaveAsync();
-                    await _JS.ToastrSuccess("Raw-Material deleted successfully.");
+                    await _js.ToastrSuccess("Raw-Material deleted successfully.");
                     await LoggingService.LogUserAction(UserName: await currentUserService.GetUsernameAsync(), Machine: currentUserService.MachineName, IP_Address: currentUserService.IpAddress, 
                     screen: "RawMaterialList", action: $"User deleted an existing RawMaterial. {Raw.Materials}",
                     additionalInfo: $"RawMaterialName: {Raw.Materials}");
                 }
                 else
                 {
-                    await _JS.ToastrError("Error encountered while deleting Raw-Material.");
+                    await _js.ToastrError("Error encountered while deleting Raw-Material.");
                 }
 
                 await loadRM();

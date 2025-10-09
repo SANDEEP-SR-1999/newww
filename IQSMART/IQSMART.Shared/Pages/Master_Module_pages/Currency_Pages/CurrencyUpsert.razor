@@ -9,7 +9,7 @@
 @inject ILoggingService LoggingService
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 
 @if (isProcessing)
 {
@@ -204,7 +204,7 @@ else
 
             if (Currency.IsSystemDefined)
             {
-                await _JS.ToastrWarning("You cannot modify a system-defined Currency.");
+                await _js.ToastrWarning("You cannot modify a system-defined Currency.");
                 isProcessing = false;
                 await LoggingService.LogUserAction(UserName: await CurrentUserService.GetUsernameAsync(), Machine: CurrentUserService.MachineName, IP_Address: CurrentUserService.IpAddress, screen: "Currency", action: $"You cannot modify a system-defined Currency {Currency.CurrName}",
                 additionalInfo: $"CurrencyName: {Currency.CurrName}");
@@ -217,7 +217,7 @@ else
 
             if (isDuplicate)
             {
-                await _JS.ToastrError("Currency name already exists.");
+                await _js.ToastrError("Currency name already exists.");
                 isProcessing = false;
                 await LoggingService.LogUserAction(UserName: await CurrentUserService.GetUsernameAsync(), Machine: CurrentUserService.MachineName, IP_Address: CurrentUserService.IpAddress, screen: "Currency", action: $"Currency name already exists. {Currency.CurrName}",
                 additionalInfo: $"CurrencyName: {Currency.CurrName}");
@@ -232,7 +232,7 @@ else
                 await _unitOfWork.SaveAsync();
                 await LoggingService.LogUserAction(UserName: await CurrentUserService.GetUsernameAsync(), Machine: CurrentUserService.MachineName, IP_Address: CurrentUserService.IpAddress, screen: "Currency", action: $"Currency Created Successfully {Currency.CurrName}",
                 additionalInfo: $"CurrencyName: {Currency.CurrName}");
-                await _JS.ToastrSuccess("Currency Created Successfully");
+                await _js.ToastrSuccess("Currency Created Successfully");
             }
             else
             {
@@ -243,7 +243,7 @@ else
                 await _unitOfWork.SaveAsync();
                 await LoggingService.LogUserAction(UserName: await CurrentUserService.GetUsernameAsync(), Machine: CurrentUserService.MachineName, IP_Address: CurrentUserService.IpAddress, screen: "Currency", action: $"Currency Updated Successfully {Currency.CurrName}",
                 additionalInfo: $"CurrencyName: {Currency.CurrName}");
-                await _JS.ToastrSuccess("Currency Updated Successfully");
+                await _js.ToastrSuccess("Currency Updated Successfully");
             }
 
             isProcessing = false;

@@ -6,7 +6,7 @@
 @inject ILoggingService LoggingService
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 @inject AuthenticationStateProvider AuthenticationStateProvider
 
 @if (isProcessing)
@@ -180,7 +180,7 @@ else
             bool isDuplicate = await _unitOfWork.Factors.ExistsByNameAsync("Factors", Factor.Factors?.Trim(), "Id", Factor.Id == 0 ? null : Factor.Id);
             if (isDuplicate)
             {
-                await _JS.ToastrError("Factor name already exists.");
+                await _js.ToastrError("Factor name already exists.");
                 await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress,
                 screen: "Stores", action: $"User tried to create an existing  Factors. {Factor.Factors}",
                 additionalInfo: $"FactorName: {Factor.Factors}");
@@ -202,7 +202,7 @@ else
                 await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress, 
                 screen: "Stores", action: $"User Created a new record for Factors. {Factor.Factors}",
                 additionalInfo: $"FactorName: {Factor.Factors}");
-                await _JS.ToastrSuccess("Factor Created Successfully");
+                await _js.ToastrSuccess("Factor Created Successfully");
             }
             else
             {
@@ -214,7 +214,7 @@ else
                 await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress, 
                 screen: "Stores", action: $"User Modified a record for Factors. {Factor.Factors}",
                 additionalInfo: $"FactorName: {Factor.Factors}");
-                await _JS.ToastrSuccess("Factor Updated Successfully");
+                await _js.ToastrSuccess("Factor Updated Successfully");
             }
 
             isProcessing = false;

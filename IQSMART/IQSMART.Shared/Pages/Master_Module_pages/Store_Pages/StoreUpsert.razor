@@ -7,7 +7,7 @@
 @inject CurrentUserService _userService
 @inject IUnitOfWork _unitOfWork
 @inject NavigationManager _navigationManager
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 
 @if (isProcessing)
 {
@@ -196,7 +196,7 @@ else
 
             if (stores.IsSystemDefined)
             {
-                await _JS.ToastrWarning("You cannot modify a system-defined Store.");
+                await _js.ToastrWarning("You cannot modify a system-defined Store.");
                 await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress, 
                 screen: "Stores", action: $"User tried to Modify a system-defined Store. {stores.StoreName}",
                 additionalInfo: $"StoreName: {stores.StoreName}");
@@ -209,14 +209,14 @@ else
 
             if (stores.CanIssue == false && stores.CanAdd == false)
             {
-                await _JS.ToastrError("Please enable either 'Can Issue', 'Can Add', or both to proceed.");
+                await _js.ToastrError("Please enable either 'Can Issue', 'Can Add', or both to proceed.");
                 isProcessing = false;
                 return;
             }
 
             if (isDuplicate)
             {
-                await _JS.ToastrError("Store name already exists.");
+                await _js.ToastrError("Store name already exists.");
                 await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress,
                 screen: "Stores", action: $"User tried to Create a Existing Store. {stores.StoreName}",
                 additionalInfo: $"StoreName: {stores.StoreName}");
@@ -233,7 +233,7 @@ else
                 await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress, 
                 screen: "Stores", action: $"User created a new Store. {stores.StoreName}",
                 additionalInfo: $"StoreName: {stores.StoreName}");
-                await _JS.ToastrSuccess("Store Created Successfully");
+                await _js.ToastrSuccess("Store Created Successfully");
             }
             else
             {
@@ -245,7 +245,7 @@ else
                 await LoggingService.LogUserAction(UserName: await _userService.GetUsernameAsync(), Machine: _userService.MachineName, IP_Address: _userService.IpAddress, 
                 screen: "Stores", action: $"User Modified a record for Store. {stores.StoreName}",
                 additionalInfo: $"StoreName: {stores.StoreName}");
-                await _JS.ToastrSuccess("Store Updated Successfully");
+                await _js.ToastrSuccess("Store Updated Successfully");
             }
 
             isProcessing = false;

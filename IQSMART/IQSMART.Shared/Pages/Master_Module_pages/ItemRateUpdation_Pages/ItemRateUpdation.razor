@@ -4,7 +4,7 @@
 
 @inject ILoggingService LoggingService
 @inject IUnitOfWork _unitOfWork
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 
 @inject CurrentUserService CurrentUserService
 @inject NavigationManager _navigation
@@ -263,7 +263,7 @@ else
         {
 
             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the Item Rate Updation OnCategoryChanged() Method");
-            await _JS.ToastrError("Error While Loading!..");
+            await _js.ToastrError("Error While Loading!..");
 
         }
     }
@@ -275,14 +275,14 @@ else
         btnColour = "btn-success";
         buttontext = "Yes";
         Confirmation = "Export";
-        _JS.InvokeVoidAsync("ShowConfirmationModal");
+        _js.InvokeVoidAsync("ShowConfirmationModal");
     }
 
     private async Task ExportToExcel(bool isConfirm)
     {
         try
         {
-            await _JS.InvokeVoidAsync("HideConfirmationModal");
+            await _js.InvokeVoidAsync("HideConfirmationModal");
             if (!isConfirm) return;
 
             var exportData = Item.Select(x => new ItemVM
@@ -295,14 +295,14 @@ else
 
             var bytes = ExcelExportService.ExportListToExcel(exportData, "Items","ItemId", "ItemCode", "ItemName");
             var base64 = Convert.ToBase64String(bytes);
-            await _JS.DownloadExcelAsync(base64, "ItemRateUpdate.xlsx");
+            await _js.DownloadExcelAsync(base64, "ItemRateUpdate.xlsx");
 
         }
         catch (Exception ex)
         {
 
             await LoggingService.LogDeveloperError(ex, "An error occurred while handling the Item Rate Updation ExportToExcel() Method");
-            await _JS.ToastrError("Error While ExportToExcel!..");
+            await _js.ToastrError("Error While ExportToExcel!..");
 
         }
     }
@@ -329,7 +329,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "Error in OnFileSelected event");
-            await _JS.ToastrError("Error While File Selecting!..");
+            await _js.ToastrError("Error While File Selecting!..");
 
         }
     }
@@ -350,7 +350,7 @@ else
 
         if (!SheetNames.Any())
         {
-            await _JS.ToastrWarning("No sheets found in the uploaded file.");
+            await _js.ToastrWarning("No sheets found in the uploaded file.");
         }
         StateHasChanged();
     }
@@ -362,7 +362,7 @@ else
             var selected = e.Value?.ToString();
             if (string.IsNullOrWhiteSpace(selected))
             {
-                await _JS.ToastrError("Please select a valid sheet.");
+                await _js.ToastrError("Please select a valid sheet.");
                 return;
             }
 
@@ -376,7 +376,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "Error in OnSelectedSheetChanged event");
-            await _JS.ToastrError("Error While Selecting the Sheet");
+            await _js.ToastrError("Error While Selecting the Sheet");
         }
     }
 
@@ -398,7 +398,7 @@ else
 
             if (table == null || table.Rows.Count == 0)
             {
-                await _JS.InvokeVoidAsync("alert", "Selected sheet is empty or not found.");
+                await _js.InvokeVoidAsync("alert", "Selected sheet is empty or not found.");
                 return;
             }
 
@@ -412,7 +412,7 @@ else
             var missingHeaders = expectedItemHeaders.Except(headers, StringComparer.OrdinalIgnoreCase).ToList();
             if (missingHeaders.Any())
             {
-                await _JS.ToastrError($"Missing headers: {string.Join(", ", missingHeaders)}");
+                await _js.ToastrError($"Missing headers: {string.Join(", ", missingHeaders)}");
                 return;
             }
 
@@ -446,7 +446,7 @@ else
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "Error in LoadSheetDataAsync event");
-            await _JS.ToastrError("Error While Loading Selected Sheet data");
+            await _js.ToastrError("Error While Loading Selected Sheet data");
         }
        
     }
@@ -457,7 +457,7 @@ else
         btnColour = "btn-success";
         buttontext = "Yes";
         Confirmation = "Update";
-        await _JS.InvokeVoidAsync("ShowConfirmationModal");
+        await _js.InvokeVoidAsync("ShowConfirmationModal");
     }
 
     private async Task SaveGridEdits(bool isConfirm)
@@ -476,14 +476,14 @@ else
                     await _unitOfWork.ItemRepositories.UpdateRateByItemIdAsync(data.ItemId, rate);
                 }
 
-                await _JS.ToastrSuccess("Rates updated successfully.");
+                await _js.ToastrSuccess("Rates updated successfully.");
                 _navigation.NavigateTo("/itemList");
             }
         }
         catch (Exception ex)
         {
             await LoggingService.LogDeveloperError(ex, "Error in Item Rate Updation on SaveGridEdits event");
-            await _JS.ToastrError("Error While Rate Update!..");
+            await _js.ToastrError("Error While Rate Update!..");
 
         }
     }
@@ -500,7 +500,7 @@ else
     {
         try
         {
-            await _JS.InvokeVoidAsync("HideConfirmationModal");
+            await _js.InvokeVoidAsync("HideConfirmationModal");
             switch (Confirmation)
             {
                 case  "Export":

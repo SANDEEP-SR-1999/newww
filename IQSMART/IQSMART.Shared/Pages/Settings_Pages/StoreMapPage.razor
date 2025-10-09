@@ -4,7 +4,7 @@
 @inherits BaseUserRightsComponent
 
 @inject NavigationManager _navigationManager
-@inject IJSRuntime _JS
+@inject IJSRuntime _js
 @inject IStoreMappingService _storeMapService
 @inject ILoggingService _logs
 
@@ -158,12 +158,12 @@ else
             isProcessing = true;
 
             await _storeMapService.SaveScreenStoreMapsAsync(StoreMaps);
-            await _JS.ToastrSuccess("Store map updated successfully.");
+            await _js.ToastrSuccess("Store map updated successfully.");
         }
         catch (Exception ex)
         {
             await _logs.LogDeveloperError(ex, "Error while saving store map");
-            await _JS.ToastrError("Failed to save store map.");
+            await _js.ToastrError("Failed to save store map.");
         }
         finally
         {
