@@ -5,10 +5,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace IQSMART.Shared.Repository.IRepository.IInventory_Stock_Repository.IStockAddRepository
+namespace IQSMART.Shared.Repository.IRepository.IInventoryStockRepository
 {
-    public interface ISCNGenRepository : IRepository<SCNGen>
+    public interface IStockAddRepository : IRepository<StockAdd>
     {
-
     }
 }

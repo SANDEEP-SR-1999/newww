@@ -261,6 +261,68 @@ namespace IQSMART.Shared.Migrations
                         });
                 });
 
+            modelBuilder.Entity("IQSMART.Shared.Data.Inventory_Stock_.StockIssue", b =>
+                {
+                    b.Property<int>("IssueId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IssueId"));
+
+                    b.Property<string>("BatchNo")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("IssueDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("IssueQty")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<string>("IssuedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("ItemId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("RefDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("RefNo")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Remarks")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("ScreenCode")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StoreId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SubItemRefID")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.HasKey("IssueId");
+
+                    b.HasIndex("ItemId");
+
+                    b.HasIndex("ScreenCode");
+
+                    b.HasIndex("StoreId");
+
+                    b.ToTable("StockIssue");
+                });
+
             modelBuilder.Entity("IQSMART.Shared.Data.Inventory_Stock_.StoreTransferNote.SCNGen", b =>
                 {
                     b.Property<int>("SCNGenId")
@@ -390,7 +452,7 @@ namespace IQSMART.Shared.Migrations
                     b.ToTable("SCNGenSub");
                 });
 
-            modelBuilder.Entity("IQSMART.Shared.Data.Inventory_Stock_.StoreTransferNote.StoreAdd", b =>
+            modelBuilder.Entity("IQSMART.Shared.Data.Inventory_Stock_.StoreTransferNote.StockAdd", b =>
                 {
                     b.Property<int>("AddId")
                         .ValueGeneratedOnAdd()
@@ -401,20 +463,26 @@ namespace IQSMART.Shared.Migrations
                     b.Property<DateTime>("AddDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<decimal>("AddQty")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<string>("AddedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("BalQty")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
                     b.Property<string>("BatchNo")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<DateTime?>("CreatedDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<int>("ItemId")
                         .HasColumnType("int");
-
-                    b.Property<decimal>("Qty")
-                        .HasPrecision(18, 3)
-                        .HasColumnType("decimal(18,3)");
-
-                    b.Property<decimal>("Rate")
-                        .HasPrecision(18, 4)
-                        .HasColumnType("decimal(18,4)");
 
                     b.Property<DateTime?>("RefDate")
                         .HasColumnType("datetime2");
@@ -422,6 +490,9 @@ namespace IQSMART.Shared.Migrations
                     b.Property<string>("RefNo")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Remarks")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("ScreenCode")
                         .HasColumnType("int");
@@ -432,6 +503,10 @@ namespace IQSMART.Shared.Migrations
                     b.Property<int?>("SubItemRefID")
                         .HasColumnType("int");
 
+                    b.Property<decimal>("UnitPrice")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
                     b.HasKey("AddId");
 
                     b.HasIndex("ItemId");
@@ -440,7 +515,7 @@ namespace IQSMART.Shared.Migrations
 
                     b.HasIndex("StoreId");
 
-                    b.ToTable("StoreAdd");
+                    b.ToTable("StockAdd");
                 });
 
             modelBuilder.Entity("IQSMART.Shared.Data.Master.Accounts.Currency", b =>
@@ -6888,6 +6963,33 @@ namespace IQSMART.Shared.Migrations
                     b.Navigation("Store");
                 });
 
+            modelBuilder.Entity("IQSMART.Shared.Data.Inventory_Stock_.StockIssue", b =>
+                {
+                    b.HasOne("IQSMART.Shared.Data.Master.Inventory.Item", "Item")
+                        .WithMany()
+                        .HasForeignKey("ItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("IQSMART.Shared.Data.Master.MasterScreeenManagement.Screens", "Screen")
+                        .WithMany()
+                        .HasForeignKey("ScreenCode")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("IQSMART.Shared.Data.Master.Inventory.Store", "Store")
+                        .WithMany()
+                        .HasForeignKey("StoreId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Item");
+
+                    b.Navigation("Screen");
+
+                    b.Navigation("Store");
+                });
+
             modelBuilder.Entity("IQSMART.Shared.Data.Inventory_Stock_.StoreTransferNote.SCNGen", b =>
                 {
                     b.HasOne("IQSMART.Shared.Data.Master.Inventory.Item", "Item")
@@ -6932,7 +7034,7 @@ namespace IQSMART.Shared.Migrations
                     b.Navigation("SCNGen");
                 });
 
-            modelBuilder.Entity("IQSMART.Shared.Data.Inventory_Stock_.StoreTransferNote.StoreAdd", b =>
+            modelBuilder.Entity("IQSMART.Shared.Data.Inventory_Stock_.StoreTransferNote.StockAdd", b =>
                 {
                     b.HasOne("IQSMART.Shared.Data.Master.Inventory.Item", "Item")
                         .WithMany()

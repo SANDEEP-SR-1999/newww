@@ -3,11 +3,11 @@ using IQSMART.Shared.Data.GeneralSettingsMaster;
 using IQSMART.Shared.Data.Master.Admin;
 using IQSMART.Shared.Data.Planning;
 using IQSMART.Shared.Data.Utilities;
-using IQSMART.Shared.Repository.Inventory_Stock_Repository;
-using IQSMART.Shared.Repository.Inventory_Stock_Repository.StockAddRepository;
+using IQSMART.Shared.Repository.InventoryStockRepository;
+using IQSMART.Shared.Repository.InventoryStockRepository.StockAdditionRepository;
 using IQSMART.Shared.Repository.IRepository;
-using IQSMART.Shared.Repository.IRepository.IInventory_Stock_Repository;
-using IQSMART.Shared.Repository.IRepository.IInventory_Stock_Repository.IStockAddRepository;
+using IQSMART.Shared.Repository.IRepository.IInventoryStockRepository;
+using IQSMART.Shared.Repository.IRepository.IInventoryStockRepository.IStockAdditionRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccounts;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccountsRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAdminRepository;
@@ -165,9 +165,10 @@ namespace IQSMART.Shared.Repository
         //Inventory - Stock 
         public ISCNGenRepository SCNGens { get; private set; }
         public ISCNGenSubRepository SCNGenSubs { get; private set; }
-        public IStoreAddRepository StoreAdds { get; private set; }
 
 
+        public IStockAddRepository StockAdds { get; private set; }
+        public IStockIssueRepository StockIssues { get; private set; }
 
 
         //Planning 
@@ -265,7 +266,9 @@ namespace IQSMART.Shared.Repository
             //Inventory - Stock
             SCNGens = new SCNGenRepository(_db, loggingService);
             SCNGenSubs = new SCNGenSubRepository(_db, loggingService);
-            StoreAdds = new StoreAddRepository(_db, loggingService);
+
+            StockAdds = new StockAddRepository(_db, loggingService);
+            StockIssues = new StockIssueRepository(_db, loggingService);
 
             //Planning
             ApprovalHistories = new ApprovalHistoryRepository(_db, loggingService, currentUserService);

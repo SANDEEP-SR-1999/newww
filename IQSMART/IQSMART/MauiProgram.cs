@@ -29,11 +29,11 @@ using IQSMART.Shared.Data;
 using IQSMART.Shared.Data.Master.Admin;
 using IQSMART.Shared.Mappings;
 using IQSMART.Shared.Repository;
-using IQSMART.Shared.Repository.Inventory_Stock_Repository;
-using IQSMART.Shared.Repository.Inventory_Stock_Repository.StockAddRepository;
+using IQSMART.Shared.Repository.InventoryStockRepository;
+using IQSMART.Shared.Repository.InventoryStockRepository.StockAdditionRepository;
 using IQSMART.Shared.Repository.IRepository;
-using IQSMART.Shared.Repository.IRepository.IInventory_Stock_Repository;
-using IQSMART.Shared.Repository.IRepository.IInventory_Stock_Repository.IStockAddRepository;
+using IQSMART.Shared.Repository.IRepository.IInventoryStockRepository;
+using IQSMART.Shared.Repository.IRepository.IInventoryStockRepository.IStockAdditionRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccounts;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccountsRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAdminRepository;
@@ -235,7 +235,8 @@ namespace IQSMART
             //Inventory - Stock
             builder.Services.AddScoped<ISCNGenRepository, SCNGenRepository>();
             builder.Services.AddScoped<ISCNGenSubRepository, SCNGenSubRepository>();
-            builder.Services.AddScoped<IStoreAddRepository, StoreAddRepository>();
+            builder.Services.AddScoped<IStockAddRepository, StockAddRepository>();
+            builder.Services.AddScoped<IStockIssueRepository, StockIssueRepository>();
 
             // Approval
             builder.Services.AddScoped<IApprovalHistoryRepository, ApprovalHistoryRepository>();
@@ -274,6 +275,9 @@ namespace IQSMART
 
             //Inventory -Stock Service
             builder.Services.AddScoped<ISCNGenService, SCNGenService>();
+            builder.Services.AddScoped<IStockManagerService, StockManagerService>();
+
+
 
             //Planning -Service
             builder.Services.AddScoped<IApprovalService, ApprovalService>();

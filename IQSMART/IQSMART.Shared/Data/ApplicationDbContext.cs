@@ -1,6 +1,7 @@
 ﻿using IQSMART.Shared.Data.DataSeeder;
 using IQSMART.Shared.Data.Enum;
 using IQSMART.Shared.Data.GeneralSettingsMaster;
+using IQSMART.Shared.Data.Inventory_Stock_;
 using IQSMART.Shared.Data.Inventory_Stock_.StoreTransferNote;
 using IQSMART.Shared.Data.Master.Accounts;
 using IQSMART.Shared.Data.Master.Accounts_Module;
@@ -123,7 +124,11 @@ namespace IQSMART.Shared.Data
         //Inventory(Stock)
         public DbSet<SCNGen> SCNGen { get; set; }
         public DbSet<SCNGenSub> SCNGenSub { get; set; }
-        public DbSet<StoreAdd> StoreAdd { get; set; }
+
+
+
+        public DbSet<StockAdd> StockAdd { get; set; }
+        public DbSet<StockIssue> StockIssue { get; set; }
 
 
         //OutSourcing

@@ -506,7 +506,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.InventoryService
                     throw new Exception($"Screen '{ScreenName}' not found.");
 
                 // 2️⃣ Check for existing record (Tracked)
-                var existing = await _unitOfWork.StoreAdds
+                var existing = await _unitOfWork.StockAdds
                     .GetQueryable()
                     .FirstOrDefaultAsync(sa =>
                         sa.ItemId == ItemId &&
@@ -517,26 +517,26 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.InventoryService
                 if (existing != null)
                 {
                     // 3️⃣ Update existing fields (Tracked entity will auto-save)
-                    existing.Qty = Qty;
-                    existing.Rate = UnitPrice;
+                    existing.AddQty = Qty;
+                    existing.UnitPrice = UnitPrice;
                     existing.BatchNo = BatchNo;
                     existing.RefNo = SCNGenNo;
                     existing.RefDate = SCNGenDate;
                     existing.AddDate = DateTime.Now;
 
                     // No need to call UpdateAsync() since EF is already tracking it
-                    await _unitOfWork.StoreAdds.UpdateAsync(existing);
+                    await _unitOfWork.StockAdds.UpdateAsync(existing);
                 }
                 else
                 {
                     // 4️⃣ Create new entity
-                    var storeAdd = new StoreAdd
+                    var storeAdd = new StockAdd
                     {
                         AddDate = DateTime.Now,
                         ItemId = ItemId,
                         StoreId = StoreId,
-                        Qty = Qty,
-                        Rate = UnitPrice,
+                        AddQty = Qty,
+                        UnitPrice = UnitPrice,
                         BatchNo = BatchNo,
                         ScreenCode = screen.ScreenCode,
                         SubItemRefID = SCNGenSubId,
@@ -544,7 +544,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.InventoryService
                         RefDate = SCNGenDate
                     };
 
-                    await _unitOfWork.StoreAdds.CreateAsync(storeAdd);
+                    await _unitOfWork.StockAdds.CreateAsync(storeAdd);
                 }
 
                 // 5️⃣ Save

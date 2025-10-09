@@ -9,15 +9,15 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace IQSMART.Shared.Data.Inventory_Stock_.StoreTransferNote
+namespace IQSMART.Shared.Data.Inventory_Stock_
 {
-    public class StoreAdd
+    public class StockIssue
     {
         [Key]
-        public int AddId { get; set; }
+        public int IssueId { get; set; }
 
-        [Required(ErrorMessage = "Add Date is required.")]
-        public DateTime AddDate { get; set; } = DateTime.Now;
+        [Required(ErrorMessage = "Issue Date is required.")]
+        public DateTime IssueDate { get; set; } = DateTime.Now;
 
         [Required(ErrorMessage = "Item is required.")]
         public int ItemId { get; set; }
@@ -31,15 +31,15 @@ namespace IQSMART.Shared.Data.Inventory_Stock_.StoreTransferNote
         [ForeignKey(nameof(StoreId))]
         public virtual Store Store { get; set; }
 
-        [Required(ErrorMessage = "Quantity is required.")]
-        [Range(0.001, 9999999, ErrorMessage = "Quantity must be greater than 0.")]
+        [Required(ErrorMessage = "IssueQty is required.")]
+        [Range(0.001, 9999999, ErrorMessage = "IssueQty must be greater than 0.")]
         [Precision(18, 3)]
-        public decimal Qty { get; set; }
+        public decimal IssueQty { get; set; }
 
         [Required(ErrorMessage = "Rate is required.")]
         [Range(0, 9999999, ErrorMessage = "Rate cannot be negative.")]
         [Precision(18, 4)]
-        public decimal Rate { get; set; }
+        public decimal UnitPrice { get; set; }
 
         [StringLength(50, ErrorMessage = "Batch number cannot exceed 50 characters.")]
         public string? BatchNo { get; set; }
@@ -57,7 +57,9 @@ namespace IQSMART.Shared.Data.Inventory_Stock_.StoreTransferNote
 
         [DataType(DataType.Date)]
         public DateTime? RefDate { get; set; }
+        public string? Remarks { get; set; }
 
+        public string? IssuedBy { get; set; }
+        public DateTime? CreatedDate { get; set; } = DateTime.Now;
     }
-
 }
