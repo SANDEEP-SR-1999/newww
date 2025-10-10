@@ -4,9 +4,11 @@ using IQSMART.Shared.Data.Master.Admin;
 using IQSMART.Shared.Data.Planning;
 using IQSMART.Shared.Data.Utilities;
 using IQSMART.Shared.Repository.InventoryStockRepository;
+using IQSMART.Shared.Repository.InventoryStockRepository.MaterialIssueNoteRepository;
 using IQSMART.Shared.Repository.InventoryStockRepository.StockAdditionRepository;
 using IQSMART.Shared.Repository.IRepository;
 using IQSMART.Shared.Repository.IRepository.IInventoryStockRepository;
+using IQSMART.Shared.Repository.IRepository.IInventoryStockRepository.IMaterialIssueNoteRepository;
 using IQSMART.Shared.Repository.IRepository.IInventoryStockRepository.IStockAdditionRepository;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccounts;
 using IQSMART.Shared.Repository.IRepository.IMasterRepository.IAccountsRepository;
@@ -166,7 +168,8 @@ namespace IQSMART.Shared.Repository
         public ISCNGenRepository SCNGens { get; private set; }
         public ISCNGenSubRepository SCNGenSubs { get; private set; }
 
-
+        public IMaterialIssueNoteRepository MINs { get; private set; }
+        public IMaterialIssueNoteSubRepository MINSubs { get; private set; }
         public IStockAddRepository StockAdds { get; private set; }
         public IStockIssueRepository StockIssues { get; private set; }
 
@@ -266,6 +269,9 @@ namespace IQSMART.Shared.Repository
             //Inventory - Stock
             SCNGens = new SCNGenRepository(_db, loggingService);
             SCNGenSubs = new SCNGenSubRepository(_db, loggingService);
+
+            MINs = new MaterialIssNoteRepository(_db, loggingService);
+            MINSubs = new MaterialIssueNoteSubRepository(_db, loggingService);
 
             StockAdds = new StockAddRepository(_db, loggingService);
             StockIssues = new StockIssueRepository(_db, loggingService);

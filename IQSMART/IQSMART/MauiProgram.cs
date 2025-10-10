@@ -276,7 +276,7 @@ namespace IQSMART
             //Inventory -Stock Service
             builder.Services.AddScoped<ISCNGenService, SCNGenService>();
             builder.Services.AddScoped<IStockManagerService, StockManagerService>();
-
+            builder.Services.AddScoped<IMINService, MINService>();
 
 
             //Planning -Service

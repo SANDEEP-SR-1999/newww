@@ -270,6 +270,9 @@ builder.Services.AddScoped<IMaterialReqService, MaterialReqService>();
 //Inventory -Stock Service
 builder.Services.AddScoped<ISCNGenService, SCNGenService>();
 builder.Services.AddScoped<IStockManagerService, StockManagerService>();
+builder.Services.AddScoped<IMINService, MINService>();
+
+
 
 builder.Services.AddScoped<IApprovalService, ApprovalService>();
 
