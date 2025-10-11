@@ -518,6 +518,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.InventoryService
                 {
                     // 3️⃣ Update existing fields (Tracked entity will auto-save)
                     existing.AddQty = Qty;
+                    existing.BalQty = existing.AddQty - existing.BalQty;
                     existing.UnitPrice = UnitPrice;
                     existing.BatchNo = BatchNo;
                     existing.RefNo = SCNGenNo;
@@ -536,6 +537,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.InventoryService
                         ItemId = ItemId,
                         StoreId = StoreId,
                         AddQty = Qty,
+                        BalQty = Qty,
                         UnitPrice = UnitPrice,
                         BatchNo = BatchNo,
                         ScreenCode = screen.ScreenCode,

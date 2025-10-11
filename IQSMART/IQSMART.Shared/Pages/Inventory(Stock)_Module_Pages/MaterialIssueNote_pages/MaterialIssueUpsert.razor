@@ -1,16 +1,17 @@
 ﻿@page "/minIss/create"
-@page "/minIss/update/{SCNGenId:int}"
+@page "/minIss/update/{MINId:int}"
 
 
 @using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IInventoryService
+@using IQSMART.Shared.ViewModels.InventoryViewModel.MaterialIssueNoteVM
 @using IQSMART.Shared.ViewModels.InventoryViewModel.SCNGenViewModel
 @using MudBlazor
 
 @inherits BaseUserRightsComponent
 
 @inject ICalculationService _calculationService
-@inject ISCNGenService _scnGenService
-@inject ILoggingService LoggingService
+@inject IMINService _minService
+@inject ILoggingService _logs
 
 @inject NavigationManager _navigationManager
 @inject IJSRuntime _js
@@ -65,22 +66,22 @@ else
     <div class="container-fluid px-2 px-md-5 mt-4">
         <div class="card shadow-sm border-1">
 
-            <PageHeader TitleText="@(SCNGenVMs.SCNGenId > 0 ? "Update SCNGen" : "Create SCNGen")"
+            <PageHeader TitleText="@(MINVMs.MINId > 0 ? "Update MIN" : "Create MIN")"
                         TitleIcon="bi bi-tag"
-                        Breadcrumbs="@SCNGenFormBreadcrumbs" />
+                        Breadcrumbs="@MINFormBreadcrumbs" />
 
             <div class="card-body bg-light">
-                <EditForm Model="SCNGenVMs" OnValidSubmit="UpsertSCNGen">
+                <EditForm Model="MINVMs" OnValidSubmit="UpsertMIN">
                     <ObjectGraphDataAnnotationsValidator />
                     <ValidationSummary />
 
                     <div class="row g-3 mb-2 align-items-center">
 
-                        @if (SCNGenVMs.SCNGenId > 0 && !string.IsNullOrWhiteSpace(SCNGenVMs.SCNGenNo))
+                        @if (MINVMs.MINId > 0 && !string.IsNullOrWhiteSpace(MINVMs.IssueNo))
                         {
-                            <CorrespondenceStatus ReferenceType="Stock-Addition"
-                                                  ReferenceId="@SCNGenVMs.SCNGenId"
-                                                  ReferenceTypeName="@SCNGenVMs.SCNGenNo" />
+                            <CorrespondenceStatus ReferenceType="Stock-Issue"
+                                                  ReferenceId="@MINVMs.MINId"
+                                                  ReferenceTypeName="@MINVMs.IssueNo" />
                         }
                     </div>
 
@@ -94,58 +95,58 @@ else
 
                                 <!-- Header -->
                                 <div class="card-header d-flex justify-content-between align-items-center bg-primary-subtle text-dark">
-                                    <span class="fw-bold fs-6">Stock-Addition Information</span>
+                                    <span class="fw-bold fs-6">Material Issue Information</span>
                                 </div>
 
                                 <div class="card-body">
 
                                     <div class="mb-2 row">
                                         <label class="col-12 col-sm-3 col-form-label pt-1 text-dark">
-                                            <small>SCN No.</small>
+                                            <small>MIN No.</small>
                                         </label>
                                         <div class="col-12 col-sm-9">
                                             <div class="input-group input-group-sm w-100 rounded-3">
                                                 <InputText class="form-control form-control-sm rounded-3"
                                                            placeholder="SCNGen No."
                                                            maxlength="30"
-                                                           @bind-Value="@SCNGenVMs.SCNGenNo"
+                                                           @bind-Value="@MINVMs.IssueNo"
                                                            readonly />
 
-                                                <span class="input-group-text rounded-3">@SCNGenVMs.Suffix</span>
+                                                <span class="input-group-text rounded-3">@MINVMs.Suffix</span>
                                             </div>
-                                            <ValidationMessage For="@(() => SCNGenVMs.SCNGenNo)" />
-                                            <ValidationMessage For="@(() => SCNGenVMs.Suffix)" />
+                                            <ValidationMessage For="@(() => MINVMs.IssueNo)" />
+                                            <ValidationMessage For="@(() => MINVMs.Suffix)" />
                                         </div>
                                     </div>
 
                                     <!-- SCNGen Date -->
                                     <div class="mb-2 row">
                                         <label class="col-12 col-sm-3 col-form-label pt-1 text-dark">
-                                            <small> SCN Date</small>
+                                            <small> MIN Date</small>
                                         </label>
                                         <div class="col-12 col-sm-9">
                                             <InputDate class="form-control form-control-sm rounded-3"
-                                                       @bind-Value="@SCNGenVMs.SCNGenDate" />
-                                            <ValidationMessage For="@(() => SCNGenVMs.SCNGenDate)" />
+                                                       @bind-Value="@MINVMs.IssueDate" />
+                                            <ValidationMessage For="@(() => MINVMs.IssueDate)" />
                                         </div>
                                     </div>
 
                                     <!-- Store -->
                                     <div class="mb-2 row">
                                         <label class="col-12 col-sm-3 col-form-label pt-1 text-dark">
-                                            <small>Add To Store</small>
+                                            <small>Issue To Store</small>
                                         </label>
                                         <div class="col-12 col-sm-9">
-                                            <select @bind="SCNGenVMs.StoreId"
+                                            <select @bind="MINVMs.StoreIssId"
                                                     class="form-select form-select-sm rounded-3 w-100"
-                                                    id="storeId">
+                                                    id="stireIssId">
                                                 <option value="0">--Select Store--</option>
                                                 @foreach (var storeid in stores)
                                                 {
                                                     <option value="@storeid.StoreId">@storeid.StoreName</option>
                                                 }
                                             </select>
-                                            <ValidationMessage For="@(() => SCNGenVMs.StoreId)" />
+                                            <ValidationMessage For="@(() => MINVMs.StoreIssId)" />
                                         </div>
                                     </div>
 
@@ -173,7 +174,7 @@ else
                                             <div class="border rounded-3 p-2 ps-3 bg-light-subtle shadow-sm d-flex align-items-center justify-content-between">
                                                 <div class="d-flex align-items-center">
                                                     <i class="bi bi-diagram-3 fs-5 text-primary me-2"></i>
-                                                    <label class="form-check-label fw-semibold mb-0 @(SCNGenVMs.IsWithBom ? "text-primary" : "text-dark")"
+                                                    <label class="form-check-label fw-semibold mb-0 @(MINVMs.IsWithBom ? "text-primary" : "text-dark")"
                                                            for="WithBomSwitch">
                                                         With BOM
                                                     </label>
@@ -183,12 +184,12 @@ else
                                                     <input class="form-check-input"
                                                            type="checkbox"
                                                            id="WithBomSwitch"
-                                                           checked="@SCNGenVMs.IsWithBom"
-                                                           disabled="@SCNGenVMs.SCNGenSubVMs.Any(x => !string.IsNullOrEmpty(x.ItemCode))"
+                                                           checked="@MINVMs.IsWithBom"
+                                                           disabled="@MINVMs.MaterialIssNoteSubVMs.Any(x => !string.IsNullOrEmpty(x.ItemCode))"
                                                            @onchange="OnWithBomToggle" />
                                                 </div>
                                             </div>
-                                            <ValidationMessage For="@(() => SCNGenVMs.IsWithBom)" />
+                                            <ValidationMessage For="@(() => MINVMs.IsWithBom)" />
                                         </div>
                                     </div>
 
@@ -206,7 +207,7 @@ else
                                     </div> *@
 
                                     <!-- Conditional BOM Section -->
-                                    @if (SCNGenVMs.IsWithBom)
+                                    @if (MINVMs.IsWithBom)
                                     {
                                         <!-- Assembly -->
                                         <div class="row mb-2">
@@ -215,18 +216,18 @@ else
                                             </label>
 
                                             <div class="col-12 col-sm-9">
-                                                @if (SCNGenVMs.SCNGenId > 0)
+                                                @if (MINVMs.MINId > 0)
                                                 {
                                                     <!-- View Mode (Non-editable) -->
                                                     <input type="text" class="form-control form-control-sm"
-                                                           value="@SCNGenVMs.AssyItemCode"
+                                                           value="@MINVMs.AssyItemCode"
                                                            readonly />
                                                 }
                                                 else
                                                 {
                                                     <!-- Edit Mode -->
                                                     <select class="form-select form-select-sm"
-                                                            value="@SCNGenVMs.AssyId"
+                                                            value="@MINVMs.AssyId"
                                                             @onchange="OnAssemblyChange">
                                                         <option value="">-- Select --</option>
                                                         @foreach (var asm in AssemblyList)
@@ -234,12 +235,12 @@ else
                                                             <option value="@asm.ItemId">@asm.ItemCode</option>
                                                         }
                                                     </select>
-                                                    <ValidationMessage For="@(() => SCNGenVMs.AssyId)" />
+                                                    <ValidationMessage For="@(() => MINVMs.AssyId)" />
                                                 }
                                             </div>
                                         </div>
 
-                                        @if (SCNGenVMs != null && SCNGenVMs.AssyId > 0)
+                                        @if (MINVMs != null && MINVMs.AssyId > 0)
                                         {
                                             <!-- Sub-Assembly -->
                                             <div class="row mb-2">
@@ -248,18 +249,18 @@ else
                                                 </label>
 
                                                 <div class="col-12 col-sm-9">
-                                                    @if (SCNGenVMs.SCNGenId > 0)
+                                                    @if (MINVMs.MINId > 0)
                                                     {
                                                         <!-- View Mode (Non-editable) -->
                                                         <input type="text" class="form-control form-control-sm"
-                                                               value="@SCNGenVMs.SubAssyItemCode"
+                                                               value="@MINVMs.SubAssyItemCode"
                                                                readonly />
                                                     }
                                                     else
                                                     {
                                                         <!-- Edit Mode -->
                                                         <select class="form-select form-select-sm"
-                                                                value="@SCNGenVMs.SubAssyId"
+                                                                value="@MINVMs.SubAssyId"
                                                                 @onchange="OnSubAssemblyChange">
                                                             <option value="">-- Select --</option>
                                                             @foreach (var subAsm in SubAssyList)
@@ -267,7 +268,7 @@ else
                                                                 <option value="@subAsm.ItemId">@subAsm.ItemCode</option>
                                                             }
                                                         </select>
-                                                        <ValidationMessage For="@(() => SCNGenVMs.SubAssyId)" />
+                                                        <ValidationMessage For="@(() => MINVMs.SubAssyId)" />
                                                     }
                                                 </div>
                                             </div>
@@ -285,14 +286,35 @@ else
                                                        placeholder="Qty"
                                                        title="Enter Quantity"
                                                        step="any"
-                                                       @bind="SCNGenVMs.ReqQty"
+                                                       @bind="MINVMs.ReqQty"
                                                        @bind:event="oninput"
                                                        @onchange="@(async e => await OnReqQtyChanged(e))" />
-                                                <ValidationMessage For="@(() => SCNGenVMs.ReqQty)" />
+                                                <ValidationMessage For="@(() => MINVMs.ReqQty)" />
                                             </div>
                                         </div>
 
                                     }
+
+
+                                    <div class="mb-2 row">
+                                        <label class="col-12 col-sm-3 col-form-label pt-1 text-dark">
+                                            <small>Issue to Whom</small>
+                                        </label>
+                                        <div class="col-12 col-sm-9">
+                                            <InputText list="personList" class="form-control form-control-sm rounded-3 w-100"
+                                                       placeholder="Select or enter Person"
+                                                       @bind-Value="MINVMs.ToWhom" />
+
+                                            <!-- Datalist for existing personList -->
+                                            <datalist id="personList">
+                                                @foreach (var user in UserList)
+                                                {
+                                                    <option value="@user"></option>
+                                                }
+                                            </datalist>
+                                            <ValidationMessage For="@(() => MINVMs.ToWhom)" />
+                                        </div>
+                                    </div>
 
                                     <!-- Remarks -->
                                     <div class="row mb-2">
@@ -303,9 +325,9 @@ else
                                             <textarea class="form-control form-control-sm rounded-3 w-100"
                                                       rows="1"
                                                       placeholder="Enter remarks here..."
-                                                      @bind="SCNGenVMs.MainRemark">
+                                                      @bind="MINVMs.MainRemark">
                                                 </textarea>
-                                            <ValidationMessage For="@(() => SCNGenVMs.MainRemark)" />
+                                            <ValidationMessage For="@(() => MINVMs.MainRemark)" />
                                         </div>
                                     </div>
 
@@ -335,6 +357,7 @@ else
                                                     <th style="width:60px;">UOM</th>
                                                     <th class="d-none">Utility Qty</th>
                                                     <th style="width:120px;">Qty</th>
+                                                    <th style="width:120px;">Stock Qty</th>
                                                     <th style="width:120px;">Unit Price</th>
                                                     <th style="width:130px;">Gross Amount</th>
                                                     <th style="width:110px;">Batch No.</th>
@@ -348,7 +371,7 @@ else
                                             </thead>
 
                                             <tbody class="custom-size">
-                                                @foreach (var subitem in SCNGenVMs.SCNGenSubVMs)
+                                                @foreach (var subitem in MINVMs.MaterialIssNoteSubVMs)
                                                 {
                                                     <tr @key="subitem">
                                                         <td>@subitem.SlNo</td>
@@ -358,8 +381,7 @@ else
                                                             <div class="row g-1 align-items-center">
                                                                 <div class="col-10">
                                                                     @if (subitem.IsEditable
-                                                                                                                                && subitem.Qty.GetValueOrDefault() == subitem.BalQty.GetValueOrDefault()
-                                                                                                                                && (SCNGenVMs.AssyId == null || SCNGenVMs.AssyId == 0))
+                                                                        && (MINVMs.AssyId == null || MINVMs.AssyId == 0))
                                                                     {
                                                                         <MudAutocomplete T="ItemVM"
                                                                                          Value="subitem.SelectedItemVMs"
@@ -405,18 +427,21 @@ else
                                                             {
                                                                 <input type="number"
                                                                        class="form-control form-control-sm"
-                                                                       placeholder="Qty"
-                                                                       title="Enter Quantity"
-                                                                       @bind="subitem.Qty"
+                                                                       placeholder="Issue Qty"
+                                                                       title="Enter Issue Qty"
+                                                                       @bind="subitem.IssueQty"
                                                                        @bind:event="oninput"
                                                                        @onchange="@(e => OnQtyChange(e, subitem))" />
-                                                                <ValidationMessage For="@(() => subitem.Qty)" />
+                                                                <ValidationMessage For="@(() => subitem.IssueQty)" />
                                                             }
                                                             else
                                                             {
-                                                                <span>@subitem.Qty</span>
+                                                                <span>@subitem.IssueQty</span>
                                                             }
                                                         </td>
+
+                                                        <td class="text-danger fw-bold">@subitem.StockQty</td>
+
 
                                                         <!-- Unit Price -->
                                                         <td>
@@ -498,7 +523,7 @@ else
 
                                                         <!-- Cost Center -->
                                                         <td>
-                                                            @if (subitem.IsEditable && subitem.Qty.GetValueOrDefault() == subitem.BalQty.GetValueOrDefault())
+                                                            @if (subitem.IsEditable)
                                                             {
                                                                 <select class="form-select form-select-sm"
                                                                         value="@subitem.CostId"
@@ -527,7 +552,7 @@ else
                                                                     <i class="bi bi-check-lg"></i>
                                                                 </button>
                                                                 <button type="button" class="btn btn-secondary btn-icon btn-sm" title="Cancel"
-                                                                        @onclick="async () => await CancelEdit(subitem, SCNGenVMs)">
+                                                                        @onclick="async () => await CancelEdit(subitem, MINVMs)">
                                                                     <i class="bi bi-x-lg"></i>
                                                                 </button>
                                                             }
@@ -549,15 +574,15 @@ else
                                             </tbody>
 
                                             <!-- Totals -->
-                                            @if (SCNGenVMs.SCNGenSubVMs?.Any() == true)
+                                            @if (MINVMs.MaterialIssNoteSubVMs?.Any() == true)
                                             {
                                                 <tfoot class="table-warning text-dark">
                                                     <tr>
                                                         <td colspan="4" class="text-end fw-bold">Totals:</td>
-                                                        <td>@SCNGenVMs.TotalQty</td>
-                                                        <td>Avg: @FormatDecimal(SCNGenVMs.AverageUnitPrice)</td>
-                                                        <td>@FormatDecimal(SCNGenVMs.TotalLineGross)</td>
-                                                        <td colspan="@(SCNGenVMs.AssyId == null || SCNGenVMs.AssyId == 0 ? 7 : 6)">
+                                                        <td>@MINVMs.TotalQty</td>
+                                                        <td>Avg: @FormatDecimal(MINVMs.AverageUnitPrice)</td>
+                                                        <td>@FormatDecimal(MINVMs.TotalLineGross)</td>
+                                                        <td colspan="@(MINVMs.AssyId == null || MINVMs.AssyId == 0 ? 7 : 6)">
                                                         </td>
                                                     </tr>
                                                 </tfoot>
@@ -566,7 +591,7 @@ else
                                         </table>
                                     </div>
 
-                                    @if (SCNGenVMs.AssyId == null || SCNGenVMs.AssyId == 0)
+                                    @if (MINVMs.AssyId == null || MINVMs.AssyId == 0)
                                     {
                                         <div class="mt-2 text-start">
                                             <button type="button" class="btn btn-success btn-sm" @onclick="AddRow">
@@ -586,13 +611,13 @@ else
                             {
                                 <div class="col-6 col-md-3 mt-3">
                                     <button type="submit" class="btn btn-primary w-100 rounded-3" disabled="@isProcessing">
-                                        <i class="bi bi-floppy2-fill me-1"></i> @(SCNGenVMs.SCNGenId > 0 ? "Update" : "Create")
+                                        <i class="bi bi-floppy2-fill me-1"></i> @(MINVMs.MINId > 0 ? "Update" : "Create")
                                     </button>
                                 </div>
                             }
 
                             <div class="col-6 col-md-3 mt-3">
-                                <a href="/scnGenList" class="btn btn-secondary w-100 rounded-3" disabled="@isProcessing">
+                                <a href="/minIssList" class="btn btn-secondary w-100 rounded-3" disabled="@isProcessing">
                                     <i class="bi bi-arrow-bar-left me-1"></i> Back To List
                                 </a>
                             </div>
@@ -611,14 +636,14 @@ else
 
     #region Parameters & Properties
 
-    protected override string ScreenName => "Stock-Add";
+    protected override string ScreenName => "MaterialIssueNote";
 
-    [Parameter] public int? SCNGenId { get; set; }
+    [Parameter] public int? MINId { get; set; }
 
     private bool isProcessing = true;
-    private SCNGenVM SCNGenVMs { get; set; } = new();
-    private SCNGenSubVM? rowToDelete;
-    private SCNGenSubVM? rowToCancel;
+    private MaterialIssNoteVM MINVMs { get; set; } = new();
+    private MaterialIssNoteSubVM? rowToDelete;
+    private MaterialIssNoteSubVM? rowToCancel;
 
     private DateTime? DueDate { get; set; } = DateTime.Today;
     private bool IsSomeItemsTransMade { get; set; } = false;
@@ -638,11 +663,12 @@ else
     private ItemVM? AttachItemSelected = null;
     private Dictionary<int, int> attachmentCounts = new();
 
+    private List<string> UserList = new();
 
-    private List<PageHeader.BreadcrumbItem> SCNGenFormBreadcrumbs = new()
+    private List<PageHeader.BreadcrumbItem> MINFormBreadcrumbs = new()
     {
         new() { Text = "Inventory(Stock)" },
-        new() { Text = "Store Transfer Note(Addition)", IsLast = true }
+        new() { Text = "Material Issue Note(Reduction)", IsLast = true }
     };
 
     // Modal state
@@ -669,22 +695,24 @@ else
                 return;
             }
 
-            stores = (await _scnGenService.GetAllActiveStoresAsync()).ToList();
-            DecimalPlaces = await _scnGenService.GetDecimalPlacesAsync();
-            CostCenterVMs = await _scnGenService.GetAllCostCenterDetails();
+            stores = (await _minService.GetAllActiveStoresAsync()).ToList();
+            DecimalPlaces = await _minService.GetDecimalPlacesAsync();
+            CostCenterVMs = await _minService.GetAllCostCenterDetails();
+            UserList = await _minService.GetAllExistingUserNamesinMINAsync();
+           
 
-            if (SCNGenId.HasValue)
+            if (MINId.HasValue)
             {
-                await LoadExistingSCN(SCNGenId.Value);
+                await LoadExistingMIN(MINId.Value);
             }
             else
             {
-                await InitializeNewSCN();
+                await InitializeNewMIN();
             }
         }
         catch (Exception ex)
         {
-            await LoggingService.LogDeveloperError(ex, "OnInitializedAsync failed.");
+            await _logs.LogDeveloperError(ex, "OnInitializedAsync failed.");
         }
         finally
         {
@@ -693,77 +721,57 @@ else
         }
     }
 
-    private async Task LoadExistingSCN(int scnGenId)
+    private async Task LoadExistingMIN(int minId)
     {
         try
         {
-            SCNGenVMs = await _scnGenService.GetSCNBySCNGenIdAsync(scnGenId);
-            if (SCNGenVMs == null)
+            MINVMs = await _minService.GetMINByMINIdAsync(MINId.Value);
+            if (MINVMs == null)
             {
-                await _js.ToastrWarning("SCN not found.");
+                await _js.ToastrWarning("Material Issue Note not found.");
                 return;
             }
 
-            foreach (var scnGenSub in SCNGenVMs.SCNGenSubVMs.Where(q => q.ItemId > 0))
+            foreach (var minSub in MINVMs.MaterialIssNoteSubVMs.Where(q => q.ItemId > 0))
             {
-                attachmentCounts[scnGenSub.ItemId.Value] =
-                    await _scnGenService.GetCorrespondenceAttachmentsCountAsync(scnGenSub.ItemId.Value, "Item");
+                attachmentCounts[minSub.ItemId.Value] =
+                    await _minService.GetCorrespondenceAttachmentsCountAsync(minSub.ItemId.Value, "Item");
             }
 
-
-
-            //Check Transaction Completed flag
-            IsSomeItemsTransMade = CheckIsTransMade();
         }
         catch (Exception ex)
         {
-            await _js.ToastrError("Failed to load existing SCN.");
-            await LoggingService.LogDeveloperError(ex, $"LoadExistingSCN failed for SCNGenId: {scnGenId}");
+            await _js.ToastrError("Failed to load existing MIN.");
+            await _logs.LogDeveloperError(ex, $"LoadExistingMIN failed for MINID: {MINId}");
         }
     }
 
-    private bool CheckIsTransMade()
-    {
-        var list = SCNGenVMs?.SCNGenSubVMs;
-        if (list == null || list.Count == 0)
-            return false;
 
-        decimal totalQty = 0, totalBalQty = 0;
-
-        for (int i = 0; i < list.Count; i++)
-        {
-            totalQty += list[i].Qty.GetValueOrDefault();
-            totalBalQty += list[i].BalQty.GetValueOrDefault();
-        }
-
-        return totalQty != totalBalQty;
-    }
-
-    private async Task InitializeNewSCN()
+    private async Task InitializeNewMIN()
     {
         try
         {
-            SCNGenVMs.Suffix = FinancialYearHelper.GetFinancialYearSuffix(DateTime.Now);
-            SCNGenVMs.SCNGenNo = await _scnGenService.GetSCNGenNumberAsync(SCNGenVMs.Suffix);
+            MINVMs.Suffix = FinancialYearHelper.GetFinancialYearSuffix(DateTime.Now);
+            MINVMs.IssueNo = await _minService.GetMINIssueNumberAsync(MINVMs.Suffix);
 
-            var MapStoreForSCNGen = await _scnGenService.GetMappedStoreForFormAsync("SCNGeneralForm");
+            var MapStoreForSCNGen = await _minService.GetMappedStoreForFormAsync("MaterialIssueForm");
 
             if (MapStoreForSCNGen.StoreId > 0)
             {
-                SCNGenVMs.StoreId = MapStoreForSCNGen.StoreId;
-                SCNGenVMs.StoreName = MapStoreForSCNGen.StoreName;
+                MINVMs.StoreIssId = MapStoreForSCNGen.StoreId;
+                MINVMs.StoreIssName = MapStoreForSCNGen.StoreName;
             }
             else
             {
-                SCNGenVMs.StoreId = null;
-                SCNGenVMs.StoreName = null;
+                MINVMs.StoreIssId = null;
+                MINVMs.StoreIssName = null;
             }
 
         }
         catch (Exception ex)
         {
-            await _js.ToastrError("Failed to initialize new SCN Gen.");
-            await LoggingService.LogDeveloperError(ex, $"InitializeNewSCN failed!.. ");
+            await _js.ToastrError("Failed to initialize new MIN.");
+            await _logs.LogDeveloperError(ex, $"InitializeNewMIN failed!.. ");
         }
     }
 
@@ -778,18 +786,18 @@ else
         try
         {
             bool isChecked = e?.Value is bool value && value;
-            SCNGenVMs.IsWithBom = isChecked;
+            MINVMs.IsWithBom = isChecked;
 
             if (!isChecked)
             {
-                SCNGenVMs.AssyId = 0;
-                SCNGenVMs.AssyItemCode = string.Empty;
-                SCNGenVMs.ReqQty = 0;
+                MINVMs.AssyId = 0;
+                MINVMs.AssyItemCode = string.Empty;
+                MINVMs.ReqQty = 0;
                 AssemblyList?.Clear();
             }
             else
             {
-                AssemblyList = await _scnGenService.GetAllAssembliesAsync();
+                AssemblyList = await _minService.GetAllAssembliesAsync();
 
                 if (AssemblyList == null || AssemblyList.Count == 0)
                     await _js.ToastrInfo("No assemblies found.");
@@ -798,7 +806,7 @@ else
         catch (Exception ex)
         {
             await _js.ToastrError("Failed to process With BOM toggle.");
-            await LoggingService.LogDeveloperError(ex, "OnWithBomToggle failed!");
+            await _logs.LogDeveloperError(ex, "OnWithBomToggle failed!");
         }
         finally
         {
@@ -819,7 +827,7 @@ else
 
         try
         {
-            var results = await _scnGenService.SearchItemsAsync(value);
+            var results = await _minService.SearchItemsAsync(value);
             return results?.Take(50) ?? Enumerable.Empty<ItemVM>();
         }
         catch (OperationCanceledException)
@@ -829,13 +837,13 @@ else
         }
         catch (Exception ex)
         {
-            await LoggingService.LogDeveloperError(ex, $"SearchItems failed for value: {value}");
+            await _logs.LogDeveloperError(ex, $"SearchItems failed for value: {value}");
             await _js.ToastrError("Failed to search items. Please try again.");
             return Enumerable.Empty<ItemVM>();
         }
     }
 
-    private async Task OnItemChanged(SCNGenSubVM subitem, ItemVM? item)
+    private async Task OnItemChanged(MaterialIssNoteSubVM subitem, ItemVM? item)
     {
         try
         {
@@ -849,7 +857,7 @@ else
 
                 if (subitem.ItemId.HasValue)
                 {
-                    var rates = await _scnGenService.GetBulkLastUnitPricesAsync(
+                    var rates = await _minService.GetBulkLastUnitPricesAsync(
                         new List<int> { subitem.ItemId.Value }
                     );
 
@@ -861,7 +869,7 @@ else
 
                 if (subitem.ItemId > 0)
                 {
-                    var count = await _scnGenService.GetCorrespondenceAttachmentsCountAsync(subitem.ItemId.Value, "Item");
+                    var count = await _minService.GetCorrespondenceAttachmentsCountAsync(subitem.ItemId.Value, "Item");
                     attachmentCounts[subitem.ItemId.Value] = count;
                 }
             }
@@ -880,7 +888,7 @@ else
         }
         catch (Exception ex)
         {
-            await LoggingService.LogDeveloperError(ex, $"OnItemChanged failed for ItemId: {item?.ItemId}");
+            await _logs.LogDeveloperError(ex, $"OnItemChanged failed for ItemId: {item?.ItemId}");
             await _js.ToastrError("Failed to apply item selection. Please try again.");
         }
     }
@@ -894,24 +902,24 @@ else
             // Get selected Assembly ID
             if (int.TryParse(e.Value?.ToString(), out int selectedAssyId))
             {
-                SCNGenVMs.AssyId = selectedAssyId;
+                MINVMs.AssyId = selectedAssyId;
 
                 // Load Sub Assemblies / Components
-                var subAssemblyList = await _scnGenService.GetAssemblyRelatedItemsAsync(selectedAssyId, SCNGenVMs.ReqQty);
+                var subAssemblyList = await _minService.GetAssemblyRelatedItemsAsync(selectedAssyId, MINVMs.ReqQty, MINVMs.StoreIssId.Value);
 
                 if (subAssemblyList != null && subAssemblyList.Any())
                 {
-                    var subVMTasks = subAssemblyList.Select(async item => new SCNGenSubVM
+                    var subVMTasks = subAssemblyList.Select(async item => new MaterialIssNoteSubVM
                     {
-                        SelectedItemVMs = await _scnGenService.GetItemByItemIdAsync(item.ItemId),
+                        SelectedItemVMs = await _minService.GetItemByItemIdAsync(item.ItemId),
                         ItemId = item.ItemId,
                         ItemCode = item.ItemCode,
                         ItemName = item.ItemName,
                         UOM = item.UOM,
                         UtlQty = item.UtlQty,
-                        Qty = item.Qty,
-                        BalQty = item.Qty,
+                        IssueQty = item.IssueQty,
                         UnitPrice = item.UnitPrice,
+                        StockQty = item.StockQty,
                         BatchNo = item.BatchNo,
                         RackNo = item.RackNo,
                         Make = item.Make,
@@ -923,32 +931,32 @@ else
 
 
                     // Wait for all async item loads to complete
-                    SCNGenVMs.SCNGenSubVMs = (await Task.WhenAll(subVMTasks)).ToList();
+                     MINVMs.MaterialIssNoteSubVMs = (await Task.WhenAll(subVMTasks)).ToList();
                     await ResetSlno();
                 }
                 else
                 {
-                    SCNGenVMs.AssyId = null;
+                    MINVMs.AssyId = null;
                     SubAssyList.Clear();
-                    SCNGenVMs.SCNGenSubVMs.Clear();
+                    MINVMs.MaterialIssNoteSubVMs.Clear();
                     await _js.ToastrInfo("No sub assemblies found for the selected assembly.");
                 }
 
                 // Refresh Sub Assembly dropdown list
-                SCNGenVMs.SubAssyId = null;
+                MINVMs.SubAssyId = null;
                 SubAssyList.Clear();
-                SubAssyList = await _scnGenService.GetAllSubAssembliesAsync();
+                SubAssyList = await _minService.GetAllSubAssembliesAsync();
             }
             else
             {
-                SCNGenVMs.AssyId = 0;
-                SCNGenVMs.SCNGenSubVMs.Clear();
+                MINVMs.AssyId = 0;
+                MINVMs.MaterialIssNoteSubVMs.Clear();
             }
         }
         catch (Exception ex)
         {
             await _js.ToastrError("Failed to load assembly details.");
-            await LoggingService.LogDeveloperError(ex, "OnAssemblyChange failed");
+            await _logs.LogDeveloperError(ex, "OnAssemblyChange failed");
         }
         finally
         {
@@ -965,24 +973,24 @@ else
 
             if (int.TryParse(e.Value?.ToString(), out int selectedSubAssyId))
             {
-                SCNGenVMs.SubAssyId = selectedSubAssyId;
+                MINVMs.SubAssyId = selectedSubAssyId;
 
                 // Load related items for the selected Sub Assembly
-                var items = await _scnGenService.GetAssemblyRelatedItemsAsync(selectedSubAssyId, SCNGenVMs.ReqQty);
+                var items = await _minService.GetAssemblyRelatedItemsAsync(selectedSubAssyId, MINVMs.ReqQty, MINVMs.StoreIssId.Value);
 
                 if (items != null && items.Any())
                 {
-                    var subVMTasks = items.Select(async item => new SCNGenSubVM
+                    var subVMTasks = items.Select(async item => new MaterialIssNoteSubVM
                     {
-                        SelectedItemVMs = await _scnGenService.GetItemByItemIdAsync(item.ItemId),
+                        SelectedItemVMs = await _minService.GetItemByItemIdAsync(item.ItemId),
                         ItemId = item.ItemId,
                         ItemCode = item.ItemCode,
                         ItemName = item.ItemName,
                         UOM = item.UOM,
                         UtlQty = item.UtlQty,
-                        Qty = item.Qty,
-                        BalQty = item.Qty,
+                        IssueQty = item.IssueQty,
                         UnitPrice = item.UnitPrice,
+                        StockQty = item.StockQty,
                         BatchNo = item.BatchNo,
                         RackNo = item.RackNo,
                         Make = item.Make,
@@ -992,29 +1000,29 @@ else
                         IsEditable = true
                     });
 
-                    SCNGenVMs.SCNGenSubVMs = (await Task.WhenAll(subVMTasks)).ToList();
+                    MINVMs.MaterialIssNoteSubVMs = (await Task.WhenAll(subVMTasks)).ToList();
                     await ResetSlno();
 
 
                 }
                 else
                 {
-                    SCNGenVMs.SubAssyId = 0;
+                    MINVMs.SubAssyId = 0;
                     SubAssyList.Clear();
-                    SCNGenVMs.SCNGenSubVMs.Clear();
+                    MINVMs.MaterialIssNoteSubVMs.Clear();
                     await _js.ToastrInfo("No sub assemblies / items found for the selected Sub-Assembly.");
                 }
             }
             else
             {
-                SCNGenVMs.SubAssyId = 0;
-                SCNGenVMs.SCNGenSubVMs.Clear();
+                MINVMs.SubAssyId = 0;
+                MINVMs.MaterialIssNoteSubVMs.Clear();
             }
         }
         catch (Exception ex)
         {
             await _js.ToastrError("Failed to load assembly details.");
-            await LoggingService.LogDeveloperError(ex, "OnSubAssemblyChange failed");
+            await _logs.LogDeveloperError(ex, "OnSubAssemblyChange failed");
         }
         finally
         {
@@ -1028,45 +1036,41 @@ else
 
     #region Quantity Handlers
 
-    private async Task UpdateSubItemQtyAsync(SCNGenSubVM subItem, decimal newQty)
+    private async Task UpdateSubItemQtyAsync(MaterialIssNoteSubVM subItem, decimal newQty)
     {
         // Common validation
         if (newQty <= 0)
         {
-            subItem.Qty = 0;
-            subItem.BalQty = 0;
-            await _js.ToastrWarning("Qty must be a positive number.");
+            subItem.IssueQty = 0;
+            await _js.ToastrWarning("Issue Qty must be a positive number.");
             return;
         }
 
         // NEW line
-        if (subItem.SCNGenSubId == 0)
+        if (subItem.MINSubId == 0)
         {
-            subItem.Qty = newQty;
-            subItem.BalQty = newQty;
+            subItem.IssueQty = newQty;
             return;
         }
 
         // EXISTING line
-        var original = await _scnGenService.GetSCNGenSubItemDetailBySCNGenSubIdAsync(subItem.SCNGenSubId);
+        var original = await _minService.GetMINSubItemDetailByMINSubIdAsync(subItem.MINSubId);
         if (original == null) return;
 
-        var alreadyTransacted = original.Qty - original.BalQty;
+        // var alreadyTransacted = original.Qty - original.BalQty;
 
-        if (newQty < alreadyTransacted)
-        {
-            subItem.Qty = alreadyTransacted;
-            subItem.BalQty = 0;
-            await _js.ToastrWarning($"Qty cannot be less than {alreadyTransacted} (already transacted).");
-        }
-        else
-        {
-            subItem.Qty = newQty;
-            subItem.BalQty = newQty - alreadyTransacted;
-        }
+        // if (newQty < alreadyTransacted)
+        // {
+        //     subItem.IssueQty = alreadyTransacted;
+        //     await _js.ToastrWarning($"Qty cannot be less than {alreadyTransacted} (already transacted).");
+        // }
+        // else
+        // {
+        //     subItem.IssueQty = newQty;
+        // }
     }
 
-    private async Task OnQtyChange(ChangeEventArgs e, SCNGenSubVM subItem)
+    private async Task OnQtyChange(ChangeEventArgs e, MaterialIssNoteSubVM subItem)
     {
         try
         {
@@ -1076,7 +1080,7 @@ else
         }
         catch (Exception ex)
         {
-            await LoggingService.LogDeveloperError(ex, $"OnQtyChange failed for SCNGenSubId: {subItem?.SCNGenSubId}");
+            await _logs.LogDeveloperError(ex, $"OnQtyChange failed for MINSubId: {subItem?.MINSubId}");
             await _js.ToastrError("Failed to update quantity. Please try again.");
         }
     }
@@ -1085,11 +1089,11 @@ else
     {
         if (!decimal.TryParse(e.Value?.ToString(), out var newReqQty)) return;
 
-        SCNGenVMs.ReqQty = newReqQty;
+        MINVMs.ReqQty = newReqQty;
 
-        if (SCNGenVMs.SCNGenSubVMs == null || !SCNGenVMs.SCNGenSubVMs.Any()) return;
+        if (MINVMs.MaterialIssNoteSubVMs == null || !MINVMs.MaterialIssNoteSubVMs.Any()) return;
 
-        foreach (var subItem in SCNGenVMs.SCNGenSubVMs)
+        foreach (var subItem in MINVMs.MaterialIssNoteSubVMs)
         {
             var intendedQty = subItem.UtlQty * newReqQty;
             await UpdateSubItemQtyAsync(subItem, intendedQty.GetValueOrDefault());
@@ -1100,22 +1104,22 @@ else
 
     private void RecalculateReqQty()
     {
-        if (SCNGenVMs.SCNGenSubVMs == null || !SCNGenVMs.SCNGenSubVMs.Any()) return;
+        if (MINVMs.MaterialIssNoteSubVMs == null || !MINVMs.MaterialIssNoteSubVMs.Any()) return;
 
         decimal totalReqQty = 0;
         int count = 0;
 
-        foreach (var sub in SCNGenVMs.SCNGenSubVMs)
+        foreach (var sub in MINVMs.MaterialIssNoteSubVMs)
         {
             if (sub.UtlQty.GetValueOrDefault() > 0)
             {
-                totalReqQty += sub.Qty.GetValueOrDefault() / sub.UtlQty.GetValueOrDefault();
+                totalReqQty += sub.IssueQty.GetValueOrDefault() / sub.UtlQty.GetValueOrDefault();
                 count++;
             }
         }
 
         if (count > 0)
-            SCNGenVMs.ReqQty = totalReqQty / count;
+            MINVMs.ReqQty = totalReqQty / count;
     }
 
     #endregion
@@ -1123,7 +1127,7 @@ else
 
     #region Row Operations
 
-    private async Task<bool> ValidateRowAsync(SCNGenSubVM row)
+    private async Task<bool> ValidateRowAsync(MaterialIssNoteSubVM row)
     {
         try
         {
@@ -1132,8 +1136,8 @@ else
             if (row.ItemId == null)
                 errors.Add("Please select an Item.");
 
-            if (row.Qty == null || row.Qty <= 0)
-                errors.Add("Quantity must be greater than 0.");
+            if (row.IssueQty == null || row.IssueQty <= 0)
+                errors.Add("Issue Quantity must be greater than 0.");
 
             if (row.UnitPrice == null || row.UnitPrice <= 0)
                 errors.Add("Unit Price must be greater than 0.");
@@ -1150,7 +1154,7 @@ else
         catch (Exception ex)
         {
             await _js.ToastrError("Error validating row.");
-            await LoggingService.LogDeveloperError(ex, "ValidateRowAsync failed.");
+            await _logs.LogDeveloperError(ex, "ValidateRowAsync failed.");
             return false;
         }
     }
@@ -1159,7 +1163,7 @@ else
     {
         try
         {
-            var lastRow = SCNGenVMs.SCNGenSubVMs.LastOrDefault();
+            var lastRow = MINVMs.MaterialIssNoteSubVMs.LastOrDefault();
             if (lastRow == null) return true;
 
             if (!await ValidateRowAsync(lastRow)) return false;
@@ -1170,7 +1174,7 @@ else
         catch (Exception ex)
         {
             await _js.ToastrError("Error validating last row.");
-            await LoggingService.LogDeveloperError(ex, "ValidateLastRowAsync failed.");
+            await _logs.LogDeveloperError(ex, "ValidateLastRowAsync failed.");
             return false;
         }
     }
@@ -1181,9 +1185,9 @@ else
         {
             if (!await ValidateLastRowAsync()) return;
 
-            SCNGenVMs.SCNGenSubVMs.Add(new SCNGenSubVM
+            MINVMs.MaterialIssNoteSubVMs.Add(new MaterialIssNoteSubVM
             {
-                SCNGenId = SCNGenVMs.SCNGenId,
+                MINId = MINVMs.MINId,
                 IsEditable = true
             });
 
@@ -1193,11 +1197,11 @@ else
         catch (Exception ex)
         {
             await _js.ToastrError("Error adding new row.");
-            await LoggingService.LogDeveloperError(ex, "AddRow failed.");
+            await _logs.LogDeveloperError(ex, "AddRow failed.");
         }
     }
 
-    private async Task SaveRow(SCNGenSubVM item)
+    private async Task SaveRow(MaterialIssNoteSubVM item)
     {
         try
         {
@@ -1209,11 +1213,11 @@ else
 
             item.IsEditable = false;
 
-            if (!SCNGenVMs.SCNGenSubVMs.Any(x => x.IsEditable) && (SCNGenVMs.AssyId == 0 || SCNGenVMs.AssyId == null))
+            if (!MINVMs.MaterialIssNoteSubVMs.Any(x => x.IsEditable) && (MINVMs.AssyId == 0 || MINVMs.AssyId == null))
             {
-                SCNGenVMs.SCNGenSubVMs.Add(new SCNGenSubVM
+                MINVMs.MaterialIssNoteSubVMs.Add(new MaterialIssNoteSubVM
                 {
-                    SCNGenId = SCNGenVMs.SCNGenId,
+                    MINId = MINVMs.MINId,
                     IsEditable = true
                 });
             }
@@ -1223,12 +1227,12 @@ else
         }
         catch (Exception ex)
         {
-            await LoggingService.LogDeveloperError(ex, $"SaveRow failed for SCNGenSubId: {item?.SCNGenSubId}");
+            await _logs.LogDeveloperError(ex, $"SaveRow failed for MinSubId: {item?.MINSubId}");
             await _js.ToastrError("Failed to save the row. Please try again.");
         }
     }
 
-    private async Task EditRowAsync(SCNGenSubVM item)
+    private async Task EditRowAsync(MaterialIssNoteSubVM item)
     {
         try
         {
@@ -1236,31 +1240,31 @@ else
 
             if (item.SelectedItemVMs == null && item.ItemId > 0)
             {
-                item.SelectedItemVMs = await _scnGenService.GetItemByItemIdAsync(item.ItemId);
+                item.SelectedItemVMs = await _minService.GetItemByItemIdAsync(item.ItemId);
             }
         }
         catch (Exception ex)
         {
-            await LoggingService.LogDeveloperError(ex, $"EditRowAsync failed for SCNGenSubId: {item?.SCNGenSubId}");
+            await _logs.LogDeveloperError(ex, $"EditRowAsync failed for MinSubId: {item?.MINSubId}");
             await _js.ToastrError("Failed to edit the row. Please try again.");
         }
     }
 
-    private async Task CancelEdit(SCNGenSubVM? item, SCNGenVM? parentScn)
+    private async Task CancelEdit(MaterialIssNoteSubVM? item, MaterialIssNoteVM? parentMin)
     {
         try
         {
-            if (item == null || parentScn == null)
+            if (item == null || parentMin == null)
                 return;
 
             bool isEmptyOrInvalid =
                 (item.ItemId <= 0) ||
-                (!item.Qty.HasValue || item.Qty.Value <= 0) ||
+                (!item.IssueQty .HasValue || item.IssueQty.Value <= 0) ||
                 (!item.UnitPrice.HasValue || item.UnitPrice.Value <= 0);
 
             if (isEmptyOrInvalid)
             {
-                parentScn.SCNGenSubVMs.Remove(item);
+                parentMin.MaterialIssNoteSubVMs.Remove(item);
                 await ResetSlno();
             }
             else
@@ -1270,34 +1274,28 @@ else
         }
         catch (Exception ex)
         {
-            await LoggingService.LogDeveloperError(ex, $"CancelEdit failed for SCNGenSubIs: {item?.SCNGenSubId}");
+            await _logs.LogDeveloperError(ex, $"CancelEdit failed for MinSubId: {item?.MINSubId}");
             await _js.ToastrError("Failed to cancel edit. Please try again.");
         }
     }
 
-    private async Task RemoveRow(SCNGenSubVM item)
+    private async Task RemoveRow(MaterialIssNoteSubVM item)
     {
         try
         {
-            if (SCNGenVMs.SCNGenSubVMs.Count == 1 && item.SCNGenSubId > 0)
+            if (MINVMs.MaterialIssNoteSubVMs.Count == 1 && item.MINSubId > 0)
             {
                 await _js.ToastrWarning("At least 1 row item is required.");
                 return;
             }
 
-            if ((item.Qty ?? 0) != (item.BalQty ?? 0))
-            {
-                await _js.ToastrWarning("This row cannot be deleted because some transactions are done.");
-                return;
-            }
-
             if (item.ItemId == 0)
             {
-                SCNGenVMs.SCNGenSubVMs.Remove(item);
+                MINVMs.MaterialIssNoteSubVMs.Remove(item);
                 await _js.ToastrSuccess("New item row removed successfully.");
 
-                if (!SCNGenVMs.SCNGenSubVMs.Any())
-                    SCNGenVMs.SCNGenSubVMs = new List<SCNGenSubVM>();
+                if (!MINVMs.MaterialIssNoteSubVMs.Any())
+                    MINVMs.MaterialIssNoteSubVMs = new List<MaterialIssNoteSubVM>();
 
                 await ResetSlno();
                 StateHasChanged();
@@ -1313,7 +1311,7 @@ else
         }
         catch (Exception ex)
         {
-            await LoggingService.LogDeveloperError(ex, $"RemoveRow failed for SCnGenSubId: {item?.SCNGenSubId}");
+            await _logs.LogDeveloperError(ex, $"RemoveRow failed for MinSubId: {item?.MINSubId}");
             await _js.ToastrError("Failed to remove the row. Please try again.");
         }
     }
@@ -1322,18 +1320,18 @@ else
     {
         try
         {
-            if (SCNGenVMs?.SCNGenSubVMs == null || !SCNGenVMs.SCNGenSubVMs.Any())
+            if (MINVMs?.MaterialIssNoteSubVMs == null || !MINVMs.MaterialIssNoteSubVMs .Any())
                 return;
 
             int counter = 1;
-            foreach (var sub in SCNGenVMs.SCNGenSubVMs)
+            foreach (var sub in MINVMs.MaterialIssNoteSubVMs)
             {
                 sub.SlNo = counter++;
             }
         }
         catch (Exception ex)
         {
-            await LoggingService.LogDeveloperError(ex, "ResetSlno failed.");
+            await _logs.LogDeveloperError(ex, "ResetSlno failed.");
             await _js.ToastrError("Failed to reset row serial numbers.");
         }
     }
@@ -1359,7 +1357,7 @@ else
         }
         catch (Exception ex)
         {
-            await LoggingService.LogDeveloperError(ex, $"OpenModal failed for type: {type}");
+            await _logs.LogDeveloperError(ex, $"OpenModal failed for type: {type}");
             await _js.ToastrError("Failed to open modal. Please try again.");
         }
     }
@@ -1373,7 +1371,7 @@ else
         }
         catch (Exception ex)
         {
-            await LoggingService.LogDeveloperError(ex, $"CloseModal failed for type: {ActiveModal}");
+            await _logs.LogDeveloperError(ex, $"CloseModal failed for type: {ActiveModal}");
             await _js.ToastrError("Failed to close modal. Please try again.");
         }
     }
@@ -1405,7 +1403,7 @@ else
         }
         catch (Exception ex)
         {
-            await LoggingService.LogDeveloperError(ex, $"HandleModalConfirmation failed for action: {confirmation}");
+            await _logs.LogDeveloperError(ex, $"HandleModalConfirmation failed for action: {confirmation}");
             await _js.ToastrError("An error occurred while processing your action. Please try again.");
         }
     }
@@ -1424,21 +1422,21 @@ else
 
             var deletedItemCode = rowToDelete.ItemCode;
 
-            if (rowToDelete.SCNGenSubId > 0)
+            if (rowToDelete.MINSubId > 0)
             {
-                await _scnGenService.DeleteAndResequenceAsync(rowToDelete, SCNGenVMs);
+                await _minService.DeleteAndResequenceAsync(rowToDelete, MINVMs);
 
-                SCNGenVMs.SCNGenSubVMs = await _scnGenService.GetSCNSubBySCNGenIdAsync(SCNGenVMs.SCNGenId);
+                MINVMs.MaterialIssNoteSubVMs = await _minService.GetMINSubByMINIdAsync(MINVMs.MINId);
             }
             else
             {
-                SCNGenVMs.SCNGenSubVMs.Remove(rowToDelete);
+                MINVMs.MaterialIssNoteSubVMs.Remove(rowToDelete);
 
-                if (!SCNGenVMs.SCNGenSubVMs.Any())
+                if (!MINVMs.MaterialIssNoteSubVMs.Any())
                 {
-                    SCNGenVMs.SCNGenSubVMs.Add(new SCNGenSubVM
+                    MINVMs.MaterialIssNoteSubVMs.Add(new MaterialIssNoteSubVM
                     {
-                        SCNGenId = SCNGenVMs.SCNGenId,
+                        MINId = MINVMs.MINId,
                         IsEditable = true,
                         SlNo = 1
                     });
@@ -1446,8 +1444,8 @@ else
                 else
                 {
                     // Resequence remaining rows
-                    for (int i = 0; i < SCNGenVMs.SCNGenSubVMs.Count; i++)
-                        SCNGenVMs.SCNGenSubVMs[i].SlNo = i + 1;
+                    for (int i = 0; i < MINVMs.MaterialIssNoteSubVMs.Count; i++)
+                        MINVMs.MaterialIssNoteSubVMs[i].SlNo = i + 1;
                 }
             }
 
@@ -1455,7 +1453,7 @@ else
         }
         catch (Exception ex)
         {
-            await LoggingService.LogDeveloperError(ex, $"Error confirming deletion for SCNGenId: {SCNGenVMs.SCNGenId}");
+            await _logs.LogDeveloperError(ex, $"Error confirming deletion for MINId: {MINVMs.MINId}");
             await _js.ToastrError("An error occurred during deletion. Please try again.");
         }
         finally
@@ -1481,7 +1479,7 @@ else
                 return;
             }
 
-            AttachItemSelected = await _scnGenService.GetItemByItemIdAsync(ItemId);
+            AttachItemSelected = await _minService.GetItemByItemIdAsync(ItemId);
 
             ModalTitle = "Are you sure you want to open these attachments?";
             btnColor = "btn-success";
@@ -1492,7 +1490,7 @@ else
         }
         catch (Exception ex)
         {
-            await LoggingService.LogDeveloperError(ex, $"OpenAttachmentButton failed for ItemId: {ItemId}");
+            await _logs.LogDeveloperError(ex, $"OpenAttachmentButton failed for ItemId: {ItemId}");
             await _js.ToastrError("Error while opening attachments.");
         }
         finally
@@ -1506,7 +1504,7 @@ else
 
     #region CostCenter
 
-    private Task OnCostCenterChanged(ChangeEventArgs e, SCNGenSubVM row)
+    private Task OnCostCenterChanged(ChangeEventArgs e, MaterialIssNoteSubVM row)
     {
         if (e?.Value != null && int.TryParse(e.Value.ToString(), out int selectedId))
         {
@@ -1530,37 +1528,37 @@ else
 
     #region SCN Gen Operations
 
-    private async Task UpsertSCNGen()
+    private async Task UpsertMIN()
     {
         try
         {
             isProcessing = true;
 
             // Remove empty/invalid rows
-            SCNGenVMs.SCNGenSubVMs.RemoveAll(x =>
+            MINVMs.MaterialIssNoteSubVMs.RemoveAll(x =>
                 !x.ItemId.HasValue &&
-                (!x.Qty.HasValue || x.Qty == 0) &&
+                (!x.IssueQty.HasValue || x.IssueQty == 0) &&
                 (!x.UnitPrice.HasValue || x.UnitPrice == 0));
 
-            if (!SCNGenVMs.SCNGenSubVMs.Any())
+            if (!MINVMs.MaterialIssNoteSubVMs.Any())
             {
-                await _js.ToastrError("Cannot save a SCNGen without valid items.");
+                await _js.ToastrError("Cannot save a MIN without valid items.");
                 return;
             }
 
             // Validate each line
-            foreach (var line in SCNGenVMs.SCNGenSubVMs)
+            foreach (var line in MINVMs.MaterialIssNoteSubVMs)
             {
-                bool isValid = await ValidateSCNGenLineAsync(line);
+                bool isValid = await ValidateMINLineAsync(line);
                 if (!isValid) return;
             }
 
             // Save
-            var isNewSCN = SCNGenVMs.SCNGenId == 0;
+            var isNewMIN = MINVMs.MINId == 0;
 
             try
             {
-                await _scnGenService.UpsertSCNAsync(SCNGenVMs);
+                await _minService.UpsertMINAsync(MINVMs);
             }
             catch (Exception ex)
             {
@@ -1568,17 +1566,17 @@ else
                 return;
             }
 
-            if (isNewSCN)
-                await _js.ToastrSuccess("Store Transfer Note saved successfully.");
+            if (isNewMIN)
+                await _js.ToastrSuccess("Material Issue Note saved successfully.");
             else
-                await _js.ToastrSuccess("Store Transfer Note updated successfully.");
+                await _js.ToastrSuccess("Material Issue Note updated successfully.");
 
-            _navigationManager.NavigateTo("/scnGenList");
+            _navigationManager.NavigateTo("/minIssList");
         }
         catch (Exception ex)
         {
-            await LoggingService.LogDeveloperError(ex, "UpsertSCNGen failed.");
-            await _js.ToastrError("Error saving Store Transfer Note.");
+            await _logs.LogDeveloperError(ex, "UpsertMIN failed.");
+            await _js.ToastrError("Error saving Material Issue Note.");
         }
         finally
         {
@@ -1586,7 +1584,7 @@ else
         }
     }
 
-    private async Task<bool> ValidateSCNGenLineAsync(SCNGenSubVM line)
+    private async Task<bool> ValidateMINLineAsync(MaterialIssNoteSubVM line)
     {
         try
         {
@@ -1597,9 +1595,9 @@ else
             }
 
 
-            if (!line.Qty.HasValue || line.Qty <= 0)
+            if (!line.IssueQty.HasValue || line.IssueQty <= 0)
             {
-                await _js.ToastrError($"Item {line.ItemCode}: Quantity must be greater than 0.");
+                await _js.ToastrError($"Item {line.ItemCode}: Issue Quantity must be greater than 0.");
                 return false;
             }
 
@@ -1613,8 +1611,8 @@ else
         }
         catch (Exception ex)
         {
-            await LoggingService.LogDeveloperError(ex, "ValidatePOLineAsync failed.");
-            await _js.ToastrError("Error Validate Manufacturing-PO line.");
+            await _logs.LogDeveloperError(ex, "ValidateMINLineAsync failed.");
+            await _js.ToastrError("Error Validate Material Issue Note line.");
             return false;
         }
     }

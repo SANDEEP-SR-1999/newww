@@ -37,8 +37,11 @@ namespace IQSMART.Shared.ViewModels.InventoryViewModel.MaterialIssueNoteVM
         [Range(0.0, double.MaxValue, ErrorMessage = "Unit-Price cannot be negative.")]
         public decimal? UnitPrice { get; set; }
 
+        public decimal StockQty { get; set; }
+
         [StringLength(500, ErrorMessage = "Remark cannot exceed 500 characters.")]
         public string? Remark { get; set; }
+
 
         [StringLength(50, ErrorMessage = "Batch Number cannot exceed 50 characters.")]
         public string? BatchNo { get; set; }

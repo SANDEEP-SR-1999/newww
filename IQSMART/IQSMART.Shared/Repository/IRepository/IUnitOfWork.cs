@@ -127,7 +127,6 @@ namespace IQSMART.Shared.Repository.IRepository
         IMaterialReqSubRepository MaterialReqSubs { get; }
 
 
-
         //Inventory-Stock
         ISCNGenRepository SCNGens { get; }
         ISCNGenSubRepository SCNGenSubs { get; }
@@ -137,6 +136,8 @@ namespace IQSMART.Shared.Repository.IRepository
 
         IStockAddRepository StockAdds { get; }
         IStockIssueRepository StockIssues { get; }
+        IStockIssueTrackRepository StockIssueTracks { get; }
+
 
         //Planning
         IApprovalHistoryRepository ApprovalHistories { get; }

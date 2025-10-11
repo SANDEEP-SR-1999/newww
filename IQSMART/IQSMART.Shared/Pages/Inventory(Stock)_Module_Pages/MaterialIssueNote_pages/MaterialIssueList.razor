@@ -129,12 +129,12 @@ else
                                                 break;
 
                                             // 🔹 Store Info
-                                            case "StoreId":
-                                                <PropertyColumn Title="Store ID" Property="@(c => c.StoreId)" Sortable="true" />
+                                            case "StoreIssId":
+                                                <PropertyColumn Title="Store ID" Property="@(c => c.StoreIssId)" Sortable="true" />
                                                 break;
 
-                                            case "StoreName":
-                                                <PropertyColumn Title="Store Name" Property="@(c => c.StoreName)" Sortable="true" />
+                                            case "StoreIssName":
+                                                <PropertyColumn Title="Store Name" Property="@(c => c.StoreIssName)" Sortable="true" />
                                                 break;
 
                                             // 🔹 Assembly Info
@@ -206,7 +206,7 @@ else
                                 <!-- Default minimal Material Issue Note grid -->
                                 <PropertyColumn Title="MIN No" Property="@(c => c.IssueNo)" Sortable="true" />
                                 <PropertyColumn Title="Issue Date" Property="@(c => c.IssueDate)" Format="dd/MM/yyyy" />
-                                <PropertyColumn Title="Store Name" Property="@(c => c.StoreName)" Sortable="true" />
+                                <PropertyColumn Title="Store Name" Property="@(c => c.StoreIssName)" Sortable="true" />
                                 <TemplateColumn Title="With BOM" Context="c">
                                     @if (c.IsWithBom)
                                     {

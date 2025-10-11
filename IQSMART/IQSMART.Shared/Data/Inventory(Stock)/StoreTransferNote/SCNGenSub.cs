@@ -66,4 +66,5 @@ namespace IQSMART.Shared.Data.Inventory_Stock_.StoreTransferNote
         [ForeignKey(nameof(CostId))]
         public virtual CostCenter? CostCenter { get; set; }
     }
+
 }

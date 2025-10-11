@@ -47,23 +47,25 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IInvento
 
 
         // 🔹 Store Transfer Note specific logic
+        Task<List<string>> GetAllExistingUserNamesinMINAsync();
         Task<IEnumerable<MaterialIssNoteVM>> GetAllMINDetailsAsync();
         Task<(bool CanDelete, string Message)> CanDeleteMINAsync(int minId);
         Task<bool> DeleteMINByMINIdAsync(int minId);
+        Task<MaterialIssNoteVM?> GetMINByMINIdAsync(int minId);
+        Task<string> GetMINIssueNumberAsync(string suffix);
+        Task<List<MaterialIssNoteSubVM>> GetAssemblyRelatedItemsAsync(int assyId, decimal ReqQty, int storeId);
+        Task<MaterialIssNoteSubVM?> GetMINSubItemDetailByMINSubIdAsync(int minSubId);
+        Task DeleteAndResequenceAsync(MaterialIssNoteSubVM subitem, MaterialIssNoteVM minVM);
+        Task<List<MaterialIssNoteSubVM>> GetMINSubByMINIdAsync(int minId);
+        Task<MaterialIssNoteVM> UpsertMINAsync(MaterialIssNoteVM minVM);
 
 
 
 
 
 
-        Task<SCNGenVM?> GetSCNBySCNGenIdAsync(int scnGenId);
-        Task<string> GetSCNGenNumberAsync(string suffix);
+
         Task<Dictionary<int, decimal>> GetBulkLastUnitPricesAsync(List<int> itemIds);
-        Task<SCNGenSubVM?> GetSCNGenSubItemDetailBySCNGenSubIdAsync(int scnGenSubId);
-        Task DeleteAndResequenceAsync(SCNGenSubVM subitem, SCNGenVM scnGenVM);
-        Task<List<SCNGenSubVM>> GetSCNSubBySCNGenIdAsync(int scnGenId);
-        Task<SCNGenVM> UpsertSCNAsync(SCNGenVM scnGenVM);
-        Task<List<SCNGenSubVM>> GetAssemblyRelatedItemsAsync(int assyId, decimal ReqQty);
         Task<int> GetPendingQuoteCountAsync(int custId);
         Task<bool> IsDuplicatePoAsync(string poNo, string suffix, int? currentPoId = null, int? custId = null);
         Task<bool> GetAutoGenerateSalesOrderFlagAsync();

@@ -28,8 +28,8 @@ namespace IQSMART.Shared.ViewModels.InventoryViewModel.MaterialIssueNoteVM
 
         [Required(ErrorMessage = "Store is required.")]
         [Range(1, int.MaxValue, ErrorMessage = "Please select a valid Store.")]
-        public int? StoreId { get; set; }
-        public string? StoreName { get; set; }
+        public int? StoreIssId { get; set; }
+        public string? StoreIssName { get; set; }
 
         public int NoOfItems => MaterialIssNoteSubVMs?.Count ?? 0;
 
@@ -84,7 +84,7 @@ namespace IQSMART.Shared.ViewModels.InventoryViewModel.MaterialIssueNoteVM
                     new[] { nameof(AssyId) });
             }
 
-            if (IsWithBom && (AssyId.HasValue || AssyId.Value > 0))
+            if (IsWithBom && (AssyId.HasValue || AssyId.Value > 0) && ReqQty==0)
             {
                 yield return new ValidationResult(
                     "Required Qty is required when 'Is With BOM' is checked.",

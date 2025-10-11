@@ -18,9 +18,9 @@ namespace IQSMART.Shared.Mappings.Inventory_Stock.MaterialIssueProfile
             // ===================== Entity → ViewModel =====================
             CreateMap<MaterialIssNote, MaterialIssNoteVM>()
                 // Store Mapping
-                .ForMember(dest => dest.StoreName,
+                .ForMember(dest => dest.StoreIssName,
                     opt => opt.MapFrom(src => src.Store != null ? src.Store.StoreName : string.Empty))
-                .ForMember(dest => dest.StoreId,
+                .ForMember(dest => dest.StoreIssId,
                     opt => opt.MapFrom(src => src.StoreIssId))
 
                 // Assembly (Main Item)
@@ -45,7 +45,7 @@ namespace IQSMART.Shared.Mappings.Inventory_Stock.MaterialIssueProfile
             // ===================== ViewModel → Entity =====================
             CreateMap<MaterialIssNoteVM, MaterialIssNote>()
                 .ForMember(dest => dest.StoreIssId,
-                    opt => opt.MapFrom(src => src.StoreId))
+                    opt => opt.MapFrom(src => src.StoreIssId))
                 .ForMember(dest => dest.Store, opt => opt.Ignore())
                 .ForMember(dest => dest.Item, opt => opt.Ignore())
                 .ForMember(dest => dest.CostCenter, opt => opt.Ignore())

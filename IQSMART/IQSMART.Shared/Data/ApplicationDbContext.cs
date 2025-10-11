@@ -131,6 +131,7 @@ namespace IQSMART.Shared.Data
 
         public DbSet<StockAdd> StockAdd { get; set; }
         public DbSet<StockIssue> StockIssue { get; set; }
+        public DbSet<StockIssueTrack> StockIssueTrack { get; set; }
 
 
         //OutSourcing
@@ -146,6 +147,23 @@ namespace IQSMART.Shared.Data
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
+
+
+            // --- StockIssueTrack configuration ---
+            builder.Entity<StockIssueTrack>()
+               .HasOne(t => t.StockIssue)
+               .WithMany()
+               .HasForeignKey(t => t.IssueId)
+               .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Entity<StockIssueTrack>()
+                .HasOne(t => t.StockAdd)
+                .WithMany()
+                .HasForeignKey(t => t.AddId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+
+
 
             //Unique MfgQuoteNo
             builder.Entity<MfgQuote>()

@@ -1,13 +1,17 @@
 ﻿using AutoMapper;
 using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService;
 using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IInventoryService;
+using IQSMART.Shared.Data.Inventory_Stock_;
+using IQSMART.Shared.Data.Inventory_Stock_.MaterialIssueNote;
 using IQSMART.Shared.Data.Inventory_Stock_.StoreTransferNote;
 using IQSMART.Shared.Data.Master.Accounts;
+using IQSMART.Shared.Data.Master.Admin;
 using IQSMART.Shared.Data.Master.Company_Module;
 using IQSMART.Shared.Data.Master.General;
 using IQSMART.Shared.Data.Master.Inventory;
 using IQSMART.Shared.Data.Master.MasterScreeenManagement_Module;
 using IQSMART.Shared.Data.SalesAndLabour.SalesPo;
+using IQSMART.Shared.Repository.InventoryStockRepository;
 using IQSMART.Shared.Repository.IRepository;
 using IQSMART.Shared.Services;
 using IQSMART.Shared.ViewModels;
@@ -150,6 +154,16 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.InventoryService
 
 
         // 🔹 Material Issue Note Operations operations
+
+        public async Task<List<string>> GetAllExistingUserNamesinMINAsync()
+        {
+            var result = await _unitOfWork.MINs.GetQueryable()
+                         .Select(m => m.ToWhom)
+                         .Distinct()
+                         .ToListAsync();
+            return result;
+        }
+
         public async Task<IEnumerable<MaterialIssNoteVM>> GetAllMINDetailsAsync()
         {
             try
@@ -246,52 +260,41 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.InventoryService
             }
         }
 
-
-
-
-
-
-
-
-
-
-
-
-
-        public async Task<SCNGenVM?> GetSCNBySCNGenIdAsync(int scnGenId)
+        public async Task<MaterialIssNoteVM?> GetMINByMINIdAsync(int minId)
         {
             try
             {
-                var entity = await _unitOfWork.SCNGens.GetQueryable()
+                var entity = await _unitOfWork.MINs.GetQueryable()
                     .Include(q => q.Item)
                     .Include(q => q.Store)
-                    .Include(q => q.SCNGenSubs).ThenInclude(s => s.Item)
-                    .Include(q => q.SCNGenSubs).ThenInclude(s => s.CostCenter)
-                    .FirstOrDefaultAsync(q => q.SCNGenId == scnGenId);
+                    .Include(q => q.MaterialIssNoteSubs).ThenInclude(s => s.Item)
+                    .Include(q => q.MaterialIssNoteSubs).ThenInclude(s => s.CostCenter)
+                    .FirstOrDefaultAsync(q => q.MINId == minId);
 
-                return _mapper.Map<SCNGenVM?>(entity);
+                return _mapper.Map<MaterialIssNoteVM?>(entity);
             }
             catch (Exception ex)
             {
-                await _logs.LogDeveloperError(ex, $"GetSCNBySCNGenIdAsync({scnGenId})");
+                await _logs.LogDeveloperError(ex, $"GetMINByMINIdAsync({minId})");
                 return null;
             }
         }
 
-        public async Task<string> GetSCNGenNumberAsync(string suffix)
+
+        public async Task<string> GetMINIssueNumberAsync(string suffix)
         {
             try
             {
-                var lastSCN = await _unitOfWork.SCNGens
+                var lastSCN = await _unitOfWork.MINs
                     .GetQueryable()
                     .Where(q => q.Suffix == suffix)
-                    .OrderByDescending(q => q.SCNGenNo)
+                    .OrderByDescending(q => q.IssueNo)
                     .FirstOrDefaultAsync();
 
                 int nextNumber = 1;
                 if (lastSCN != null)
                 {
-                    var parts = lastSCN.SCNGenNo.Split('/');
+                    var parts = lastSCN.IssueNo.Split('/');
                     if (int.TryParse(parts[0], out int lastNumber))
                         nextNumber = lastNumber + 1;
                 }
@@ -300,8 +303,8 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.InventoryService
             }
             catch (Exception ex)
             {
-                await _logs.LogDeveloperError(ex, $"Error generating SCN number for suffix: {suffix}");
-                throw new InvalidOperationException("Failed to generate SCN number.");
+                await _logs.LogDeveloperError(ex, $"Error generating MIN number for suffix: {suffix}");
+                throw new InvalidOperationException("Failed to generate MIN number.");
             }
         }
 
@@ -315,9 +318,9 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.InventoryService
                 {
                     decimal rate = 0;
 
-                    rate = await (from ss in _unitOfWork.SCNGenSubs.GetQueryable()
+                    rate = await (from ss in _unitOfWork.MINSubs.GetQueryable()
                                   where ss.ItemId == itemId
-                                  orderby ss.SCNGenId descending
+                                  orderby ss.MINSubId descending
                                   select ss.UnitPrice)
                                     .FirstOrDefaultAsync();
 
@@ -348,43 +351,81 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.InventoryService
                 throw new InvalidOperationException("Failed to fetch last unit prices. Please try again.");
             }
         }
+        public async Task<List<MaterialIssNoteSubVM>> GetAssemblyRelatedItemsAsync(int assyId, decimal ReqQty, int storeId)
+        {
+            // Get all assembly items with related PartItem
+            var assemblyItems = await _unitOfWork.AssmblyDefs.GetQueryable()
+                .Include(ad => ad.PartItem)
+                .Where(ad => ad.AssmblyID == assyId)
+                .ToListAsync();
 
-        public async Task<SCNGenSubVM?> GetSCNGenSubItemDetailBySCNGenSubIdAsync(int scnGenSubId)
+            var result = new List<MaterialIssNoteSubVM>();
+
+            foreach (var ad in assemblyItems)
+            {
+                if (ad.PartItem == null)
+                    continue;
+
+                // Get available stock for this item in the given store
+                var stockQty = await _unitOfWork.StockAdds.GetQueryable()
+                    .Where(sa => sa.ItemId == ad.PartItem.ItemId && sa.StoreId == storeId && sa.BalQty > 0)
+                    .SumAsync(sa => sa.BalQty);
+
+                result.Add(new MaterialIssNoteSubVM
+                {
+                    ItemId = ad.PartItem.ItemId,
+                    ItemCode = ad.PartItem.ItemCode,
+                    ItemName = ad.PartItem.ItemName,
+                    UOM = ad.PartItem.MeasureUnit,
+                    UtlQty = ad.UtilQty,
+                    IssueQty = ad.UtilQty * ReqQty,
+                    StockQty = stockQty,          // 🔹 Dynamically calculated from StockAdd
+                    UnitPrice = ad.PartItem.Rate,
+                    BatchNo = null,
+                    RackNo = ad.PartItem.RackNo,
+                    Make = ad.PartItem.Make,
+                    Remark = null
+                });
+            }
+
+            return result;
+        }
+
+
+        public async Task<MaterialIssNoteSubVM?> GetMINSubItemDetailByMINSubIdAsync(int minSubId)
         {
             try
             {
-                return await _unitOfWork.SCNGenSubs
+                return await _unitOfWork.MINSubs
                     .GetQueryable()
-                    .Where(q => q.SCNGenSubId == scnGenSubId)
-                    .Select(q => new SCNGenSubVM
+                    .Where(q => q.MINSubId == minSubId)
+                    .Select(q => new MaterialIssNoteSubVM
                     {
-                        Qty = q.Qty,
-                        BalQty = q.BalQty
+                        IssueQty = q.IssueQty,
                     })
                     .FirstOrDefaultAsync();
             }
             catch (Exception ex)
             {
-                await _logs.LogDeveloperError(ex, $"Error fetching scn sub item detail for SCNGenSubId: {scnGenSubId}");
-                throw new InvalidOperationException("Failed to retrieve SCNGen sub-item details.");
+                await _logs.LogDeveloperError(ex, $"Error fetching scn sub item detail for MinSubid: {minSubId}");
+                throw new InvalidOperationException("Failed to retrieve Min sub-item details.");
             }
         }
-
-        public async Task DeleteAndResequenceAsync(SCNGenSubVM subitem, SCNGenVM scnGenVM)
+        public async Task DeleteAndResequenceAsync(MaterialIssNoteSubVM subitem, MaterialIssNoteVM minVM)
         {
             using var transaction = await _unitOfWork.BeginTransactionAsync();
             var changes = new StringBuilder();
 
             try
             {
-                if (subitem.SCNGenSubId > 0) // persisted subitem
+                if (subitem.MINSubId > 0) // persisted subitem
                 {
-                    var entity = await _unitOfWork.SCNGenSubs.GetAsync(subitem.SCNGenSubId);
+                    var entity = await _unitOfWork.MINSubs.GetAsync(subitem.MINSubId);
                     if (entity == null)
                         throw new InvalidOperationException("Sub item not found.");
 
                     // Delete from DB
-                    await _unitOfWork.SCNGenSubs.DeleteAsync(entity.SCNGenSubId);
+                    await _unitOfWork.MINSubs.DeleteAsync(entity.MINSubId);
                     await _unitOfWork.SaveAsync();
 
                     // Log action
@@ -392,22 +433,22 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.InventoryService
                         await _currentUserService.GetUsernameAsync(),
                         _currentUserService.MachineName,
                         _currentUserService.IpAddress,
-                        "SCN Gen",
+                        "Material Issue Note",
                         $"Deleted Item: {subitem.ItemCode}",
-                        $"SCN No: {scnGenVM?.SCNGenNo}"
+                        $"MIN No: {minVM?.IssueNo}"
                     );
                 }
                 else
                 {
                     // Not yet persisted → just remove from VM
-                    scnGenVM.SCNGenSubVMs.Remove(subitem);
+                    minVM.MaterialIssNoteSubVMs.Remove(subitem);
                     return;
                 }
 
                 // Resequence persisted subitems
-                var remaining = await _unitOfWork.SCNGenSubs
+                var remaining = await _unitOfWork.MINSubs
                     .GetQueryable()
-                    .Where(x => x.SCNGenId == scnGenVM.SCNGenId)
+                    .Where(x => x.MINId == minVM.MINId)
                     .OrderBy(x => x.SlNo)
                     .ToListAsync();
 
@@ -426,32 +467,31 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.InventoryService
                 throw;
             }
         }
-
-        public async Task<List<SCNGenSubVM>> GetSCNSubBySCNGenIdAsync(int scnGenId)
+        public async Task<List<MaterialIssNoteSubVM>> GetMINSubByMINIdAsync(int minId)
         {
             try
             {
-                var subs = await _unitOfWork.SCNGenSubs
+                var subs = await _unitOfWork.MINSubs
                     .GetQueryable()
                     .Include(s => s.Item)
                     .Include(s => s.CostCenter)
-                    .Where(s => s.SCNGenId == scnGenId)
+                    .Where(s => s.MINId == minId)
                     .OrderBy(s => s.SlNo)
                     .ToListAsync();
 
-                return _mapper.Map<List<SCNGenSubVM>>(subs);
+                return _mapper.Map<List<MaterialIssNoteSubVM>>(subs);
             }
             catch (Exception ex)
             {
-                await _logs.LogDeveloperError(ex, $"Error fetching SCNGen items for SCNGenId: {scnGenId}");
-                throw new InvalidOperationException("Failed to retrieveSCNGen sub-items. Please try again.");
+                await _logs.LogDeveloperError(ex, $"Error fetching MIN items for MinId: {minId}");
+                throw new InvalidOperationException("Failed to retrieve MIN sub-items. Please try again.");
             }
         }
 
-        public async Task<SCNGenVM> UpsertSCNAsync(SCNGenVM scnGenVM)
+        public async Task<MaterialIssNoteVM> UpsertMINAsync(MaterialIssNoteVM minVM)
         {
-            if (scnGenVM == null)
-                throw new ArgumentNullException(nameof(scnGenVM));
+            if (minVM == null)
+                throw new ArgumentNullException(nameof(minVM));
 
             var now = DateTime.Now;
             var currentUser = await _currentUserService.GetUsernameAsync();
@@ -461,105 +501,103 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.InventoryService
 
             try
             {
-                SCNGen entity;
+                MaterialIssNote entity;
 
-                if (scnGenVM.SCNGenId == 0)
+                if (minVM.MINId == 0)
                 {
-                    entity = _mapper.Map<SCNGen>(scnGenVM);
+                    entity = _mapper.Map<MaterialIssNote>(minVM);
                     entity.CreatedBy = currentUser;
                     entity.CreatedDate = now;
-                    entity.SCNGenSubs = scnGenVM.SCNGenSubVMs.Select(s => _mapper.Map<SCNGenSub>(s)).ToList();
+                    entity.MaterialIssNoteSubs = minVM.MaterialIssNoteSubVMs.Select(s => _mapper.Map<MaterialIssNoteSub>(s)).ToList();
 
-                    await _unitOfWork.SCNGens.CreateAsync(entity);
+                    await _unitOfWork.MINs.CreateAsync(entity);
                     await _unitOfWork.SaveAsync();
 
-                    foreach (var subVM in entity.SCNGenSubs)
+                    foreach (var subVM in entity.MaterialIssNoteSubs)
                     {
-                        await SaveStoreAddAsync(subVM.ItemId.Value, entity.StoreId, subVM.Qty,
-                            subVM.UnitPrice, subVM.BatchNo, "Stock-Add", subVM.SCNGenSubId, entity.SCNGenNo, entity.SCNGenDate);
+                        await SaveStoreIssueAsync(subVM.ItemId.Value, entity.StoreIssId.Value, subVM.IssueQty,
+                            subVM.UnitPrice, subVM.BatchNo, "MaterialIssueNote", subVM.MINSubId, entity.IssueNo, entity.IssueDate);
                     }
 
-
-
-                    changes.AppendLine("SCN General Created.");
+                    changes.AppendLine("MIN Created.");
                 }
                 else
                 {
-                    entity = await _unitOfWork.SCNGens.GetQueryable()
-                        .Include(q => q.SCNGenSubs)
-                        .FirstOrDefaultAsync(q => q.SCNGenId == scnGenVM.SCNGenId)
-                        ?? throw new InvalidOperationException("SCN Gen not found.");
+                    entity = await _unitOfWork.MINs.GetQueryable()
+                        .Include(q => q.MaterialIssNoteSubs)
+                        .FirstOrDefaultAsync(q => q.MINId == minVM.MINId)
+                        ?? throw new InvalidOperationException("MIN not found.");
 
-                    var parentChanges = GetPropertyChanges(entity, scnGenVM);
+                    var parentChanges = GetPropertyChanges(entity, minVM);
                     if (!string.IsNullOrEmpty(parentChanges))
                         changes.AppendLine("Parent Changes:\n" + parentChanges);
 
-                    _mapper.Map(scnGenVM, entity);
+                    _mapper.Map(minVM, entity);
                     entity.ModifiedBy = currentUser;
                     entity.ModifiedDate = now;
 
-                    await HandleChildUpdatesAsync(entity, scnGenVM.SCNGenSubVMs, changes);
+                    await HandleChildUpdatesAsync(entity, minVM.MaterialIssNoteSubVMs, changes);
 
-                    changes.AppendLine("SCN General Updated.");
+                    changes.AppendLine("MIN Updated.");
                 }
 
                 await _unitOfWork.SaveAsync();
                 await transaction.CommitAsync();
 
-                await LogChangesAsync(changes, scnGenVM.SCNGenId == 0 ? "SCN Gen Created" : "SCN Gen Updated");
+                await LogChangesAsync(changes, minVM.MINId == 0 ? "MIN Created" : "MIN Updated");
 
-                var savedEntity = await _unitOfWork.SCNGens.GetQueryable()
-                    .Include(q => q.SCNGenSubs).ThenInclude(s => s.Item)
-                    .Include(q => q.SCNGenSubs).ThenInclude(s => s.CostCenter)
-                    .FirstOrDefaultAsync(q => q.SCNGenId == entity.SCNGenId);
+                var savedEntity = await _unitOfWork.MINs.GetQueryable()
+                    .Include(q => q.MaterialIssNoteSubs).ThenInclude(s => s.Item)
+                    .Include(q => q.MaterialIssNoteSubs).ThenInclude(s => s.CostCenter)
+                    .FirstOrDefaultAsync(q => q.MINId == entity.MINId);
 
-                return _mapper.Map<SCNGenVM>(savedEntity!);
+                return _mapper.Map<MaterialIssNoteVM>(savedEntity!);
             }
             catch (Exception ex)
             {
                 await transaction.RollbackAsync();
-                await _logs.LogDeveloperError(ex, $"Failed to upsert SCN Gen: {scnGenVM.SCNGenNo}");
-                throw new InvalidOperationException("Failed to save SCN Gen. Please try again.");
+                await _logs.LogDeveloperError(ex, $"Failed to upsert MIN: {minVM.IssueNo}");
+                throw new InvalidOperationException("Failed to save MIN. Please try again.");
             }
         }
 
-        private async Task HandleChildUpdatesAsync(SCNGen existingScn, List<SCNGenSubVM> incomingSubVMs, StringBuilder changes)
+        private async Task HandleChildUpdatesAsync(MaterialIssNote existingMin, List<MaterialIssNoteSubVM> incomingSubVMs, StringBuilder changes)
         {
-            var existingSubIds = existingScn.SCNGenSubs.Select(s => s.SCNGenSubId).ToHashSet();
-            var incomingSubIds = incomingSubVMs.Select(s => s.SCNGenSubId).ToHashSet();
+            var existingSubIds = existingMin.MaterialIssNoteSubs.Select(s => s.MINSubId).ToHashSet();
+            var incomingSubIds = incomingSubVMs.Select(s => s.MINSubId).ToHashSet();
 
             // DELETE removed children
-            foreach (var sub in existingScn.SCNGenSubs.Where(s => !incomingSubIds.Contains(s.SCNGenSubId)).ToList())
+            foreach (var sub in existingMin.MaterialIssNoteSubs.Where(s => !incomingSubIds.Contains(s.MINSubId)).ToList())
             {
-                changes.AppendLine($"Child Deleted - SCNGenSubId: {sub.SCNGenSubId}, Item: {sub.Item?.ItemCode}");
-                await _unitOfWork.SCNGenSubs.DeleteAsync(sub.SCNGenSubId);
+                changes.AppendLine($"Child Deleted - MINSubId: {sub.MINSubId}, Item: {sub.Item?.ItemCode}");
+                await _unitOfWork.MINSubs.DeleteAsync(sub.MINSubId);
                 await _unitOfWork.SaveAsync();
             }
 
             // ADD or UPDATE children
             foreach (var subVM in incomingSubVMs)
             {
-                if (subVM.SCNGenSubId == 0)
+                if (subVM.MINSubId == 0)
                 {
-                    var newSub = _mapper.Map<SCNGenSub>(subVM);
-                    newSub.SCNGenId = existingScn.SCNGenId;
-                    await _unitOfWork.SCNGenSubs.CreateAsync(newSub);
+                    var newSub = _mapper.Map<MaterialIssNoteSub>(subVM);
+                    newSub.MINId = existingMin.MINId;
+                    await _unitOfWork.MINSubs.CreateAsync(newSub);
                     await _unitOfWork.SaveAsync();
 
-                    changes.AppendLine($"Child Added - ItemCode: {subVM.ItemCode}, Qty: {subVM.Qty}");
+                    changes.AppendLine($"Child Added - ItemCode: {subVM.ItemCode},Issue Qty: {subVM.IssueQty}");
 
-                    await SaveStoreAddAsync(subVM.ItemId.Value, existingScn.StoreId, subVM.Qty.GetValueOrDefault(),
-                            subVM.UnitPrice.GetValueOrDefault(), subVM.BatchNo, "Stock-Add", subVM.SCNGenSubId, existingScn.SCNGenNo, existingScn.SCNGenDate);
+                    //await SaveStoreAddAsync(subVM.ItemId.Value, existingScn.StoreId, subVM.Qty.GetValueOrDefault(),
+                    //        subVM.UnitPrice.GetValueOrDefault(), subVM.BatchNo, "Stock-Add", subVM.SCNGenSubId, existingScn.SCNGenNo, existingScn.SCNGenDate);
 
                 }
                 else
                 {
-                    var existingSub = existingScn.SCNGenSubs.FirstOrDefault(s => s.SCNGenSubId == subVM.SCNGenSubId);
+                    var existingSub = existingMin.MaterialIssNoteSubs.FirstOrDefault(s => s.MINSubId == subVM.MINSubId);
                     if (existingSub != null)
                     {
 
-                        await SaveStoreAddAsync(subVM.ItemId.Value, existingScn.StoreId, subVM.Qty.GetValueOrDefault(),
-                           subVM.UnitPrice.GetValueOrDefault(), subVM.BatchNo, "Stock-Add", subVM.SCNGenSubId, existingScn.SCNGenNo, existingScn.SCNGenDate);
+                        //await SaveStoreAddAsync(subVM.ItemId.Value, existingMin.StoreId, subVM.Qty.GetValueOrDefault(),
+                        //   subVM.UnitPrice.GetValueOrDefault(), subVM.BatchNo, "Stock-Add", subVM.SCNGenSubId, existingScn.SCNGenNo, existingScn.SCNGenDate);
 
                         var subChanges = GetPropertyChanges(existingSub, subVM);
                         if (!string.IsNullOrEmpty(subChanges))
@@ -571,36 +609,12 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.InventoryService
             }
         }
 
-        public async Task<List<SCNGenSubVM>> GetAssemblyRelatedItemsAsync(int assyId, decimal ReqQty)
-        {
-            var assemblyItems = await _unitOfWork.AssmblyDefs.GetQueryable()
-                .Include(ad => ad.PartItem)
-                .Where(ad => ad.AssmblyID == assyId)
-                .ToListAsync();
 
-            return assemblyItems
-                .Where(ad => ad.PartItem != null)
-                .Select(ad => new SCNGenSubVM
-                {
-                    ItemId = ad.PartItem?.ItemId,
-                    ItemCode = ad.PartItem?.ItemCode,
-                    ItemName = ad.PartItem?.ItemName,
-                    UOM = ad.PartItem?.MeasureUnit,
-                    UtlQty = ad.UtilQty,
-                    Qty = ad.UtilQty * ReqQty,
-                    UnitPrice = ad.PartItem?.Rate,
-                    BatchNo = null,
-                    RackNo = ad.PartItem?.RackNo,
-                    Make = ad.PartItem?.Make,
-                    Remark = null
-                })
-                .ToList();
-        }
-
-        public async Task SaveStoreAddAsync(int ItemId, int StoreId, decimal Qty,
-                                    decimal UnitPrice, string BatchNo,
-                                    string ScreenName, int SCNGenSubId,
-                                    string SCNGenNo, DateTime SCNGenDate)
+        public async Task SaveStoreIssueAsync(int ItemId, int StoreId, decimal IssueQty,
+                                             decimal UnitPrice, string? BatchNo,
+                                             string ScreenName, int? SubItemRefID,
+                                             string? RefNo, DateTime? RefDate,
+                                             string? IssuedBy = null)
         {
             try
             {
@@ -609,57 +623,167 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.InventoryService
                 if (screen == null)
                     throw new Exception($"Screen '{ScreenName}' not found.");
 
-                // 2️⃣ Check for existing record (Tracked)
-                var existing = await _unitOfWork.StockAdds
+                // 2️⃣ Check for existing stock issue
+                var existing = await _unitOfWork.StockIssues
                     .GetQueryable()
-                    .FirstOrDefaultAsync(sa =>
-                        sa.ItemId == ItemId &&
-                        sa.StoreId == StoreId &&
-                        sa.SubItemRefID == SCNGenSubId &&
-                        sa.ScreenCode == screen.ScreenCode);
+                    .FirstOrDefaultAsync(si =>
+                        si.ItemId == ItemId &&
+                        si.StoreId == StoreId &&
+                        si.SubItemRefID == SubItemRefID &&
+                        si.ScreenCode == screen.ScreenCode);
+
+                StockIssue stockIssue;
 
                 if (existing != null)
                 {
-                    // 3️⃣ Update existing fields (Tracked entity will auto-save)
-                    existing.AddQty = Qty;
+                    // 3️⃣ Update existing stock issue
+                    existing.IssueQty = IssueQty;
                     existing.UnitPrice = UnitPrice;
                     existing.BatchNo = BatchNo;
-                    existing.RefNo = SCNGenNo;
-                    existing.RefDate = SCNGenDate;
-                    existing.AddDate = DateTime.Now;
+                    existing.RefNo = RefNo;
+                    existing.RefDate = RefDate;
+                    existing.IssuedBy = IssuedBy;
+                    existing.IssueDate = DateTime.Now;
 
-                    // No need to call UpdateAsync() since EF is already tracking it
-                    await _unitOfWork.StockAdds.UpdateAsync(existing);
+                    await _unitOfWork.StockIssues.UpdateAsync(existing);
+                    stockIssue = existing;
+
+                    // Remove previous StockIssueTrack allocations
+                    var previousTracks = await _unitOfWork.StockIssueTracks
+                        .GetQueryable()
+                        .Where(t => t.IssueId == existing.IssueId)
+                        .ToListAsync();
+
+                    foreach (var track in previousTracks)
+                    {
+                        // Return quantity to StockAdds
+                        var stockAdd = await _unitOfWork.StockAdds.GetAsync(sa => sa.AddId == track.AddId);
+                        if (stockAdd != null)
+                        {
+                            stockAdd.BalQty += track.UsedQty;
+                            await _unitOfWork.StockAdds.UpdateAsync(stockAdd);
+                        }
+
+                        // Delete old track
+                        await _unitOfWork.StockIssueTracks.DeleteAsync(track.IssueTrackId);
+                    }
                 }
                 else
                 {
-                    // 4️⃣ Create new entity
-                    var storeAdd = new StockAdd
+                    // 4️⃣ Create new stock issue
+                    stockIssue = new StockIssue
                     {
-                        AddDate = DateTime.Now,
+                        IssueDate = DateTime.Now,
                         ItemId = ItemId,
                         StoreId = StoreId,
-                        AddQty = Qty,
+                        IssueQty = IssueQty,
                         UnitPrice = UnitPrice,
                         BatchNo = BatchNo,
                         ScreenCode = screen.ScreenCode,
-                        SubItemRefID = SCNGenSubId,
-                        RefNo = SCNGenNo,
-                        RefDate = SCNGenDate
+                        SubItemRefID = SubItemRefID,
+                        RefNo = RefNo,
+                        RefDate = RefDate,
+                        IssuedBy = IssuedBy
                     };
 
-                    await _unitOfWork.StockAdds.CreateAsync(storeAdd);
+                    await _unitOfWork.StockIssues.CreateAsync(stockIssue);
+                    await _unitOfWork.SaveAsync(); // 🔹 Save first to get IssueId
                 }
 
-                // 5️⃣ Save
+                // 5️⃣ Deduct BalQty from StockAdds using FIFO
+                var remainingQty = IssueQty;
+
+                var stockAdds = await _unitOfWork.StockAdds.GetQueryable()
+                    .Where(sa => sa.ItemId == ItemId && sa.StoreId == StoreId && sa.BalQty > 0)
+                    .OrderBy(sa => sa.AddDate) // FIFO: oldest first
+                    .ToListAsync();
+
+                var stockIssueDetails = new List<StockIssueTrack>();
+
+                foreach (var sa in stockAdds)
+                {
+                    if (remainingQty <= 0) break;
+
+                    var used = Math.Min(sa.BalQty, remainingQty);
+                    sa.BalQty -= used;
+                    remainingQty -= used;
+
+                    stockIssueDetails.Add(new StockIssueTrack
+                    {
+                        IssueId = stockIssue.IssueId,
+                        AddId = sa.AddId,
+                        UsedQty = used
+                    });
+
+                    await _unitOfWork.StockAdds.UpdateAsync(sa);
+                }
+
+                if (remainingQty > 0)
+                    throw new Exception("Not enough stock available to issue.");
+
+                // Save StockIssueTracks
+                foreach (var detail in stockIssueDetails)
+                {
+                    await _unitOfWork.StockIssueTracks.CreateAsync(detail);
+                }
+
                 await _unitOfWork.SaveAsync();
             }
             catch (Exception ex)
             {
-                await _logs.LogDeveloperError(ex, "Error in SaveStoreAddAsync");
+                await _logs.LogDeveloperError(ex, "Error in SaveStoreIssueAsync");
                 throw;
             }
         }
+
+
+
+
+        // Get property changes for logging
+        private string GetPropertyChanges<TSource, TTarget>(TSource entity, TTarget vm)
+        {
+            var sb = new StringBuilder();
+            foreach (var prop in typeof(TSource).GetProperties())
+            {
+                var vmProp = typeof(TTarget).GetProperty(prop.Name);
+                if (vmProp == null) continue;
+
+                var oldVal = prop.GetValue(entity)?.ToString() ?? "null";
+                var newVal = vmProp.GetValue(vm)?.ToString() ?? "null";
+
+                if (oldVal != newVal)
+                    sb.AppendLine($"{prop.Name}: '{oldVal}' → '{newVal}'");
+            }
+            return sb.ToString();
+        }
+
+        // Logging
+        private async Task LogChangesAsync(StringBuilder changes, string action)
+        {
+            if (changes.Length == 0) return;
+
+            await _logs.LogUserAction(
+                UserName: await _currentUserService.GetUsernameAsync(),
+                Machine: _currentUserService.MachineName,
+                IP_Address: _currentUserService.IpAddress,
+                screen: "Enquiry Sales",
+                action: action,
+                additionalInfo: changes.ToString()
+            );
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -825,38 +949,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.InventoryService
             }
         }
 
-        // Get property changes for logging
-        private string GetPropertyChanges<TSource, TTarget>(TSource entity, TTarget vm)
-        {
-            var sb = new StringBuilder();
-            foreach (var prop in typeof(TSource).GetProperties())
-            {
-                var vmProp = typeof(TTarget).GetProperty(prop.Name);
-                if (vmProp == null) continue;
-
-                var oldVal = prop.GetValue(entity)?.ToString() ?? "null";
-                var newVal = vmProp.GetValue(vm)?.ToString() ?? "null";
-
-                if (oldVal != newVal)
-                    sb.AppendLine($"{prop.Name}: '{oldVal}' → '{newVal}'");
-            }
-            return sb.ToString();
-        }
-
-        // Logging
-        private async Task LogChangesAsync(StringBuilder changes, string action)
-        {
-            if (changes.Length == 0) return;
-
-            await _logs.LogUserAction(
-                UserName: await _currentUserService.GetUsernameAsync(),
-                Machine: _currentUserService.MachineName,
-                IP_Address: _currentUserService.IpAddress,
-                screen: "Enquiry Sales",
-                action: action,
-                additionalInfo: changes.ToString()
-            );
-        }
+       
 
 
         public async Task<List<Dictionary<string, object>>> GetQuoteDetailsByCustId(int custId)

@@ -172,6 +172,8 @@ namespace IQSMART.Shared.Repository
         public IMaterialIssueNoteSubRepository MINSubs { get; private set; }
         public IStockAddRepository StockAdds { get; private set; }
         public IStockIssueRepository StockIssues { get; private set; }
+        public IStockIssueTrackRepository StockIssueTracks { get; private set; }
+
 
 
         //Planning 
@@ -275,6 +277,7 @@ namespace IQSMART.Shared.Repository
 
             StockAdds = new StockAddRepository(_db, loggingService);
             StockIssues = new StockIssueRepository(_db, loggingService);
+            StockIssueTracks = new StockIssueTrackRepository(_db, loggingService);
 
             //Planning
             ApprovalHistories = new ApprovalHistoryRepository(_db, loggingService, currentUserService);

@@ -460,6 +460,33 @@ namespace IQSMART.Shared.Migrations
                     b.ToTable("StockIssue");
                 });
 
+            modelBuilder.Entity("IQSMART.Shared.Data.Inventory_Stock_.StockIssueTrack", b =>
+                {
+                    b.Property<int>("IssueTrackId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IssueTrackId"));
+
+                    b.Property<int>("AddId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IssueId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("UsedQty")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.HasKey("IssueTrackId");
+
+                    b.HasIndex("AddId");
+
+                    b.HasIndex("IssueId");
+
+                    b.ToTable("StockIssueTrack");
+                });
+
             modelBuilder.Entity("IQSMART.Shared.Data.Inventory_Stock_.StoreTransferNote.SCNGen", b =>
                 {
                     b.Property<int>("SCNGenId")
@@ -7193,6 +7220,25 @@ namespace IQSMART.Shared.Migrations
                     b.Navigation("Screen");
 
                     b.Navigation("Store");
+                });
+
+            modelBuilder.Entity("IQSMART.Shared.Data.Inventory_Stock_.StockIssueTrack", b =>
+                {
+                    b.HasOne("IQSMART.Shared.Data.Inventory_Stock_.StoreTransferNote.StockAdd", "StockAdd")
+                        .WithMany()
+                        .HasForeignKey("AddId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("IQSMART.Shared.Data.Inventory_Stock_.StockIssue", "StockIssue")
+                        .WithMany()
+                        .HasForeignKey("IssueId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("StockAdd");
+
+                    b.Navigation("StockIssue");
                 });
 
             modelBuilder.Entity("IQSMART.Shared.Data.Inventory_Stock_.StoreTransferNote.SCNGen", b =>
