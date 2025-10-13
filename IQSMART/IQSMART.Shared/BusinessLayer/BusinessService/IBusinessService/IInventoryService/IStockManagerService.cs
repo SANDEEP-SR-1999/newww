@@ -8,10 +8,31 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IInvento
 {
     public interface IStockManagerService
     {
-        Task AddStockAsync(int storeId, int itemId, decimal qty, decimal unitPrice, string batchNo, int screenCode, int subItemRefId, string referenceNo,
-                                        DateTime refDate, string remarks);
-        Task IssueStockAsync(int storeId, int itemId, decimal qty, decimal unitPrice, string batchNo, int screenCode, int subItemRefId, string referenceNo,
-                                     DateTime refDate, string remarks);
+        Task AddOrUpdateStockAsync(
+            int itemId,
+            int storeId,
+            decimal qty,
+            decimal unitPrice,
+            string? batchNo,
+            int screenCode,
+            int subItemRefId,
+            string refNo,
+            DateTime refDate);
+
+        Task IssueStockAsync(int itemId, int storeId, decimal issueQty, decimal unitPrice,
+                                 string? batchNo, int screenCode, int? subItemRefId,
+                                 string? refNo, DateTime? refDate);
+
+        Task DeleteStockAddAsync(int addId);
+        Task DeleteStockIssueAsync(int issueId);
+
+        Task<(decimal AddQty, decimal BalQty)> GetQtyBalQtyByStockAddAsync(
+                            int screenCode,
+                            int storeId,
+                            int itemId,
+                            int subItemRefId);
+
+        Task<Dictionary<int, decimal>> GetStockForItemsAsync(IEnumerable<int> itemIds, int storeId);
 
     }
 }

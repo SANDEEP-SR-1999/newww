@@ -58,6 +58,7 @@ using IQSMART.Shared.Repository.UtilitiesRepository;
 using IQSMART.Shared.Services;
 using IQSMART.Shared.Services.MultiCompanyService;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 
 namespace IQSMART.Shared.Repository
@@ -296,6 +297,13 @@ namespace IQSMART.Shared.Repository
         public async Task<IDbContextTransaction> BeginTransactionAsync()
         {
             return await _db.Database.BeginTransactionAsync();
+        }
+
+        public void DetachEntity<TEntity>(TEntity entity) where TEntity : class
+        {
+            var dbEntityEntry = _db.Entry(entity);
+            if (dbEntityEntry != null)
+                dbEntityEntry.State = EntityState.Detached;
         }
 
         public void Dispose()

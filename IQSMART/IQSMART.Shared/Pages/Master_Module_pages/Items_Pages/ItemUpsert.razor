@@ -2607,7 +2607,7 @@ else
 
 
             var weightConfig = await _unitOfWork.ScreenManagements
-                .GetAsync(x => x.ScreenName == "Item" && x.Display == "Material Weight");
+                .GetQueryable().Where(x => x.ScreenName == "Item" && x.Display == "Material Weight").FirstOrDefaultAsync();
 
             if (weightConfig?.Required == true && Items.CategoryCode == 2)
             {

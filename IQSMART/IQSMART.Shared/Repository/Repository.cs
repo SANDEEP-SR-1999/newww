@@ -24,10 +24,6 @@ namespace IQSMART.Shared.Repository
         // ---- GET SINGLE ----
         public virtual async Task<T> GetAsync(int id) => await _dbSet.FindAsync(id);
 
-        public virtual async Task<T?> GetAsync(Expression<Func<T, bool>> predicate)
-            => await _dbSet.AsNoTracking().FirstOrDefaultAsync(predicate);
-
-
         // Get single with includes (expression-based, type-safe)
         public virtual async Task<T?> GetWithIncludeAsync(Expression<Func<T, bool>> predicate,
             params Expression<Func<T, object>>[] includes)
@@ -67,25 +63,79 @@ namespace IQSMART.Shared.Repository
 
 
         // ---- CREATE / UPDATE / DELETE ----
+        /// <summary>
+        /// Adds a new entity to the context's change tracker asynchronously.
+        /// </summary>
         public virtual async Task<T> CreateAsync(T entity)
         {
-            await _dbSet.AddAsync(entity);
-            return entity;
+            try
+            {
+                await _dbSet.AddAsync(entity);
+                return entity;
+            }
+            catch (Exception ex)
+            {
+                // Log the exception (e.g., using ILogger or Console.WriteLine for simple examples)
+                Console.WriteLine($"Error creating entity in repository: {ex.Message}");
+                throw; // Re-throw the exception for the service layer to handle
+            }
         }
 
-        public virtual async Task<T> UpdateAsync(T entity)
+        /// <summary>
+        /// Marks an existing entity as modified for update.
+        /// </summary>
+        public virtual Task<T> UpdateAsync(T entity)
         {
-            _dbSet.Update(entity);
-            return entity;
+            try
+            {
+                _dbSet.Update(entity);
+                return Task.FromResult(entity);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error updating entity in repository: {ex.Message}");
+                throw;
+            }
         }
 
+        /// <summary>
+        /// Marks a tracked entity for deletion. This is the preferred method for deletion.
+        /// </summary>
+        public virtual Task DeleteAsync(T entity)
+        {
+            try
+            {
+                _dbSet.Remove(entity);
+                return Task.CompletedTask;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error deleting entity by instance in repository: {ex.Message}");
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Fetches an entity by ID and marks it for deletion.
+        /// </summary>
         public virtual async Task<bool> DeleteAsync(int id)
         {
-            var entity = await _dbSet.FindAsync(id);
-            if (entity == null) return false;
+            try
+            {
+                var entity = await _dbSet.FindAsync(id);
+                if (entity == null)
+                {
+                    return false;
+                }
 
-            _dbSet.Remove(entity);
-            return true;
+                _dbSet.Remove(entity);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error deleting entity by ID in repository: {ex.Message}");
+                throw;
+            }
         }
 
         // ---- CHECKS / HELPERS ----

@@ -25,15 +25,15 @@ namespace IQSMART.Shared.Mappings.Inventory_Stock.MaterialIssueProfile
 
                 // Assembly (Main Item)
                 .ForMember(dest => dest.AssyItemCode,
-                    opt => opt.MapFrom(src => src.Item != null ? src.Item.ItemCode : string.Empty))
+                    opt => opt.MapFrom(src => src.AssyItem != null ? src.AssyItem.ItemCode : string.Empty))
                 .ForMember(dest => dest.AssyItemName,
-                    opt => opt.MapFrom(src => src.Item != null ? src.Item.ItemName : string.Empty))
+                    opt => opt.MapFrom(src => src.AssyItem != null ? src.AssyItem.ItemName : string.Empty))
 
                 // Sub Assembly (if any)
                 .ForMember(dest => dest.SubAssyItemCode,
-                    opt => opt.MapFrom(src => src.SubAssyId != null && src.Item != null ? src.Item.ItemCode : string.Empty))
+                    opt => opt.MapFrom(src => src.SubAssyId != null && src.SubAssyItem != null ? src.SubAssyItem.ItemCode : string.Empty))
                 .ForMember(dest => dest.SubAssyItemName,
-                    opt => opt.MapFrom(src => src.SubAssyId != null && src.Item != null ? src.Item.ItemName : string.Empty))
+                    opt => opt.MapFrom(src => src.SubAssyId != null && src.SubAssyItem != null ? src.SubAssyItem.ItemName : string.Empty))
 
                 // NoOfItems is computed automatically in VM (Count)
                 .ForMember(dest => dest.NoOfItems, opt => opt.Ignore())
@@ -47,7 +47,8 @@ namespace IQSMART.Shared.Mappings.Inventory_Stock.MaterialIssueProfile
                 .ForMember(dest => dest.StoreIssId,
                     opt => opt.MapFrom(src => src.StoreIssId))
                 .ForMember(dest => dest.Store, opt => opt.Ignore())
-                .ForMember(dest => dest.Item, opt => opt.Ignore())
+                .ForMember(dest => dest.AssyItem, opt => opt.Ignore())
+                .ForMember(dest => dest.SubAssyItem, opt => opt.Ignore())
                 .ForMember(dest => dest.CostCenter, opt => opt.Ignore())
                 .ForMember(dest => dest.MaterialIssNoteSubs, opt => opt.Ignore()); // handled separately
         }

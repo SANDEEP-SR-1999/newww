@@ -28,6 +28,12 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IInvento
         Task<List<ItemVM>> GetAllAssembliesAsync();
         Task<List<ItemVM>> GetAllSubAssembliesAsync();
         Task<List<CostCenterVM>> GetAllCostCenterDetails();
+        Task<int> GetScreenCodeByScreenNameAsync(string screenName);
+        Task<Dictionary<int, decimal>> GetStockForItemsAsync(IEnumerable<int> itemIds, int storeId);
+
+
+
+
         Task<bool> GetLineIdByCustomerAsync(int custId);
         Task<List<CustomerVM>> GetCustomersAsync(int? custId = null);
         Task<CustomerVM?> GetCustomerByIdAsync(int custId);
@@ -50,14 +56,14 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IInvento
         Task<List<string>> GetAllExistingUserNamesinMINAsync();
         Task<IEnumerable<MaterialIssNoteVM>> GetAllMINDetailsAsync();
         Task<(bool CanDelete, string Message)> CanDeleteMINAsync(int minId);
-        Task<bool> DeleteMINByMINIdAsync(int minId);
+        Task<bool> DeleteMINByMINIdAsync(int minId, int screenCode);
         Task<MaterialIssNoteVM?> GetMINByMINIdAsync(int minId);
         Task<string> GetMINIssueNumberAsync(string suffix);
         Task<List<MaterialIssNoteSubVM>> GetAssemblyRelatedItemsAsync(int assyId, decimal ReqQty, int storeId);
         Task<MaterialIssNoteSubVM?> GetMINSubItemDetailByMINSubIdAsync(int minSubId);
-        Task DeleteAndResequenceAsync(MaterialIssNoteSubVM subitem, MaterialIssNoteVM minVM);
-        Task<List<MaterialIssNoteSubVM>> GetMINSubByMINIdAsync(int minId);
-        Task<MaterialIssNoteVM> UpsertMINAsync(MaterialIssNoteVM minVM);
+        Task DeleteAndResequenceAsync(MaterialIssNoteSubVM subitem, MaterialIssNoteVM minVM, int screenCode);
+        Task<List<MaterialIssNoteSubVM>> GetMINSubByMINIdAsync(int minId, int storeId);
+        Task<MaterialIssNoteVM> UpsertMINAsync(MaterialIssNoteVM minVM, int screenCode);
 
 
 

@@ -389,7 +389,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
         {
             try
             {
-                return await _unitOfWork.CustomerIndirects.GetAsync(c => c.AltCustId == altCustId);
+                return await _unitOfWork.CustomerIndirects.GetAsync(altCustId);
             }
             catch (Exception ex)
             {
@@ -647,6 +647,32 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
         }
 
 
+
+        #endregion
+
+
+
+        #region Screens
+
+        public async Task<int> GetScreenCodeByScreenNameAsync(string screenName)
+        {
+
+            try
+            {
+                var screenCode = await _unitOfWork.Screens
+                    .GetQueryable()
+                    .Where(s=>s.ScreenName == screenName)
+                    .Select(c => c.ScreenCode)
+                    .FirstOrDefaultAsync();
+
+                return screenCode;
+            }
+            catch (Exception ex)
+            {
+                await _loggingService.LogDeveloperError(ex, "Error fetching GetScreenCodeByScreenNameAsync.");
+                return 0;
+            }
+        }
 
         #endregion
 

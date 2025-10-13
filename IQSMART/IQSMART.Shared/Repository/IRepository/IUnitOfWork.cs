@@ -33,6 +33,7 @@ namespace IQSMART.Shared.Repository.IRepository
     {
         Task<int> SaveAsync();
         Task<IDbContextTransaction> BeginTransactionAsync();
+        void DetachEntity<TEntity>(TEntity entity) where TEntity : class;
 
         //Screen management
         IScreenManagementRepository ScreenManagements { get; }

@@ -595,10 +595,10 @@ else
 
                 if (success)
                 {
-                    var userToDelete = await _unitOfWork.Users.GetAsync(u => u.StaffId == DeleteStaffID);
+                    var userToDelete = await _unitOfWork.Users.GetQueryable().Where(u => u.StaffId == DeleteStaffID).FirstOrDefaultAsync();
                     if (userToDelete != null)
                     {
-                        var RightsDelete = await _unitOfWork.UserRights.GetAsync(u =>u.UserId == userToDelete.UserId);
+                        var RightsDelete = await _unitOfWork.UserRights.GetQueryable().Where(u =>u.UserId == userToDelete.UserId).FirstOrDefaultAsync();
                         if(RightsDelete !=null)
                         {
                             await _unitOfWork.UserRights.DeleteAsync(RightsDelete.Id);

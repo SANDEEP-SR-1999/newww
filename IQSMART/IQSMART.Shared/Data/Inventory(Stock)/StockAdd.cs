@@ -53,11 +53,13 @@ namespace IQSMART.Shared.Data.Inventory_Stock_.StoreTransferNote
         [ForeignKey(nameof(ScreenCode))]
         public virtual Screens Screen { get; set; }
 
-        public int? SubItemRefID { get; set; }
+        [Required]
+        public int SubItemRefID { get; set; }
 
-        [StringLength(50, ErrorMessage = "Reference number cannot exceed 50 characters.")]
+        [Required]
         public string? RefNo { get; set; }
 
+        [Required]
         [DataType(DataType.Date)]
         public DateTime? RefDate { get; set; }
         public string? Remarks { get; set; }

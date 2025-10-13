@@ -42,10 +42,6 @@ namespace IQSMART.Shared.Data.Inventory_Stock_.StoreTransferNote
         public decimal UtlQty { get; set; }
 
         [Required]
-        [Precision(18, 3)]
-        public decimal BalQty { get; set; }
-
-        [Required]
         [Precision(18, 2)]
         public decimal UnitPrice { get; set; }
 

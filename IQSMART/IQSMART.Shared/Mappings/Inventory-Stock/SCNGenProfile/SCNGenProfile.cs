@@ -19,12 +19,12 @@ namespace IQSMART.Shared.Mappings.Inventory_Stock.SCNGenProfile
                 .ForMember(dest => dest.StoreName, opt => opt.MapFrom(src => src.Store != null ? src.Store.StoreName : string.Empty))
 
                 // Assembly (Main Item)
-                .ForMember(dest => dest.AssyItemCode, opt => opt.MapFrom(src => src.Item != null ? src.Item.ItemCode : string.Empty))
-                .ForMember(dest => dest.AssyItemName, opt => opt.MapFrom(src => src.Item != null ? src.Item.ItemName : string.Empty))
+                .ForMember(dest => dest.AssyItemCode, opt => opt.MapFrom(src => src.AssyItem != null ? src.AssyItem.ItemCode : string.Empty))
+                .ForMember(dest => dest.AssyItemName, opt => opt.MapFrom(src => src.AssyItem != null ? src.AssyItem.ItemName : string.Empty))
 
                 // Sub Assembly
-                .ForMember(dest => dest.SubAssyItemCode, opt => opt.MapFrom(src => src.SubAssyId != null && src.Item != null ? src.Item.ItemCode : string.Empty))
-                .ForMember(dest => dest.SubAssyItemName, opt => opt.MapFrom(src => src.SubAssyId != null && src.Item != null ? src.Item.ItemName : string.Empty))
+                .ForMember(dest => dest.SubAssyItemCode, opt => opt.MapFrom(src => src.SubAssyId != null && src.SubAssyItem != null ? src.SubAssyItem.ItemCode : string.Empty))
+                .ForMember(dest => dest.SubAssyItemName, opt => opt.MapFrom(src => src.SubAssyId != null && src.SubAssyItem != null ? src.SubAssyItem.ItemName : string.Empty))
 
                 // Child Collection
                 .ForMember(dest => dest.SCNGenSubVMs, opt => opt.MapFrom(src => src.SCNGenSubs));
@@ -32,7 +32,8 @@ namespace IQSMART.Shared.Mappings.Inventory_Stock.SCNGenProfile
             // ===================== ViewModel → Entity =====================
             CreateMap<SCNGenVM, SCNGen>()
                 .ForMember(dest => dest.Store, opt => opt.Ignore())
-                .ForMember(dest => dest.Item, opt => opt.Ignore())
+                .ForMember(dest => dest.AssyItem, opt => opt.Ignore())
+                .ForMember(dest => dest.SubAssyItem, opt => opt.Ignore())
                 .ForMember(dest => dest.SCNGenSubs, opt => opt.Ignore());
         }
 

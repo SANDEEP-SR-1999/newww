@@ -131,15 +131,17 @@ else
                                         </div>
                                     </div>
 
+
                                     <!-- Store -->
                                     <div class="mb-2 row">
                                         <label class="col-12 col-sm-3 col-form-label pt-1 text-dark">
                                             <small>Issue To Store</small>
                                         </label>
                                         <div class="col-12 col-sm-9">
-                                            <select @bind="MINVMs.StoreIssId"
-                                                    class="form-select form-select-sm rounded-3 w-100"
-                                                    id="stireIssId">
+                                            <select class="form-select form-select-sm rounded-3 w-100"
+                                                    id="storeIssId"
+                                                    value="@MINVMs.StoreIssId"
+                                                    @onchange="OnStoreChanged">
                                                 <option value="0">--Select Store--</option>
                                                 @foreach (var storeid in stores)
                                                 {
@@ -185,7 +187,7 @@ else
                                                            type="checkbox"
                                                            id="WithBomSwitch"
                                                            checked="@MINVMs.IsWithBom"
-                                                           disabled="@MINVMs.MaterialIssNoteSubVMs.Any(x => !string.IsNullOrEmpty(x.ItemCode))"
+                                                           disabled="@(MINVMs.MINId > 0 || MINVMs.AssyId > 0)"
                                                            @onchange="OnWithBomToggle" />
                                                 </div>
                                             </div>
@@ -295,23 +297,25 @@ else
 
                                     }
 
-
-                                    <div class="mb-2 row">
-                                        <label class="col-12 col-sm-3 col-form-label pt-1 text-dark">
+                                    <div class="mb-3 row align-items-center">
+                                        <label class="col-12 col-sm-3 col-form-label text-dark mb-1 mb-sm-0">
                                             <small>Issue to Whom</small>
                                         </label>
-                                        <div class="col-12 col-sm-9">
-                                            <InputText list="personList" class="form-control form-control-sm rounded-3 w-100"
-                                                       placeholder="Select or enter Person"
-                                                       @bind-Value="MINVMs.ToWhom" />
 
-                                            <!-- Datalist for existing personList -->
+                                        <div class="col-12 col-sm-9">
+                                            <input type="text"
+                                                   list="personList"
+                                                   class="form-control form-control-sm rounded-3"
+                                                   placeholder="Select or enter Person"
+                                                   @bind="MINVMs.ToWhom" />
+
                                             <datalist id="personList">
                                                 @foreach (var user in UserList)
                                                 {
                                                     <option value="@user"></option>
                                                 }
                                             </datalist>
+
                                             <ValidationMessage For="@(() => MINVMs.ToWhom)" />
                                         </div>
                                     </div>
@@ -439,8 +443,11 @@ else
                                                                 <span>@subitem.IssueQty</span>
                                                             }
                                                         </td>
+                                                        <td class="text-danger fw-bold">
+                                                            @subitem.StockQty
+                                                            <ValidationMessage For="@(() => subitem.StockQty)" />
+                                                        </td>
 
-                                                        <td class="text-danger fw-bold">@subitem.StockQty</td>
 
 
                                                         <!-- Unit Price -->
@@ -580,6 +587,7 @@ else
                                                     <tr>
                                                         <td colspan="4" class="text-end fw-bold">Totals:</td>
                                                         <td>@MINVMs.TotalQty</td>
+                                                        <td></td>
                                                         <td>Avg: @FormatDecimal(MINVMs.AverageUnitPrice)</td>
                                                         <td>@FormatDecimal(MINVMs.TotalLineGross)</td>
                                                         <td colspan="@(MINVMs.AssyId == null || MINVMs.AssyId == 0 ? 7 : 6)">
@@ -638,6 +646,8 @@ else
 
     protected override string ScreenName => "MaterialIssueNote";
 
+    private int screenCode { get; set; }
+
     [Parameter] public int? MINId { get; set; }
 
     private bool isProcessing = true;
@@ -695,11 +705,12 @@ else
                 return;
             }
 
+            screenCode = await _minService.GetScreenCodeByScreenNameAsync(ScreenName);
             stores = (await _minService.GetAllActiveStoresAsync()).ToList();
             DecimalPlaces = await _minService.GetDecimalPlacesAsync();
             CostCenterVMs = await _minService.GetAllCostCenterDetails();
             UserList = await _minService.GetAllExistingUserNamesinMINAsync();
-           
+
 
             if (MINId.HasValue)
             {
@@ -725,26 +736,35 @@ else
     {
         try
         {
-            MINVMs = await _minService.GetMINByMINIdAsync(MINId.Value);
+            // Fetch MIN
+            MINVMs = await _minService.GetMINByMINIdAsync(minId);
             if (MINVMs == null)
             {
                 await _js.ToastrWarning("Material Issue Note not found.");
                 return;
             }
 
+            if (!MINVMs.StoreIssId.HasValue)
+            {
+                await _js.ToastrWarning("Store not selected for this MIN.");
+                return;
+            }
+
+            var storeId = MINVMs.StoreIssId.Value;
+
             foreach (var minSub in MINVMs.MaterialIssNoteSubVMs.Where(q => q.ItemId > 0))
             {
                 attachmentCounts[minSub.ItemId.Value] =
                     await _minService.GetCorrespondenceAttachmentsCountAsync(minSub.ItemId.Value, "Item");
             }
-
         }
         catch (Exception ex)
         {
             await _js.ToastrError("Failed to load existing MIN.");
-            await _logs.LogDeveloperError(ex, $"LoadExistingMIN failed for MINID: {MINId}");
+            await _logs.LogDeveloperError(ex, $"LoadExistingMIN failed for MINID: {minId}");
         }
     }
+
 
 
     private async Task InitializeNewMIN()
@@ -817,6 +837,72 @@ else
 
     #endregion
 
+    #region Store Handlers
+
+    private async Task OnStoreChanged(ChangeEventArgs e)
+    {
+        try
+        {
+            if (!int.TryParse(e.Value?.ToString(), out var newStoreId))
+                return;
+
+            MINVMs.StoreIssId = newStoreId;
+
+            if (newStoreId == 0)
+            {
+                await _js.ToastrWarning("Please select a valid Store. Store is required.");
+
+                if (MINVMs.MaterialIssNoteSubVMs != null)
+                {
+                    foreach (var sub in MINVMs.MaterialIssNoteSubVMs)
+                        sub.StockQty = 0;
+                }
+
+                StateHasChanged();
+                return;
+            }
+
+            if (MINVMs.MaterialIssNoteSubVMs != null && MINVMs.MaterialIssNoteSubVMs.Any())
+            {
+                var itemIds = MINVMs.MaterialIssNoteSubVMs
+                    .Where(s => s.ItemId.HasValue)
+                    .Select(s => s.ItemId!.Value)
+                    .Distinct()
+                    .ToList();
+
+                if (itemIds.Count == 0)
+                {
+                    await _js.ToastrInfo("No items found to update stock for this store.");
+                    return;
+                }
+
+                var stockDict = await _minService.GetStockForItemsAsync(itemIds, newStoreId);
+
+                foreach (var sub in MINVMs.MaterialIssNoteSubVMs)
+                {
+                    if (sub.ItemId.HasValue && stockDict.TryGetValue(sub.ItemId.Value, out var qty))
+                        sub.StockQty = qty;
+                    else
+                        sub.StockQty = 0;
+                }
+
+                await _js.ToastrSuccess("Stock quantities updated based on selected store.");
+            }
+            else
+            {
+                await _js.ToastrInfo("No sub-items available to update stock.");
+            }
+
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            await _logs.LogDeveloperError(ex, "Error occurred in OnStoreChanged while updating stock quantities.");
+            await _js.ToastrError("An unexpected error occurred while updating stock. Please try again.");
+        }
+    }
+
+    #endregion
 
     #region Assembly and Item Handlers
 
@@ -865,6 +951,17 @@ else
                     {
                         subitem.UnitPrice = rate;
                     }
+                }
+
+                // 🔹 Fetch stock quantity for the selected store
+                if (subitem.ItemId > 0 && MINVMs.StoreIssId.HasValue && MINVMs.StoreIssId.Value > 0)
+                {
+                    var stockDict = await _minService.GetStockForItemsAsync(
+                        new List<int> { subitem.ItemId.Value },
+                        MINVMs.StoreIssId.Value
+                    );
+
+                    subitem.StockQty = stockDict.TryGetValue(subitem.ItemId.Value, out var qty) ? qty : 0m;
                 }
 
                 if (subitem.ItemId > 0)
@@ -931,7 +1028,7 @@ else
 
 
                     // Wait for all async item loads to complete
-                     MINVMs.MaterialIssNoteSubVMs = (await Task.WhenAll(subVMTasks)).ToList();
+                    MINVMs.MaterialIssNoteSubVMs = (await Task.WhenAll(subVMTasks)).ToList();
                     await ResetSlno();
                 }
                 else
@@ -1038,7 +1135,7 @@ else
 
     private async Task UpdateSubItemQtyAsync(MaterialIssNoteSubVM subItem, decimal newQty)
     {
-        // Common validation
+        // Validate positive quantity
         if (newQty <= 0)
         {
             subItem.IssueQty = 0;
@@ -1046,28 +1143,37 @@ else
             return;
         }
 
-        // NEW line
+        // NEW line (not saved yet)
         if (subItem.MINSubId == 0)
         {
-            subItem.IssueQty = newQty;
+            if (newQty <= subItem.StockQty)
+            {
+                subItem.IssueQty = newQty;
+            }
+            else
+            {
+                subItem.IssueQty = subItem.StockQty;
+                await _js.ToastrWarning("Issue Qty cannot be greater than available Stock Qty.");
+            }
             return;
         }
 
-        // EXISTING line
+        // EXISTING line (already saved in MIN)
         var original = await _minService.GetMINSubItemDetailByMINSubIdAsync(subItem.MINSubId);
         if (original == null) return;
 
-        // var alreadyTransacted = original.Qty - original.BalQty;
+        // Calculate max allowed quantity = previously issued + current stock
+        var maxAllowedQty = original.IssueQty + subItem.StockQty;
 
-        // if (newQty < alreadyTransacted)
-        // {
-        //     subItem.IssueQty = alreadyTransacted;
-        //     await _js.ToastrWarning($"Qty cannot be less than {alreadyTransacted} (already transacted).");
-        // }
-        // else
-        // {
-        //     subItem.IssueQty = newQty;
-        // }
+        if (newQty <= maxAllowedQty)
+        {
+            subItem.IssueQty = newQty;
+        }
+        else
+        {
+            subItem.IssueQty = maxAllowedQty;
+            await _js.ToastrWarning($"Issue Qty cannot be greater than available stock ({maxAllowedQty}).");
+        }
     }
 
     private async Task OnQtyChange(ChangeEventArgs e, MaterialIssNoteSubVM subItem)
@@ -1133,15 +1239,33 @@ else
         {
             var errors = new List<string>();
 
+            // Basic validations
             if (row.ItemId == null)
                 errors.Add("Please select an Item.");
 
-            if (row.IssueQty == null || row.IssueQty <= 0)
+            if (row.IssueQty <= 0)
                 errors.Add("Issue Quantity must be greater than 0.");
 
-            if (row.UnitPrice == null || row.UnitPrice <= 0)
+            if (row.UnitPrice <= 0)
                 errors.Add("Unit Price must be greater than 0.");
 
+            // Stock validation
+            decimal maxAllowedQty = row.StockQty;
+
+            if (row.MINSubId > 0)
+            {
+                // Existing line: allow increasing up to current stock + previously issued quantity
+                var original = await _minService.GetMINSubItemDetailByMINSubIdAsync(row.MINSubId);
+                if (original != null)
+                    maxAllowedQty = original.IssueQty.GetValueOrDefault() + row.StockQty;
+            }
+
+            if (row.IssueQty > maxAllowedQty)
+            {
+                errors.Add($"Issue Qty cannot be greater than available stock ({maxAllowedQty}).");
+            }
+
+            // Show errors if any
             if (errors.Any())
             {
                 var message = string.Join("<br>", errors);
@@ -1158,6 +1282,7 @@ else
             return false;
         }
     }
+
 
     private async Task<bool> ValidateLastRowAsync()
     {
@@ -1424,9 +1549,9 @@ else
 
             if (rowToDelete.MINSubId > 0)
             {
-                await _minService.DeleteAndResequenceAsync(rowToDelete, MINVMs);
+                await _minService.DeleteAndResequenceAsync(rowToDelete, MINVMs, screenCode);
 
-                MINVMs.MaterialIssNoteSubVMs = await _minService.GetMINSubByMINIdAsync(MINVMs.MINId);
+                MINVMs.MaterialIssNoteSubVMs = await _minService.GetMINSubByMINIdAsync(MINVMs.MINId, MINVMs.StoreIssId.Value);
             }
             else
             {
@@ -1558,7 +1683,7 @@ else
 
             try
             {
-                await _minService.UpsertMINAsync(MINVMs);
+                await _minService.UpsertMINAsync(MINVMs, screenCode);
             }
             catch (Exception ex)
             {
@@ -1588,22 +1713,33 @@ else
     {
         try
         {
-            if (!line.ItemId.HasValue)
-            {
-                await _js.ToastrError("One or more items are missing Item selection.");
-                return false;
-            }
+            var errors = new List<string>();
 
+            if (!line.ItemId.HasValue)
+                errors.Add("Item selection is required.");
 
             if (!line.IssueQty.HasValue || line.IssueQty <= 0)
-            {
-                await _js.ToastrError($"Item {line.ItemCode}: Issue Quantity must be greater than 0.");
-                return false;
-            }
+                errors.Add($"Item {line.ItemCode}: Issue Quantity must be greater than 0.");
 
             if (!line.UnitPrice.HasValue || line.UnitPrice <= 0)
+                errors.Add($"Item {line.ItemCode}: Unit Price must be greater than 0.");
+
+            decimal maxAllowedQty = line.StockQty;
+
+            if (line.MINSubId > 0)
             {
-                await _js.ToastrError($"Item {line.ItemCode}: Unit Price must be greater than 0.");
+                var original = await _minService.GetMINSubItemDetailByMINSubIdAsync(line.MINSubId);
+                if (original != null)
+                    maxAllowedQty = original.IssueQty.GetValueOrDefault() + line.StockQty;
+            }
+
+            if (line.IssueQty > maxAllowedQty)
+                errors.Add($"Item {line.ItemCode}: Issue Qty cannot exceed available stock ({maxAllowedQty}).");
+
+            if (errors.Any())
+            {
+                var message = string.Join("<br>", errors);
+                await _js.ToastrError(message);
                 return false;
             }
 
@@ -1612,10 +1748,11 @@ else
         catch (Exception ex)
         {
             await _logs.LogDeveloperError(ex, "ValidateMINLineAsync failed.");
-            await _js.ToastrError("Error Validate Material Issue Note line.");
+            await _js.ToastrError("Error validating Material Issue Note line.");
             return false;
         }
     }
+
 
     #endregion
 

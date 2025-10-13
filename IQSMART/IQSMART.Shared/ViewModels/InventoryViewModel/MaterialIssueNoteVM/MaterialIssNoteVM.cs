@@ -77,20 +77,25 @@ namespace IQSMART.Shared.ViewModels.InventoryViewModel.MaterialIssueNoteVM
         // ✅ Custom validation logic
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
-            if (IsWithBom && (!AssyId.HasValue || AssyId.Value <= 0))
+            // 🔹 When "With BOM" is checked
+            if (IsWithBom)
             {
-                yield return new ValidationResult(
-                    "Assembly selection is required when 'Is With BOM' is checked.",
-                    new[] { nameof(AssyId) });
-            }
+                if (!AssyId.HasValue || AssyId.Value <= 0)
+                {
+                    yield return new ValidationResult(
+                        "Assembly selection is required when 'Is With BOM' is checked.",
+                        new[] { nameof(AssyId) });
+                }
 
-            if (IsWithBom && (AssyId.HasValue || AssyId.Value > 0) && ReqQty==0)
-            {
-                yield return new ValidationResult(
-                    "Required Qty is required when 'Is With BOM' is checked.",
-                    new[] { nameof(AssyId) });
+                if (ReqQty <= 0)
+                {
+                    yield return new ValidationResult(
+                        "Required Qty must be greater than zero when 'Is With BOM' is checked.",
+                        new[] { nameof(ReqQty) });
+                }
             }
         }
+
     }
 
 }

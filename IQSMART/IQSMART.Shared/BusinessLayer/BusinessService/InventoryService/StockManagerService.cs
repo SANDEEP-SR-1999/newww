@@ -3,6 +3,8 @@ using IQSMART.Shared.Data.Inventory_Stock_;
 using IQSMART.Shared.Data.Inventory_Stock_.StoreTransferNote;
 using IQSMART.Shared.Repository.IRepository;
 using IQSMART.Shared.Services;
+using Microsoft.EntityFrameworkCore;
+using MudBlazor;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,65 +17,333 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.InventoryService
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly CurrentUserService _userService;
+        private readonly ILoggingService _logs;
 
-        public StockManagerService(IUnitOfWork unitOfWork)
+        public StockManagerService(IUnitOfWork unitOfWork, CurrentUserService currentUserService, ILoggingService logs)
         {
             _unitOfWork = unitOfWork;
+            _userService = currentUserService;
+            _logs = logs;
         }
 
-        // =========================
-        // ADDITION
-        // =========================
-        public async Task AddStockAsync(int storeId, int itemId, decimal qty, decimal unitPrice, string batchNo, int screenCode, int subItemRefId, string referenceNo,
-                                        DateTime refDate, string remarks)
+        #region Add Stock
+        public async Task AddOrUpdateStockAsync(
+            int itemId,
+            int storeId,
+            decimal qty,
+            decimal unitPrice,
+            string? batchNo,
+            int screenCode,
+            int subItemRefId,
+            string refNo,
+            DateTime refDate)
         {
-            var addition = new StockAdd
+            try
             {
-                AddDate = DateTime.Now,
-                StoreId = storeId,
-                ItemId = itemId,
-                AddQty = qty,
-                BalQty = qty,
-                UnitPrice = unitPrice,
-                BatchNo = batchNo,
-                ScreenCode = screenCode,
-                SubItemRefID = subItemRefId,
-                RefNo = referenceNo,
-                RefDate = refDate,
-                Remarks = remarks,
-                AddedBy = await _userService.GetUsernameAsync(),
-                CreatedDate = DateTime.Now
-            };
+                // 🔹 Check for existing stock (tracked entity)
+                var existingStock = await _unitOfWork.StockAdds.GetQueryable()
+                    .Where(x =>
+                        x.ItemId == itemId &&
+                        x.RefNo == refNo &&
+                        x.SubItemRefID == subItemRefId &&
+                        x.ScreenCode == screenCode).FirstOrDefaultAsync();
 
-            await _unitOfWork.StockAdds.CreateAsync(addition);
+                if (existingStock != null)
+                {
+                    // ✅ Update tracked entity
+                    decimal usedQty = existingStock.AddQty - existingStock.BalQty;
+                    existingStock.StoreId = storeId;
+                    existingStock.AddQty = qty;
+                    existingStock.BalQty = Math.Max(qty - usedQty, 0);
+                    existingStock.UnitPrice = unitPrice;
+                    existingStock.BatchNo = batchNo;
+                    existingStock.RefDate = refDate;
+                    existingStock.AddedBy = await _userService.GetUsernameAsync();
+                    existingStock.CreatedDate = DateTime.Now;
+
+                    await _unitOfWork.StockAdds.UpdateAsync(existingStock);
+                }
+                else
+                {
+                    // ✅ Create new stock entry
+                    var stockAdd = new StockAdd
+                    {
+                        AddDate = DateTime.Now,
+                        ItemId = itemId,
+                        StoreId = storeId,
+                        AddQty = qty,
+                        BalQty = qty,
+                        UnitPrice = unitPrice,
+                        BatchNo = batchNo,
+                        ScreenCode = screenCode,
+                        SubItemRefID = subItemRefId,
+                        RefNo = refNo,
+                        RefDate = refDate,
+                        AddedBy = await _userService.GetUsernameAsync(),
+                        CreatedDate = DateTime.Now
+                    };
+
+                    await _unitOfWork.StockAdds.CreateAsync(stockAdd);
+                }
+
+                // 🔹 Save changes (part of outer transaction)
+                await _unitOfWork.SaveAsync();
+            }
+            catch (Exception ex)
+            {
+                await _logs.LogDeveloperError(ex, "Error in AddOrUpdateStockAsync");
+                throw;
+            }
+        }
+
+        #endregion
+
+
+        #region Issue Stock
+
+        public async Task IssueStockAsync(int itemId, int storeId, decimal issueQty, decimal unitPrice,
+                                 string? batchNo, int screenCode, int? subItemRefId,
+                                 string? refNo, DateTime? refDate)
+        {
+            try
+            {
+
+                // 🔹 Check for existing stock issue
+                var existingIssue = await _unitOfWork.StockIssues.GetQueryable()
+                    .Where(x =>
+                        x.ItemId == itemId &&
+                        x.SubItemRefID == subItemRefId &&
+                        x.RefNo == refNo &&
+                        x.ScreenCode == screenCode)
+                    .FirstOrDefaultAsync();
+
+                if (existingIssue != null)
+                {
+                    // ✅ Update existing issue
+                    existingIssue.StoreId = storeId;
+                    existingIssue.IssueQty = issueQty;
+                    existingIssue.UnitPrice = unitPrice;
+                    existingIssue.BatchNo = batchNo;
+                    existingIssue.RefDate = refDate;
+                    existingIssue.IssuedBy = await _userService.GetUsernameAsync();
+                    existingIssue.CreatedDate = DateTime.Now;
+
+                    await _unitOfWork.StockIssues.UpdateAsync(existingIssue);
+
+                    // Re-track FIFO usage if quantity changed
+                    await TrackStockUsageAsync(existingIssue, issueQty, itemId, storeId);
+                }
+                else
+                {
+                    // ✅ Create new stock issue
+                    var stockIssue = new StockIssue
+                    {
+                        IssueDate = DateTime.Now,
+                        ItemId = itemId,
+                        StoreId = storeId,
+                        IssueQty = issueQty,
+                        UnitPrice = unitPrice,
+                        BatchNo = batchNo,
+                        ScreenCode = screenCode,
+                        SubItemRefID = subItemRefId,
+                        RefNo = refNo,
+                        RefDate = refDate,
+                        IssuedBy = await _userService.GetUsernameAsync(),
+                        CreatedDate = DateTime.Now
+                    };
+
+                    await _unitOfWork.StockIssues.CreateAsync(stockIssue);
+                    await _unitOfWork.SaveAsync();
+
+                    await TrackStockUsageAsync(stockIssue, issueQty, itemId, storeId);
+                }
+
+                await _unitOfWork.SaveAsync();
+            }
+            catch (Exception ex)
+            {
+                await _logs.LogDeveloperError(ex, "Error in IssueStockAsync");
+                throw;
+            }
+        }
+        #endregion
+
+
+        #region FIFO Stock Tracking
+        private async Task TrackStockUsageAsync(StockIssue stockIssue, decimal newIssueQty, int itemId, int storeId)
+        {
+            // 1️⃣ Fetch previous usage for this issue
+            var previousTracks = await _unitOfWork.StockIssueTracks.GetQueryable()
+                .Where(t => t.IssueId == stockIssue.IssueId)
+                .OrderBy(t => t.AddId)
+                .ToListAsync();
+
+            decimal previousQty = previousTracks.Sum(t => t.UsedQty);
+
+            // 2️⃣ Restore previous stock to StockAdd (if reducing issue)
+            foreach (var track in previousTracks)
+            {
+                var add = await _unitOfWork.StockAdds.GetAsync(track.AddId.Value);
+                if (add != null)
+                {
+                    add.BalQty += track.UsedQty;
+                    await _unitOfWork.StockAdds.UpdateAsync(add);
+                }
+                await _unitOfWork.StockIssueTracks.DeleteAsync(track); // remove old track
+            }
+
+            await _unitOfWork.SaveAsync(); // save restored balances
+
+            // 3️⃣ Calculate remaining quantity to issue (newIssueQty)
+            var remainingQty = newIssueQty;
+
+            // 4️⃣ Fetch StockAdds in FIFO order
+            var stockAdds = await _unitOfWork.StockAdds.GetQueryable()
+                .Where(sa => sa.ItemId == itemId && sa.StoreId == storeId && sa.BalQty > 0)
+                .OrderBy(sa => sa.AddDate)
+                .ToListAsync();
+
+            if (!stockAdds.Any())
+                throw new Exception("No available stock to issue.");
+
+            // 5️⃣ Create new StockIssueTrack records
+            foreach (var add in stockAdds)
+            {
+                if (remainingQty <= 0)
+                    break;
+
+                var used = Math.Min(add.BalQty, remainingQty);
+                add.BalQty -= used;
+                remainingQty -= used;
+
+                await _unitOfWork.StockAdds.UpdateAsync(add);
+
+                var newTrack = new StockIssueTrack
+                {
+                    IssueId = stockIssue.IssueId,
+                    AddId = add.AddId,
+                    UsedQty = used
+                };
+
+                await _unitOfWork.StockIssueTracks.CreateAsync(newTrack);
+            }
+
+            if (remainingQty > 0)
+                throw new Exception("Not enough stock to issue the requested quantity.");
+
             await _unitOfWork.SaveAsync();
         }
 
-        // =========================
-        // ISSUE
-        // =========================
-        public async Task IssueStockAsync(int storeId, int itemId, decimal qty, decimal unitPrice, string batchNo, int screenCode, int subItemRefId, string referenceNo,
-                                        DateTime refDate, string remarks)
-        {
-            var issue = new StockIssue
-            {
-                IssueDate = DateTime.Now,
-                StoreId = storeId,
-                ItemId = itemId,
-                IssueQty = qty,
-                UnitPrice = unitPrice,
-                BatchNo = batchNo,
-                ScreenCode = screenCode,
-                SubItemRefID = subItemRefId,
-                RefNo = referenceNo,
-                RefDate = refDate,
-                Remarks = remarks,
-                IssuedBy = await _userService.GetUsernameAsync(),
-                CreatedDate = DateTime.Now
-            };
+        #endregion
 
-            await _unitOfWork.StockIssues.CreateAsync(issue);
-            await _unitOfWork.SaveAsync();
+
+        #region Delete Operations
+        public async Task DeleteStockAddAsync(int addId)
+        {
+            try
+            {
+                var add = await _unitOfWork.StockAdds.GetAsync(addId);
+
+                if (add == null)
+                    return;
+
+                var used = await _unitOfWork.StockIssueTracks.GetQueryable()
+                    .AnyAsync(t => t.AddId == addId);
+
+                if (used)
+                    throw new Exception("Cannot delete. Stock already issued from this batch.");
+
+                await _unitOfWork.StockAdds.DeleteAsync(addId);
+                await _unitOfWork.SaveAsync();
+            }
+            catch (Exception ex)
+            {
+                await _logs.LogDeveloperError(ex, "Error in DeleteStockAddAsync");
+                throw;
+            }
+        }
+
+
+        public async Task DeleteStockIssueAsync(int issueId)
+        {
+            try
+            {
+                var issue = await _unitOfWork.StockIssues.GetAsync(issueId)
+                             ?? throw new Exception("Stock Issue not found.");
+
+                var tracks = await _unitOfWork.StockIssueTracks.GetQueryable()
+                    .Where(t => t.IssueId == issueId)
+                    .ToListAsync();
+
+                // Reverse stock usage
+                foreach (var track in tracks)
+                {
+                    var add = await _unitOfWork.StockAdds.GetAsync(track.AddId.Value);
+                    if (add != null)
+                    {
+                        add.BalQty += track.UsedQty;
+                        await _unitOfWork.StockAdds.UpdateAsync(add);
+                        await _unitOfWork.SaveAsync();
+                    }
+
+                    await _unitOfWork.StockIssueTracks.DeleteAsync(track);
+                }
+
+                await _unitOfWork.StockIssues.DeleteAsync(issue);
+                await _unitOfWork.SaveAsync();
+            }
+            catch (Exception ex)
+            {
+                await _logs.LogDeveloperError(ex, "Error in DeleteStockIssueAsync");
+                throw;
+            }
+        }
+        #endregion
+
+
+        public async Task<(decimal AddQty, decimal BalQty)> GetQtyBalQtyByStockAddAsync(
+                            int screenCode,
+                            int storeId,
+                            int itemId,
+                            int subItemRefId)
+        {
+            try
+            {
+                // Fetch only AddQty and BalQty
+                var stock = await _unitOfWork.StockAdds.GetQueryable()
+                    .Where(x =>
+                        x.ItemId == itemId &&
+                        x.StoreId == storeId &&
+                        x.SubItemRefID == subItemRefId &&
+                        x.ScreenCode == screenCode)
+                    .Select(x => new
+                    {
+                        x.AddQty,
+                        x.BalQty
+                    })
+                    .FirstOrDefaultAsync();
+
+                return stock != null ? (stock.AddQty, stock.BalQty) : (0, 0);
+            }
+            catch (Exception ex)
+            {
+                await _logs.LogDeveloperError(ex, $"Error fetching stock for Screen Code: {screenCode}, SubItemRefId: {subItemRefId}");
+                throw new InvalidOperationException("Failed to retrieve stock details.");
+            }
+        }
+
+
+        public async Task<Dictionary<int, decimal>> GetStockForItemsAsync(IEnumerable<int> itemIds, int storeId)
+        {
+            var ids = itemIds.Distinct().ToList();
+
+            var stocks = await _unitOfWork.StockAdds.GetQueryable()
+                .Where(sa => ids.Contains(sa.ItemId) && sa.StoreId == storeId && sa.BalQty > 0)
+                .GroupBy(sa => sa.ItemId)
+                .Select(g => new { ItemId = g.Key, TotalStock = g.Sum(sa => sa.BalQty) })
+                .ToDictionaryAsync(x => x.ItemId, x => x.TotalStock);
+
+            return stocks;
         }
 
     }

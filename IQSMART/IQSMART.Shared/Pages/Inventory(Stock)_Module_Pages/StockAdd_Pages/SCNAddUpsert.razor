@@ -136,9 +136,12 @@ else
                                             <small>Add To Store</small>
                                         </label>
                                         <div class="col-12 col-sm-9">
-                                            <select @bind="SCNGenVMs.StoreId"
-                                                    class="form-select form-select-sm rounded-3 w-100"
-                                                    id="storeId">
+                                            <select class="form-select form-select-sm rounded-3 w-100"
+                                                    id="storeId"
+                                                    value="@SCNGenVMs.StoreId"
+                                                    @onchange="OnStoreChanged"
+                                                    disabled="@IsSomeTransMade">
+                                                <!-- 🔹 Disabled if transactions made -->
                                                 <option value="0">--Select Store--</option>
                                                 @foreach (var storeid in stores)
                                                 {
@@ -148,6 +151,7 @@ else
                                             <ValidationMessage For="@(() => SCNGenVMs.StoreId)" />
                                         </div>
                                     </div>
+
 
                                 </div>
                             </div>
@@ -184,7 +188,7 @@ else
                                                            type="checkbox"
                                                            id="WithBomSwitch"
                                                            checked="@SCNGenVMs.IsWithBom"
-                                                           disabled="@SCNGenVMs.SCNGenSubVMs.Any(x => !string.IsNullOrEmpty(x.ItemCode))"
+                                                           disabled="@(SCNGenVMs.SCNGenId > 0 || SCNGenVMs.AssyId > 0)"
                                                            @onchange="OnWithBomToggle" />
                                                 </div>
                                             </div>
@@ -335,6 +339,7 @@ else
                                                     <th style="width:60px;">UOM</th>
                                                     <th class="d-none">Utility Qty</th>
                                                     <th style="width:120px;">Qty</th>
+                                                    <th style="width:120px;">Stock Qty</th>
                                                     <th style="width:120px;">Unit Price</th>
                                                     <th style="width:130px;">Gross Amount</th>
                                                     <th style="width:110px;">Batch No.</th>
@@ -358,8 +363,8 @@ else
                                                             <div class="row g-1 align-items-center">
                                                                 <div class="col-10">
                                                                     @if (subitem.IsEditable
-                                                                        && subitem.Qty.GetValueOrDefault() == subitem.BalQty.GetValueOrDefault()
-                                                                        && (SCNGenVMs.AssyId == null || SCNGenVMs.AssyId == 0))
+                                                                        && (SCNGenVMs.AssyId == null || SCNGenVMs.AssyId == 0)
+                                                                        && subitem.SCNGenSubId == 0)
                                                                     {
                                                                         <MudAutocomplete T="ItemVM"
                                                                                          Value="subitem.SelectedItemVMs"
@@ -416,6 +421,11 @@ else
                                                             {
                                                                 <span>@subitem.Qty</span>
                                                             }
+                                                        </td>
+
+                                                        <!--Stock Qty -->
+                                                        <td>
+                                                             <span class="text-danger fw-bold">@subitem.StockQty</span>
                                                         </td>
 
                                                         <!-- Unit Price -->
@@ -498,7 +508,7 @@ else
 
                                                         <!-- Cost Center -->
                                                         <td>
-                                                            @if (subitem.IsEditable && subitem.Qty.GetValueOrDefault() == subitem.BalQty.GetValueOrDefault())
+                                                            @if (subitem.IsEditable)
                                                             {
                                                                 <select class="form-select form-select-sm"
                                                                         value="@subitem.CostId"
@@ -555,6 +565,7 @@ else
                                                     <tr>
                                                         <td colspan="4" class="text-end fw-bold">Totals:</td>
                                                         <td>@SCNGenVMs.TotalQty</td>
+                                                        <td></td>
                                                         <td>Avg: @FormatDecimal(SCNGenVMs.AverageUnitPrice)</td>
                                                         <td>@FormatDecimal(SCNGenVMs.TotalLineGross)</td>
                                                         <td colspan="@(SCNGenVMs.AssyId == null || SCNGenVMs.AssyId == 0 ? 7 : 6)">
@@ -609,9 +620,11 @@ else
 
 @code {
 
-    #region Parameters & Properties
+        #region Parameters & Properties
 
     protected override string ScreenName => "Stock-Add";
+
+    private int screenCode { get; set; }
 
     [Parameter] public int? SCNGenId { get; set; }
 
@@ -621,7 +634,6 @@ else
     private SCNGenSubVM? rowToCancel;
 
     private DateTime? DueDate { get; set; } = DateTime.Today;
-    private bool IsSomeItemsTransMade { get; set; } = false;
 
     private List<CostCenterVM> CostCenterVMs = new();
     private List<Store> stores = new();
@@ -638,6 +650,7 @@ else
     private ItemVM? AttachItemSelected = null;
     private Dictionary<int, int> attachmentCounts = new();
 
+    private bool IsSomeTransMade { get; set; } = false;
 
     private List<PageHeader.BreadcrumbItem> SCNGenFormBreadcrumbs = new()
     {
@@ -669,6 +682,7 @@ else
                 return;
             }
 
+            screenCode = await _scnGenService.GetScreenCodeByScreenNameAsync(ScreenName);
             stores = (await _scnGenService.GetAllActiveStoresAsync()).ToList();
             DecimalPlaces = await _scnGenService.GetDecimalPlacesAsync();
             CostCenterVMs = await _scnGenService.GetAllCostCenterDetails();
@@ -710,33 +724,25 @@ else
                     await _scnGenService.GetCorrespondenceAttachmentsCountAsync(scnGenSub.ItemId.Value, "Item");
             }
 
+            // 🔹 Check whether any transactions are made (AddQty != BalQty)
+            IsSomeTransMade = await _scnGenService.CheckIfTransactionsMadeAsync(
+                                    SCNGenVMs.SCNGenSubVMs
+                                        .Where(s => s.ItemId.HasValue)
+                                        .Select(s => s.ItemId!.Value)
+                                        .ToList(),
+                                    SCNGenVMs.StoreId ?? 0,
+                                    screenCode,
+                                    SCNGenVMs.SCNGenSubVMs
+                                        .Select(s => s.SCNGenSubId)
+                                        .ToList() );
 
 
-            //Check Transaction Completed flag
-            IsSomeItemsTransMade = CheckIsTransMade();
         }
         catch (Exception ex)
         {
             await _js.ToastrError("Failed to load existing SCN.");
             await LoggingService.LogDeveloperError(ex, $"LoadExistingSCN failed for SCNGenId: {scnGenId}");
         }
-    }
-
-    private bool CheckIsTransMade()
-    {
-        var list = SCNGenVMs?.SCNGenSubVMs;
-        if (list == null || list.Count == 0)
-            return false;
-
-        decimal totalQty = 0, totalBalQty = 0;
-
-        for (int i = 0; i < list.Count; i++)
-        {
-            totalQty += list[i].Qty.GetValueOrDefault();
-            totalBalQty += list[i].BalQty.GetValueOrDefault();
-        }
-
-        return totalQty != totalBalQty;
     }
 
     private async Task InitializeNewSCN()
@@ -809,6 +815,72 @@ else
 
     #endregion 
 
+    #region Store Handlers
+
+    private async Task OnStoreChanged(ChangeEventArgs e)
+    {
+        try
+        {
+            if (!int.TryParse(e.Value?.ToString(), out var newStoreId))
+                return;
+
+            SCNGenVMs.StoreId = newStoreId;
+
+            if (newStoreId == 0)
+            {
+                await _js.ToastrWarning("Please select a valid Store. Store is required.");
+
+                if (SCNGenVMs.SCNGenSubVMs != null)
+                {
+                    foreach (var sub in SCNGenVMs.SCNGenSubVMs)
+                        sub.StockQty = 0;
+                }
+
+                StateHasChanged();
+                return;
+            }
+
+            if (SCNGenVMs.SCNGenSubVMs != null && SCNGenVMs.SCNGenSubVMs.Any())
+            {
+                var itemIds = SCNGenVMs.SCNGenSubVMs
+                    .Where(s => s.ItemId.HasValue)
+                    .Select(s => s.ItemId!.Value)
+                    .Distinct()
+                    .ToList();
+
+                if (itemIds.Count == 0)
+                {
+                    await _js.ToastrInfo("No items found to update stock for this store.");
+                    return;
+                }
+
+                var stockDict = await _scnGenService.GetStockForItemsAsync(itemIds, newStoreId);
+
+                foreach (var sub in SCNGenVMs.SCNGenSubVMs)
+                {
+                    if (sub.ItemId.HasValue && stockDict.TryGetValue(sub.ItemId.Value, out var qty))
+                        sub.StockQty = qty;
+                    else
+                        sub.StockQty = 0;
+                }
+
+                await _js.ToastrSuccess("Stock quantities updated based on selected store.");
+            }
+            else
+            {
+                await _js.ToastrInfo("No sub-items available to update stock.");
+            }
+
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            await LoggingService.LogDeveloperError(ex, "Error occurred in OnStoreChanged while updating stock quantities.");
+            await _js.ToastrError("An unexpected error occurred while updating stock. Please try again.");
+        }
+    }
+
+    #endregion
 
     #region Assembly and Item Handlers
 
@@ -859,6 +931,17 @@ else
                     }
                 }
 
+                // 🔹 Fetch stock quantity for the selected store
+                if (subitem.ItemId > 0 && SCNGenVMs.StoreId.HasValue && SCNGenVMs.StoreId.Value > 0)
+                {
+                    var stockDict = await _scnGenService.GetStockForItemsAsync(
+                        new List<int> { subitem.ItemId.Value },
+                        SCNGenVMs.StoreId.Value
+                    );
+
+                    subitem.StockQty = stockDict.TryGetValue(subitem.ItemId.Value, out var qty) ? qty : 0m;
+                }
+
                 if (subitem.ItemId > 0)
                 {
                     var count = await _scnGenService.GetCorrespondenceAttachmentsCountAsync(subitem.ItemId.Value, "Item");
@@ -897,7 +980,7 @@ else
                 SCNGenVMs.AssyId = selectedAssyId;
 
                 // Load Sub Assemblies / Components
-                var subAssemblyList = await _scnGenService.GetAssemblyRelatedItemsAsync(selectedAssyId, SCNGenVMs.ReqQty);
+                var subAssemblyList = await _scnGenService.GetAssemblyRelatedItemsAsync(selectedAssyId, SCNGenVMs.ReqQty, SCNGenVMs.StoreId.GetValueOrDefault());
 
                 if (subAssemblyList != null && subAssemblyList.Any())
                 {
@@ -910,7 +993,7 @@ else
                         UOM = item.UOM,
                         UtlQty = item.UtlQty,
                         Qty = item.Qty,
-                        BalQty = item.Qty,
+                        StockQty = item.StockQty,
                         UnitPrice = item.UnitPrice,
                         BatchNo = item.BatchNo,
                         RackNo = item.RackNo,
@@ -968,7 +1051,7 @@ else
                 SCNGenVMs.SubAssyId = selectedSubAssyId;
 
                 // Load related items for the selected Sub Assembly
-                var items = await _scnGenService.GetAssemblyRelatedItemsAsync(selectedSubAssyId, SCNGenVMs.ReqQty);
+                var items = await _scnGenService.GetAssemblyRelatedItemsAsync(selectedSubAssyId, SCNGenVMs.ReqQty,SCNGenVMs.StoreId.GetValueOrDefault());
 
                 if (items != null && items.Any())
                 {
@@ -981,7 +1064,7 @@ else
                         UOM = item.UOM,
                         UtlQty = item.UtlQty,
                         Qty = item.Qty,
-                        BalQty = item.Qty,
+                        StockQty = item.StockQty,
                         UnitPrice = item.UnitPrice,
                         BatchNo = item.BatchNo,
                         RackNo = item.RackNo,
@@ -1034,7 +1117,6 @@ else
         if (newQty <= 0)
         {
             subItem.Qty = 0;
-            subItem.BalQty = 0;
             await _js.ToastrWarning("Qty must be a positive number.");
             return;
         }
@@ -1043,26 +1125,27 @@ else
         if (subItem.SCNGenSubId == 0)
         {
             subItem.Qty = newQty;
-            subItem.BalQty = newQty;
             return;
         }
 
         // EXISTING line
-        var original = await _scnGenService.GetSCNGenSubItemDetailBySCNGenSubIdAsync(subItem.SCNGenSubId);
-        if (original == null) return;
+        var (addQty, balQty) = await _scnGenService.GetQtyBalQtyByStockAddAsync(
+                                    screenCode,
+                                    SCNGenVMs.StoreId.Value,
+                                    subItem.ItemId.Value,
+                                    subItem.SCNGenSubId);
 
-        var alreadyTransacted = original.Qty - original.BalQty;
+        decimal alreadyTransacted = addQty - balQty;
 
+        // Validate new quantity
         if (newQty < alreadyTransacted)
         {
             subItem.Qty = alreadyTransacted;
-            subItem.BalQty = 0;
             await _js.ToastrWarning($"Qty cannot be less than {alreadyTransacted} (already transacted).");
         }
         else
         {
             subItem.Qty = newQty;
-            subItem.BalQty = newQty - alreadyTransacted;
         }
     }
 
@@ -1285,9 +1368,15 @@ else
                 return;
             }
 
-            if ((item.Qty ?? 0) != (item.BalQty ?? 0))
+            var (addQty, balQty) = await _scnGenService.GetQtyBalQtyByStockAddAsync(
+                            screenCode,
+                            SCNGenVMs.StoreId.Value,
+                            item.ItemId.Value,
+                            item.SCNGenSubId);
+
+            if (addQty != balQty)
             {
-                await _js.ToastrWarning("This row cannot be deleted because some transactions are done.");
+                await _js.ToastrWarning($"cannot delete item '{item.ItemCode}'. Stock already used.");
                 return;
             }
 
@@ -1426,9 +1515,9 @@ else
 
             if (rowToDelete.SCNGenSubId > 0)
             {
-                await _scnGenService.DeleteAndResequenceAsync(rowToDelete, SCNGenVMs);
+                await _scnGenService.DeleteAndResequenceAsync(rowToDelete, SCNGenVMs ,screenCode);
 
-                SCNGenVMs.SCNGenSubVMs = await _scnGenService.GetSCNSubBySCNGenIdAsync(SCNGenVMs.SCNGenId);
+                SCNGenVMs.SCNGenSubVMs = await _scnGenService.GetSCNSubBySCNGenIdAsync(SCNGenVMs.SCNGenId, SCNGenVMs.StoreId.GetValueOrDefault());
             }
             else
             {
@@ -1560,7 +1649,7 @@ else
 
             try
             {
-                await _scnGenService.UpsertSCNAsync(SCNGenVMs);
+                await _scnGenService.UpsertSCNAsync(SCNGenVMs, screenCode);
             }
             catch (Exception ex)
             {

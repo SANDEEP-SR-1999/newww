@@ -78,7 +78,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.LeadService
         {
             try
             {
-                return await _unitOfWork.Customers.GetAsync(c => c.CustName == LeadName);
+                return await _unitOfWork.Customers.GetQueryable().Where(c => c.CustName == LeadName).FirstOrDefaultAsync();
             }
             catch (Exception ex)
             {
@@ -306,7 +306,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.LeadService
             try
             {
                 var existingCustomer = await _unitOfWork.Customers
-               .GetAsync(c => c.CustName == leadName.Trim());
+               .GetQueryable().Where(c => c.CustName == leadName.Trim()).FirstOrDefaultAsync();
                 bool isCustomer = existingCustomer != null;
 
                 var oldContacts = await _unitOfWork.ContactPersons.FindAsync(x => x.LeadId == leadId);

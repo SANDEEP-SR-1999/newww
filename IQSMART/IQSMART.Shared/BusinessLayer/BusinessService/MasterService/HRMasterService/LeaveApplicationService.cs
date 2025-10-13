@@ -211,9 +211,12 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.MasterService.HRMasterSer
 
             // 🔹 Get leave balance for the employee and leave type for that year
             var balance = await _unitOfWork.EmployeeLeaveBalances
-                .GetAsync(b => b.EmployeeID == leaveApplication.EmployeeID &&
-                               b.LeaveTypeId == leaveApplication.LeaveTypeId &&
-                               b.Year == year);
+                .GetQueryable()
+                .Where(b => b.EmployeeID == leaveApplication.EmployeeID &&
+                            b.LeaveTypeId == leaveApplication.LeaveTypeId &&
+                            b.Year == year)
+                .FirstOrDefaultAsync();
+
 
             if (balance == null) return;
 

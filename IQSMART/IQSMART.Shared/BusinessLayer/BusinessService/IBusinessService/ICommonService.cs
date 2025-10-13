@@ -116,5 +116,11 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService
         Task<List<ItemVM>> GetAllSubAssembliesAsync();
         #endregion
 
+        #region Screens
+
+        Task<int> GetScreenCodeByScreenNameAsync(string screenName);
+
+        #endregion
+
     }
 }

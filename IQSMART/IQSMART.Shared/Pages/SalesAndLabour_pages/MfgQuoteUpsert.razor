@@ -2389,6 +2389,9 @@ else
     private void SetDiscountType(bool isAmount)
     {
         MfgQuoteVM.DiscAmtOrPer = isAmount;
+        MfgQuoteVM.DiscountPercent = 0;
+        MfgQuoteVM.DiscountAmount = 0;
+
         _calculationService.UpdateTotalsAsync(MfgQuoteVM);
         StateHasChanged();
     }
@@ -2396,6 +2399,9 @@ else
     private void SetPAndFType(bool isRs)
     {
         MfgQuoteVM.PackingAmtOrPer = isRs;
+
+        MfgQuoteVM.PackingPercent = 0;
+        MfgQuoteVM.PackingCharges = 0;
         _calculationService.UpdateTotalsAsync(MfgQuoteVM);
         StateHasChanged();
     }
@@ -2403,6 +2409,8 @@ else
     private void SetInsuranceType(bool isRs)
     {
         MfgQuoteVM.InsuranceAmtOrPer = isRs;
+        MfgQuoteVM.InsurancePercent = 0;
+        MfgQuoteVM.InsuranceCharges = 0;
         _calculationService.UpdateTotalsAsync(MfgQuoteVM);
         StateHasChanged();
     }
@@ -2410,6 +2418,8 @@ else
     private void SetTCSType(bool isRs)
     {
         MfgQuoteVM.TCSAmtOrPer = isRs;
+        MfgQuoteVM.TCSAmount = 0;
+        MfgQuoteVM.TCSPercent = 0;
         _calculationService.UpdateTotalsAsync(MfgQuoteVM);
         StateHasChanged();
     }
@@ -2420,6 +2430,7 @@ else
         {
             var gross = subitem.Qty * subitem.UnitPrice;
             subitem.LineDiscountAmount = (gross * subitem.LineDiscountPercent / 100m);
+            MfgQuoteVM.DiscountPercent = 0;
         }
         else
         {

@@ -44,9 +44,12 @@ namespace IQSMART.Shared.Data.Inventory_Stock_.MaterialIssueNote
         public int? AssyId { get; set; }
 
         [ForeignKey(nameof(AssyId))]
-        public Item? Item { get; set; }
+        public Item? AssyItem { get; set; }
 
         public int? SubAssyId { get; set; }
+
+        [ForeignKey(nameof(SubAssyId))]
+        public Item? SubAssyItem { get; set; }
 
         [Required]
         [Precision(18, 3)]
@@ -67,7 +70,7 @@ namespace IQSMART.Shared.Data.Inventory_Stock_.MaterialIssueNote
         // Audit Fields
         [StringLength(100)]
         public string? CreatedBy { get; set; }
-        public DateTime? CreatedDate { get; set; }
+        public DateTime CreatedDate { get; set; }= DateTime.Now;
 
         [StringLength(100)]
         public string? ModifiedBy { get; set; }

@@ -18,7 +18,7 @@
 <BsModal OnModalConfirmation="ConfirmDelete_Click"
          ButtonBootstrapStyle="btn-danger"
          ButtonText="Delete"
-         Title="Are you sure you want to delete this Purchase Order?">
+         Title="Are you sure you want to delete this Store Credit Note?">
 </BsModal>
 
 @if (isProcessing)
@@ -75,14 +75,7 @@ else
                     </div>
 
                     <div class="col-12 col-lg-2">
-                        <select class="form-select form-select-sm shadow-sm"
-                                @bind="selectedStatus"
-                                title="Select status of records">
-                            <option value="">-- Select Status --</option>
-                            <option value="Completed">PO Completed</option>
-                            <option value="Pending">Pending</option>
-                            <option value="Cancelled">Cancelled</option>
-                        </select>
+                       
                     </div>
 
                     @if (CanCreate)
@@ -263,7 +256,7 @@ else
                 }
                 else
                 {
-                    <p class="text-center">No Purchase Orders found.</p>
+                    <p class="text-center">No Store Credit Note found.</p>
                 }
             </div>
         </div>
@@ -272,6 +265,7 @@ else
 
 @code {
     protected override string ScreenName => "Stock-Add";
+    private int screenCode{ get; set; }
 
     private bool isProcessing = true;
     private string? searchText { get; set; } = string.Empty;
@@ -281,7 +275,6 @@ else
     public List<GridColumn> Columns { get; set; } = new();
 
     private IEnumerable<SCNGenVM> SCNGenVMs = new List<SCNGenVM>();
-    private string selectedStatus = string.Empty;
     private int DecimalPlaces { get; set; } = 2;
 
     private List<PageHeader.BreadcrumbItem> SCNGenBreadcrumbs { get; set; } = new()
@@ -312,6 +305,7 @@ else
             }
             await InitializeColumns(IsHidden);
 
+            screenCode = await _scnGenService.GetScreenCodeByScreenNameAsync(ScreenName);
             DecimalPlaces = await _scnGenService.GetDecimalPlacesAsync();
             UserName = await _userService.GetUsernameAsync();
 
@@ -447,7 +441,7 @@ else
         try
         {
 
-            var (canDelete, message) = await _scnGenService.CanDeleteSCNGenAsync(scnGenId);
+            var (canDelete, message) = await _scnGenService.CanDeleteSCNGenAsync(scnGenId, screenCode);
 
             if (!canDelete)
             {
@@ -473,22 +467,22 @@ else
 
             if (!isConfirmed) return;
 
-            var deleted = await _scnGenService.DeleteSCNGenBySCNGenIdAsync(DeleteSCNGenId);
+            var deleted = await _scnGenService.DeleteSCNGenBySCNGenIdAsync(DeleteSCNGenId, screenCode);
             if (deleted)
             {
-                await _js.ToastrSuccess("PO deleted successfully.");
+                await _js.ToastrSuccess("Store Credit Note deleted successfully.");
                 await LoadAllSCNGenDetailsAsync();
                 await InvokeAsync(StateHasChanged);
             }
             else
             {
-                await _js.ToastrWarning("SCN Genenral could not be deleted. It may not exist or has dependencies.");
+                await _js.ToastrWarning("SCN General could not be deleted. It may not exist or has dependencies.");
             }
         }
         catch (Exception ex)
         {
             await _logs.LogDeveloperError(ex, $"Error deleting SCNGenId: {DeleteSCNGenId}");
-            await _js.ToastrError("Failed to delete PO.");
+            await _js.ToastrError("Failed to delete SCN.");
         }
         finally
         {

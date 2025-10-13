@@ -273,6 +273,7 @@ else
 
 @code {
     protected override string ScreenName => "MaterialIssueNote";
+    private int screenCode { get; set; }
 
     private bool isProcessing = true;
     private string? searchText { get; set; } = string.Empty;
@@ -313,12 +314,13 @@ else
             }
             await InitializeColumns(IsHidden);
 
+            screenCode = await _minService.GetScreenCodeByScreenNameAsync(ScreenName);
             DecimalPlaces = await _minService.GetDecimalPlacesAsync();
             UserName = await _userService.GetUsernameAsync();
 
             await LoadAllMINDetailsAsync();
 
-            var savedPreferences = await _preferenceService.LoadPreferencesAsync("SCNGenList", UserName);
+            var savedPreferences = await _preferenceService.LoadPreferencesAsync("MINList", UserName);
             if (savedPreferences?.Any() == true)
             {
                 foreach (var col in Columns)
@@ -470,7 +472,7 @@ else
 
             if (!isConfirmed) return;
 
-            var deleted = await _minService.DeleteMINByMINIdAsync(DeleteMINId);
+            var deleted = await _minService.DeleteMINByMINIdAsync(DeleteMINId, screenCode);
             if (deleted)
             {
                 await _js.ToastrSuccess("MIN deleted successfully.");

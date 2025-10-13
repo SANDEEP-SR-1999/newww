@@ -75,6 +75,13 @@ namespace IQSMART.Shared.ViewModels.InventoryViewModel.SCNGenViewModel
                     "Assembly selection is required when 'Is With BOM' is checked.",
                     new[] { nameof(AssyId) });
             }
+
+            if (IsWithBom && (AssyId.HasValue || AssyId.Value > 0) && ReqQty == 0)
+            {
+                yield return new ValidationResult(
+                    "Required Qty is required when 'Is With BOM' is checked.",
+                    new[] { nameof(ReqQty) });
+            }
         }
     }
 

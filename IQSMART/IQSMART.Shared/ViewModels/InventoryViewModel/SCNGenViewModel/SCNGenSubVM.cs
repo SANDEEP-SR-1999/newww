@@ -30,14 +30,12 @@ namespace IQSMART.Shared.ViewModels.InventoryViewModel.SCNGenViewModel
         [Required(ErrorMessage = "Quantity is required.")]
         [Range(0.001, double.MaxValue, ErrorMessage = "Quantity must be greater than zero.")]
         public decimal? Qty { get; set; }
-
-        public decimal? BalQty { get; set; }
-
         public decimal LineGross => (Qty ?? 0m) * (UnitPrice ?? 0m);
 
         [Required(ErrorMessage = "Unit Price is required.")]
         [Range(0.0, double.MaxValue, ErrorMessage = "Unit-Price cannot be negative.")]
         public decimal? UnitPrice { get; set; }
+        public decimal StockQty { get; set; }
 
         [StringLength(500, ErrorMessage = "Remark cannot exceed 500 characters.")]
         public string? Remark { get; set; }

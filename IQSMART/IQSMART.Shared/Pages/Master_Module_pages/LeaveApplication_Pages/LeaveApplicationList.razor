@@ -322,8 +322,8 @@ else
                     try
                     {
                         var empBalance = await _unitofwork.EmployeeLeaveBalances
-                            .GetAsync(b => b.EmployeeID == emp_leaves.EmployeeID
-                                        && b.LeaveTypeId == emp_leaves.LeaveTypeId);
+                            .GetQueryable().Where(b => b.EmployeeID == emp_leaves.EmployeeID
+                                        && b.LeaveTypeId == emp_leaves.LeaveTypeId).FirstOrDefaultAsync();
 
                         if (empBalance != null)
                         {

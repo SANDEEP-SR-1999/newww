@@ -906,10 +906,10 @@
                 Employee.Status = Employee.Status == "Active" ? "InActive" : "Active";
                 await _unitOfWork.Staffs.UpdateAsync(Employee);
 
-                var userToUpdate = await _unitOfWork.Users.GetAsync(u => u.StaffId == StaffID);
+                var userToUpdate = await _unitOfWork.Users.GetQueryable().Where(u => u.StaffId == StaffID).FirstOrDefaultAsync();
                 if (userToUpdate != null)
                 {
-                    var RightsDelete = await _unitOfWork.UserRights.GetAsync(u =>u.UserId == userToUpdate.UserId);
+                    var RightsDelete = await _unitOfWork.UserRights.GetQueryable().Where(u =>  u.UserId == userToUpdate.UserId).FirstOrDefaultAsync();
                     if(RightsDelete !=null)
                     {
                         await _unitOfWork.UserRights.DeleteAsync(RightsDelete.Id);
@@ -1054,7 +1054,7 @@
                 EmergencyContacts = (await _unitOfWork.StaffEmergencys.FindAsync(x => x.StaffID == Employee.StaffID))?.ToList() ?? new();
                 EducationHistory = (await _unitOfWork.StaffEducations.FindAsync(x => x.StaffID == Employee.StaffID))?.ToList() ?? new();
 
-                var user = await _unitOfWork.Users.GetAsync(u => u.StaffId == Employee.StaffID);
+                var user = await _unitOfWork.Users.GetQueryable().Where(u => u.StaffId == Employee.StaffID).FirstOrDefaultAsync();
                 IsStaffUserExists = user != null;
             }
             else

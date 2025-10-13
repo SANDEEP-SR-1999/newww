@@ -14,11 +14,6 @@ namespace IQSMART.Shared.Repository.IRepository
         Task<T> GetAsync(int id);
 
         /// <summary>
-        /// Get a single entity that matches the given condition.
-        /// </summary>
-        Task<T?> GetAsync(Expression<Func<T, bool>> predicate);
-
-        /// <summary>
         /// Get a single entity with related data (includes) that matches the given condition.
         /// </summary>
         Task<T?> GetWithIncludeAsync(Expression<Func<T, bool>> predicate, params Expression<Func<T, object>>[] includes);
@@ -51,6 +46,9 @@ namespace IQSMART.Shared.Repository.IRepository
         /// <summary>
         /// Delete an entity by its primary key (Id).
         /// </summary>
+        /// 
+        Task DeleteAsync(T entity);
+
         Task<bool> DeleteAsync(int id);
 
         /// <summary>

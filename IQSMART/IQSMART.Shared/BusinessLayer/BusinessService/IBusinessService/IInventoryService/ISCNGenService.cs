@@ -18,7 +18,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IInvento
 {
     public interface ISCNGenService
     {
-        // 🔹 Customer + Item data reused from Common Service
+        // 🔹  Item data reused from Common Service
         Task<int> GetDecimalPlacesAsync();
         Task<int> GetCorrespondenceAttachmentsCountAsync(int refId, string refType);
         Task<IEnumerable<ItemVM>> SearchItemsAsync(string searchText);
@@ -27,69 +27,34 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IInvento
         Task<List<ItemVM>> GetAllAssembliesAsync();
         Task<List<ItemVM>> GetAllSubAssembliesAsync();
         Task<List<CostCenterVM>> GetAllCostCenterDetails();
-
-
-
-
-
-
-
-
-
-        Task<bool> GetLineIdByCustomerAsync(int custId);
-        Task<List<CustomerVM>> GetCustomersAsync(int? custId = null);
-        Task<CustomerVM?> GetCustomerByIdAsync(int custId);
-        Task<IEnumerable<CustomerVM>> SearchCustomersAsync(string searchText);
-
-
+        Task<int> GetScreenCodeByScreenNameAsync(string screenName);
+        Task<Dictionary<int, decimal>> GetStockForItemsAsync(IEnumerable<int> itemIds, int storeId);
         Task<ItemVM?> GetItemByItemIdAsync(int? itemId);
-        Task<List<TermsAndConditions>> GetTermsAsync();
-        Task<List<Currency>> GetCurrenciesAsync();
-        Task<Currency?> GetCurrencyByIdAsync(int currId);
-
-        Task<decimal?> GetLatestCurrencyValueAsync(int currId);
-
-        Task<List<ContactPerson>> GetContactPersonsAsync(int custId);
-        Task<List<CustomerIndirect>> GetConsigneeAddressesAsync(int custId);
-
-        Task<List<CostCenterVM>> GetCostCenterDetailsByCustId(int custId, HashSet<int> usedCostCenterIds);
-        Task<Companydetails?> GetCompanyDetailsAsync();
-        Task<bool> CheckAssemblyExistsAsync(int itemId);
 
 
 
         // 🔹 Store Transfer Note specific logic
+
+        Task<bool> CheckIfTransactionsMadeAsync(
+                        List<int> itemIds,
+                        int storeId,
+                        int screenCode,
+                        List<int> refSubItemIds);
         Task<SCNGenVM?> GetSCNBySCNGenIdAsync(int scnGenId);
         Task<string> GetSCNGenNumberAsync(string suffix);
         Task<Dictionary<int, decimal>> GetBulkLastUnitPricesAsync(List<int> itemIds);
-        Task<SCNGenSubVM?> GetSCNGenSubItemDetailBySCNGenSubIdAsync(int scnGenSubId);
-        Task DeleteAndResequenceAsync(SCNGenSubVM subitem, SCNGenVM scnGenVM);
-        Task<List<SCNGenSubVM>> GetSCNSubBySCNGenIdAsync(int scnGenId);
-        Task<SCNGenVM> UpsertSCNAsync(SCNGenVM scnGenVM);
-        Task<List<SCNGenSubVM>> GetAssemblyRelatedItemsAsync(int assyId, decimal ReqQty);
+        Task<(decimal AddQty, decimal BalQty)> GetQtyBalQtyByStockAddAsync(
+                        int screenCode,
+                        int storeId,
+                        int itemId,
+                        int subItemRefId);
+        Task DeleteAndResequenceAsync(SCNGenSubVM subitem, SCNGenVM scnGenVM, int screenCode);
+        Task<List<SCNGenSubVM>> GetSCNSubBySCNGenIdAsync(int scnGenId, int storeId);
+        Task<SCNGenVM> UpsertSCNAsync(SCNGenVM scnGenVM, int screenCode);
+        Task<List<SCNGenSubVM>> GetAssemblyRelatedItemsAsync(int assyId, decimal ReqQty, int storeId);
         Task<IEnumerable<SCNGenVM>> GetAllSCNGenDetailsAsync();
-        Task<(bool CanDelete, string Message)> CanDeleteSCNGenAsync(int scnGenId);
-        Task<bool> DeleteSCNGenBySCNGenIdAsync(int scnGenId);
+        Task<(bool CanDelete, string Message)> CanDeleteSCNGenAsync(int scnGenId, int screenCode);
+        Task<bool> DeleteSCNGenBySCNGenIdAsync(int scnGenId , int screenCode);
 
-
-
-
-
-
-        Task<int> GetPendingQuoteCountAsync(int custId);
-        Task<bool> IsDuplicatePoAsync(string poNo, string suffix, int? currentPoId = null, int? custId = null);
-        Task<bool> GetAutoGenerateSalesOrderFlagAsync();
-        Task<string> GenerateNextWoNoAsync(IEnumerable<MfgPoSubVM> existingSubItems);
-        Task<List<PoType>> GetAllPoTypesAsync();
-        Task<MfgPo?> GetLastPoAsync(int custId);
-        Task<decimal> GetQuoteItemBalQtyFromQuoteSubId(int quoteSubId);
-        Task<MfgPoSubVM?> GetPoSubItemDetailByPoSubIdAsync(int PoSubId);
-        Task<List<Dictionary<string, object>>> GetQuoteDetailsByCustId(int custId);
-        Task<List<MfgQuoteSubVM>> GetDistinctRefEnquiriesByQuoteIdAsync(int quoteId);
-        Task<string> GetNextSaleOrderNoAsync(int poTypeId);
-        Task UpdateItemCancelAsync(MfgPoSubVM subItem);
-        Task<string> GetNextOANumberAsync(string suffix);
-        Task<string> GetLastOATermsAsync();
-        Task<List<MfgPoSubVM>> GetDistinctRefQuoteByPoIdAsync(int poId);
     }
 }
