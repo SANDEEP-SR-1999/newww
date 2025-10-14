@@ -61,7 +61,8 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService
         Task<List<ItemVM>> GetAllActiveItemsAsync();
         Task<ItemVM?> GetItemByItemIdAsync(int? itemId);
         Task<IEnumerable<ItemVM>> SearchItemsAsync(string searchText);
-
+        Task<Dictionary<string, int>> GetItemIdsByItemCodesAsync(List<string> itemCodes);
+        Task<List<ItemVM>> GetItemVMsByItemIdsAsync(List<int> itemIds);
 
         #endregion
 
@@ -122,5 +123,13 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService
 
         #endregion
 
+        #region UOMs
+        Task<List<string>> GetUOMsAsync();
+        #endregion
+
+        #region HSN Master
+        Task<bool> HSNExistsAsync(string hsnCode);
+
+        #endregion
     }
 }

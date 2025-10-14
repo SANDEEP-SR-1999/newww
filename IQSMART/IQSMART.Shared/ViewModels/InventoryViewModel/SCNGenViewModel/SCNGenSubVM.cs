@@ -33,7 +33,7 @@ namespace IQSMART.Shared.ViewModels.InventoryViewModel.SCNGenViewModel
         public decimal LineGross => (Qty ?? 0m) * (UnitPrice ?? 0m);
 
         [Required(ErrorMessage = "Unit Price is required.")]
-        [Range(0.0, double.MaxValue, ErrorMessage = "Unit-Price cannot be negative.")]
+        [Range(0.0001, double.MaxValue, ErrorMessage = "Unit-Price cannot be negative.")]
         public decimal? UnitPrice { get; set; }
         public decimal StockQty { get; set; }
 

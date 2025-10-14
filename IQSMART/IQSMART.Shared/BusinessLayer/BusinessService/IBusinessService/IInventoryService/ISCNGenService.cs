@@ -30,11 +30,13 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IInvento
         Task<int> GetScreenCodeByScreenNameAsync(string screenName);
         Task<Dictionary<int, decimal>> GetStockForItemsAsync(IEnumerable<int> itemIds, int storeId);
         Task<ItemVM?> GetItemByItemIdAsync(int? itemId);
-
-
+        Task<List<ItemVM>> GetItemVMsByItemIdsAsync(List<int> itemIds);
+        Task<Dictionary<string, int>> GetItemIdsByItemCodesAsync(List<string> itemCodes);
+        Task GetOrCreateHSNAsync(string hsnCode);
 
         // 🔹 Store Transfer Note specific logic
-
+        Task<decimal> GetStockForItemAsync(int itemId, int storeId);
+        Task<int> CreateNewItemAsync(Item newItem);
         Task<bool> CheckIfTransactionsMadeAsync(
                         List<int> itemIds,
                         int storeId,
@@ -55,6 +57,8 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IInvento
         Task<IEnumerable<SCNGenVM>> GetAllSCNGenDetailsAsync();
         Task<(bool CanDelete, string Message)> CanDeleteSCNGenAsync(int scnGenId, int screenCode);
         Task<bool> DeleteSCNGenBySCNGenIdAsync(int scnGenId , int screenCode);
+
+
 
     }
 }

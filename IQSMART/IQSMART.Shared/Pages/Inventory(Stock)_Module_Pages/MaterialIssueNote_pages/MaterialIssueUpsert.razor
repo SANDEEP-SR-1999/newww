@@ -9,6 +9,7 @@
 
 @inherits BaseUserRightsComponent
 
+@inject IExcelTemplateService _excelTemplateService
 @inject ICalculationService _calculationService
 @inject IMINService _minService
 @inject ILoggingService _logs
@@ -16,29 +17,25 @@
 @inject NavigationManager _navigationManager
 @inject IJSRuntime _js
 
-
 <BsModal OnModalConfirmation="@HandleModalConfirmation"
          ButtonBootstrapStyle="@btnColor"
          ButtonText="@btnText"
          Title=@ModalTitle>
 </BsModal>
 
-
-
 <!-- Shared Modal -->
 <MasterModal IsVisible="isModalVisible" Title="@MasterModalTitle" MaxWidth="1200px" OnClose="CloseModal">
 
     if (ActiveModal == "Item")
     {
-    <ItemUpsert isModelVisible=true OnClose="CloseModal" />
+        <ItemUpsert isModelVisible=true OnClose="CloseModal" />
     }
     else if (ActiveModal == "Attachments")
     {
-    <CorrespondenceListByReference refType="Item" refId="@AttachItemSelected.ItemId"
-                                   refName="@AttachItemSelected.ItemCode" docType="Drawing" isModelVisible="true" />
+        <CorrespondenceListByReference refType="Item" refId="@AttachItemSelected.ItemId"
+            refName="@AttachItemSelected.ItemCode" docType="Drawing" isModelVisible="true" />
     }
 </MasterModal>
-
 
 <style>
     .freeze-last-col {
@@ -63,6 +60,7 @@ else if (!CanView)
 }
 else
 {
+
     <div class="container-fluid px-2 px-md-5 mt-4">
         <div class="card shadow-sm border-1">
 
@@ -84,8 +82,6 @@ else
                                                   ReferenceTypeName="@MINVMs.IssueNo" />
                         }
                     </div>
-
-
 
                     <div class="row g-3 mb-2">
 
@@ -184,11 +180,11 @@ else
 
                                                 <div class="form-check form-switch m-0">
                                                     <input class="form-check-input"
-                                                           type="checkbox"
-                                                           id="WithBomSwitch"
-                                                           checked="@MINVMs.IsWithBom"
-                                                           disabled="@(MINVMs.MINId > 0 || MINVMs.AssyId > 0)"
-                                                           @onchange="OnWithBomToggle" />
+                                                        type="checkbox"
+                                                        id="WithBomSwitch"
+                                                        checked="@MINVMs.IsWithBom"
+                                                        disabled="@(MINVMs.MINId > 0 || MINVMs.AssyId > 0)"
+                                                        @onchange="OnWithBomToggle" />
                                                 </div>
                                             </div>
                                             <ValidationMessage For="@(() => MINVMs.IsWithBom)" />
@@ -338,7 +334,6 @@ else
                                 </div>
                             </div>
                         </div>
-
 
                         <!-- =================== Item Details =================== -->
                         <div class="col-12">
@@ -612,7 +607,6 @@ else
                             </div>
                         </div>
 
-
                         <div class="row g-3">
                             <!-- Action Buttons -->
                             @if (CanCreate || CanEdit)
@@ -629,6 +623,44 @@ else
                                     <i class="bi bi-arrow-bar-left me-1"></i> Back To List
                                 </a>
                             </div>
+
+                            @if(MINId == 0 || MINId == null)
+                            {
+                                <!-- Download Template -->
+                                <div class="col-12 col-md-3">
+                                    <button type="button"
+                                            class="btn btn-primary w-100 rounded-3 d-flex align-items-center justify-content-center"
+                                            @onclick="DownloadTemplate" disabled="@isProcessing">
+                                        @if (isProcessing)
+                                        {
+                                            <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                                            <span>Preparing Template...</span>
+                                        }
+                                        else
+                                        {
+                                            <i class="bi bi-download me-2"></i>
+                                            <span>Download Template</span>
+                                        }
+                                    </button>
+                                </div>
+
+                                 <!-- Upload Excel -->
+                                <div class="col-12 col-md-3">
+                                    <div class="input-group">
+                                        <label class="input-group-text bg-success text-white rounded-start-3">
+                                            <i class="bi bi-upload"></i>
+                                        </label>
+                                        <InputFile OnChange="UploadExcelFile" accept=".xlsx" class="form-control rounded-end-3" />
+                                    </div>
+
+                                    @if (!string.IsNullOrEmpty(uploadMessage))
+                                    {
+                                        <div class="mt-2 small text-success fw-semibold">
+                                            <i class="bi bi-check-circle me-1"></i>@uploadMessage
+                                        </div>
+                                    }
+                                </div>
+                            }
                         </div>
 
                     </div>
@@ -637,6 +669,7 @@ else
             </div>
         </div>
     </div>
+
 }
 
 
@@ -664,6 +697,8 @@ else
     private List<ItemVM> AssemblyList = new();
     private List<ItemVM> SubAssyList = new();
 
+    private string uploadMessage;
+
     // Modal properties
     private string ModalTitle = string.Empty;
     private string btnText = string.Empty;
@@ -689,7 +724,6 @@ else
     private int DecimalPlaces { get; set; } = 2;
 
     #endregion
-
 
     #region Initialization
 
@@ -765,8 +799,6 @@ else
         }
     }
 
-
-
     private async Task InitializeNewMIN()
     {
         try
@@ -797,6 +829,152 @@ else
 
     #endregion
 
+    #region Template Download And Upload Excel File
+
+    private readonly string[] headers = new[]
+    {
+        "SlNo", "ItemCode", "ItemName","UOM",
+        "IssueQty", "UnitPrice", "Remark", "BatchNo", "Make", "RackNo"
+    };
+
+    private async Task DownloadTemplate()
+    {
+        isProcessing = true;
+        StateHasChanged();
+
+        try
+        {
+            // Example: load UOMs & Categories
+            var uomList = await _minService.GetUOMsAsync();
+            
+            var bytes = await _excelTemplateService.CreateTemplateAsync(
+                "MaterialIssueTemplate",
+                headers,
+                uomList: uomList
+            );
+
+            var base64 = Convert.ToBase64String(bytes);
+            await _js.InvokeVoidAsync("downloadExcelFile", base64, "MaterialIssueTemplate.xlsx");
+        }
+        finally
+        {
+            isProcessing = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task UploadExcelFile(InputFileChangeEventArgs e)
+    {
+        isProcessing = true;
+        uploadMessage = string.Empty;
+
+        try
+        {
+            var file = e.File;
+
+            if (file.Size > 5 * 1024 * 1024)
+            {
+                uploadMessage = "File size exceeds 5 MB.";
+                return;
+            }
+
+            using var memoryStream = new MemoryStream();
+            await file.OpenReadStream().CopyToAsync(memoryStream);
+            memoryStream.Position = 0;
+
+            using var workbook = new ClosedXML.Excel.XLWorkbook(memoryStream);
+            var ws = workbook.Worksheet("MaterialIssueTemplate");
+
+            // 1️⃣ Map headers to column indexes
+            int lastCol = ws.LastColumnUsed().ColumnNumber();
+            var headerMap = new Dictionary<string, int>();
+            for (int col = 1; col <= lastCol; col++)
+            {
+                var headerName = ws.Cell(1, col).GetValue<string>()?.Trim();
+                if (!string.IsNullOrEmpty(headerName))
+                    headerMap[headerName] = col;
+            }
+
+            var rowsData = new List<(int SlNo, string ItemCode, decimal IssueQty, decimal UnitPrice,
+                string Remark, string BatchNo, string Make, string RackNo)>();
+
+            int row = 2;
+            while (!ws.Cell(row, headerMap["SlNo"]).IsEmpty())
+            {
+                int.TryParse(ws.Cell(row, headerMap["SlNo"]).GetValue<string>(), out var slNo);
+                var itemCode = ws.Cell(row, headerMap["ItemCode"]).GetValue<string>()?.Trim();
+
+                decimal.TryParse(ws.Cell(row, headerMap["IssueQty"]).GetValue<string>(), out var issueQty);
+                decimal.TryParse(ws.Cell(row, headerMap["UnitPrice"]).GetValue<string>(), out var unitPrice);
+
+                string remark = headerMap.ContainsKey("Remark") ? ws.Cell(row, headerMap["Remark"]).GetValue<string>()?.Trim() : string.Empty;
+                string batchNo = headerMap.ContainsKey("BatchNo") ? ws.Cell(row, headerMap["BatchNo"]).GetValue<string>()?.Trim() : string.Empty;
+                string make = headerMap.ContainsKey("Make") ? ws.Cell(row, headerMap["Make"]).GetValue<string>()?.Trim() : string.Empty;
+                string rackNo = headerMap.ContainsKey("RackNo") ? ws.Cell(row, headerMap["RackNo"]).GetValue<string>()?.Trim() : string.Empty;
+
+                rowsData.Add((slNo, itemCode, issueQty, unitPrice, remark, batchNo, make, rackNo));
+                row++;
+            }
+
+            // 2️⃣ Validate ItemCodes & fetch ItemIds in bulk
+            var itemCodes = rowsData.Select(r => r.ItemCode).Distinct().ToList();
+            var itemIdDict = await _minService.GetItemIdsByItemCodesAsync(itemCodes);
+
+            var validItemIds = itemIdDict.Values.ToList();
+            var itemVMs = await _minService.GetItemVMsByItemIdsAsync(validItemIds);
+            var itemVMDict = itemVMs.ToDictionary(i => i.ItemId, i => i);
+
+            // 3️⃣ Get Stock quantities
+            int defaultStoreId = 1;
+            var stockDict = await _minService.GetStockForItemsAsync(validItemIds, defaultStoreId);
+
+            // 4️⃣ Build final uploaded rows
+            var uploadedRows = new List<MaterialIssNoteSubVM>();
+            foreach (var r in rowsData)
+            {
+                if (!itemIdDict.TryGetValue(r.ItemCode, out var itemId)) continue;
+                if (!itemVMDict.TryGetValue(itemId, out var itemVM)) continue;
+
+                uploadedRows.Add(new MaterialIssNoteSubVM
+                {
+                    SlNo = r.SlNo,
+                    ItemCode = r.ItemCode,
+                    ItemId = itemVM.ItemId,
+                    ItemName = itemVM.ItemName,
+                    UOM = itemVM.measureUnit,
+                    IssueQty = r.IssueQty,
+                    UnitPrice = r.UnitPrice,
+                    SelectedItemVMs = itemVM,
+                    StockQty = stockDict.ContainsKey(itemId) ? stockDict[itemId] : 0,
+                    Remark = r.Remark,
+                    BatchNo = r.BatchNo,
+                    Make = r.Make,
+                    RackNo = r.RackNo,
+                    IsEditable = true
+                });
+            }
+
+            MINVMs.MaterialIssNoteSubVMs = uploadedRows;
+
+            if (rowsData.Count != uploadedRows.Count)
+                await _js.ToastrWarning($"{rowsData.Count - uploadedRows.Count} rows were skipped because the ItemCode does not exist in Item Master.");
+            else
+                await _js.ToastrSuccess($"Successfully uploaded {uploadedRows.Count} rows.");
+
+            uploadMessage = $"Successfully uploaded {uploadedRows.Count} rows.";
+        }
+        catch (Exception ex)
+        {
+            uploadMessage = $"Error: {ex.Message}";
+        }
+        finally
+        {
+            isProcessing = false;
+            StateHasChanged();
+        }
+    }
+
+    #endregion
 
     #region OnWithBomToggle
 

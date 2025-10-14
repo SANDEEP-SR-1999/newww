@@ -108,6 +108,8 @@ namespace IQSMART
             builder.Services.AddScoped<ITenantProvider, TenantProvider>();
             builder.Services.AddScoped<ITenantDbContextFactory, TenantDbContextFactory>();
             builder.Services.AddScoped<ExcelExportService>();
+            builder.Services.AddScoped<IExcelTemplateService, ExcelTemplateService>();
+
 
             // Tenant-aware ApplicationDbContext (created via factory)
             builder.Services.AddScoped<ApplicationDbContext>(sp =>

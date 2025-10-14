@@ -22,6 +22,8 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IInvento
         // 🔹 Customer + Item data reused from Common Service
         Task<int> GetDecimalPlacesAsync();
         Task<int> GetCorrespondenceAttachmentsCountAsync(int refId, string refType);
+        Task<List<ItemVM>> GetItemVMsByItemIdsAsync(List<int> itemIds);
+        Task<Dictionary<string, int>> GetItemIdsByItemCodesAsync(List<string> itemCodes);
         Task<IEnumerable<ItemVM>> SearchItemsAsync(string searchText);
         Task<IEnumerable<Store>> GetAllActiveStoresAsync();
         Task<(int StoreId, string StoreName)> GetMappedStoreForFormAsync(string formName);
@@ -30,26 +32,8 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IInvento
         Task<List<CostCenterVM>> GetAllCostCenterDetails();
         Task<int> GetScreenCodeByScreenNameAsync(string screenName);
         Task<Dictionary<int, decimal>> GetStockForItemsAsync(IEnumerable<int> itemIds, int storeId);
-
-
-
-
-        Task<bool> GetLineIdByCustomerAsync(int custId);
-        Task<List<CustomerVM>> GetCustomersAsync(int? custId = null);
-        Task<CustomerVM?> GetCustomerByIdAsync(int custId);
-        Task<IEnumerable<CustomerVM>> SearchCustomersAsync(string searchText);
         Task<ItemVM?> GetItemByItemIdAsync(int? itemId);
-        Task<List<TermsAndConditions>> GetTermsAsync();
-        Task<List<Currency>> GetCurrenciesAsync();
-        Task<Currency?> GetCurrencyByIdAsync(int currId);
-        Task<decimal?> GetLatestCurrencyValueAsync(int currId);
-        Task<List<ContactPerson>> GetContactPersonsAsync(int custId);
-        Task<List<CustomerIndirect>> GetConsigneeAddressesAsync(int custId);
-        Task<List<CostCenterVM>> GetCostCenterDetailsByCustId(int custId, HashSet<int> usedCostCenterIds);
-        Task<Companydetails?> GetCompanyDetailsAsync();
-        Task<bool> CheckAssemblyExistsAsync(int itemId);
-
-
+        Task<List<string>> GetUOMsAsync();
 
 
         // 🔹 Store Transfer Note specific logic
@@ -64,29 +48,9 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IInvento
         Task DeleteAndResequenceAsync(MaterialIssNoteSubVM subitem, MaterialIssNoteVM minVM, int screenCode);
         Task<List<MaterialIssNoteSubVM>> GetMINSubByMINIdAsync(int minId, int storeId);
         Task<MaterialIssNoteVM> UpsertMINAsync(MaterialIssNoteVM minVM, int screenCode);
-
-
-
-
-
-
-
         Task<Dictionary<int, decimal>> GetBulkLastUnitPricesAsync(List<int> itemIds);
-        Task<int> GetPendingQuoteCountAsync(int custId);
-        Task<bool> IsDuplicatePoAsync(string poNo, string suffix, int? currentPoId = null, int? custId = null);
-        Task<bool> GetAutoGenerateSalesOrderFlagAsync();
-        Task<string> GenerateNextWoNoAsync(IEnumerable<MfgPoSubVM> existingSubItems);
-        Task<List<PoType>> GetAllPoTypesAsync();
-        Task<MfgPo?> GetLastPoAsync(int custId);
-        Task<decimal> GetQuoteItemBalQtyFromQuoteSubId(int quoteSubId);
-        Task<MfgPoSubVM?> GetPoSubItemDetailByPoSubIdAsync(int PoSubId);
-        Task<List<Dictionary<string, object>>> GetQuoteDetailsByCustId(int custId);
-        Task<List<MfgQuoteSubVM>> GetDistinctRefEnquiriesByQuoteIdAsync(int quoteId);
-        Task<string> GetNextSaleOrderNoAsync(int poTypeId);
-        Task UpdateItemCancelAsync(MfgPoSubVM subItem);
-        Task<string> GetNextOANumberAsync(string suffix);
-        Task<string> GetLastOATermsAsync();
-        Task<List<MfgPoSubVM>> GetDistinctRefQuoteByPoIdAsync(int poId);
+
+
     }
 
 }

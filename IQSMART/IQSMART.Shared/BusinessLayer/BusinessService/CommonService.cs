@@ -252,6 +252,41 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
             }
         }
 
+        public async Task<Dictionary<string, int>> GetItemIdsByItemCodesAsync(List<string> itemCodes)
+        {
+            if (itemCodes == null || !itemCodes.Any())
+                return new Dictionary<string, int>();
+
+            var items = await _unitOfWork.ItemRepositories
+                .GetQueryable()
+                .Where(i => itemCodes.Contains(i.ItemCode))
+                .Select(i => new { i.ItemCode, i.ItemId })
+                .ToListAsync();
+
+            return items.ToDictionary(i => i.ItemCode, i => i.ItemId);
+        }
+
+        public async Task<List<ItemVM>> GetItemVMsByItemIdsAsync(List<int> itemIds)
+        {
+            if (itemIds == null || !itemIds.Any())
+                return new List<ItemVM>();
+
+            var items = await _unitOfWork.ItemRepositories
+                .GetQueryable()
+                .Where(i => itemIds.Contains(i.ItemId))
+                .Select(i => new ItemVM
+                {
+                    ItemId = i.ItemId,
+                    ItemName = i.ItemName,
+                    measureUnit = i.MeasureUnit,
+                    ItemCode = i.ItemCode,
+                    // Add other necessary fields
+                })
+                .ToListAsync();
+
+            return items;
+        }
+
         #endregion
 
         #region Customer
@@ -597,7 +632,6 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
 
         #endregion
 
-
         #region Assembly defaults
 
         public async Task<List<ItemVM>> GetAllAssembliesAsync()
@@ -650,8 +684,6 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
 
         #endregion
 
-
-
         #region Screens
 
         public async Task<int> GetScreenCodeByScreenNameAsync(string screenName)
@@ -672,6 +704,31 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService
                 await _loggingService.LogDeveloperError(ex, "Error fetching GetScreenCodeByScreenNameAsync.");
                 return 0;
             }
+        }
+
+        #endregion
+
+        #region UOMS
+
+        public async Task<List<string>> GetUOMsAsync()
+        {
+            return await _unitOfWork.UOMs.GetQueryable()
+                .OrderBy(u => u.UnitCode)
+                .Select(u => u.UnitCode)
+                .ToListAsync();
+        }
+
+        #endregion
+
+        #region HSNMaster
+        public async Task<bool> HSNExistsAsync(string hsnCode)
+        {
+            if (string.IsNullOrWhiteSpace(hsnCode))
+                return false;
+
+            return await _unitOfWork.HSNMasters
+                .GetQueryable()
+                .AnyAsync(h => h.HSNcode == hsnCode);
         }
 
         #endregion

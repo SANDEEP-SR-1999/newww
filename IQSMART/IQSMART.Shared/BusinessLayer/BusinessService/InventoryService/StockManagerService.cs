@@ -1,4 +1,5 @@
-﻿using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IInventoryService;
+﻿using DocumentFormat.OpenXml.InkML;
+using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IInventoryService;
 using IQSMART.Shared.Data.Inventory_Stock_;
 using IQSMART.Shared.Data.Inventory_Stock_.StoreTransferNote;
 using IQSMART.Shared.Repository.IRepository;
@@ -344,6 +345,16 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.InventoryService
                 .ToDictionaryAsync(x => x.ItemId, x => x.TotalStock);
 
             return stocks;
+        }
+
+        public async Task<decimal> GetStockForItemAsync(int itemId, int storeId)
+        {
+            var stock = await _unitOfWork.StockAdds.GetQueryable()
+                .Where(s => s.ItemId == itemId && s.StoreId == storeId)
+                .Select(s => s.BalQty)
+                .FirstOrDefaultAsync();
+
+            return stock;
         }
 
     }

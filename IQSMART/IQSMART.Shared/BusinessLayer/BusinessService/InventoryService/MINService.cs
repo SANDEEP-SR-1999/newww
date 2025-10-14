@@ -63,6 +63,16 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.InventoryService
             => _commonService.GetCorrespondenceAttachmentsCountAsync(refId, refType);
 
         // 🔹 Items
+
+        public async Task<List<ItemVM>> GetItemVMsByItemIdsAsync(List<int> itemIds)
+        {
+            return await _commonService.GetItemVMsByItemIdsAsync(itemIds);
+        }
+
+        public async Task<Dictionary<string, int>> GetItemIdsByItemCodesAsync(List<string> itemCodes)
+        {
+            return await _commonService.GetItemIdsByItemCodesAsync(itemCodes);
+        }
         public async Task<IEnumerable<ItemVM>> SearchItemsAsync(string searchText)
             => await _commonService.SearchItemsAsync(searchText);
         public async Task<ItemVM?> GetItemByItemIdAsync(int? itemId)
@@ -92,78 +102,17 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.InventoryService
             return await _stockManagerService.GetStockForItemsAsync(itemIds, storeId);
         }
 
-
-
-        // 🔹 Customers
-
-        public async Task<bool> GetLineIdByCustomerAsync(int custId)
-        {
-            return await _commonService.GetLineIdByCustomerAsync(custId);
-        }
-        public async Task<List<CustomerVM>> GetCustomersAsync(int? custId = null)
-        {
-            if (custId.HasValue && custId.Value > 0)
-            {
-                var customer = await _commonService.GetCustomerByIdAsync(custId.Value);
-                return customer != null ? new List<CustomerVM> { customer } : new List<CustomerVM>();
-            }
-            return await _commonService.GetAllActiveCustomersAsync();
-        }
-        public async Task<IEnumerable<CustomerVM>> SearchCustomersAsync(string searchText)
-        {
-            return await _commonService.SearchCustomersAsync(searchText);
-        }
-        public async Task<CustomerVM?> GetCustomerByIdAsync(int custId)
-            => await _commonService.GetCustomerByIdAsync(custId);
-
-
-        // 🔹 Terms
-        public async Task<List<TermsAndConditions>> GetTermsAsync()
-            => await _commonService.GetAllActiveTermsAsync();
-        // 🔹 Currency
-        public async Task<List<Currency>> GetCurrenciesAsync()
-            => (await _commonService.GetCurrenciesAsync()).ToList();
-        public async Task<Currency?> GetCurrencyByIdAsync(int currId)
-            => (await _commonService.GetCurrencyByIdAsync(currId));
-        // 🔹 Get latest currency rate (from CurrencyToday Service)
-        public async Task<decimal?> GetLatestCurrencyValueAsync(int currId)
-            => await _commonService.GetLatestCurrencyValueAsync(currId);
-
-
-        // 🔹 Contacts
-        public async Task<List<ContactPerson>> GetContactPersonsAsync(int custId)
-            => await _commonService.GetContactPersonsAsync(custId);
-
-        // 🔹 Consignee addresses
-        public async Task<List<CustomerIndirect>> GetConsigneeAddressesAsync(int custId)
-            => await _commonService.GetConsigneeAddressesAsync(custId);
-
-        // CostCeneter
-        public async Task<List<CostCenterVM>> GetCostCenterDetailsByCustId(int custId, HashSet<int> usedCostCenterIds)
-            => await _commonService.GetCostCenterDetailsByCustId(custId, usedCostCenterIds);
-
+        // 🔹 CostCenter
         public async Task<List<CostCenterVM>> GetAllCostCenterDetails()
            => await _commonService.GetAllCostCenterDetails();
 
-
-        public async Task<Companydetails?> GetCompanyDetailsAsync()
-            => await _commonService.GetCompanyDetailsAsync();
-        public async Task<bool> CheckAssemblyExistsAsync(int itemId)
+        //Uom
+        public async Task<List<string>> GetUOMsAsync()
         {
-            try
-            {
-                if (itemId <= 0)
-                    throw new ArgumentException("Invalid ItemId. Must be greater than zero.", nameof(itemId));
-
-                return await _unitOfWork.AssmblyDefs
-                    .AnyAsync(a => a.AssmblyID == itemId);
-            }
-            catch (Exception ex)
-            {
-                await _logs.LogDeveloperError(ex, $"Error checking Assembly existence for ItemId: {itemId}");
-                throw;
-            }
+            return await _commonService.GetUOMsAsync();
         }
+
+
 
 
 
@@ -438,6 +387,7 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.InventoryService
                 throw new InvalidOperationException("Failed to fetch last unit prices. Please try again.");
             }
         }
+
         public async Task<List<MaterialIssNoteSubVM>> GetAssemblyRelatedItemsAsync(int assyId, decimal ReqQty, int storeId)
         {
             // Get all assembly items with related PartItem
@@ -473,7 +423,6 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.InventoryService
                })
                .ToList();
         }
-
 
         public async Task<MaterialIssNoteSubVM?> GetMINSubItemDetailByMINSubIdAsync(int minSubId)
         {
@@ -626,7 +575,6 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.InventoryService
                 throw new InvalidOperationException("Failed to retrieve MIN sub-items. Please try again.");
             }
         }
-
 
         public async Task<MaterialIssNoteVM> UpsertMINAsync(MaterialIssNoteVM minVM, int screenCode)
         {
@@ -781,393 +729,6 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.InventoryService
                 action: action,
                 additionalInfo: changes.ToString()
             );
-        }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        public async Task<int> GetPendingQuoteCountAsync(int custId)
-        {
-            return await _unitOfWork.MfgQuotes
-                .GetQueryable()
-                .Where(e => e.CustId == custId && e.QuotationTally == false)
-                .CountAsync();
-        }
-
-        public async Task<bool> GetAutoGenerateSalesOrderFlagAsync()
-        {
-            try
-            {
-                var screenSetting = await _unitOfWork.ScreenManagements.GetQueryable()
-                    .Where(s => s.ScreenName == "SalesOrder" && s.Display == "Auto Generate SalesOrder No.")
-                    .Select(s => s.Required)
-                    .FirstOrDefaultAsync();
-
-                return screenSetting;
-            }
-            catch (Exception ex)
-            {
-                await _logs.LogDeveloperError(ex, "GetAutoGenerateSalesOrderFlagAsync");
-                return false;
-            }
-        }
-
-        public async Task<List<PoType>> GetAllPoTypesAsync()
-        {
-            try
-            {
-                return await _unitOfWork.PoTypes.GetQueryable()
-                    .GroupBy(e => e.TypeName)
-                    .Select(g => g.First())
-                    .ToListAsync();
-            }
-            catch (Exception ex)
-            {
-                await _logs.LogDeveloperError(ex, "GetAllPoTypesAsync");
-                return new List<PoType>();
-            }
-        }
-
-        public async Task<string> GenerateNextWoNoAsync(IEnumerable<MfgPoSubVM> existingSubItems)
-        {
-            var previousItem = existingSubItems.LastOrDefault();
-            if (previousItem != null && !string.IsNullOrEmpty(previousItem.WoNO))
-            {
-                return GenerateNextWoNo(previousItem.WoNO);
-            }
-
-            var lastWoNoFromDb = await GetLastWoNoAsync();
-            if (!string.IsNullOrEmpty(lastWoNoFromDb))
-            {
-                return GenerateNextWoNo(lastWoNoFromDb);
-            }
-
-            return "";
-        }
-
-        public async Task<string?> GetLastWoNoAsync()
-        {
-            return await _unitOfWork.MfgPoSubs.GetQueryable()
-                .Where(s => !string.IsNullOrEmpty(s.WoNO))
-                .OrderByDescending(s => s.PoSubId)
-                .Select(s => s.WoNO)
-                .FirstOrDefaultAsync();
-        }
-
-        public string GenerateNextWoNo(string lastWoNo)
-        {
-            if (!string.IsNullOrEmpty(lastWoNo))
-            {
-                int i = lastWoNo.Length - 1;
-                while (i >= 0 && char.IsDigit(lastWoNo[i]))
-                    i--;
-
-                string prefix = lastWoNo.Substring(0, i + 1);
-                string numericPart = lastWoNo.Substring(i + 1);
-
-                if (int.TryParse(numericPart, out int number))
-                {
-                    int length = numericPart.Length;
-                    return prefix + (number + 1).ToString("D" + length);
-                }
-            }
-
-            return "";
-        }
-
-        public async Task<MfgPo?> GetLastPoAsync(int custId)
-        {
-            try
-            {
-                return await _unitOfWork.MfgPos.GetLatestAsync(
-                    q => q.CustId == custId,
-                    q => q.PoId);
-            }
-            catch (Exception ex)
-            {
-                await _logs.LogDeveloperError(ex, $"Error in GetLastPoAsync for CustId: {custId}");
-                throw new InvalidOperationException("Failed to retrieve last MfgPo. Please try again.");
-            }
-        }
-
-        public async Task<decimal> GetQuoteItemBalQtyFromQuoteSubId(int quoteSubId)
-        {
-            try
-            {
-                return await _unitOfWork.MfgQuoteSubs.GetQueryable()
-                    .Where(e => e.QuoteSubId == quoteSubId)
-                    .Select(e => e.BalQty)
-                    .FirstOrDefaultAsync();
-            }
-            catch (Exception ex)
-            {
-                await _logs.LogDeveloperError(ex, $"Error fetching BalQty for MfgQuoteSubId: {quoteSubId}");
-                throw new InvalidOperationException("Failed to retrieve Quotation balance quantity.");
-            }
-        }
-        public async Task<MfgPoSubVM?> GetPoSubItemDetailByPoSubIdAsync(int PoSubId)
-        {
-            try
-            {
-                return await _unitOfWork.MfgPoSubs
-                    .GetQueryable()
-                    .Where(q => q.PoSubId == PoSubId)
-                    .Select(q => new MfgPoSubVM
-                    {
-                        Qty = q.Qty,
-                        BalQty = q.BalQty
-                    })
-                    .FirstOrDefaultAsync();
-            }
-            catch (Exception ex)
-            {
-                await _logs.LogDeveloperError(ex, $"Error fetching Po sub item detail for PoSubId: {PoSubId}");
-                throw new InvalidOperationException("Failed to retrieve Po sub-item details.");
-            }
-        }
-
-        public async Task<bool> IsDuplicatePoAsync(string poNo, string suffix, int? currentPoId = null, int? custId = null)
-        {
-            if (string.IsNullOrWhiteSpace(poNo))
-                return false;
-
-            try
-            {
-                return await _unitOfWork.MfgPos
-                    .GetQueryable()
-                    .AnyAsync(x => x.PONo == poNo
-                                && x.Suffix == suffix
-                                && x.CustId == custId
-                                && (currentPoId == null || x.PoId != currentPoId));
-            }
-            catch (Exception ex)
-            {
-                await _logs.LogDeveloperError(ex, $"Error in IsDuplicatePoAsync for PoNO: {poNo}");
-                throw new InvalidOperationException("Failed to check duplicate PO.");
-            }
-        }
-
-       
-
-
-        public async Task<List<Dictionary<string, object>>> GetQuoteDetailsByCustId(int custId)
-        {
-            try
-            {
-                var result = await (from q in _unitOfWork.MfgQuotes.GetQueryable()
-                                    join qs in _unitOfWork.MfgQuoteSubs.GetQueryable()
-                                        on q.QuoteId equals qs.QuoteId
-                                    where q.CustId == custId && !q.QuotationTally && !q.IsCancel && qs.BalQty > 0
-                                    select new
-                                    {
-                                        qs.QuoteSubId,
-                                        q.QuoteNo,
-                                        q.Suffix,
-                                        q.QuoteDate,
-                                        qs.ItemId,
-                                        qs.Item.ItemCode,
-                                        qs.Item.ItemName,
-                                        qs.Item.MeasureUnit,
-                                        qs.Item.HSNCode,
-                                        qs.Qty,
-                                        qs.BalQty,
-                                        qs.UnitPrice,
-                                        CostCenterId = qs.CostId == 0 ? (int?)null : qs.CostId,
-                                        qs.CostCenter.ProjectNo
-                                    }).ToListAsync();
-
-                return result.Select(r => new Dictionary<string, object>
-                {
-                    ["Selected"] = false,
-                    ["QuoteSubId"] = r.QuoteSubId,
-                    ["QuoteNo"] = r.QuoteNo,
-                    ["Suffix"] = r.Suffix,
-                    ["QuoteDate"] = r.QuoteDate,
-                    ["ItemId"] = r.ItemId,
-                    ["ItemCode"] = r.ItemCode ?? string.Empty,
-                    ["ItemName"] = r.ItemName ?? string.Empty,
-                    ["UOM"] = r.MeasureUnit ?? string.Empty,
-                    ["HSNCode"] = r.HSNCode ?? string.Empty,
-                    ["Qty"] = r.Qty,
-                    ["BalQty"] = r.BalQty,
-                    ["UnitPrice"] = r.UnitPrice,
-                    ["CostCenterId"] = r.CostCenterId ?? (int?)null,
-                    ["ProjectNo"] = r.ProjectNo ?? string.Empty,
-                }).ToList();
-            }
-            catch (Exception ex)
-            {
-                await _logs.LogDeveloperError(ex, $"Error fetching Quotation details for CustId: {custId}");
-                throw new InvalidOperationException("Failed to retrieve Quotation details. Please try again.");
-            }
-        }
-
-        public async Task<List<MfgQuoteSubVM>> GetDistinctRefEnquiriesByQuoteIdAsync(int quoteId)
-        {
-            return await _unitOfWork.MfgQuoteSubs
-                .GetQueryable()
-                .Where(s => s.QuoteId == quoteId)
-                .GroupBy(s => new { s.RefEnqNo, s.RefEnqDate })
-                .Select(g => new MfgQuoteSubVM
-                {
-                    RefEnqNo = g.Key.RefEnqNo,
-                    RefEnqDate = g.Key.RefEnqDate
-                })
-                .ToListAsync();
-        }
-
-        public async Task<string> GetNextSaleOrderNoAsync(int poTypeId)
-        {
-            try
-            {
-                var query = _unitOfWork.MfgPos.GetQueryable().Where(x => x.PoTypeId == poTypeId);
-
-                if (await query.AnyAsync())
-                {
-                    var lastOrderNo = await query
-                        .OrderByDescending(x => x.PoId)
-                        .Select(x => x.SaleOrderNo)
-                        .FirstOrDefaultAsync();
-
-                    if (!string.IsNullOrEmpty(lastOrderNo))
-                    {
-                        var match = System.Text.RegularExpressions.Regex.Match(lastOrderNo, @"(\d+)$");
-                        if (match.Success)
-                        {
-                            int lastNumber = int.Parse(match.Value);
-                            int nextNumber = lastNumber + 1;
-
-                            string prefix = lastOrderNo.Substring(0, match.Index);
-                            return $"{prefix}{nextNumber.ToString(new string('0', match.Value.Length))}";
-                        }
-                    }
-
-                    return await GetSeriesNoAsync(poTypeId) ?? "SO-0001";
-                }
-                else
-                {
-                    return await GetSeriesNoAsync(poTypeId) ?? "SO-0001";
-                }
-            }
-            catch (Exception ex)
-            {
-                await _logs.LogDeveloperError(ex, $"Error generating SaleOrderNo for PoTypeId {poTypeId}");
-                return "SO-0001";
-            }
-        }
-
-        private async Task<string?> GetSeriesNoAsync(int poTypeId)
-        {
-            return await _unitOfWork.PoTypes
-                .GetQueryable()
-                .Where(p => p.Id == poTypeId)
-                .Select(p => p.SeriesNo)
-                .FirstOrDefaultAsync();
-        }
-
-        public async Task UpdateItemCancelAsync(MfgPoSubVM subItem)
-        {
-            if (subItem == null)
-                throw new ArgumentNullException(nameof(subItem), "Subitem cannot be null.");
-
-            if (subItem.PoSubId == 0)
-                throw new ArgumentException("Cannot update unsaved subitem.");
-
-            try
-            {
-                var entity = await _unitOfWork.MfgPoSubs
-                    .FirstOrDefaultAsync(x => x.PoSubId == subItem.PoSubId);
-
-                if (entity == null)
-                    throw new KeyNotFoundException($"Subitem with PoSubId {subItem.PoSubId} not found.");
-
-                entity.ItemCancel = subItem.ItemCancel;
-
-                await _unitOfWork.MfgPoSubs.UpdateAsync(entity);
-                await _unitOfWork.SaveAsync();
-            }
-            catch (Exception ex)
-            {
-                await _logs.LogDeveloperError(ex, $"Error in UpdateItemCancelAsync for ItemCode {subItem.ItemCode}");
-                throw;
-            }
-        }
-
-        public async Task<string> GetNextOANumberAsync(string suffix)
-        {
-            try
-            {
-                var lastPo = await _unitOfWork.MfgPos
-                    .GetQueryable()
-                    .Where(q => !string.IsNullOrEmpty(q.OANo) && q.Suffix == suffix)
-                    .OrderByDescending(q => q.PoId)
-                    .FirstOrDefaultAsync();
-
-                int nextNumber = 1;
-
-                if (lastPo != null)
-                {
-                    var parts = lastPo.OANo.Split('/');
-                    if (parts.Length > 0 && int.TryParse(parts[0], out int lastNumber))
-                    {
-                        nextNumber = lastNumber + 1;
-                    }
-                }
-
-                return $"{nextNumber}{suffix}";
-            }
-            catch (Exception ex)
-            {
-                await _logs.LogDeveloperError(ex, $"Error generating OA number for suffix: {suffix}");
-                throw new InvalidOperationException("Failed to generate Order Acceptance number.");
-            }
-        }
-
-        public async Task<string> GetLastOATermsAsync()
-        {
-            try
-            {
-                var lastTerms = await _unitOfWork.MfgPos
-                    .GetQueryable()
-                    .Where(p => !string.IsNullOrEmpty(p.OATerms))
-                    .OrderByDescending(p => p.PoId)
-                    .Select(p => p.OATerms)
-                    .FirstOrDefaultAsync();
-
-                return lastTerms ?? string.Empty;
-            }
-            catch (Exception ex)
-            {
-                await _logs.LogDeveloperError(ex, "Error fetching last OA Terms");
-                return string.Empty;
-            }
-        }
-
-        public async Task<List<MfgPoSubVM>> GetDistinctRefQuoteByPoIdAsync(int poId)
-        {
-            return await _unitOfWork.MfgPoSubs
-                .GetQueryable()
-                .Where(s => s.PoId == poId)
-                .GroupBy(s => new { s.RefQuoteNo, s.RefQuoteDate })
-                .Select(g => new MfgPoSubVM
-                {
-                    RefQuoteNo = g.Key.RefQuoteNo,
-                    RefQuoteDate = g.Key.RefQuoteDate
-                })
-                .ToListAsync();
         }
 
     }

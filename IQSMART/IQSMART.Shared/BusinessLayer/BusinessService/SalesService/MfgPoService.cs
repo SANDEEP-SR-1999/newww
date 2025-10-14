@@ -1,6 +1,4 @@
 ﻿using AutoMapper;
-using DocumentFormat.OpenXml.Drawing;
-using DocumentFormat.OpenXml.InkML;
 using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService;
 using IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.ISalesService;
 using IQSMART.Shared.Data.Master.Accounts;
@@ -8,8 +6,6 @@ using IQSMART.Shared.Data.Master.Company_Module;
 using IQSMART.Shared.Data.Master.General;
 using IQSMART.Shared.Data.Master.MasterScreeenManagement_Module;
 using IQSMART.Shared.Data.SalesAndLabour.SalesPo;
-using IQSMART.Shared.Data.SalesAndLabour_Module.SalesQuotation;
-using IQSMART.Shared.Repository;
 using IQSMART.Shared.Repository.IRepository;
 using IQSMART.Shared.Services;
 using IQSMART.Shared.ViewModels;
@@ -123,8 +119,6 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.SalesService
 
 
         // 🔹 Po operations
-
-
         public async Task<int> GetPendingQuoteCountAsync(int custId)
         {
             return await _unitOfWork.MfgQuotes

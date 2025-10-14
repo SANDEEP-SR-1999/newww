@@ -42,7 +42,7 @@ namespace IQSMART.Shared.Data.Inventory_Stock_.StoreTransferNote
         public decimal UtlQty { get; set; }
 
         [Required]
-        [Precision(18, 2)]
+        [Precision(18, 4)]
         public decimal UnitPrice { get; set; }
 
         [StringLength(500, ErrorMessage = "Remark cannot exceed 500 characters.")]

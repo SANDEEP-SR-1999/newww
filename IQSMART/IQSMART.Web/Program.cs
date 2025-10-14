@@ -135,6 +135,7 @@ builder.Services.AddScoped<ILoggingService, FileLoggingService>();
 builder.Services.AddScoped<ICorrespondanceRepository, CorrespondanceRepository>();
 builder.Services.AddScoped<IFileUploadService, WebFileUploadService>();
 builder.Services.AddScoped<IFileOpener, WebFileOpener>();
+builder.Services.AddScoped<IExcelTemplateService, ExcelTemplateService>();
 
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 

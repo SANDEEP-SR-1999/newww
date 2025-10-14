@@ -61,6 +61,15 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.InventoryService
             => _commonService.GetCorrespondenceAttachmentsCountAsync(refId, refType);
 
         // 🔹 Items
+
+        public async Task<List<ItemVM>> GetItemVMsByItemIdsAsync(List<int> itemIds)
+        {
+            return await _commonService.GetItemVMsByItemIdsAsync(itemIds);
+        }
+        public async Task<Dictionary<string, int>> GetItemIdsByItemCodesAsync(List<string> itemCodes)
+        {
+            return await _commonService.GetItemIdsByItemCodesAsync(itemCodes);
+        }
         public async Task<IEnumerable<ItemVM>> SearchItemsAsync(string searchText)
             => await _commonService.SearchItemsAsync(searchText);
         public async Task<ItemVM?> GetItemByItemIdAsync(int? itemId)
@@ -94,9 +103,54 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.InventoryService
         public async Task<List<CostCenterVM>> GetAllCostCenterDetails()
            => await _commonService.GetAllCostCenterDetails();
 
+        //HSN Code
+        public async Task GetOrCreateHSNAsync(string hsnCode)
+        {
+            if (string.IsNullOrWhiteSpace(hsnCode))
+                throw new ArgumentException("HSN code is required", nameof(hsnCode));
 
+            var existingHSN = await _unitOfWork.HSNMasters
+                .GetQueryable()
+                .FirstOrDefaultAsync(h => h.HSNcode == hsnCode);
+
+            if (existingHSN != null)
+            {
+                if (!existingHSN.Required)
+                {
+                    existingHSN.Required = true;
+                    await _unitOfWork.HSNMasters.UpdateAsync(existingHSN);
+                    await _unitOfWork.SaveAsync();
+                }
+            }
+            else
+            {
+                var newHSN = new HSNMaster
+                {
+                    HSNCategoryCode = hsnCode,
+                    HSNcode = hsnCode,
+                    Required = true
+                };
+
+                var hsnId = await _unitOfWork.HSNMasters.CreateAsync(newHSN);
+                await _unitOfWork.SaveAsync();
+            }
+        }
 
         // 🔹 Store Transfer Note Operations operations
+
+        public async Task<decimal> GetStockForItemAsync(int itemId, int storeId)
+        {
+            var stockQty = await _stockManagerService.GetStockForItemAsync(itemId, storeId);
+            return stockQty;
+        }
+
+        public async Task<int> CreateNewItemAsync(Item newItem)
+        {
+            await _unitOfWork.ItemRepositories.CreateAsync(newItem);
+            await _unitOfWork.SaveAsync();
+            return newItem.ItemId;
+        }
+
         public async Task<bool> CheckIfTransactionsMadeAsync(
                 List<int> itemIds,
                 int storeId,
@@ -639,7 +693,6 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.InventoryService
                 throw new Exception("Error checking SCNGen delete eligibility", ex);
             }
         }
-
 
         public async Task<bool> DeleteSCNGenBySCNGenIdAsync(int scnGenId ,int screenCode)
         {

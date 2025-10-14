@@ -34,7 +34,7 @@ namespace IQSMART.Shared.ViewModels.InventoryViewModel.MaterialIssueNoteVM
         public decimal LineGross => (IssueQty ?? 0m) * (UnitPrice ?? 0m);
 
         [Required(ErrorMessage = "Unit Price is required.")]
-        [Range(0.0, double.MaxValue, ErrorMessage = "Unit-Price cannot be negative.")]
+        [Range(0.0001, double.MaxValue, ErrorMessage = "Unit-Price cannot be negative.")]
         public decimal? UnitPrice { get; set; }
 
         [Range(0.001, double.MaxValue, ErrorMessage = "Stock Quantity must be positive.")]
@@ -56,8 +56,6 @@ namespace IQSMART.Shared.ViewModels.InventoryViewModel.MaterialIssueNoteVM
         public int? CostId { get; set; } = null;
         public string? ProjectNo { get; set; }
         public bool IsEditable { get; set; } = false;
-
-
     }
 
 }
