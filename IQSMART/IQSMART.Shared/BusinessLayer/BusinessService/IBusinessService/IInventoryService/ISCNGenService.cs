@@ -33,6 +33,10 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.IBusinessService.IInvento
         Task<List<ItemVM>> GetItemVMsByItemIdsAsync(List<int> itemIds);
         Task<Dictionary<string, int>> GetItemIdsByItemCodesAsync(List<string> itemCodes);
         Task GetOrCreateHSNAsync(string hsnCode);
+        Task<Companydetails?> GetCompanyDetailsAsync();
+
+
+
 
         // 🔹 Store Transfer Note specific logic
         Task<decimal> GetStockForItemAsync(int itemId, int storeId);

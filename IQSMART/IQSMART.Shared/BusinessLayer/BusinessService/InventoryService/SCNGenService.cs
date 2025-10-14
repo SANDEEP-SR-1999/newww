@@ -136,6 +136,14 @@ namespace IQSMART.Shared.BusinessLayer.BusinessService.InventoryService
             }
         }
 
+        public async Task<Companydetails?> GetCompanyDetailsAsync()
+            => await _commonService.GetCompanyDetailsAsync();
+
+
+
+
+
+
         // 🔹 Store Transfer Note Operations operations
 
         public async Task<decimal> GetStockForItemAsync(int itemId, int storeId)
